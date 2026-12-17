@@ -1,0 +1,105 @@
+extends Control
+
+signal cleared(points: int, cell: Vector2i)
+signal clear_rejected
+const TILE := 32
+const NORMAL: Array[Texture2D] = [
+	preload("res://assets/blocks/patricia.png"), preload("res://assets/blocks/riku.png"),
+	preload("res://assets/blocks/stoica.png"), preload("res://assets/blocks/yui.png")]
+const HOVER: Array[Texture2D] = [
+	preload("res://assets/blocks/patricia_hover.png"), preload("res://assets/blocks/riku_hover.png"),
+	preload("res://assets/blocks/stoica_hover.png"), preload("res://assets/blocks/yui_hover.png")]
+const SLIDE_TIME := 0.16
+
+var round_data: ClassicRound
+var hovered := PackedInt32Array()
+var pointer_cell := Vector2i(-1, -1)
+var slide_time := 0.0
+var rising := false
+
+
+func _ready() -> void:
+	mouse_exited.connect(func(): _point_at(Vector2i(-1, -1)))
+
+
+func _point_at(cell: Vector2i) -> void:
+	if pointer_cell == cell:
+		return
+	pointer_cell = cell
+	refresh_hover()
+
+
+func refresh_hover() -> void:
+	if not round_data:
+		return
+	if round_data.state == ClassicRound.State.PAUSED:
+		mouse_default_cursor_shape = CURSOR_ARROW
+		return
+	var next := PackedInt32Array()
+	if slide_time <= 0:
+		next = round_data.group_at(pointer_cell)
+	if next != hovered:
+		hovered = next
+		queue_redraw()
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND if not hovered.is_empty() else CURSOR_ARROW
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_point_at(Vector2i((event.position / TILE).floor()))
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if slide_time <= 0 and round_data and round_data.state == ClassicRound.State.PLAYING:
+			var points := round_data.clear_at(pointer_cell)
+			if points > 0:
+				start_slide(false)
+				cleared.emit(points, pointer_cell)
+			elif round_data.kind_at(pointer_cell) != 0:
+				clear_rejected.emit()
+		accept_event()
+
+
+func start_slide(is_bump: bool) -> void:
+	rising = is_bump
+	slide_time = SLIDE_TIME if is_bump or not round_data.moved_from.is_empty() else 0.0
+	refresh_hover()
+	queue_redraw()
+
+
+func reset_view(data: ClassicRound) -> void:
+	round_data = data
+	slide_time = 0.0
+	pointer_cell = Vector2i((get_local_mouse_position() / TILE).floor())
+	refresh_hover()
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if slide_time <= 0 or round_data.state != ClassicRound.State.PLAYING:
+		return
+	slide_time = maxf(0, slide_time - delta)
+	if slide_time <= 0:
+		refresh_hover()
+	queue_redraw()
+
+
+@warning_ignore("integer_division")
+func _position_for(index: int) -> Vector2:
+	return Vector2(index % ClassicRound.COLUMNS, index / ClassicRound.COLUMNS) * TILE
+
+
+func _draw() -> void:
+	if not round_data:
+		return
+	var remaining := (slide_time / SLIDE_TIME) ** 2
+	for index in round_data.cells.size():
+		var kind := int(round_data.cells[index]) - 1
+		if kind < 0:
+			continue
+		var pos := _position_for(index)
+		if slide_time > 0:
+			if rising:
+				pos.y += roundi(TILE * remaining)
+			elif round_data.moved_from.has(index):
+				pos = pos.lerp(_position_for(round_data.moved_from[index]), remaining).round()
+		var sprite := HOVER[kind] if hovered.has(index) else NORMAL[kind]
+		draw_texture(sprite, pos)

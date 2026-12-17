@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/blocks/yui_hover.png" id="matching"]
+[ext_resource type="Texture2D" path="res://assets/blocks/stoica.png" id="other"]
+
+[sub_resource type="StyleBoxFlat" id="cover"]
+bg_color = Color(0.64706, 0.79216, 0.73333, 1.0)
+border_color = Color(0.4549, 0.58824, 0.53725, 1.0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 4
+shadow_offset = Vector2(0, 5)
+shadow_color = Color(0.38824, 0.27451, 0.38039, 0.26667)
+
+[sub_resource type="StyleBoxFlat" id="left_page"]
+bg_color = Color(1.0, 0.96863, 0.91373, 1.0)
+border_color = Color(0.8549, 0.78431, 0.73333, 1.0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="right_page"]
+bg_color = Color(1.0, 0.98039, 0.94118, 1.0)
+border_color = Color(0.8549, 0.78431, 0.73333, 1.0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 4
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 4
+
+[node name="Guide" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 4
+color = Color(0.33725, 0.25098, 0.35686, 0.58039)
+
+[node name="Cover" type="Panel" parent="."]
+offset_left = 130.0
+offset_top = 189.0
+offset_right = 766.0
+offset_bottom = 531.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cover")
+
+[node name="Matches" type="Panel" parent="Cover"]
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 318.0
+offset_bottom = 334.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("left_page")
+
+[node name="Rows" type="Panel" parent="Cover"]
+offset_left = 318.0
+offset_top = 4.0
+offset_right = 630.0
+offset_bottom = 334.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("right_page")
+
+[node name="Title" type="Label" parent="Cover/Matches"]
+offset_left = 23.0
+offset_top = 18.0
+offset_right = 295.0
+offset_bottom = 60.0
+mouse_filter = 2
+text = "How to play"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.34902, 0.24706, 0.34118, 1.0)
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("serif")
+
+[node name="TitleRule" type="ColorRect" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 68.0
+offset_right = 280.0
+offset_bottom = 69.0
+mouse_filter = 2
+color = Color(0.90588, 0.83529, 0.79216, 1.0)
+
+[node name="Face1" type="TextureRect" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 93.0
+offset_right = 56.0
+offset_bottom = 125.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("matching")
+
+[node name="Face2" type="TextureRect" parent="Cover/Matches"]
+offset_left = 56.0
+offset_top = 93.0
+offset_right = 88.0
+offset_bottom = 125.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("other")
+
+[node name="Face3" type="TextureRect" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 125.0
+offset_right = 56.0
+offset_bottom = 157.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("matching")
+
+[node name="Face4" type="TextureRect" parent="Cover/Matches"]
+offset_left = 56.0
+offset_top = 125.0
+offset_right = 88.0
+offset_bottom = 157.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("matching")
+
+[node name="MatchHint" type="Label" parent="Cover/Matches"]
+offset_left = 102.0
+offset_top = 79.0
+offset_right = 288.0
+offset_bottom = 173.0
+mouse_filter = 2
+text = "Click or tap 3 or more matching faces joined up, down, left, or right."
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3451, 0.28627, 0.34902, 1.0)
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="PointsRule" type="ColorRect" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 182.0
+offset_right = 280.0
+offset_bottom = 183.0
+mouse_filter = 2
+color = Color(0.90588, 0.83529, 0.79216, 1.0)
+
+[node name="Scoring" type="Label" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 193.0
+offset_right = 264.0
+offset_bottom = 225.0
+mouse_filter = 2
+text = "Scoring"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.4, 0.28627, 0.37647, 1.0)
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("serif")
+
+[node name="Block" type="Label" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 232.0
+offset_right = 182.0
+offset_bottom = 256.0
+mouse_filter = 2
+text = "Each face"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3451, 0.28627, 0.34902, 1.0)
+vertical_alignment = 1
+
+[node name="BlockValue" type="Label" parent="Cover/Matches"]
+offset_left = 183.0
+offset_top = 232.0
+offset_right = 280.0
+offset_bottom = 256.0
+mouse_filter = 2
+text = "+100"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.47451, 0.32157, 0.41961, 1.0)
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 2
+
+[node name="Sweep" type="Label" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 261.0
+offset_right = 191.0
+offset_bottom = 285.0
+mouse_filter = 2
+text = "Full-board sweep"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3451, 0.28627, 0.34902, 1.0)
+vertical_alignment = 1
+
+[node name="SweepValue" type="Label" parent="Cover/Matches"]
+offset_left = 193.0
+offset_top = 261.0
+offset_right = 280.0
+offset_bottom = 285.0
+mouse_filter = 2
+text = "+1,000"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.47451, 0.32157, 0.41961, 1.0)
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 2
+
+[node name="SweepHint" type="Label" parent="Cover/Matches"]
+offset_left = 24.0
+offset_top = 290.0
+offset_right = 292.0
+offset_bottom = 314.0
+mouse_filter = 2
+text = "Empty the board to earn the bonus."
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.47451, 0.4, 0.4549, 1.0)
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="Cover/Rows"]
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 287.0
+offset_bottom = 60.0
+mouse_filter = 2
+text = "Row bumps"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.29412, 0.4, 0.35294, 1.0)
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("serif")
+
+[node name="TitleRule" type="ColorRect" parent="Cover/Rows"]
+offset_left = 24.0
+offset_top = 68.0
+offset_right = 280.0
+offset_bottom = 69.0
+mouse_filter = 2
+color = Color(0.90588, 0.83529, 0.79216, 1.0)
+
+[node name="Goal" type="Label" parent="Cover/Rows"]
+offset_left = 24.0
+offset_top = 78.0
+offset_right = 289.0
+offset_bottom = 128.0
+mouse_filter = 2
+text = "Survive 20 bumps to win."
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.32157, 0.39216, 0.34118, 1.0)
+vertical_alignment = 1
+autowrap_mode = 2
+theme_override_fonts/font = ExtResource("serif")
+
+[node name="RaiseHint" type="Label" parent="Cover/Rows"]
+offset_left = 24.0
+offset_top = 131.0
+offset_right = 290.0
+offset_bottom = 197.0
+mouse_filter = 2
+text = "A row rises every 8 seconds. Click the next-row tray or press Space to raise it early."
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3451, 0.28627, 0.34902, 1.0)
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="LimitHint" type="Label" parent="Cover/Rows"]
+offset_left = 24.0
+offset_top = 202.0
+offset_right = 290.0
+offset_bottom = 256.0
+mouse_filter = 2
+text = "If a bump pushes a face past the top, the round ends."
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3451, 0.28627, 0.34902, 1.0)
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CloseBook" type="Button" parent="Cover/Rows"]
+offset_left = 24.0
+offset_top = 272.0
+offset_right = 284.0
+offset_bottom = 311.0
+unique_name_in_owner = true
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+text = "Close book"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.32549, 0.23529, 0.31765, 1.0)
+theme_override_colors/font_hover_color = Color(0.32549, 0.23529, 0.31765, 1.0)
+theme_override_colors/font_pressed_color = Color(0.32549, 0.23529, 0.31765, 1.0)
+theme_override_colors/font_hover_pressed_color = Color(0.32549, 0.23529, 0.31765, 1.0)
+theme_override_colors/font_focus_color = Color(0.32549, 0.23529, 0.31765, 1.0)

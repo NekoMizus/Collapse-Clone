@@ -1,0 +1,13 @@
+# Block sounds
+
+All five cues use sounds by Alexander Kenaro Chen (CAT-FOX_ALEX) on Freesound. Each source page lists [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Cue | Freesound source | Game adaptation |
+| --- | --- | --- |
+| Patricia | [Random Shape 21](https://freesound.org/people/CAT-FOX_ALEX/sounds/872357/) | Two bell notes made from the source waveform, with the second note a fifth higher. |
+| Riku | [Random Wavetable 106](https://freesound.org/people/CAT-FOX_ALEX/sounds/880325/) | A soft pluck that glides upward from 220 to 370 Hz, played with one filtered wavetable frame. |
+| Stoica | [Pick up](https://freesound.org/people/CAT-FOX_ALEX/sounds/886511/) | The rising pickup effect, pitched slightly lower and softened. |
+| Yui | [SFX 31](https://freesound.org/people/CAT-FOX_ALEX/sounds/887028/) | The ascending opening of the synthesized arcade cue, slowed slightly and filtered. |
+| Miss | [Named_Noodle Knight_Generated_Carvetoy](https://freesound.org/people/CAT-FOX_ALEX/sounds/880332/) | The former Riku pluck, softened and turned down for an unsuccessful block press. |
+
+The cues were adapted from the public high-quality previews. Freesound distributes sounds under each uploader’s chosen license. The site’s additional generative AI preferences concern model training. Chen explicitly permits training with wavetables, waveforms and synthesized one-shots. [Freesound terms](https://freesound.org/help/tos_web/) · [Freesound’s explanation of AI preferences](https://blog.freesound.org/?p=2417) · [Creator’s permission](https://freesound.org/people/CAT-FOX_ALEX/)
