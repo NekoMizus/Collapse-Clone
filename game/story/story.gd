@@ -139,6 +139,9 @@ func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL)
 		return
 	var on_card := character != StoryParty.Character.NEUTRAL
 	if not forest.exploring and not on_card:
+		# WalkInput also covers the party strip below the map.
+		if event.pressed and mode in [Mode.INTRO, Mode.MESSAGE] and $Window.get_global_rect().has_point(event.global_position):
+			_advance()
 		return
 	if event.pressed:
 		swipe_start = event.position

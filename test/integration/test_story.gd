@@ -157,6 +157,31 @@ func test_encounter_shakes_then_swaps_under_white_and_unlocks_battle_after_revea
 	assert_eq(battle.round_data.bumps, 1)
 
 
+func test_only_clicks_inside_the_map_continue_dialogue() -> void:
+	var map: Rect2 = story.get_node("Window").get_global_rect()
+	var label: Label = story.dialogue.line_label
+	var revealed := label.visible_characters
+	click_at(map.position - Vector2.RIGHT)
+	click_at(map.position - Vector2.DOWN)
+	click_at(map.end - Vector2.DOWN)
+	click_at(map.end - Vector2.RIGHT)
+	click_at(map.end + Vector2(-10, 40))
+	assert_eq(label.visible_characters, revealed)
+	assert_eq(story.line, 0)
+
+	click_at(map.position)
+	assert_eq(label.visible_ratio, 1.0)
+	assert_eq(story.line, 0)
+	click_at(label.get_global_rect().get_center())
+	assert_eq(story.line, 1)
+	assert_lt(label.visible_ratio, 1.0)
+	click_button(story.get_node("Dialogue/Next"))
+	assert_eq(label.visible_ratio, 1.0)
+	assert_eq(story.line, 1)
+	click_at(map.end - Vector2.ONE)
+	assert_eq(story.line, 2)
+
+
 func test_yui_voices_one_syllable_at_a_time_and_pauses_at_punctuation() -> void:
 	var panel = story.dialogue
 	var label: Label = panel.line_label
@@ -303,8 +328,10 @@ func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.mode, story.Mode.MESSAGE)
 	assert_string_contains(story.dialogue.line_label.text, "I found Gelatin")
-	key(KEY_ENTER)
-	key(KEY_ENTER)
+	var center: Vector2 = story.get_node("Window").get_global_rect().get_center()
+	click_at(center)
+	assert_eq(story.mode, story.Mode.MESSAGE)
+	click_at(center)
 	assert_true(forest.exploring)
 	var saved: Dictionary = forest.snapshot()
 	forest.restore({})
@@ -977,9 +1004,13 @@ func test_slimed_face_changes_on_board_and_tray_and_shows_duration_on_portrait()
 
 
 func click_button(button: Button) -> void:
+	click_at(button.get_global_rect().get_center())
+
+
+func click_at(point: Vector2) -> void:
 	for pressed in [true, false]:
 		var click := InputEventMouseButton.new()
-		click.position = button.get_global_rect().get_center()
+		click.position = point
 		click.global_position = click.position
 		click.button_index = MOUSE_BUTTON_LEFT
 		click.pressed = pressed

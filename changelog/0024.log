@@ -1,0 +1,9 @@
+Continue Story dialogue by clicking the map
+
+Click anywhere on the map, including the dialogue text, to reveal
+the rest of a line. Click again to continue. The game checks the
+visible map bounds so the frame and party strip stay outside the
+click area even though swipes can start below the map.
+
+Updated the controls guide and README. Added tests for map edges,
+borders, the dialogue button, and messages during exploration.

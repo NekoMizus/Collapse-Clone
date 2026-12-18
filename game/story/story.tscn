@@ -361,7 +361,7 @@ offset_left = 24.0
 offset_top = 65.0
 text = "Move with WASD, arrow keys, or a swipe.
 Press I or tap Bag to use an item.
-Press Enter, Space, or the dialogue button
+Tap the map or press Enter or Space
 to reveal the line, then advance."
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.2, 0.28, 0.23, 1)
