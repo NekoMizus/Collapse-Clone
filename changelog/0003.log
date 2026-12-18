@@ -1,0 +1,13 @@
+Pastel cursor and idle star rain
+
+Added a blush arrow with a ribbon and a mint pointing glove for clickable
+items. Both use a native mouse cursor so the tip tracks clicks in the menus,
+on the puzzle board and in Story mode.
+
+After the pointer rests for a third of a second, small five-point stars fall
+in pink, mint, lavender and gold. Moving stops the shower at its source while
+the stars already in the air finish falling. The effect stops on window exit,
+focus loss or touch input. A single emitter draws up to eight stars.
+
+The original cursor artwork and star share an editable Aseprite file in art/,
+alongside an animated preview of the effect on the opening menu.

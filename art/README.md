@@ -32,6 +32,8 @@ Assign [pastel.tres](../assets/ui/pastel.tres) to a parent Control. Use the **Bo
 
 [pastel_ui.aseprite](pastel_ui.aseprite) contains named slices for all nine UI textures. The frame and button slices store their nine-patch centers. The individual [UI PNGs](../assets/ui/) are ready to import.
 
+The pastel cursor uses a 27 × 28 arrow and pointing glove with click points at (1, 1) and (8, 1). A separate 11 × 11 star takes its color from the particle emitter. The three named slices export directly to the UI textures. [Aseprite source](pastel_cursor.aseprite) · [Idle star rain preview](cursor_preview.gif)
+
 ## Overworld party
 
 [Preview the four walk cycles](overworld_preview.gif). Each character has a 48 × 64 indexed PNG with 16 × 16 cells. The rows face down, up, left and right. Each row contains the standing pose and two steps. The walking loop plays columns 1, 2, 1, 3 at 160 ms per frame. The feet share a bottom-center anchor at (8, 16).

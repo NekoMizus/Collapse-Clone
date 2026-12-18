@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/pastel_cursor.gd" id="cursor"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursor_arrow.png" id="arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursor_hand.png" id="hand"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursor_star.png" id="star"]
+
+[sub_resource type="Gradient" id="pastels"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75)
+colors = PackedColorArray(1, 0.73, 0.81, 1, 0.77, 0.95, 0.88, 1, 0.85, 0.78, 0.98, 1, 1, 0.9, 0.66, 1)
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="PastelCursor" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("cursor")
+arrow = ExtResource("arrow")
+hand = ExtResource("hand")
+
+[node name="Stars" type="CPUParticles2D" parent="."]
+texture_filter = 1
+emitting = false
+amount = 8
+lifetime = 1.15
+local_coords = false
+texture = ExtResource("star")
+emission_shape = 3
+emission_rect_extents = Vector2(3, 1)
+direction = Vector2(0, 1)
+spread = 72.0
+gravity = Vector2(0, 110)
+initial_velocity_min = 14.0
+initial_velocity_max = 32.0
+scale_amount_min = 0.78
+scale_amount_max = 1.0
+color_initial_ramp = SubResource("pastels")
+color_ramp = SubResource("fade")
+
+[node name="Idle" type="Timer" parent="."]
+wait_time = 0.32
+one_shot = true
