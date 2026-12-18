@@ -5,11 +5,13 @@ signal reached_rockfall
 
 const STEP_TIME := 0.17 # Seconds per tile at Speed level 1.
 const FACING := OverworldMonster.DIRECTIONS
+const SIGHT_MARGIN_TILES := 3
 const CONTACT_RADIUS := 7.0
 
 @onready var map: Node2D = $Alderfall
 @onready var ground: TileMapLayer = $Alderfall/Grass
 @onready var player: AnimatedSprite2D = $Alderfall/Yui
+@onready var camera: Camera2D = $Alderfall/Yui/Camera
 @onready var cat: AnimatedSprite2D = $Alderfall/Kuro
 var party: StoryParty
 var cell := Vector2i(14, 34)
@@ -109,6 +111,16 @@ func walk(direction: Vector2i) -> bool:
 	return true
 
 
+func _chase_area() -> Rect2:
+	# Follow Yui even between camera updates, respecting the map edges.
+	var half_view := get_viewport_rect().size / camera.zoom * 0.5
+	var center := player.position.clamp(
+		Vector2(camera.limit_left, camera.limit_top) + half_view,
+		Vector2(camera.limit_right, camera.limit_bottom) - half_view
+	)
+	return Rect2(center - half_view, half_view * 2).grow(-SIGHT_MARGIN_TILES * paths.cell_size.x)
+
+
 func _physics_process(delta: float) -> void:
 	if not exploring and not moving:
 		return
@@ -119,9 +131,12 @@ func _physics_process(delta: float) -> void:
 		player.position = _feet(cat_cell).lerp(_feet(cell), progress)
 		cat.position = _feet(previous_cat_cell).lerp(_feet(cat_cell), progress)
 	if exploring:
+		var chase_area := _chase_area()
 		for enemy in enemies:
 			var before := enemy.position - player_before
-			enemy.advance(delta, cell, paths)
+			# Include both edges when the monster stands exactly on the margin.
+			var inside := enemy.position == enemy.position.clamp(chase_area.position, chase_area.end)
+			enemy.advance(delta, cell, paths, inside)
 			var offset := enemy.position - player.position
 			if offset.length_squared() <= CONTACT_RADIUS * CONTACT_RADIUS:
 				moving = false

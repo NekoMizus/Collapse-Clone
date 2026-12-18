@@ -1,6 +1,7 @@
 class_name OverworldMonster
 extends AnimatedSprite2D
 
+const MAX_DETECTION_TILES := 6
 const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: "down", Vector2i.LEFT: "left"}
 
 @export var title: String
@@ -11,8 +12,6 @@ const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: 
 @export var transition: PackedScene = preload("res://game/story/slime_transition.tscn")
 
 @export_group("Overworld movement")
-## Maximum walkable distance at which the monster can sense the player.
-@export_range(1, 20) var detection_tiles := 5
 @export_range(1, 20) var roam_radius := 3
 ## Seconds to chase one tile at Speed level 1.
 @export_range(0.1, 2.0, 0.01) var chase_step_seconds := 0.30
@@ -33,13 +32,13 @@ func spawn(at: Vector2i, paths: AStarGrid2D) -> void:
 	_rest = randf_range(0.5, 0.9)
 
 
-func advance(delta: float, target: Vector2i, paths: AStarGrid2D) -> void:
+func advance(delta: float, target: Vector2i, paths: AStarGrid2D, can_see_party: bool) -> void:
 	if destination == cell:
 		_rest -= delta
 		if _rest > 0.0:
 			return
 		paths.set_point_solid(cell, false)
-		_choose_step(target, paths)
+		_choose_step(target, paths, can_see_party)
 		paths.set_point_solid(cell)
 		if destination == cell:
 			return
@@ -57,12 +56,18 @@ func advance(delta: float, target: Vector2i, paths: AStarGrid2D) -> void:
 		play("idle_" + String(animation).get_slice("_", 1))
 
 
-func _choose_step(target: Vector2i, paths: AStarGrid2D) -> void:
+func detection_range() -> int:
+	var attack := encounter.enemy_level(StorySkills.ATTACK) if encounter else 1
+	return mini(attack * 2, MAX_DETECTION_TILES)
+
+
+func _choose_step(target: Vector2i, paths: AStarGrid2D, can_see_party: bool) -> void:
 	if cell == target:
 		_rest = 0.1
 		return
 	var offset := (target - cell).abs()
-	if offset.x + offset.y <= detection_tiles and not paths.is_point_solid(target):
+	var detection_tiles := detection_range()
+	if can_see_party and offset.x + offset.y <= detection_tiles and not paths.is_point_solid(target):
 		var chase := paths.get_id_path(cell, target)
 		if chase.size() >= 2 and chase.size() - 1 <= detection_tiles:
 			destination = chase[1]

@@ -390,13 +390,52 @@ func test_distant_slimes_roam_and_hold_their_position_during_dialogue_and_help()
 	assert_ne(dew.position, paused)
 
 
+func test_attack_sets_sight_in_walkable_steps_and_caps_at_six() -> void:
+	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
+	var dew: OverworldMonster = forest.map.get_node("BlueSlime")
+	var ember: OverworldMonster = forest.map.get_node("RedSlime")
+	assert_eq(fern.detection_range(), 2)
+	assert_eq(dew.detection_range(), 4)
+	assert_eq(ember.detection_range(), 6)
+	ember.encounter = ember.encounter.duplicate()
+	ember.encounter.enemy_stats[StorySkills.ATTACK] = 99
+	assert_eq(ember.detection_range(), 6)
+
+	var paths := AStarGrid2D.new()
+	paths.region = forest.paths.region
+	paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	paths.update()
+	fern._choose_step(fern.cell + Vector2i.RIGHT * 3, paths, true)
+	assert_gt(fern._rest, 0.0)
+	var target := fern.cell + Vector2i.RIGHT * 2
+	fern._choose_step(target, paths, true)
+	assert_eq(fern._rest, 0.0)
+	paths.set_point_solid(fern.cell + Vector2i.RIGHT)
+	fern._choose_step(target, paths, true)
+	assert_gt(fern._rest, 0.0)
+
+
+func test_screen_margin_limits_chases_even_at_high_attack() -> void:
+	var ember: OverworldMonster = forest.map.get_node("RedSlime")
+	forest.place_party(ember.cell + Vector2i.DOWN * 4, ember.cell + Vector2i.DOWN * 5)
+	forest.exploring = true
+	ember._rest = 0.0
+	forest._physics_process(0.01)
+	assert_gt(ember._rest, 0.0)
+	forest.place_party(Vector2i(14, 35), Vector2i(14, 36))
+	var area: Rect2 = forest._chase_area()
+	assert_eq(area.end.y, 640.0 - 3 * 16)
+	assert_eq(area.end.y, forest._feet(Vector2i(14, 36)).y)
+	assert_false(area.has_point(forest._feet(Vector2i(14, 37))))
+
+
 func test_speed_stat_changes_how_far_a_slime_chases_in_the_same_time() -> void:
 	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
 	var dew: OverworldMonster = forest.map.get_node("BlueSlime")
 	fern._rest = 0.0
 	dew._rest = 0.0
-	fern.advance(0.15, fern.cell + Vector2i.DOWN, forest.paths)
-	dew.advance(0.15, Vector2i(6, 23), forest.paths)
+	fern.advance(0.15, fern.cell + Vector2i.DOWN, forest.paths, true)
+	dew.advance(0.15, Vector2i(6, 23), forest.paths, true)
 	var tile_size: float = forest.paths.cell_size.x
 	assert_almost_eq(fern.position.distance_to(forest._feet(fern.home)), tile_size * 0.5, 0.001)
 	assert_almost_eq(dew.position.distance_to(forest._feet(dew.home)), tile_size * 0.75, 0.001)

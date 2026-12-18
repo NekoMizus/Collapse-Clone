@@ -1,0 +1,11 @@
+Enemy sight scales with Attack
+
+Fern, Dew and Ember can now spot Yui from two, four and six walkable
+steps away respectively. Each Attack level adds two steps up to six,
+so early enemies give players more room to move. Detours around trees
+and rocks still count toward the limit.
+
+Monsters only choose chase steps once they are at least three tiles
+inside the forest view. This gives players time to see them approach,
+even when the camera stops scrolling at the edge of the map. Monsters
+outside that area still roam and can start a battle on contact.
