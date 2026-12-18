@@ -21,3 +21,25 @@ func test_gelatin_stacks_caps_healing_and_consumes_only_on_success() -> void:
 	assert_eq(party.use_item(gelatin, yui), 1)
 	assert_eq(party.member_hp(yui), 10)
 	assert_eq(party.item_count(gelatin), 1)
+
+
+func test_healing_and_save_data_respect_each_recruits_hp_level() -> void:
+	var party := StoryParty.new()
+	var yui := StoryParty.Character.YUI
+	var riku := StoryParty.Character.RIKU
+	party.unlock(riku)
+	party.skills_for(riku).earn(&"hp", 30)
+	party.add_item(&"gelatin")
+	assert_eq(party.use_item(&"gelatin", riku), 3)
+
+	var saved := party.snapshot()
+	saved.members[yui].hp = 99
+	party.restore(saved)
+	assert_eq(party.member_hp(yui), 10)
+	assert_eq(party.member_hp(riku), 13)
+
+	party.take_damage(yui, 10)
+	party.take_damage(riku, 13)
+	party.recover_from_defeat()
+	assert_eq(party.member_hp(yui), 10)
+	assert_eq(party.member_hp(riku), 30)

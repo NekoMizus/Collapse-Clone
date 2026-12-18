@@ -247,7 +247,7 @@ func test_walk_pace_tracks_the_slowest_recruit_as_the_party_changes() -> void:
 
 	var riku := StoryParty.Character.RIKU
 	story.party.unlock(riku)
-	story.party.take_damage(riku, StoryParty.STARTING_HP)
+	story.party.take_damage(riku, story.party.member_hp(riku))
 	assert_walk_timing(KEY_DOWN, 0.17)
 
 	story.party.skills_for(riku).earn(&"speed", 10) # Speed 2.

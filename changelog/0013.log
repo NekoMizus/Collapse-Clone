@@ -1,0 +1,9 @@
+Maximum HP grows with each recruit’s HP level
+
+Each recruit starts with 10 HP and gains 10 maximum HP per HP level.
+Leveling up leaves current HP unchanged. Gelatin can now heal beyond
+10 HP, and Kuro restores each recruit to their own maximum after a
+party defeat.
+
+Loading a save restores skill levels before checking current HP so
+recruits keep any HP above 10 up to their individual maximum.

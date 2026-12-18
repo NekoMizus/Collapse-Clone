@@ -128,6 +128,8 @@ func test_mixed_suits_train_four_skills_and_square_faces_still_attack() -> void:
 	assert_eq(battle.last_new_levels, {&"hp": 2})
 	var skills := battle.party.skills_for(CHAR.YUI)
 	assert_eq(skills.level(&"hp"), 2)
+	assert_eq(battle.party.member_max_hp(CHAR.YUI), 20)
+	assert_eq(battle.member_hp(CHAR.YUI), 10)
 	assert_eq(skills.experience(&"hp"), 0)
 	for skill: StringName in [&"attack", &"speed", &"defence"]:
 		assert_eq(skills.experience(skill), battle.last_xp_by_skill[skill])

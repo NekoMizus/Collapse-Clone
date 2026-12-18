@@ -4,7 +4,7 @@ extends RefCounted
 signal roster_changed
 
 # Character IDs are also the color IDs carried by Classic board cells.
-const STARTING_HP := 10
+const HP_PER_LEVEL := 10
 const SPECIAL_MAX := 100
 const SPECIAL_PER_HP_LOST := 3
 const STEPS_PER_SPECIAL_POINT := 50
@@ -33,7 +33,7 @@ func _init() -> void:
 func unlock(character: int) -> void:
 	if NAMES.has(character) and not _members.has(character):
 		_members[character] = StorySkills.new()
-		_hp[character] = STARTING_HP
+		_hp[character] = member_max_hp(character)
 		_special[character] = 0
 		roster_changed.emit()
 
@@ -58,6 +58,11 @@ func lowest_speed() -> int:
 
 func member_hp(character: int) -> int:
 	return _hp.get(character, 0)
+
+
+func member_max_hp(character: int) -> int:
+	var skills := skills_for(character)
+	return skills.level(&"hp") * HP_PER_LEVEL if skills else 0
 
 
 func special_charge(character: int) -> int:
@@ -108,7 +113,7 @@ func add_item(item: StringName, quantity := 1) -> bool:
 func item_healing(item: StringName, character: int) -> int:
 	if item_count(item) == 0 or not _members.has(character):
 		return 0
-	return mini(ITEM_DATABASE[item].heal_hp, STARTING_HP - member_hp(character))
+	return mini(ITEM_DATABASE[item].heal_hp, member_max_hp(character) - member_hp(character))
 
 
 func use_item(item: StringName, character: int) -> int:
@@ -139,7 +144,7 @@ func is_defeated() -> bool:
 func recover_from_defeat() -> void:
 	if is_defeated():
 		for character: int in _hp:
-			_hp[character] = STARTING_HP
+			_hp[character] = member_max_hp(character)
 
 
 func snapshot() -> Dictionary:
@@ -163,8 +168,9 @@ func restore(saved: Dictionary) -> void:
 		if character == Character.YUI or members.has(character):
 			var member: Dictionary = members.get(character, {})
 			unlock(character)
-			_hp[character] = clampi(member.get("hp", STARTING_HP), 0, STARTING_HP)
-			_special[character] = clampi(member.get("special", 0), 0, SPECIAL_MAX)
 			_members[character].restore(member.get("skills", {}))
+			var max_hp := member_max_hp(character)
+			_hp[character] = clampi(member.get("hp", max_hp), 0, max_hp)
+			_special[character] = clampi(member.get("special", 0), 0, SPECIAL_MAX)
 	for item: StringName in ITEM_DATABASE:
 		add_item(item, saved.get("items", {}).get(item, 0))

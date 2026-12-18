@@ -63,7 +63,7 @@ func test_special_requires_a_full_meter_a_living_user_and_a_board_target() -> vo
 	battle.toggle_pause()
 	battle.cells.fill(0)
 	assert_eq(battle.use_special(CHAR.PATRICIA), 0)
-	party.take_damage(CHAR.PATRICIA, StoryParty.STARTING_HP)
+	party.take_damage(CHAR.PATRICIA, party.member_hp(CHAR.PATRICIA))
 	battle.cells[-1] = CHAR.PATRICIA
 	assert_eq(battle.use_special(CHAR.PATRICIA), 0)
 	assert_eq(battle.score, 0)
