@@ -1,0 +1,95 @@
+extends ColorRect
+
+signal close_requested
+signal item_used(character: int, healed: int)
+
+const Slot := preload("res://game/story/items/bag_slot.tscn")
+const BoardView := preload("res://game/board.gd")
+
+var party: StoryParty
+var items: Array[StringName] = []
+var selected: StringName
+var targets: Dictionary[int, Button] = {}
+
+
+func _ready() -> void:
+	%Close.pressed.connect(close_requested.emit)
+	for index in StoryParty.BAG_SLOTS:
+		var slot: Button = Slot.instantiate()
+		slot.pressed.connect(_select_slot.bind(index))
+		%Slots.add_child(slot)
+	for character in StoryParty.ROSTER:
+		var button := Button.new()
+		button.icon = BoardView.NORMAL[character - 1]
+		button.custom_minimum_size.y = 40
+		button.theme_type_variation = &"ItemSlot"
+		button.pressed.connect(_use_on.bind(character))
+		%Targets.add_child(button)
+		targets[character] = button
+
+
+func open_for(story_party: StoryParty) -> void:
+	party = story_party
+	items = party.held_items()
+	show()
+	for index in StoryParty.BAG_SLOTS:
+		var slot: Button = %Slots.get_child(index)
+		slot.disabled = index >= items.size()
+		slot.focus_mode = FOCUS_NONE if slot.disabled else FOCUS_ALL
+		slot.mouse_default_cursor_shape = CURSOR_ARROW if slot.disabled else CURSOR_POINTING_HAND
+		slot.set_pressed_no_signal(false)
+		if slot.disabled:
+			slot.get_node("Icon").texture = null
+			slot.get_node("Count").text = ""
+			slot.accessibility_name = "Empty slot"
+			slot.tooltip_text = ""
+		else:
+			var item := StoryParty.ITEM_DATABASE[items[index]]
+			var count := party.item_count(items[index])
+			slot.get_node("Icon").texture = item.icon
+			slot.get_node("Count").text = "×%d" % count
+			slot.accessibility_name = "%s, quantity %d" % [item.display_name, count]
+			slot.tooltip_text = item.display_name
+	if items.is_empty():
+		selected = &""
+		%ItemIcon.texture = null
+		%ItemName.text = ""
+		%Effect.text = "Your bag is empty."
+		%UseOn.hide()
+		%Targets.hide()
+		%Close.grab_focus()
+	else:
+		_select_slot(0)
+		%Slots.get_child(0).grab_focus()
+
+
+func _select_slot(index: int) -> void:
+	selected = items[index]
+	var item := StoryParty.ITEM_DATABASE[selected]
+	for i in items.size():
+		%Slots.get_child(i).set_pressed_no_signal(i == index)
+	%ItemIcon.texture = item.icon
+	%ItemName.text = item.display_name
+	%Effect.text = "Restores %d HP." % item.heal_hp
+	var can_use := false
+	for character in StoryParty.ROSTER:
+		var button := targets[character]
+		button.visible = party.skills_for(character) != null
+		if button.visible:
+			var hp := party.member_hp(character)
+			button.text = "%s   ♥ %d" % [StoryParty.NAMES[character], hp]
+			button.disabled = party.item_healing(selected, character) == 0
+			button.focus_mode = FOCUS_NONE if button.disabled else FOCUS_ALL
+			button.mouse_default_cursor_shape = CURSOR_ARROW if button.disabled else CURSOR_POINTING_HAND
+			button.accessibility_name = "Use %s on %s, %d HP" % [item.display_name, StoryParty.NAMES[character], hp]
+			can_use = can_use or not button.disabled
+	%UseOn.text = "Use on" if can_use else "Party at full HP"
+	%UseOn.show()
+	%Targets.show()
+
+
+func _use_on(character: int) -> void:
+	if visible:
+		var healed := party.use_item(selected, character)
+		if healed > 0:
+			item_used.emit(character, healed)

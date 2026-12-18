@@ -1,19 +1,25 @@
 class_name ClassicRound
 extends RefCounted
 
-const COLUMNS := 12
-@warning_ignore("integer_division")
-const MID_COLUMN := COLUMNS / 2
-const ROWS := 16
+# Defaults retained for callers that use the standalone Classic board.
+const COLUMNS := ClassicSettings.DEFAULT_GRID_X
+const ROWS := ClassicSettings.DEFAULT_GRID_Y
+const TARGET := ClassicSettings.DEFAULT_ROWS
+const ROW_SECONDS := 60.0 / ClassicSettings.DEFAULT_RISE_SPEED
 const OPENING_ROWS := 3
-const TARGET := 20
-const ROW_SECONDS := 8.0
 const MIN_GROUP := 3
 const BLOCK_POINTS := 100
 const SWEEP_BONUS := 1000
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 enum State { PLAYING, PAUSED, WON, LOST }
+
+var settings: ClassicSettings
+var row_seconds: float:
+	get:
+		@warning_ignore("integer_division")
+		var speed := settings.rise_speed + (bumps / 5) * settings.rise_increase
+		return 60.0 / speed
 
 # Zero marks an empty cell. Index zero is the top-left cell.
 var cells := PackedByteArray()
@@ -25,48 +31,59 @@ var state := State.PLAYING
 var last_sweep := false
 var last_cleared_kind := 0
 var last_clear_size := 0
+var hint_price := 0
+var hinted_cells: Dictionary[int, bool] = {}
+var _best_group := PackedInt32Array()
 # Destination -> previous cell for the most recent successful clear.
 var moved_from: Dictionary[int, int] = {}
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(random_seed: int = -1) -> void:
+func _init(random_seed: int = -1, encounter: ClassicSettings = null) -> void:
+	settings = encounter.duplicate(true) if encounter else ClassicSettings.new()
 	if random_seed >= 0:
 		_rng.seed = random_seed
-	cells.resize(COLUMNS * ROWS)
-	for y in range(ROWS - OPENING_ROWS, ROWS):
+	cells.resize(settings.grid_x * settings.grid_y)
+	for y in range(settings.grid_y - OPENING_ROWS, settings.grid_y):
 		var row := _new_row()
-		if y == ROWS - 1:
+		if y == settings.grid_y - 1:
 			# Give every opening a legal move.
-			var x := _rng.randi_range(0, COLUMNS - MIN_GROUP)
+			var x := _rng.randi_range(0, settings.grid_x - MIN_GROUP)
 			row[x + 1] = row[x]
 			row[x + 2] = row[x]
-		for x in COLUMNS:
-			cells[y * COLUMNS + x] = row[x]
+		for x in settings.grid_x:
+			cells[y * settings.grid_x + x] = row[x]
 	incoming = _new_row()
+	_refresh_hint()
 
 
 func _new_row() -> PackedByteArray:
 	var row := PackedByteArray()
-	for x in COLUMNS:
-		row.append(_rng.randi_range(1, 4))
+	# The fifth ticket belongs to the favored character.
+	var tickets := 4 if settings.favor == ClassicSettings.Favor.NEUTRAL else 5
+	for x in settings.grid_x:
+		var draw := _rng.randi_range(1, tickets)
+		row.append(settings.favor if draw == 5 else draw)
 	return row
 
 
 func kind_at(cell: Vector2i) -> int:
-	if not Rect2i(0, 0, COLUMNS, ROWS).has_point(cell):
+	if not Rect2i(0, 0, settings.grid_x, settings.grid_y).has_point(cell):
 		return 0
-	return cells[cell.y * COLUMNS + cell.x]
+	return cells[cell.y * settings.grid_x + cell.x]
 
 
 func group_at(cell: Vector2i) -> PackedInt32Array:
-	var group := PackedInt32Array()
-	var kind := kind_at(cell)
-	if state != State.PLAYING or kind == 0:
-		return group
-	var start := cell.y * COLUMNS + cell.x
+	if state != State.PLAYING or kind_at(cell) == 0:
+		return PackedInt32Array()
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
+	return _group_from(cell.y * settings.grid_x + cell.x, seen)
+
+
+func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
+	var group := PackedInt32Array()
+	var kind := cells[start]
 	seen[start] = 1
 	group.append(start)
 	var head := 0
@@ -74,18 +91,59 @@ func group_at(cell: Vector2i) -> PackedInt32Array:
 		var index := group[head]
 		head += 1
 		@warning_ignore("integer_division")
-		var pos := Vector2i(index % COLUMNS, index / COLUMNS)
+		var pos := Vector2i(index % settings.grid_x, index / settings.grid_x)
 		for direction in DIRECTIONS:
 			var next := pos + direction
-			if not Rect2i(0, 0, COLUMNS, ROWS).has_point(next):
+			if not Rect2i(0, 0, settings.grid_x, settings.grid_y).has_point(next):
 				continue
-			var neighbor := next.y * COLUMNS + next.x
+			var neighbor := next.y * settings.grid_x + next.x
 			if seen[neighbor] == 0 and cells[neighbor] == kind:
 				seen[neighbor] = 1
 				group.append(neighbor)
 	if group.size() < MIN_GROUP:
 		group.clear()
 	return group
+
+
+func _clear_points(blocks: int, sweep: bool) -> int:
+	return blocks * BLOCK_POINTS + (SWEEP_BONUS if sweep else 0)
+
+
+func _refresh_hint() -> void:
+	hinted_cells.clear()
+	_best_group.clear()
+	hint_price = 0
+	if state == State.WON or state == State.LOST:
+		return
+	var occupied := cells.size() - cells.count(0)
+	var seen := PackedByteArray()
+	seen.resize(cells.size())
+	var best_points := 0
+	for index in cells.size():
+		if cells[index] == 0 or seen[index] != 0:
+			continue
+		var group := _group_from(index, seen)
+		if group.is_empty():
+			continue
+		var points := _clear_points(group.size(), group.size() == occupied)
+		if points > best_points:
+			best_points = points
+			_best_group = group
+	if best_points > 0:
+		hint_price = roundi(best_points * settings.hint_multiplier)
+
+
+func can_buy_hint() -> bool:
+	return state == State.PLAYING and hinted_cells.is_empty() and not _best_group.is_empty() and score >= hint_price
+
+
+func buy_hint() -> bool:
+	if not can_buy_hint():
+		return false
+	score -= hint_price
+	for index in _best_group:
+		hinted_cells[index] = true
+	return true
 
 
 func clear_at(cell: Vector2i) -> int:
@@ -98,10 +156,9 @@ func clear_at(cell: Vector2i) -> int:
 		cells[index] = 0
 	_settle()
 	last_sweep = cells.count(0) == cells.size()
-	var points := last_clear_size * BLOCK_POINTS
-	if last_sweep:
-		points += SWEEP_BONUS
+	var points := _clear_points(last_clear_size, last_sweep)
 	score += points
+	_refresh_hint()
 	return points
 
 
@@ -110,23 +167,29 @@ func _settle() -> void:
 	var settled := PackedByteArray()
 	settled.resize(cells.size())
 	# Pack each half toward the center. Within a column, keep the vertical order.
-	for direction in [-1, 1]:
-		var center := MID_COLUMN - 1 if direction < 0 else MID_COLUMN
-		var edge: int = -1 if direction < 0 else COLUMNS
-		var column := center
+	@warning_ignore("integer_division")
+	var middle := settings.grid_x / 2
+	var left_destination := middle - 1
+	for direction in [1, -1]:
+		var center := middle if direction > 0 else middle - 1
+		var edge: int = -1 if direction < 0 else settings.grid_x
+		var column := middle if direction > 0 else left_destination
 		for x in range(center, edge, direction):
-			var bottom := ROWS - 1
-			for y in range(ROWS - 1, -1, -1):
-				var source := y * COLUMNS + x
+			var bottom := settings.grid_y - 1
+			for y in range(settings.grid_y - 1, -1, -1):
+				var source := y * settings.grid_x + x
 				if cells[source] == 0:
 					continue
-				var dest := bottom * COLUMNS + column
+				var dest := bottom * settings.grid_x + column
 				settled[dest] = cells[source]
 				if dest != source:
 					moved_from[dest] = source
 				bottom -= 1
-			if bottom < ROWS - 1:
+			if bottom < settings.grid_y - 1:
 				column += direction
+		# On odd boards either half can fill the single center column.
+		if direction > 0 and column == middle and settings.grid_x % 2 == 1:
+			left_destination = middle
 	cells = settled
 
 
@@ -134,15 +197,15 @@ func advance(seconds: float) -> void:
 	if state != State.PLAYING:
 		return
 	elapsed += seconds
-	while elapsed >= ROW_SECONDS and state == State.PLAYING:
-		var remainder := elapsed - ROW_SECONDS
+	while elapsed >= row_seconds and state == State.PLAYING:
+		var remainder := elapsed - row_seconds
 		bump()
 		if state == State.PLAYING:
 			elapsed = remainder
 
 
 func top_row_occupied() -> bool:
-	for x in COLUMNS:
+	for x in settings.grid_x:
 		if cells[x] != 0:
 			return true
 	return false
@@ -154,15 +217,17 @@ func bump() -> void:
 	elapsed = 0.0
 	if top_row_occupied():
 		state = State.LOST
+		_refresh_hint()
 		return
-	cells = cells.slice(COLUMNS)
+	cells = cells.slice(settings.grid_x)
 	cells.append_array(incoming)
 	bumps += 1
 	moved_from.clear()
-	if bumps == TARGET:
+	if bumps == settings.rows:
 		state = State.WON
 	else:
 		incoming = _new_row()
+	_refresh_hint()
 
 
 func toggle_pause() -> void:

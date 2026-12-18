@@ -1,8 +1,36 @@
 # Pocket Parade
 
-A one-level, classic-style puzzle game built in Godot 4.8. [Watch the gameplay preview](art/classic_demo.gif).
+Pocket Parade combines a forest RPG with a rising-block puzzle game in Godot 4.8.
 
-Open `project.godot` in Godot and press **F5** to play.
+## Story mode
+
+[Preview the forest opening](art/story_opening.png).
+
+Press **F5** to enter Alderfall Wood with Yui and her black cat, Kuro. Her dialogue appears one syllable at a time with her voice. Press **Enter** or **Space**, or tap **Show line**, to reveal the rest immediately. Once the line is complete, press again to advance. Walk with **WASD**, the **arrow keys**, or a swipe across the map. Open **?** or press **Esc** while exploring for controls. Kuro follows Yui’s previous square around each turn.
+
+Three slimes roam the 30 × 40 forest. The Fern, Dew and Ember Slimes have 48, 60 and 72 HP respectively. They chase Yui when they can reach her within five steps. Face a slime at contact to deal 1 opening damage. If it catches Yui from behind, each conscious party member loses 1 HP. Side contact starts an even fight. Clear groups to attack. Each timed or manual row rise lets the slime strike a random conscious party member.
+
+Face blocks use the pictured character’s Attack and the slime’s Defence. Damage is the number of blocks × Attack ÷ Defence, rounded to the nearest integer, with a minimum of 1. Each destroyed block independently has a 1 in 100 chance to count twice for damage, including plain blocks. Score and XP use the actual block count. Slimes use the same formula with a base of 1 and the target’s Defence. Each plain block deals 1 base damage. A fallen character’s color uses plain blocks until they recover.
+
+Each slime attack independently rolls a **1 in 50** chance to double its damage and a **1 in 20** chance to slime its target. A slimed character’s tiles stay on the board and cannot be cleared. The coating lifts after three more successful row rises, automatic or manual. A fresh application resets the countdown. The status lasts only for that encounter.
+
+Click **Escape** in battle to try to return to the forest. Each point of Speed gives its side one chance in the draw. All recruited characters contribute their Speed, including fallen allies. If the enemy wins the roll, one random conscious ally loses exactly 1 HP.
+
+The **Bag** beside Hint pauses the battle and opens a 5×5 item grid. The bag starts empty. Each defeated slime drops one Gelatin with a 100% success rate. Select Gelatin and choose a recruit to restore up to 3 HP, including from 0 HP. Unused items carry across encounters. [Preview the bag](art/story_bag.png).
+
+Recruits start with 10 HP. Current HP carries through victories, retreats, board overflows and retries within the Story run. If the whole party falls, Kuro takes them to safety and they recover their starting HP for the next fight. Victory clears a slime from the forest. After a loss or retreat, Yui steps back to a nearby free square.
+
+Edit the [map layers](game/story/alderfall.tscn) to paint the forest and the [actors](game/story/forest.tscn) to move slimes or tune their health. The [Story battle scene](game/story/battle.tscn) has its own [round rules](game/story/battle_round.gd) and [encounter settings](game/story/slime_encounter.tres).
+
+### Battle experience
+
+Each character tracks Attack, Speed, Defence and HP independently. Square face blocks currently train Attack. Clear four Yui faces against the Dew Slime (Attack level 2) to earn **8 Attack XP for Yui**. Unrecruited characters’ colors appear as plain tiles. Those tiles match, score, and deal damage as usual and award zero XP.
+
+A skill starts at level 1. The next level costs **10 × its current level** XP. Excess XP carries forward. XP is awarded on the clear and stays with the party across encounters, retreats and retries for the current Story run. Hover or tap a party portrait to see its levels and progress. Hover or tap the enemy to see its skill levels and XP multipliers. [Preview the battle stat panel](art/story_battle.png).
+
+## Standalone Classic
+
+Open [the Classic scene](game/main.tscn) and press **F6** to play its original row-survival challenge. [Watch the gameplay preview](art/classic_demo.gif).
 
 | Control | Action |
 | --- | --- |
@@ -19,6 +47,23 @@ The 12 × 16 board opens with three full rows. The incoming row fills from left 
 Each cleared block scores 100 points. Emptying the whole board in one clear earns another 1,000 points. Blocks fall into gaps, and empty columns close toward the center.
 
 Each character has a quiet, rising cue that plays once when its group clears. Three blocks play at the original pitch. Each additional block raises the cue by two semitones, up to two octaves at 15 blocks. Pressing a lone block or a matching pair plays a softer, descending pluck. [Sound credits and licenses](assets/audio/CREDITS.md)
+
+## Classic encounters
+
+Duplicate [the default encounter](game/classic_default.tres), edit it in the Godot Inspector and assign it to **Encounter** on the Classic scene root. Each new round takes a snapshot of the resource.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Rise speed | 7.5 | Rows per minute, equivalent to eight seconds per row |
+| Rise increase | 0 | Extra rows per minute after every five successful raises, automatic or manual |
+| Rows | 20 | Successful raises required to win |
+| Favor | Neutral | Equal draw weights. A favored protagonist gets two tickets among five, and each other protagonist gets one |
+| Grid X / Grid Y | 12 / 16 | Board width (3–32 columns) and height (4–32 cells) |
+| Hint multiplier | 0.5 | Fraction of the best clear’s reward charged for the hint, including the sweep bonus. Zero makes hints free |
+
+The **Enemy Stats** dictionary stores named integer values for the RPG battle system. For example, an encounter can carry a different health value for each enemy.
+
+[Overworld sprites and animation reference](art/README.md#overworld-party)
 
 ## Run the rules tests
 

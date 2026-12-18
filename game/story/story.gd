@@ -1,0 +1,191 @@
+extends Control
+
+const Battle := preload("res://game/story/battle.tscn")
+const Forest := preload("res://game/story/forest.gd")
+const Dialogue := preload("res://game/story/dialogue.gd")
+const OPENING := [
+	{"text": "Ku|ro? I could hear the train a sec|ond a|go. Now all I hear are birds.", "voice": Dialogue.CURIOUS},
+	{"text": "There you are! You’ve got pine nee|dles in your whisk|ers.", "voice": Dialogue.BRIGHT},
+	{"text": "Those are paw prints. Yours go this way… but what made the round ones?", "voice": Dialogue.CURIOUS},
+]
+const ROCKFALL := {
+	"text": "The trail keeps go|ing be|hind these rocks. E|ven you could|n’t squeeze through there.",
+	"voice": Dialogue.THOUGHTFUL,
+}
+const KEY_DIRECTIONS := {
+	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
+	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
+}
+enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE }
+@onready var forest: Forest = $Window/View/Forest
+@onready var forest_music: AudioStreamPlayer = $ForestMusic
+@onready var dialogue: Dialogue = $Dialogue
+var party := StoryParty.new()
+var mode := Mode.INTRO
+var line := 0
+var battle: Control
+var transition: AnimationPlayer
+var opponent: OverworldMonster
+var swipe_start := Vector2.INF
+
+
+func _ready() -> void:
+	forest.reached_enemy.connect(_start_battle)
+	forest.reached_rockfall.connect(_at_rocks)
+	$Dialogue/Next.pressed.connect(_advance)
+	$WalkInput.gui_input.connect(_on_map_input)
+	$Help.pressed.connect(_set_help.bind(true))
+	$Controls/Card/Close.pressed.connect(_set_help.bind(false))
+	forest.facing = Vector2i.RIGHT
+	forest.player.play(&"idle_right")
+	_message(OPENING[0])
+
+
+func _message(cue: Dictionary) -> void:
+	forest.exploring = false
+	forest.held.clear()
+	dialogue.show_line(cue.text, cue.voice)
+	$Help.hide()
+
+
+func _advance() -> void:
+	if dialogue.finish_line() or forest.moving:
+		return
+	match mode:
+		Mode.INTRO:
+			line += 1
+			if line == OPENING.size():
+				_explore()
+			else:
+				if line == 1:
+					forest.player.play(&"idle_down")
+					forest.cat.play(&"idle_up")
+				if line == 2:
+					forest.walk(Vector2i.UP)
+				_message(OPENING[line])
+		Mode.MESSAGE:
+			_explore()
+
+
+func _explore() -> void:
+	mode = Mode.WALK
+	forest.exploring = true
+	dialogue.hide()
+	$Help.show()
+
+
+func _on_map_input(event: InputEvent) -> void:
+	if not forest.exploring or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if event.pressed:
+		swipe_start = event.position
+	elif swipe_start != Vector2.INF:
+		var delta: Vector2 = event.position - swipe_start
+		swipe_start = Vector2.INF
+		if delta.length() >= 16 and not forest.moving:
+			if absf(delta.x) > absf(delta.y):
+				forest.walk(Vector2i.RIGHT if delta.x > 0 else Vector2i.LEFT)
+			else:
+				forest.walk(Vector2i.DOWN if delta.y > 0 else Vector2i.UP)
+
+
+func _set_help(open: bool) -> void:
+	if mode != Mode.WALK or forest.moving:
+		return
+	forest.held.clear()
+	swipe_start = Vector2.INF
+	forest.exploring = not open
+	$Controls.visible = open
+	if open:
+		$Controls/Card/Close.grab_focus()
+	else:
+		$Help.release_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if mode == Mode.ENCOUNTER:
+		get_viewport().set_input_as_handled()
+		return
+	if mode == Mode.BATTLE or not event is InputEventKey or event.echo:
+		return
+	var code: Key = event.keycode
+	if mode == Mode.WALK and event.pressed and code == KEY_ESCAPE:
+		_set_help(not $Controls.visible)
+	elif $Controls.visible:
+		return
+	elif mode == Mode.WALK and KEY_DIRECTIONS.has(code):
+		if event.pressed:
+			forest.press(KEY_DIRECTIONS[code])
+		else:
+			forest.held.erase(KEY_DIRECTIONS[code])
+	elif mode in [Mode.INTRO, Mode.MESSAGE] and event.pressed and code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_Z]:
+		_advance()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_instance_valid(forest):
+		forest.held.clear()
+		swipe_start = Vector2.INF
+
+
+func _at_rocks() -> void:
+	mode = Mode.MESSAGE
+	_message(ROCKFALL)
+
+
+func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.NEUTRAL) -> void:
+	if mode != Mode.WALK:
+		return
+	mode = Mode.ENCOUNTER
+	forest_music.stream_paused = true
+	forest.exploring = false
+	forest.held.clear()
+	swipe_start = Vector2.INF
+	opponent = enemy
+	transition = enemy.transition.instantiate()
+	add_child(transition)
+	transition.play(&"cover")
+	await transition.animation_finished
+
+	battle = Battle.instantiate()
+	battle.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.party = party
+	battle.encounter = enemy.encounter
+	battle.enemy_title = enemy.title
+	battle.enemy_health = enemy.health
+	battle.opening = opening
+	battle.enemy_frames = enemy.battler
+	battle.finished.connect(_finish_battle, CONNECT_ONE_SHOT)
+	$Window.hide()
+	dialogue.hide()
+	$Help.hide()
+	add_child(battle)
+	transition.play(&"reveal")
+	await transition.animation_finished
+	transition.queue_free()
+	transition = null
+	battle.process_mode = Node.PROCESS_MODE_INHERIT
+	mode = Mode.BATTLE
+
+
+func _finish_battle(victory: bool) -> void:
+	if victory:
+		var dropped_item: StringName = battle.round_data.dropped_item
+		if dropped_item != &"":
+			party.add_item(dropped_item)
+		for mark: AnimatedSprite2D in [$GreenMark, $BlueMark, $RedMark]:
+			if mark.sprite_frames == opponent.sprite_frames:
+				mark.modulate.a = 0.25
+		forest.remove_enemy(opponent)
+		forest.place_party(forest.cell, forest.cat_cell)
+	else:
+		forest.retreat_from(opponent)
+	battle.queue_free()
+	battle = null
+	opponent = null
+	$Window.show()
+	forest_music.stream_paused = false
+	_explore()

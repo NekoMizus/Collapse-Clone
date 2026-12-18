@@ -143,3 +143,134 @@ func test_overflow_on_the_final_bump_loses() -> void:
 	game.advance(8)
 	assert_eq(game.state, ClassicRound.State.LOST)
 	assert_eq(game.bumps, 19)
+
+
+func raise_test_row(row: PackedByteArray) -> void:
+	game.cells.fill(0)
+	game.incoming = row
+	game.bump()
+
+
+func test_hint_selects_the_highest_reward_and_breaks_ties_in_reading_order() -> void:
+	raise_test_row(PackedByteArray([1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4]))
+	game.score = 500
+	var original := game.cells.duplicate()
+	assert_eq(game.hint_price, 200)
+	assert_true(game.buy_hint())
+	assert_eq(game.hinted_cells.size(), 4)
+	for x in range(3, 7):
+		assert_true(game.hinted_cells.has(15 * ClassicRound.COLUMNS + x))
+	assert_eq(game.score, 300)
+	assert_false(game.buy_hint())
+	assert_eq(game.score, 300)
+	assert_eq(game.cells, original)
+
+
+func test_sweep_hint_costs_half_the_full_clear_reward_and_accepts_exact_balance() -> void:
+	raise_test_row(PackedByteArray([0, 0, 0, 0, 4, 4, 4, 0, 0, 0, 0, 0]))
+	assert_eq(game.hint_price, 650)
+	game.score = 649
+	assert_false(game.buy_hint())
+	assert_eq(game.score, 649)
+	assert_true(game.hinted_cells.is_empty())
+	game.score = 650
+	game.toggle_pause()
+	assert_false(game.buy_hint())
+	game.toggle_pause()
+	assert_true(game.buy_hint())
+	assert_eq(game.score, 0)
+	assert_eq(game.clear_at(Vector2i(5, 15)), 1300)
+	assert_eq(game.hint_price, 0)
+	assert_true(game.hinted_cells.is_empty())
+
+
+func test_board_with_only_pairs_and_singles_offers_no_hint() -> void:
+	raise_test_row(PackedByteArray([1, 1, 2, 3, 2, 2, 4, 4, 3, 2, 1, 3]))
+	game.score = 500
+	assert_eq(game.hint_price, 0)
+	assert_false(game.buy_hint())
+	assert_eq(game.score, 500)
+
+
+func test_acceleration_counts_manual_and_timed_rows_and_uses_new_interval_immediately() -> void:
+	var settings := ClassicSettings.new()
+	settings.grid_x = 7
+	settings.grid_y = 20
+	settings.rise_speed = 12.0
+	settings.rise_increase = 3.0
+	settings.rows = 11
+	game = ClassicRound.new(1234, settings)
+	assert_eq(game.cells.size(), 140)
+	assert_eq(game.incoming.size(), 7)
+	for i in 4:
+		game.bump()
+	game.advance(9.25) # Row five takes five seconds, then row six takes four.
+	assert_eq(game.bumps, 6)
+	assert_almost_eq(game.elapsed, 0.25, 0.0001)
+	assert_eq(game.row_seconds, 4.0)
+	for i in 4:
+		game.bump()
+	assert_almost_eq(game.row_seconds, 60.0 / 18, 0.0001)
+	game.advance(game.row_seconds)
+	assert_eq(game.state, ClassicRound.State.WON)
+	assert_eq(game.bumps, 11)
+
+
+func test_each_favored_character_gets_the_extra_draw_weight() -> void:
+	for favored in range(5):
+		var settings := ClassicSettings.new()
+		settings.favor = favored as ClassicSettings.Favor
+		settings.rows = 200
+		settings.grid_x = 32
+		game = ClassicRound.new(884, settings)
+		var totals := [0, 0, 0, 0, 0]
+		for _row in 100:
+			for kind in game.incoming:
+				totals[kind] += 1
+			game.cells.fill(0)
+			game.bump()
+		for kind in range(1, 5):
+			var expected := 800 if favored == 0 else (1280 if kind == favored else 640)
+			assert_between(totals[kind], expected - 100, expected + 100)
+
+
+func test_hint_multiplier_scales_per_block_and_zero_allows_one_free_hint() -> void:
+	for multiplier in [0.0, 0.25, 1.5]:
+		var settings := ClassicSettings.new()
+		settings.hint_multiplier = multiplier
+		settings.grid_x = 5
+		game = ClassicRound.new(25, settings)
+		raise_test_row(PackedByteArray([3, 3, 3, 3, 1]))
+		assert_eq(game.hint_price, roundi(400 * multiplier))
+		game.score = game.hint_price
+		assert_true(game.buy_hint())
+		assert_eq(game.score, 0)
+		assert_false(game.buy_hint())
+		raise_test_row(PackedByteArray([1, 2, 1, 2, 1]))
+		assert_false(game.can_buy_hint())
+
+
+func test_round_snapshots_encounter_settings_and_enemy_stats() -> void:
+	var settings := ClassicSettings.new()
+	settings.grid_x = 5
+	settings.enemy_stats = {&"health": 30}
+	game = ClassicRound.new(3, settings)
+	settings.grid_x = 7
+	settings.enemy_stats[&"health"] = 100
+	assert_eq(game.settings.grid_x, 5)
+	assert_eq(game.settings.enemy_stats[&"health"], 30)
+
+
+func test_single_surviving_column_settles_to_the_center_of_an_odd_board() -> void:
+	var rules := ClassicSettings.new()
+	rules.grid_x = 5
+	rules.grid_y = 4
+	for outer_column in [0, 4]:
+		game = ClassicRound.new(1, rules)
+		game.cells.fill(0)
+		game.cells[15 + outer_column] = 2
+		for x in range(1, 4):
+			game.cells[15 + x] = 3
+		assert_eq(game.clear_at(Vector2i(2, 3)), 300)
+		assert_eq(game.kind_at(Vector2i(2, 3)), 2)
+		assert_eq(game.moved_from[17], 15 + outer_column)

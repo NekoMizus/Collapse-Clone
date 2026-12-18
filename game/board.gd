@@ -10,6 +10,8 @@ const HOVER: Array[Texture2D] = [
 	preload("res://assets/blocks/patricia_hover.png"), preload("res://assets/blocks/riku_hover.png"),
 	preload("res://assets/blocks/stoica_hover.png"), preload("res://assets/blocks/yui_hover.png")]
 const SLIDE_TIME := 0.16
+const HINT_BORDER := Color("#52394f")
+const HINT_INNER := Color("#fff1a3")
 
 var round_data: ClassicRound
 var hovered := PackedInt32Array()
@@ -84,7 +86,11 @@ func _process(delta: float) -> void:
 
 @warning_ignore("integer_division")
 func _position_for(index: int) -> Vector2:
-	return Vector2(index % ClassicRound.COLUMNS, index / ClassicRound.COLUMNS) * TILE
+	return Vector2(index % round_data.settings.grid_x, index / round_data.settings.grid_x) * TILE
+
+
+func block_texture(kind: int, highlighted := false) -> Texture2D:
+	return HOVER[kind - 1] if highlighted else NORMAL[kind - 1]
 
 
 func _draw() -> void:
@@ -92,8 +98,8 @@ func _draw() -> void:
 		return
 	var remaining := (slide_time / SLIDE_TIME) ** 2
 	for index in round_data.cells.size():
-		var kind := int(round_data.cells[index]) - 1
-		if kind < 0:
+		var kind := int(round_data.cells[index])
+		if kind == 0:
 			continue
 		var pos := _position_for(index)
 		if slide_time > 0:
@@ -101,5 +107,9 @@ func _draw() -> void:
 				pos.y += roundi(TILE * remaining)
 			elif round_data.moved_from.has(index):
 				pos = pos.lerp(_position_for(round_data.moved_from[index]), remaining).round()
-		var sprite := HOVER[kind] if hovered.has(index) else NORMAL[kind]
+		var sprite := block_texture(kind, hovered.has(index))
 		draw_texture(sprite, pos)
+		if round_data.hinted_cells.has(index):
+			var tile := Rect2(pos, Vector2(TILE, TILE))
+			draw_rect(tile.grow(-2), HINT_BORDER, false, 3.0)
+			draw_rect(tile.grow(-3), HINT_INNER, false, 2.0)

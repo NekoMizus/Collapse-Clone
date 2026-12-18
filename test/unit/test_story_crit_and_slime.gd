@@ -1,0 +1,99 @@
+extends GutTest
+
+const CHAR := StoryParty.Character
+
+# Record each denominator and choose precisely which rolls succeed.
+class ScriptedBattle extends StoryBattleRound:
+	var rolls: Array[int] = []
+	var successes: Array[int] = []
+
+	func _roll_one_in(odds: int) -> bool:
+		rolls.append(odds)
+		return rolls.size() in successes
+
+
+func set_bottom_group(battle: StoryBattleRound, kind: int) -> Vector2i:
+	battle.cells.fill(0)
+	for i in 4:
+		battle.cells[-1 - i] = kind
+	return Vector2i(battle.settings.grid_x - 1, battle.settings.grid_y - 1)
+
+
+func test_each_critical_block_counts_twice_for_damage_only() -> void:
+	var battle := ScriptedBattle.new(60, preload("res://game/story/ember_encounter.tres"), 31)
+	var skills := battle.party.skills_for(CHAR.YUI)
+	skills.earn(&"attack", 30) # Attack 3 against Defence 2.
+	battle.successes.assign([1, 3])
+	var points := battle.clear_at(set_bottom_group(battle, CHAR.YUI))
+	assert_eq(battle.rolls, [100, 100, 100, 100])
+	assert_eq(battle.critical_blocks, 2)
+	assert_eq(battle.last_hit_dealt, 9, "(4 blocks + 2 crits) × 3 / 2")
+	assert_eq(points, 1400)
+	assert_eq(battle.last_xp, 12)
+	battle.successes.append(7)
+	battle.clear_at(set_bottom_group(battle, CHAR.PATRICIA))
+	assert_eq(battle.rolls.size(), 8)
+	assert_eq(battle.critical_blocks, 1)
+	assert_eq(battle.last_hit_dealt, 5)
+	assert_eq(battle.last_xp, 0)
+
+
+func test_enemy_crit_and_slime_can_land_together_and_lock_existing_and_new_blocks() -> void:
+	var battle := ScriptedBattle.new(60, preload("res://game/story/dew_encounter.tres"), 5)
+	var bottom := set_bottom_group(battle, CHAR.YUI)
+	battle.incoming.fill(CHAR.YUI)
+	battle.successes.assign([1, 2])
+	battle.bump()
+	assert_eq(battle.rolls, [50, 20])
+	assert_true(battle.enemy_critical)
+	assert_eq(battle.last_hit_received, 4)
+	assert_eq(battle.slime_turns(CHAR.YUI), 3)
+	assert_eq(battle.group_at(bottom - Vector2i.DOWN).size(), 0)
+	assert_eq(battle.clear_at(bottom), 0)
+	assert_eq(battle.rolls.size(), 2)
+	assert_eq(battle.score, 0)
+	assert_eq(battle.health, 60)
+	assert_eq(battle.earned_xp, 0)
+	assert_eq(battle.hint_price, 0)
+	assert_false(battle.buy_hint())
+	battle.toggle_pause()
+	battle.advance(30)
+	assert_eq(battle.slime_turns(CHAR.YUI), 3)
+	battle.toggle_pause()
+	battle.party.unlock(CHAR.RIKU)
+	battle.clear_at(set_bottom_group(battle, CHAR.RIKU))
+	assert_eq(battle.last_clear_size, 4)
+	assert_eq(battle.last_xp, 8)
+	assert_eq(battle.slime_turns(CHAR.YUI), 3)
+
+
+func test_refresh_and_expiry_follow_row_rises_and_restore_hints() -> void:
+	var battle := ScriptedBattle.new(48, null, 3)
+	battle.successes.assign([2, 6]) # Apply on the first rise, reapply on the third.
+	battle.cells.fill(0)
+	battle.score = 10000
+	for remaining in [3, 2, 3, 2, 1, 0]:
+		battle.incoming.fill(CHAR.YUI)
+		battle.advance(battle.row_seconds)
+		assert_eq(battle.slime_turns(CHAR.YUI), remaining)
+		assert_eq(battle.can_buy_hint(), remaining == 0)
+	assert_true(battle.buy_hint())
+	assert_gt(battle.hinted_cells.size(), 0)
+	assert_gt(battle.clear_at(Vector2i(0, battle.settings.grid_y - 1)), 0)
+
+
+func test_locked_groups_are_skipped_in_favor_of_a_smaller_usable_hint() -> void:
+	var battle := ScriptedBattle.new(48, null, 1)
+	battle.successes.assign([2])
+	battle.cells.fill(0)
+	battle.incoming.fill(CHAR.YUI)
+	for i in 3:
+		battle.incoming[i] = CHAR.STOICA
+	battle.bump()
+	battle.score = 10000
+	assert_true(battle.buy_hint())
+	assert_eq(battle.hinted_cells.size(), 3)
+	for index in battle.hinted_cells:
+		assert_eq(int(battle.cells[index]), CHAR.STOICA)
+	var fresh := ScriptedBattle.new(48, null, 1, battle.party)
+	assert_eq(fresh.slime_turns(CHAR.YUI), 0)

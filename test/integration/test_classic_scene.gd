@@ -54,6 +54,9 @@ func test_horde_hover_and_click_produce_a_visible_sweep_score() -> void:
 	assert_eq(game.board.hovered.size(), 0)
 	click_at(origin + Vector2(16, 496))
 	assert_eq(game.get_node("%Score").text, "1,300")
+	var hint: Button = game.get_node("%Hint")
+	assert_eq(hint.text, "0")
+	assert_true(hint.disabled)
 	assert_string_contains(game.get_node("%Pop").text, "Sweep")
 	assert_eq(game.board.hovered.size(), 0)
 	press_key(KEY_P)
@@ -240,3 +243,100 @@ func test_closing_book_preserves_a_manual_pause_or_finished_round() -> void:
 	assert_false(game.guide.visible)
 	assert_true(game.get_node("%Overlay").visible)
 	assert_eq(game.round_data.state, ClassicRound.State.LOST)
+
+
+func raise_hint_test_row() -> void:
+	game.round_data.cells.fill(0)
+	game.round_data.incoming = PackedByteArray([1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 3])
+	click_at(game.get_node("%Raise").get_global_rect().get_center())
+	game.board._process(1.0)
+
+
+func test_hint_shows_price_and_stays_on_the_best_group_until_a_successful_clear() -> void:
+	raise_hint_test_row()
+	var hint: Button = game.get_node("%Hint")
+	var raise_rect: Rect2 = game.get_node("%Raise").get_global_rect()
+	assert_eq(hint.global_position.y, raise_rect.position.y)
+	assert_between(hint.global_position.x - raise_rect.end.x, 0.0, 12.0)
+	assert_eq(hint.icon, preload("res://assets/ui/magnifying_glass.png"))
+	assert_eq(hint.text, "200")
+	assert_true(hint.disabled)
+	var first_tile: Vector2 = game.board.global_position + Vector2(16, 496)
+	click_at(first_tile)
+	assert_false(hint.disabled)
+	assert_eq(game.get_node("%Score").text, "300")
+	game._process(3.0)
+	click_at(hint.get_global_rect().get_center())
+	assert_eq(game.get_node("%Score").text, "100")
+	assert_eq(hint.text, "200")
+	assert_true(hint.disabled)
+	click_at(hint.get_global_rect().get_center())
+	assert_eq(game.round_data.score, 100)
+	var other_group := first_tile + Vector2(7 * 32, 0)
+	move_to(other_group)
+	assert_eq(game.board.hovered.size(), 3)
+	click_at(first_tile + Vector2(10 * 32, 0)) # Single face.
+	press_key(KEY_P)
+	press_key(KEY_P)
+	assert_eq(game.round_data.hinted_cells.size(), 4)
+	assert_true(game.round_data.hinted_cells.has(15 * ClassicRound.COLUMNS + 3))
+	assert_eq(game.round_data.elapsed, 3.0)
+	click_at(other_group)
+	assert_eq(game.get_node("%Score").text, "400")
+	assert_true(game.round_data.hinted_cells.is_empty())
+	assert_eq(hint.text, "200")
+	assert_false(hint.disabled)
+
+
+func test_manual_and_timed_rows_and_restart_each_remove_the_purchased_hint() -> void:
+	game.round_data.score = 6000
+	raise_hint_test_row()
+	var hint: Button = game.get_node("%Hint")
+	press_key(KEY_P)
+	assert_true(hint.disabled)
+	press_key(KEY_P)
+	click_at(hint.get_global_rect().get_center())
+	assert_false(game.round_data.hinted_cells.is_empty())
+	click_at(game.get_node("%Raise").get_global_rect().get_center())
+	assert_true(game.round_data.hinted_cells.is_empty())
+	click_at(hint.get_global_rect().get_center())
+	assert_false(game.round_data.hinted_cells.is_empty())
+	game._process(ClassicRound.ROW_SECONDS)
+	assert_true(game.round_data.hinted_cells.is_empty())
+	click_at(hint.get_global_rect().get_center())
+	assert_false(game.round_data.hinted_cells.is_empty())
+	click_at(game.get_node("%Restart").get_global_rect().get_center())
+	assert_true(game.round_data.hinted_cells.is_empty())
+	assert_true(hint.disabled)
+	assert_eq(game.round_data.score, 0)
+
+
+func test_encounter_board_hit_testing_preview_and_win_target_survive_restart() -> void:
+	var settings := ClassicSettings.new()
+	settings.grid_x = 19
+	settings.grid_y = 7
+	settings.rows = 2
+	settings.rise_speed = 30.0
+	game.encounter = settings
+	game._new_game()
+	assert_eq(game.next_faces.size(), 19)
+	assert_eq(game.get_node("%Pips").target, 2)
+	assert_eq(game.get_node("%Bumps").text, "0 / 2")
+	game._process(1.0)
+	assert_eq(game.reveal.get_global_rect().size.x, game.board.get_global_rect().size.x / 2)
+	game.round_data.cells.fill(0)
+	for x in range(16, 19):
+		game.round_data.cells[6 * 19 + x] = 1
+	var last_cell: Vector2 = game.board.get_global_transform() * Vector2(18.5 * 32, 6.5 * 32)
+	click_at(last_cell)
+	assert_eq(game.round_data.score, 1300)
+	click_at(game.get_node("%TrayButton").get_global_rect().get_center())
+	game._process(2.0)
+	assert_eq(game.round_data.state, ClassicRound.State.WON)
+	assert_string_contains(game.get_node("%ModalBody").text, "2 / 2")
+	click_at(game.get_node("%PlayAgain").get_global_rect().get_center())
+	assert_eq(game.round_data.settings.rows, 2)
+	assert_eq(game.next_faces.size(), 19)
+	game.encounter = null
+	game._new_game()
+	assert_eq(game.next_faces.size(), 12)

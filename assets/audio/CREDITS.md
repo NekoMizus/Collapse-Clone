@@ -11,3 +11,21 @@ All five cues use sounds by Alexander Kenaro Chen (CAT-FOX_ALEX) on Freesound. E
 | Miss | [Named_Noodle Knight_Generated_Carvetoy](https://freesound.org/people/CAT-FOX_ALEX/sounds/880332/) | The former Riku pluck, softened and turned down for an unsuccessful block press. |
 
 The cues were adapted from the public high-quality previews. Freesound distributes sounds under each uploader’s chosen license. The site’s additional generative AI preferences concern model training. Chen explicitly permits training with wavetables, waveforms and synthesized one-shots. [Freesound terms](https://freesound.org/help/tos_web/) · [Freesound’s explanation of AI preferences](https://blog.freesound.org/?p=2417) · [Creator’s permission](https://freesound.org/people/CAT-FOX_ALEX/)
+
+## Battle sounds
+
+**Encounter rise** uses the climbing section of Ashe Kirk’s LabChirp effect. The game adds a quick tremolo, filters the high frequencies, and fades the sound out at the whiteout. [Retro video game sfx - Powerup by OwlStorm](https://freesound.org/people/OwlStorm/sounds/404722/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+**Opponent slash** uses “Slash - Rpg” by colorsCrimsonTears, who created it in MilkyTracker and released it under CC0 1.0 for use in any project. The game uses the public high-quality preview, converted to 22.05 kHz mono with the trailing silence trimmed. [Sound and creator’s permission](https://freesound.org/people/colorsCrimsonTears/sounds/580307/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## Dialogue
+
+Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade and use the [project’s MIT license](../../LICENSE). All three were synthesized from oscillators with moving vowel resonances and individually timed syllables.
+
+## Forest music
+
+**Spirit Forest** by HydroGene plays in Alderfall Wood. The game uses the original `07. Spirits Forest (full).ogg` from *High Quality 16-bit RPG Music* and loops back to the end of the composer’s intro at sample 1,205,859 (44.1 kHz). [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## Battle music
+
+**Battle Theme III** by HydroGene plays during Story Mode encounters. The game uses the original `16. Battle Theme III (full).ogg` from *High Quality 16-bit RPG Music*. Its 51,656-sample intro plays once per encounter before the main section loops. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

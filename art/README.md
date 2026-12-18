@@ -13,6 +13,8 @@ Each character has two 32 × 32 px PNGs with a centered pivot at (16, 16). The f
 
 Use the hover texture for every block in the group the pointer can clear. Use the default texture for an ineligible block or when the pointer leaves the group. [Compare the states on a sample board](block_hover_preview.png).
 
+Slimed face tiles use a translucent green coating with a dripping edge. The four columns follow the board’s character order, and the coat has its own editable layer. [Aseprite source](slimed_blocks.aseprite) · [Godot sheet](../assets/blocks/slimed_faces.png)
+
 ## Playfield layout
 
 | Piece | Native layout | Artwork |
@@ -29,3 +31,57 @@ For the next-up row, tile `next_cell.png` across the tray and draw the incoming 
 Assign [pastel.tres](../assets/ui/pastel.tres) to a parent Control. Use the **BoardFrame** and **NextRowFrame** theme variations on Panel nodes and **RaiseButton** on a Button. The theme includes the nine-patch margins, three button states, and keyboard focus outline. Set the parent’s texture filter to **Nearest** and display the art at integer scales.
 
 [pastel_ui.aseprite](pastel_ui.aseprite) contains named slices for all nine UI textures. The frame and button slices store their nine-patch centers. The individual [UI PNGs](../assets/ui/) are ready to import.
+
+## Overworld party
+
+[Preview the four walk cycles](overworld_preview.gif). Each character has a 48 × 64 indexed PNG with 16 × 16 cells. The rows face down, up, left and right. Each row contains the standing pose and two steps. The walking loop plays columns 1, 2, 1, 3 at 160 ms per frame. The feet share a bottom-center anchor at (8, 16).
+
+| Character | Pose reference on the supplied Characters sheet¹ | Identifying details | Accent | Editable source |
+| --- | --- | --- | --- | --- |
+| Patricia | Row 18, wide-brimmed walker | Jeweled tiara, long hair and neck bow | Red `#F83808` | [Aseprite](patricia_overworld.aseprite) |
+| Riku | Row 70, blue-clad short-haired walker | Cat-eared hood, sword and raised tail | Gray `#686868` | [Aseprite](riku_overworld.aseprite) |
+| Stoica | Row 8, brown bobbed figure | Floppy ears, wand and bell sleeves | Blue `#5048F8` | [Aseprite](stoica_overworld.aseprite) |
+| Yui | Row 23, twin-bun walker | Pigtails, hair clips and wheeled skates | Pink `#F39BAE` | [Aseprite](yui_overworld.aseprite) |
+
+¹ Count character rows from one, starting with the first red-capped figure. Built-in ImageGen supplied standing studies from the four project portraits. The game poses were drawn on the native grid in Aseprite. Patricia’s tiara and hair share a layer, and Riku’s hood can be edited separately from the sword and tail. The PNGs use the reference figures’ ink `#000001`, skin `#F89850`, one accent and a transparent index. Yui’s pink comes from her [character block](../assets/blocks/yui.png).
+
+For Godot, assign the character’s [SpriteFrames resource](../assets/overworld/) to an AnimatedSprite2D. Play `idle_down` or `walk_down`, substituting `up`, `left` or `right` for the other facings. With Centered enabled, an Offset of (0, -8) places the node origin at the feet.
+
+Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and walk timing. Its amber eyes and rose collar distinguish the head and neck at map scale. [Editable cat frames](cat_overworld.aseprite) · [Godot animations](../assets/overworld/cat.tres)
+
+## Overworld slimes
+
+Each slime has a 48 × 64 sheet of 16 × 16 cells. Rows face down, up, left and right. The three columns show the resting, squashed and stretched poses, held for 160, 200 and 160 ms. The base stays at the bottom-center anchor (8, 16) throughout the loop. [Preview the three slimes in motion](slime_bounce.gif).
+
+Assign the [green](../assets/overworld/monsters/slime_green.tres), [blue](../assets/overworld/monsters/slime_blue.tres) or [red](../assets/overworld/monsters/slime_red.tres) SpriteFrames to an AnimatedSprite2D and play `idle_down`, `idle_up`, `idle_left` or `idle_right`. The editable source has a three-frame tag for each color and facing. [Open in Aseprite](overworld_slimes.aseprite).
+
+## Slime battlers
+
+Each down-facing battler has a 56 × 56 still and a three-frame horizontal strip. The body squashes and stretches two pixels at the crown while its base stays at (28, 56). The loop uses the overworld timing of 160, 200 and 160 ms. [Preview the battle idles](slime_battlers.gif).
+
+Play `idle_down` on the [green](../assets/battlers/slime_green.tres), [blue](../assets/battlers/slime_blue.tres) or [red](../assets/battlers/slime_red.tres) SpriteFrames. The [Aseprite source](slime_battlers.aseprite) has a tag for each battler and separate layers for the body, reflections, expression and head ornament.
+
+The opponent’s slash plays once over the struck party portrait. Its five 32 × 32 cells share a center pivot at (16, 16) and run for 285 ms. The portrait animation controls the shake and damage number separately. [In-game preview](portrait_hit.gif) · [Editable Aseprite source](slash.aseprite) · [Godot sprite sheet](../assets/effects/slash.png)
+
+## Forest tileset
+
+[View the clearing with the party at overworld scale](forest_preview.png). Open [the sample scene](../game/forest_clearing.tscn) and press **F6** to inspect it in Godot. Assign [forest.tres](../assets/overworld/forest/forest.tres) to a TileMapLayer to paint another map.
+
+Paint the meadow first. On a layer above it, choose **Terrains → Dirt trail → Connect** for bends, branches and wider clearings. The 47 trail shapes cover outer and inner corners. Grass tufts, leaf litter, flower drifts and loose stones can be painted over either surface.
+
+The **Alders and undergrowth** source includes a single alder, a staggered two-tree brush and a young fir. For a continuous grove, place the left edge, repeat the center brush and finish with the right edge. The two deep-canopy fills extend the grove to the north. Place the tall brushes and the split boulder by their bottom-left cell. Their texture offsets position the crowns and rock faces above that cell.
+
+### Wooden houses
+
+[View the roof courses and wall panels side by side](forest_house_modules.png). The **Log cabin** and **Timber cottage** use the same coordinates. Keep walls and roofs on separate layers to replace either part independently.
+
+| Part | Atlas coordinates, starting at (0, 0) | Assembly |
+| --- | --- | --- |
+| Roof ridge | (0, 0), (1, 0), (2, 0) | Place the left end, repeat the middle to the desired width, then place the right end. An optional chimney replaces one middle tile at (5, 1). |
+| Roof slope | (0, 1), (1, 1), (2, 1) | Insert this course between ridge and eave. Repeat it vertically for a taller roof. |
+| Roof eave | (0, 2), (1, 2), (2, 2) | Finish with this roof-only course. Place the wall row directly below it. |
+| Ground-floor wall | (0–4, 3) | Place left and right ends around any combination of blank, windowed and doored interior panels (columns 1–3). |
+| Windowed ends | (3, 1), (4, 1) | Use these left and right end panels to fit windows in a narrow house. |
+| Upper wall | (3, 0), (4, 0), (5, 0) | Repeat the middle between the end posts for an extra story. A window panel can replace a middle bay. |
+
+The [Aseprite master](forest_tiles.aseprite) has a named slice for each of the seven atlas textures. Each exported sheet reserves one index each for transparency, ink `#000001`, warm light `#F89850`, and one accent from the overworld reference. The authoring grid is 16 × 16 with no gutters. After editing the slices, run `python3 art/export_forest.py` with Aseprite and ImageMagick on the path to rebuild the 2-bit PNGs.

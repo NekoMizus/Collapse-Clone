@@ -244,6 +244,7 @@ mouse_filter = 2
 color = Color(0.90588, 0.83529, 0.79216, 1.0)
 
 [node name="Goal" type="Label" parent="Cover/Rows"]
+unique_name_in_owner = true
 offset_left = 24.0
 offset_top = 78.0
 offset_right = 289.0
@@ -257,6 +258,7 @@ autowrap_mode = 2
 theme_override_fonts/font = ExtResource("serif")
 
 [node name="RaiseHint" type="Label" parent="Cover/Rows"]
+unique_name_in_owner = true
 offset_left = 24.0
 offset_top = 131.0
 offset_right = 290.0

@@ -1,0 +1,31 @@
+class_name StorySkills
+extends RefCounted
+
+const ATTACK := &"attack"
+const NAMES: Array[StringName] = [ATTACK, &"speed", &"defence", &"hp"]
+const XP_PER_LEVEL := 10
+
+var _levels: Dictionary[StringName, int] = {}
+var _experience: Dictionary[StringName, int] = {}
+
+
+func level(skill: StringName) -> int:
+	return _levels.get(skill, 1)
+
+
+func experience(skill: StringName) -> int:
+	return _experience.get(skill, 0)
+
+
+func next_level_cost(skill: StringName) -> int:
+	return XP_PER_LEVEL * level(skill)
+
+
+func earn(skill: StringName, amount: int) -> void:
+	if amount <= 0 or skill not in NAMES:
+		return
+	var remaining := experience(skill) + amount
+	while remaining >= next_level_cost(skill):
+		remaining -= next_level_cost(skill)
+		_levels[skill] = level(skill) + 1
+	_experience[skill] = remaining

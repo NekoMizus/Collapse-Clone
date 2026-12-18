@@ -2,6 +2,7 @@ extends Control
 
 const BoardView := preload("res://game/board.gd")
 const TILE := BoardView.TILE
+const BOARD_AREA := Rect2(66, 113, 384, 512)
 const PAUSE_ICON := preload("res://assets/ui/pause.png")
 const PLAY_ICON := preload("res://assets/ui/play.png")
 const BLOCKS_PER_OCTAVE := 6.0
@@ -13,6 +14,8 @@ const CLEAR_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/stoica.wav"),
 	preload("res://assets/audio/yui.wav"),
 ]
+
+@export var encounter: ClassicSettings
 
 @onready var board: BoardView = %Board
 @onready var block_sound: AudioStreamPlayer = $BlockSound
@@ -29,23 +32,29 @@ var resume_after_guide := false
 
 
 func _ready() -> void:
-	for x in ClassicRound.COLUMNS:
-		var face := TextureRect.new()
-		face.position.x = x * TILE
-		face.size = Vector2(TILE, TILE)
-		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		reveal.add_child(face)
-		next_faces.append(face)
 	%Pause.pressed.connect(_toggle_pause)
 	%Help.pressed.connect(_set_guide_open.bind(true))
 	close_book.pressed.connect(_set_guide_open.bind(false))
 	%Raise.pressed.connect(_raise_row)
+	%Hint.pressed.connect(_buy_hint)
 	%TrayButton.pressed.connect(_raise_row)
 	%Restart.pressed.connect(_new_game)
-	%Escape.pressed.connect(get_tree().quit)
-	%PlayAgain.pressed.connect(_new_game)
+	%Escape.pressed.connect(_leave_game)
+	%PlayAgain.pressed.connect(_play_again)
 	board.cleared.connect(_on_clear)
 	board.clear_rejected.connect(_play_block_sound.bind(MISS_SOUND, 1.0))
+	_new_game()
+
+
+func _create_round() -> ClassicRound:
+	return ClassicRound.new(-1, encounter)
+
+
+func _leave_game() -> void:
+	get_tree().quit()
+
+
+func _play_again() -> void:
 	_new_game()
 
 
@@ -54,11 +63,56 @@ func _new_game() -> void:
 	if pop_motion:
 		pop_motion.kill()
 	pop.hide()
-	round_data = ClassicRound.new()
+	round_data = _create_round()
+	_layout_board()
 	board.reset_view(round_data)
 	_sync_hud()
 	_sync_incoming()
 	_sync_controls()
+
+
+func _layout_board() -> void:
+	var rules := round_data.settings
+	var grid := Vector2(rules.grid_x, rules.grid_y)
+	var tile_pixels := floorf(minf(TILE, minf(BOARD_AREA.size.x / grid.x, BOARD_AREA.size.y / grid.y)))
+	var zoom := Vector2.ONE * tile_pixels / TILE
+	var display_size := grid * tile_pixels
+	var origin := (BOARD_AREA.get_center() - display_size / 2).floor()
+	$BoardFrame.position = origin - Vector2(10, 10)
+	$BoardFrame.size = display_size + Vector2(20, 20)
+	for layer: Control in [$BoardFrame/Cells, $BoardFrame/Sky, $BoardFrame/BoardClip]:
+		layer.size = grid * TILE
+		layer.scale = zoom
+	board.size = grid * TILE
+	%LimitLine.size.x = board.size.x
+	$Ribbon.position = Vector2(BOARD_AREA.get_center().x - $Ribbon.size.x / 2, origin.y - 24)
+
+	var tray_y := origin.y + display_size.y + 37
+	$IncomingFrame.position = Vector2(origin.x - 6, tray_y)
+	$IncomingFrame.size = Vector2(display_size.x + 12, tile_pixels + 12)
+	%TrayButton.size = $IncomingFrame.size
+	$IncomingFrame/Slots.size = Vector2(grid.x * TILE, TILE)
+	$IncomingFrame/Slots.scale = zoom
+	reveal.scale = zoom
+	$NextLabel.position = Vector2(origin.x - 5, tray_y - 23)
+	%Raise.position.y = tray_y + 3
+	%Hint.position.y = tray_y + 3
+	_resize_preview(rules.grid_x)
+	%Pips.target = rules.rows
+	guide.get_node("%Goal").text = "Raise %d %s to win." % [rules.rows, "row" if rules.rows == 1 else "rows"]
+
+
+func _resize_preview(columns: int) -> void:
+	while next_faces.size() > columns:
+		var excess: TextureRect = next_faces.pop_back()
+		excess.free()
+	while next_faces.size() < columns:
+		var face := TextureRect.new()
+		face.position.x = next_faces.size() * TILE
+		face.size = Vector2(TILE, TILE)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		reveal.add_child(face)
+		next_faces.append(face)
 
 
 func _process(delta: float) -> void:
@@ -79,6 +133,20 @@ func _raise_row() -> void:
 	_after_bump()
 
 
+func _buy_hint() -> void:
+	if round_data.buy_hint():
+		board.queue_redraw()
+		_sync_hud()
+		_sync_hint_button()
+
+
+func _sync_hint_button() -> void:
+	var button: Button = %Hint
+	button.text = _points(round_data.hint_price)
+	button.accessibility_name = "Hint, %s points" % button.text
+	button.disabled = not round_data.can_buy_hint()
+
+
 func _after_bump() -> void:
 	if round_data.state == ClassicRound.State.PLAYING:
 		board.start_slide(true)
@@ -91,17 +159,17 @@ func _after_bump() -> void:
 
 func _sync_incoming() -> void:
 	for x in next_faces.size():
-		next_faces[x].texture = BoardView.NORMAL[round_data.incoming[x] - 1]
+		next_faces[x].texture = board.block_texture(round_data.incoming[x])
 	_sync_reveal()
 
 
 func _sync_reveal() -> void:
-	reveal.size.x = floorf(round_data.elapsed * ClassicRound.COLUMNS * TILE / ClassicRound.ROW_SECONDS)
+	reveal.size.x = floorf(round_data.elapsed * board.size.x / round_data.row_seconds)
 
 
 func _sync_hud() -> void:
 	%Score.text = _points(round_data.score)
-	%Bumps.text = "%d / %d" % [round_data.bumps, ClassicRound.TARGET]
+	%Bumps.text = "%d / %d" % [round_data.bumps, round_data.settings.rows]
 	%Pips.completed = round_data.bumps
 	%LimitLine.visible = round_data.top_row_occupied()
 
@@ -124,10 +192,11 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 	var octaves := minf(extra_blocks / BLOCKS_PER_OCTAVE, MAX_CLEAR_OCTAVES)
 	_play_block_sound(CLEAR_SOUNDS[round_data.last_cleared_kind - 1], 2.0 ** octaves)
 	_sync_hud()
+	_sync_hint_button()
 	if pop_motion:
 		pop_motion.kill()
 	pop.text = ("Sweep!  +" if round_data.last_sweep else "+") + _points(points)
-	var center := board.global_position + Vector2(cell * TILE) + Vector2(16, 0)
+	var center := board.get_global_transform() * (Vector2(cell * TILE) + Vector2(TILE / 2.0, 0))
 	pop.position = Vector2(clampf(center.x - pop.size.x / 2, 30, 456 - pop.size.x), maxf(87, center.y - 28))
 	pop.modulate.a = 1.0
 	pop.show()
@@ -175,6 +244,8 @@ func _set_guide_open(open: bool) -> void:
 	if open:
 		resume_after_guide = round_data.state == ClassicRound.State.PLAYING
 	guide.visible = open
+	if open:
+		guide.get_node("%RaiseHint").text = "A row rises every %s seconds. Click the next-row tray or press Space to raise it early." % String.num(round_data.row_seconds, 2)
 	if resume_after_guide:
 		_toggle_pause()
 	else:
@@ -197,6 +268,7 @@ func _sync_controls() -> void:
 	%Pause.accessibility_name = "Resume game" if paused else "Pause game"
 	%Pause.tooltip_text = "Resume (P / Esc)" if paused else "Pause (P / Esc)"
 	%Raise.disabled = state != ClassicRound.State.PLAYING
+	_sync_hint_button()
 	%TrayButton.disabled = state != ClassicRound.State.PLAYING
 	%PlayAgain.disabled = guide.visible
 	if not overlay.visible:
@@ -204,7 +276,7 @@ func _sync_controls() -> void:
 	match state:
 		ClassicRound.State.WON:
 			%ModalTitle.text = "Level clear!"
-			%ModalBody.text = "All 20 rows raised.\nFinal score  %s" % _points(round_data.score)
+			%ModalBody.text = "%d / %d rows raised.\nFinal score  %s" % [round_data.bumps, round_data.settings.rows, _points(round_data.score)]
 		ClassicRound.State.LOST:
 			%ModalTitle.text = "Stack overflow!"
 			%ModalBody.text = "A block crossed the top on a bump.\nFinal score  %s" % _points(round_data.score)
