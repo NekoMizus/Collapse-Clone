@@ -77,7 +77,7 @@ func test_refresh_and_expiry_follow_row_rises_and_restore_hints() -> void:
 		battle.advance(battle.row_seconds)
 		assert_eq(battle.slime_turns(CHAR.YUI), remaining)
 		assert_eq(battle.can_buy_hint(), remaining == 0)
-		assert_eq(battle.clearable_cells.is_empty(), remaining > 0)
+		assert_eq(battle.horde_colors.has(CHAR.YUI), remaining == 0)
 	assert_true(battle.buy_hint())
 	assert_gt(battle.hinted_cells.size(), 0)
 	assert_gt(battle.clear_at(Vector2i(0, battle.settings.grid_y - 1)), 0)

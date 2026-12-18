@@ -42,7 +42,8 @@ var last_clear_size: int:
 		return last_cleared_blocks.size()
 var hint_price := 0
 var hinted_cells: Dictionary[int, bool] = {}
-var clearable_cells := PackedInt32Array()
+# Character color for connected pairs and larger hordes, zero for lone or locked blocks.
+var horde_colors := PackedByteArray()
 var _best_group := PackedInt32Array()
 # Destination -> previous cell for the most recent successful clear.
 var moved_from: Dictionary[int, int] = {}
@@ -127,7 +128,8 @@ func group_at(cell: Vector2i) -> PackedInt32Array:
 		return PackedInt32Array()
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
-	return _group_from(cell.y * settings.grid_x + cell.x, seen)
+	var group := _group_from(cell.y * settings.grid_x + cell.x, seen)
+	return group if group.size() >= MIN_GROUP else PackedInt32Array()
 
 
 func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
@@ -149,8 +151,6 @@ func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 			if seen[neighbor] == 0 and block_kind(cells[neighbor]) == kind:
 				seen[neighbor] = 1
 				group.append(neighbor)
-	if group.size() < MIN_GROUP:
-		group.clear()
 	return group
 
 
@@ -161,7 +161,8 @@ func _clear_points(blocks: int, sweep: bool) -> int:
 func _refresh_hint() -> void:
 	hinted_cells.clear()
 	_best_group.clear()
-	clearable_cells.clear()
+	horde_colors.resize(cells.size())
+	horde_colors.fill(0)
 	hint_price = 0
 	if state == State.WON or state == State.LOST:
 		return
@@ -173,9 +174,13 @@ func _refresh_hint() -> void:
 		if cells[index] == 0 or seen[index] != 0:
 			continue
 		var group := _group_from(index, seen)
-		if group.is_empty():
+		if group.size() < 2:
 			continue
-		clearable_cells.append_array(group)
+		var kind := block_kind(cells[index])
+		for member in group:
+			horde_colors[member] = kind
+		if group.size() < MIN_GROUP:
+			continue
 		var points := _clear_points(group.size(), group.size() == occupied)
 		if points > best_points:
 			best_points = points

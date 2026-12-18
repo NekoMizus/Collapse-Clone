@@ -10,7 +10,9 @@ const HOVER: Array[Texture2D] = [
 	preload("res://assets/blocks/patricia_hover.png"), preload("res://assets/blocks/riku_hover.png"),
 	preload("res://assets/blocks/stoica_hover.png"), preload("res://assets/blocks/yui_hover.png")]
 const SLIDE_TIME := 0.16
-const HORDE_INNER := Color("#fffaf0")
+# Same character order as the block textures.
+const HORDE_FILL := [Color("#ffd2df"), Color("#e3d5fa"), Color("#cef2fb"), Color("#cef4df")]
+const HORDE_BORDER := [Color("#a13d61"), Color("#624682"), Color("#346c91"), Color("#327565")]
 const HINT_BORDER := Color("#52394f")
 const HINT_INNER := Color("#fff1a3")
 
@@ -146,7 +148,15 @@ func _draw() -> void:
 			elif round_data.moved_from.has(index):
 				pos = pos.lerp(_position_for(round_data.moved_from[index]), remaining).round()
 		var sprite := block_texture(block, hovered.has(index))
-		draw_texture(sprite, pos)
+		var horde := round_data.horde_colors[index] if slide_time <= 0 else 0
+		if horde != 0:
+			draw_rect(Rect2(pos, Vector2.ONE * TILE), HORDE_FILL[horde - 1])
+		if horde != 0 and ClassicRound.shape_of(block) == ClassicRound.Shape.SQUARE:
+			# Leave off the square tile's bevel where squares share a background.
+			var face := Rect2(Vector2.ZERO, Vector2.ONE * TILE).grow(-2)
+			draw_texture_rect_region(sprite, Rect2(pos + face.position, face.size), face)
+		else:
+			draw_texture(sprite, pos)
 		if round_data.hinted_cells.has(index):
 			var tile := Rect2(pos, Vector2(TILE, TILE))
 			draw_rect(tile.grow(-2), HINT_BORDER, false, 3.0)
@@ -158,39 +168,33 @@ func _draw() -> void:
 
 @warning_ignore("integer_division")
 func _draw_hordes() -> void:
-	var outlines := PackedVector2Array()
-	var highlights := PackedVector2Array()
+	var outlines: Array[PackedVector2Array] = []
+	for color in HORDE_BORDER:
+		outlines.append(PackedVector2Array())
 	var width := round_data.settings.grid_x
-	for index in round_data.clearable_cells:
+	for index in round_data.horde_colors.size():
+		var kind := round_data.horde_colors[index]
+		if kind == 0:
+			continue
 		var cell := Vector2i(index % width, index / width)
-		var kind := round_data.kind_at(cell)
 		var center := _position_for(index) + Vector2.ONE * TILE / 2
-		var lines := highlights if hovered.has(index) else outlines
+		var lines := outlines[kind - 1]
 		for normal in ClassicRound.DIRECTIONS:
 			if round_data.kind_at(cell + normal) == kind:
 				continue
 			var along := Vector2i(-normal.y, normal.x)
-			var edge := center + Vector2(normal) * (TILE / 2 - 2)
+			var edge := center + Vector2(normal) * (TILE / 2 - 1)
 			var start := edge - Vector2(along) * _edge_length(cell, normal, -along, kind)
 			var end := edge + Vector2(along) * _edge_length(cell, normal, along, kind)
 			lines.append(start)
 			lines.append(end)
-	_draw_outline(outlines, HORDE_INNER)
-	_draw_outline(highlights, HINT_INNER)
+	for i in outlines.size():
+		if not outlines[i].is_empty():
+			draw_multiline(outlines[i], HORDE_BORDER[i], 2)
 
 
-func _draw_outline(lines: PackedVector2Array, color: Color) -> void:
-	if lines.is_empty():
-		return
-	# Draw the whole backing first so it never cuts across a bright corner.
-	draw_multiline(lines, HINT_BORDER, 4)
-	draw_multiline(lines, color, 2)
-
-
-# Stop short at an outside corner and extend into the next tile at an inside turn.
+# Extend around inside turns so the two inset edges meet.
 func _edge_length(cell: Vector2i, normal: Vector2i, along: Vector2i, kind: int) -> float:
-	if round_data.kind_at(cell + along) != kind:
-		return TILE * 0.5 - 1
-	if round_data.kind_at(cell + along + normal) == kind:
-		return TILE * 0.5 + 3
+	if round_data.kind_at(cell + along) == kind and round_data.kind_at(cell + along + normal) == kind:
+		return TILE * 0.5 + 2
 	return TILE * 0.5

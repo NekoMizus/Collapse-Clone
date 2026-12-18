@@ -1,0 +1,10 @@
+Color-coded hordes include pairs
+
+Connected blocks now share a pale background and a dark border in
+their character's color. Square blocks lose their individual bevels
+inside a horde so the whole shape is easier to follow.
+
+Pairs get the same styling as larger groups, so the borders help
+players read the board without revealing every legal move. The board
+records pairs during the existing hint search. Clearing, hover feedback
+and paid hints still require at least three blocks.

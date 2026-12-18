@@ -42,7 +42,7 @@ func test_diagonals_pairs_and_neighboring_flat_array_indices_do_not_count() -> v
 	assert_eq(game.score, 0)
 
 
-func test_hordes_include_all_playable_groups_across_shapes_and_refresh_after_clear() -> void:
+func test_horde_colors_include_pairs_and_mixed_shapes_and_refresh_after_clear() -> void:
 	game.cells.fill(0)
 	put(0, 15, 1)
 	put(1, 15, ClassicRound.shaped_block(1, ClassicRound.Shape.CLUB, true))
@@ -52,14 +52,13 @@ func test_hordes_include_all_playable_groups_across_shapes_and_refresh_after_cle
 	for x in range(4, 8):
 		put(x, 15, 3)
 	game._refresh_hint()
-	assert_eq(game.clearable_cells.size(), 7)
-	for index in game.cells.size():
-		var cell := Vector2i(index % ClassicRound.COLUMNS, floori(float(index) / ClassicRound.COLUMNS))
-		assert_eq(game.clearable_cells.has(index), not game.group_at(cell).is_empty())
+	assert_eq(game.horde_colors.count(1), 3)
+	assert_eq(game.horde_colors.count(2), 2)
+	assert_eq(game.horde_colors.count(3), 4)
+	assert_true(game.group_at(Vector2i(2, 15)).is_empty())
+	assert_eq(game.clear_at(Vector2i(2, 15)), 0)
 	game.clear_at(Vector2i(0, 15))
-	assert_eq(game.clearable_cells.size(), 4)
-	for index in game.clearable_cells:
-		assert_eq(int(game.cells[index]), 3)
+	assert_eq(game.horde_colors, game.cells)
 
 
 func test_clear_follows_turns_scores_each_block_once_and_settles_in_order() -> void:
@@ -207,6 +206,7 @@ func test_sweep_hint_costs_half_the_full_clear_reward_and_accepts_exact_balance(
 func test_board_with_only_pairs_and_singles_offers_no_hint() -> void:
 	raise_test_row(PackedByteArray([1, 1, 2, 3, 2, 2, 4, 4, 3, 2, 1, 3]))
 	game.score = 500
+	assert_eq(game.horde_colors.slice(-12), PackedByteArray([1, 1, 0, 0, 2, 2, 4, 4, 0, 0, 0, 0]))
 	assert_eq(game.hint_price, 0)
 	assert_false(game.buy_hint())
 	assert_eq(game.score, 500)
