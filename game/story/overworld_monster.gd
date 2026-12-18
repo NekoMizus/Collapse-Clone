@@ -58,7 +58,7 @@ func advance(delta: float, target: Vector2i, paths: AStarGrid2D, can_see_party: 
 
 func detection_range() -> int:
 	var attack := encounter.enemy_level(StorySkills.ATTACK) if encounter else 1
-	return mini(attack * 2, MAX_DETECTION_TILES)
+	return mini(2 + floori(attack / 10.0), MAX_DETECTION_TILES)
 
 
 func _choose_step(target: Vector2i, paths: AStarGrid2D, can_see_party: bool) -> void:

@@ -395,11 +395,13 @@ func test_attack_sets_sight_in_walkable_steps_and_caps_at_six() -> void:
 	var dew: OverworldMonster = forest.map.get_node("BlueSlime")
 	var ember: OverworldMonster = forest.map.get_node("RedSlime")
 	assert_eq(fern.detection_range(), 2)
-	assert_eq(dew.detection_range(), 4)
-	assert_eq(ember.detection_range(), 6)
+	assert_eq(dew.detection_range(), 2)
+	assert_eq(ember.detection_range(), 2)
 	ember.encounter = ember.encounter.duplicate()
-	ember.encounter.enemy_stats[StorySkills.ATTACK] = 99
-	assert_eq(ember.detection_range(), 6)
+	var ranges := {9: 2, 10: 3, 19: 3, 20: 4, 29: 4, 30: 5, 39: 5, 40: 6, 99: 6}
+	for level: int in ranges:
+		ember.encounter.enemy_stats[StorySkills.ATTACK] = level
+		assert_eq(ember.detection_range(), ranges[level], "Attack %d" % level)
 
 	var paths := AStarGrid2D.new()
 	paths.region = forest.paths.region
@@ -417,6 +419,8 @@ func test_attack_sets_sight_in_walkable_steps_and_caps_at_six() -> void:
 
 func test_screen_margin_limits_chases_even_at_high_attack() -> void:
 	var ember: OverworldMonster = forest.map.get_node("RedSlime")
+	ember.encounter = ember.encounter.duplicate()
+	ember.encounter.enemy_stats[StorySkills.ATTACK] = 40
 	forest.place_party(ember.cell + Vector2i.DOWN * 4, ember.cell + Vector2i.DOWN * 5)
 	forest.exploring = true
 	ember._rest = 0.0
@@ -435,13 +439,13 @@ func test_speed_stat_changes_how_far_a_slime_chases_in_the_same_time() -> void:
 	fern._rest = 0.0
 	dew._rest = 0.0
 	fern.advance(0.15, fern.cell + Vector2i.DOWN, forest.paths, true)
-	dew.advance(0.15, Vector2i(6, 23), forest.paths, true)
+	dew.advance(0.15, dew.cell + Vector2i.DOWN, forest.paths, true)
 	var tile_size: float = forest.paths.cell_size.x
 	assert_almost_eq(fern.position.distance_to(forest._feet(fern.home)), tile_size * 0.5, 0.001)
 	assert_almost_eq(dew.position.distance_to(forest._feet(dew.home)), tile_size * 0.75, 0.001)
 
 
-func test_dew_chases_around_the_woods_and_hits_a_stationary_party_from_behind() -> void:
+func test_dew_chases_and_hits_a_stationary_party_from_behind() -> void:
 	open_trail()
 	var dew: OverworldMonster = forest.map.get_node("BlueSlime")
 	var yui := StoryParty.Character.YUI
@@ -452,6 +456,8 @@ func test_dew_chases_around_the_woods_and_hits_a_stationary_party_from_behind() 
 	story.party.take_damage(riku, 3)
 	story.party.take_damage(stoica, 10)
 	forest.facing = Vector2i.LEFT
+	forest.paths.set_point_solid(dew.cell, false)
+	dew.spawn(Vector2i(8, 23), forest.paths)
 	forest.place_party(Vector2i(6, 23), Vector2i(7, 23))
 	for tick in 180:
 		forest._physics_process(1.0 / 60.0)

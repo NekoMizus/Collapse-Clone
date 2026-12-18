@@ -1,0 +1,9 @@
+Shorter sight for low-level enemies
+
+Enemies see two walkable squares at Attack levels 1–9. They gain one
+square at levels 10, 20, 30 and 40, where sight caps at six squares.
+Fern, Dew and Ember all start with two squares of sight so players can
+pass nearby without drawing a long chase.
+
+The three-square screen margin still applies. Tests cover each level
+threshold, the cap and a close-range ambush by Dew.
