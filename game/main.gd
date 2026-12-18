@@ -196,7 +196,8 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 	if pop_motion:
 		pop_motion.kill()
 	pop.text = ("Sweep!  +" if round_data.last_sweep else "+") + _points(points)
-	var center := board.get_global_transform() * (Vector2(cell * TILE) + Vector2(TILE / 2.0, 0))
+	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
+	var center := board_to_game * (Vector2(cell * TILE) + Vector2(TILE / 2.0, 0))
 	pop.position = Vector2(clampf(center.x - pop.size.x / 2, 30, 456 - pop.size.x), maxf(87, center.y - 28))
 	pop.modulate.a = 1.0
 	pop.show()

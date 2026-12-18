@@ -46,6 +46,8 @@ func _layout_board() -> void:
 func _new_game() -> void:
 	if round_data:
 		(round_data as StoryBattleRound).party_member_hit.disconnect(_on_party_member_hit)
+		$ScreenShake.stop()
+		position = Vector2.ZERO
 		$SlashSound.stop()
 		$Stats.reset_hit_effects()
 		party.recover_from_defeat()
@@ -88,6 +90,9 @@ func _after_bump() -> void:
 func _on_clear(points: int, cell: Vector2i) -> void:
 	super._on_clear(points, cell)
 	var battle := round_data as StoryBattleRound
+	if battle.critical_blocks > 0:
+		$ScreenShake.stop()
+		$ScreenShake.play(&"critical_shake")
 	$Stats.show_clear()
 	pop.text = "−%d ♥" % battle.last_hit_dealt
 	if battle.last_xp > 0:

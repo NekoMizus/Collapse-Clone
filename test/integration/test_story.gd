@@ -597,6 +597,45 @@ func test_swiping_the_unobstructed_map_takes_one_grid_step() -> void:
 	assert_false(story.dialogue.visible)
 
 
+func clear_three_blocks(battle, seed_value: int) -> void:
+	var data: StoryBattleRound = battle.round_data
+	data.cells.fill(0)
+	for i in 3:
+		data.cells[-1 - i] = StoryParty.Character.YUI
+	data._rng.seed = seed_value
+	var tile := Vector2i(data.settings.grid_x - 1, data.settings.grid_y - 1)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = (Vector2(tile) + Vector2.ONE / 2) * battle.board.TILE
+	battle.board._gui_input(click)
+
+
+func test_player_critical_clear_shakes_the_battle_and_settles_at_the_origin() -> void:
+	meet_fern_slime()
+	var battle = story.battle
+	var shake: AnimationPlayer = battle.get_node("ScreenShake")
+	clear_three_blocks(battle, 42)
+	assert_eq(battle.round_data.critical_blocks, 0)
+	assert_false(shake.is_playing())
+	var normal_pop_y: float = battle.pop.position.y
+
+	for hit in 2: # The second crit interrupts the first shake.
+		clear_three_blocks(battle, 34)
+		assert_eq(battle.round_data.critical_blocks, 1)
+		assert_eq(battle.pop.position.y, normal_pop_y)
+		shake.advance(0.035)
+		assert_almost_eq(battle.position, Vector2(-6, 3), Vector2.ONE * 0.01)
+	shake.advance(shake.current_animation_length)
+	assert_eq(battle.position, Vector2.ZERO)
+
+	clear_three_blocks(battle, 34)
+	shake.advance(0.035)
+	battle.get_node("%Restart").pressed.emit()
+	assert_false(shake.is_playing())
+	assert_eq(battle.position, Vector2.ZERO)
+
+
 func test_enemy_hit_animates_only_its_target_and_resets_on_retry() -> void:
 	meet_fern_slime()
 	var battle = story.battle
@@ -619,6 +658,7 @@ func test_enemy_hit_animates_only_its_target_and_resets_on_retry() -> void:
 			assert_false(stats.portraits[character].get_node("Center/Hit").visible)
 	reaction.advance(0.06)
 	assert_lt(face.offset.x, 0.0)
+	var usual_distance := absf(face.offset.x)
 	reaction.advance(0.06)
 	assert_gt(face.offset.x, 0.0)
 	assert_eq(slash.frame, 2)
@@ -627,9 +667,16 @@ func test_enemy_hit_animates_only_its_target_and_resets_on_retry() -> void:
 	reaction.advance(0.6)
 	assert_eq(face.offset.x, 0.0)
 	assert_false(damage.is_visible_in_tree())
+	data._rng.seed = 19 # Fern lands a critical hit.
 	battle._raise_row()
+	assert_true(data.enemy_critical)
+	assert_false(battle.get_node("ScreenShake").is_playing())
 	portrait = stats.portraits[data.last_target]
 	portrait.get_node("Reaction").advance(0.06)
+	assert_eq(absf(portrait.get_node("Center/Face").offset.x), 2.0 * usual_distance)
+	for character: int in stats.portraits:
+		if character != data.last_target:
+			assert_eq(stats.portraits[character].get_node("Center/Face").offset.x, 0.0)
 	battle.get_node("%Restart").pressed.emit()
 	assert_false(portrait.get_node("Center/Hit").visible)
 	assert_eq(portrait.get_node("Center/Face").offset.x, 0.0)

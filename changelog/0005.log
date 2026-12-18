@@ -1,0 +1,10 @@
+Critical hits in story battles
+
+A player clear with one or more critical blocks shakes the battle screen once.
+The motion peaks at six pixels horizontally and settles in about a quarter of
+a second. A second critical clear restarts the shake, and restarting the battle
+returns the screen to its resting position immediately.
+
+When an enemy lands a critical hit, the struck ally’s portrait shakes twice
+as far as it does on an ordinary hit. Both effects use the critical rolls that
+already determine damage, so the motion follows the outcome of each attack.

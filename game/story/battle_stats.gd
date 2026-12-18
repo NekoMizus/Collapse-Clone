@@ -7,7 +7,7 @@ const ENEMY := 0
 var battle: StoryBattleRound
 var opponent_name: String
 var inspected := StoryParty.Character.YUI
-var portraits: Dictionary[int, Button] = {}
+var portraits: Dictionary[int, BattlePortrait] = {}
 var levels: Dictionary[StringName, Label] = {}
 var progress: Dictionary[StringName, Label] = {}
 var progress_heading: Label
@@ -49,7 +49,7 @@ func set_round(data: StoryBattleRound, enemy_name: String) -> void:
 
 
 func _add_portrait(character: int) -> void:
-	var button: Button = Portrait.instantiate()
+	var button: BattlePortrait = Portrait.instantiate()
 	button.name = StoryParty.NAMES[character]
 	button.get_node("Center/Face").texture = BoardView.NORMAL[character - 1]
 	$Roster.add_child(button)
@@ -58,19 +58,12 @@ func _add_portrait(character: int) -> void:
 
 
 func show_hit(character: int, hp_lost: int) -> void:
-	var portrait := portraits[character]
-	portrait.get_node("Center/Hit/Damage").text = "−%d" % hp_lost
-	var reaction: AnimationPlayer = portrait.get_node("Reaction")
-	reaction.stop()
-	reaction.play(&"hit")
-	reaction.advance(0)
+	portraits[character].show_hit(hp_lost, battle.enemy_critical)
 
 
 func reset_hit_effects() -> void:
-	for portrait: Button in portraits.values():
-		var reaction: AnimationPlayer = portrait.get_node("Reaction")
-		if reaction.is_playing():
-			reaction.advance(reaction.current_animation_length)
+	for portrait: BattlePortrait in portraits.values():
+		portrait.reset_hit()
 
 
 func refresh_health() -> void:

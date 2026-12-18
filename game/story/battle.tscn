@@ -70,6 +70,21 @@ corner_radius_bottom_right = 9
 
 [sub_resource type="StyleBoxEmpty" id="invisible"]
 
+[sub_resource type="Animation" id="critical_shake"]
+resource_name = "critical_shake"
+length = 0.24
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:position")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.035, 0.075, 0.115, 0.16, 0.20, 0.24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-6, 3), Vector2(5, -2), Vector2(-4, 2), Vector2(3, -1), Vector2(-1, 0), Vector2(0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="screen_animations"]
+_data = {&"critical_shake": SubResource("critical_shake")}
+
 [node name="SlimeBattle" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -97,14 +112,16 @@ bus = &"SFX"
 stream = ExtResource("slash")
 volume_db = -19.0
 
-[node name="Stationery" type="TextureRect" parent="."]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 896.0
-offset_bottom = 720.0
-mouse_filter = 2
-expand_mode = 1
+[node name="ScreenShake" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("screen_animations")}
+
+[node name="Stationery" type="Sprite2D" parent="."]
+position = Vector2(-8, -8)
+texture_repeat = 3
 texture = ExtResource("parade_paper")
+centered = false
+region_enabled = true
+region_rect = Rect2(-8, -8, 912, 736)
 
 [node name="Emblem" type="TextureRect" parent="."]
 offset_left = 57.0
