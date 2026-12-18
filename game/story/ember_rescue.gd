@@ -11,6 +11,9 @@ var timeline: Tween
 
 
 func _ready() -> void:
+	$Dialogue/Next.pressed.connect(_advance)
+	$Dialogue/Speaker.text = "KURO"
+	$Dialogue/Portrait.texture = kuro.sprite_frames.get_frame_texture(&"idle_down", 0)
 	timeline = create_tween()
 	# Yui falters, buckles, then settles after hitting the trail.
 	$Screen.modulate.a = 0.0
@@ -31,27 +34,27 @@ func _ready() -> void:
 	timeline.tween_callback($Blast.play)
 	timeline.tween_callback(stage.get_node("Slime").hide)
 	timeline.tween_method(spell.explode, 0.0, 1.0, 1.15)
-	timeline.parallel().tween_callback(pose.set_frame.bind(6)).set_delay(0.39)
 	timeline.parallel().tween_callback(kuro.play.bind(&"idle_right")).set_delay(0.31)
-	timeline.tween_interval(0.30)
+	# The spell uses up Stoica's mana. Her wand drops and she doubles over.
+	timeline.parallel().tween_callback(pose.set_frame.bind(15)).set_delay(0.39)
+	timeline.parallel().tween_callback(pose.set_frame.bind(16)).set_delay(0.61)
+	timeline.parallel().tween_callback(pose.set_frame.bind(17)).set_delay(0.85)
+	timeline.tween_interval(0.16)
+	_poses(pose, 16, [0.24, 0.42])
 
-	# Follow Stoica back to Yui. Keep the two faces aligned on the pixel grid.
-	timeline.tween_callback(pose.hide)
-	timeline.tween_callback(stoica.play.bind(&"walk_down"))
-	timeline.tween_callback(stoica.show)
-	timeline.tween_property(stoica, "position", Vector2(34, 43), 0.76)
-	timeline.parallel().tween_property(stage, "position:x", 16, 0.76).set_trans(Tween.TRANS_SINE)
-	timeline.tween_callback(stoica.hide)
-	timeline.tween_callback(pose.show)
-	timeline.tween_callback(pose.set_position.bind(Vector2(34, 43)))
-	_poses(pose, 10, [0.25, 0.18, 0.16])
-	timeline.parallel().tween_property(pose, "position:x", 36, 0.16)
+	# Keep the hunched silhouette through the walk and lean into the kiss.
+	timeline.tween_property(pose, "position", Vector2(37, 43), 1.08)
+	timeline.parallel().tween_property(stage, "position:x", 14, 1.08).set_trans(Tween.TRANS_SINE)
+	for step in 4:
+		timeline.parallel().tween_callback(pose.set_frame.bind(18 + step % 2)).set_delay(step * 0.27)
+	_poses(pose, 10, [0.25, 0.18, 0.20])
+	timeline.parallel().tween_property(pose, "position:x", 40, 0.20)
 	timeline.tween_callback(pose.set_frame.bind(13))
 	timeline.tween_interval(0.12)
 	timeline.tween_callback(heart.show)
-	timeline.tween_property(heart, "position:y", 22, 0.62).set_trans(Tween.TRANS_SINE)
+	timeline.tween_property(heart, "position:y", 20, 0.62).set_trans(Tween.TRANS_SINE)
 	timeline.tween_property($Screen, "modulate:a", 0.0, 1.05)
-	timeline.parallel().tween_property($Closing, "modulate:a", 1.0, 0.65).set_delay(0.74)
+	timeline.parallel().tween_callback($Dialogue.show_line.bind("(A|bout time you showed up.)")).set_delay(0.85)
 	timeline.tween_callback($Screen.hide)
 
 
@@ -62,10 +65,19 @@ func _poses(actor: Sprite2D, first: int, durations: Array) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if $Screen.visible:
+	if not $Dialogue.visible:
 		return
-	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
-	if click or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel") \
+	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel") \
 			or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Z):
 		get_viewport().set_input_as_handled()
+		_advance()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_advance()
+
+
+func _advance() -> void:
+	if $Dialogue.visible and not $Dialogue.finish_line():
 		finished.emit()

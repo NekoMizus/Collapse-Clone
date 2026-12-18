@@ -20,8 +20,6 @@ var next_syllable := 0
 
 
 func _ready() -> void:
-	for recording: AudioStreamWAV in ONSETS_MS:
-		voices[recording] = _slice_voice(recording, ONSETS_MS[recording])
 	timer.timeout.connect(_reveal_syllable)
 	hidden.connect(_stop_playback)
 
@@ -42,13 +40,18 @@ func _slice_voice(recording: AudioStreamWAV, starts: Array) -> Array[AudioStream
 	return clips
 
 
-func show_line(marked_text: String, recording: AudioStreamWAV) -> void:
+func show_line(marked_text: String, recording: AudioStreamWAV = null) -> void:
 	_stop_playback()
 	# Spaces start new words. A bar marks a syllable break inside a word.
 	syllables = marked_text.replace(" ", "| ").split("|", false)
 	line_label.text = "".join(syllables)
 	line_label.visible_characters = 0
-	sounds = voices[recording]
+	if recording:
+		if not voices.has(recording):
+			voices[recording] = _slice_voice(recording, ONSETS_MS[recording])
+		sounds = voices[recording]
+	else:
+		sounds = []
 	next_syllable = 0
 	show()
 	if syllables.is_empty():
@@ -61,8 +64,11 @@ func show_line(marked_text: String, recording: AudioStreamWAV) -> void:
 func _reveal_syllable() -> void:
 	var syllable := syllables[next_syllable]
 	line_label.visible_characters += syllable.length()
-	voice.stream = sounds[next_syllable % sounds.size()]
-	voice.play()
+	var duration := 0.11 # Silent thoughts keep the usual syllable rhythm.
+	if not sounds.is_empty():
+		voice.stream = sounds[next_syllable % sounds.size()]
+		voice.play()
+		duration = voice.stream.get_length()
 	next_syllable += 1
 	if next_syllable == syllables.size():
 		$Next.text = "Enter"
@@ -74,7 +80,7 @@ func _reveal_syllable() -> void:
 		gap = 0.16
 	elif syllable.ends_with(","):
 		gap = 0.085
-	timer.start(voice.stream.get_length() + gap)
+	timer.start(duration + gap)
 
 
 func finish_line() -> bool:

@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/dialogue.gd" id="dialogue"]
+[ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/blocks/yui.png" id="portrait"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/stamp.tres" id="stamp"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/button.tres" id="button"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/hover.tres" id="hover"]
+
+[node name="Dialogue" type="Panel"]
+theme = ExtResource("theme")
+script = ExtResource("dialogue")
+offset_left = 36.0
+offset_top = 511.0
+offset_right = 860.0
+offset_bottom = 614.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+volume_db = -21.0
+
+[node name="SyllableTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="PortraitFrame" type="Panel" parent="."]
+offset_left = 14.0
+offset_top = 15.0
+offset_right = 86.0
+offset_bottom = 87.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("stamp")
+
+[node name="Portrait" type="TextureRect" parent="."]
+offset_left = 26.0
+offset_top = 27.0
+offset_right = 74.0
+offset_bottom = 75.0
+texture = ExtResource("portrait")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Speaker" type="Label" parent="."]
+offset_left = 107.0
+offset_top = 12.0
+offset_right = 617.0
+offset_bottom = 34.0
+text = "YUI"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.4157, 0.4667, 0.3569, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Line" type="Label" parent="."]
+visible_characters_behavior = 1
+offset_left = 105.0
+offset_top = 33.0
+offset_right = 650.0
+offset_bottom = 91.0
+text = ""
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.1451, 0.2431, 0.2000, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("serif")
+autowrap_mode = 2
+
+[node name="Next" type="Button" parent="."]
+offset_left = 661.0
+offset_top = 29.0
+offset_right = 808.0
+offset_bottom = 74.0
+text = "Enter"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
+theme_override_styles/pressed = ExtResource("hover")
+theme_override_colors/font_color = Color(0.9608, 0.9373, 0.8549, 1)

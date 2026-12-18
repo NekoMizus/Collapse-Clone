@@ -320,6 +320,8 @@ func test_ember_checkpoint_survives_interruption_and_replay_without_another_drop
 	assert_eq(menu.game.party.item_count(&"gelatin"), 1)
 	menu.game.get_node("Rescue").timeline.custom_step(10.0)
 	await key(KEY_ENTER)
+	assert_false(profile.story_slot(1).rescue_seen)
+	await key(KEY_ENTER)
 	assert_null(menu.game)
 	assert_true(profile.story_slot(1).rescue_seen)
 	assert_string_contains(slot_card(1).accessibility_name, "Replay rescue")
@@ -327,6 +329,7 @@ func test_ember_checkpoint_survives_interruption_and_replay_without_another_drop
 	assert_eq(menu.game.party.item_count(&"gelatin"), 1)
 	menu.game.get_node("Rescue").timeline.custom_step(10.0)
 	await click(menu.game.get_node("Rescue"))
+	await click(menu.game.get_node("Rescue/Dialogue/Next"))
 	assert_null(menu.game)
 
 

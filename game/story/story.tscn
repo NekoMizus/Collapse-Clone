@@ -3,14 +3,17 @@
 [ext_resource type="PackedScene" path="res://game/story/stat_sheet.tscn" id="sheet"]
 [ext_resource type="Script" path="res://game/story/party_strip.gd" id="strip"]
 [ext_resource type="Script" path="res://game/story/story.gd" id="script"]
-[ext_resource type="Script" path="res://game/story/dialogue.gd" id="dialogue"]
+[ext_resource type="PackedScene" path="res://game/story/dialogue.tscn" id="dialogue"]
 [ext_resource type="PackedScene" path="res://game/story/forest.tscn" id="forest"]
 [ext_resource type="PackedScene" path="res://game/story/items/bag_menu.tscn" id="bag_menu"]
 [ext_resource type="Texture2D" path="res://assets/ui/bag.png" id="bag_icon"]
 [ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://assets/audio/spirit_forest.ogg" id="forest_music"]
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
-[ext_resource type="Texture2D" path="res://assets/blocks/yui.png" id="portrait"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/stamp.tres" id="stamp"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/button.tres" id="button"]
+[ext_resource type="StyleBox" path="res://game/story/dialogue/hover.tres" id="hover"]
 [ext_resource type="Texture2D" path="res://assets/overworld/forest/grove.png" id="grove"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/slime_green.tres" id="green"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/slime_blue.tres" id="blue"]
@@ -19,58 +22,6 @@
 [sub_resource type="AtlasTexture" id="fir"]
 atlas = ExtResource("grove")
 region = Rect2(0, 48, 16, 32)
-
-[sub_resource type="StyleBoxFlat" id="paper"]
-bg_color = Color(0.9686, 0.9490, 0.8941, 1)
-border_color = Color(0.7216, 0.6980, 0.6078, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-
-[sub_resource type="StyleBoxFlat" id="stamp"]
-bg_color = Color(0.8863, 0.9098, 0.8118, 1)
-border_color = Color(0.6275, 0.6667, 0.5451, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-
-[sub_resource type="StyleBoxFlat" id="button"]
-content_margin_left = 14.0
-content_margin_right = 14.0
-bg_color = Color(0.1882, 0.3059, 0.2549, 1)
-border_color = Color(0.1882, 0.3059, 0.2549, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-
-[sub_resource type="StyleBoxFlat" id="hover"]
-content_margin_left = 14.0
-content_margin_right = 14.0
-bg_color = Color(0.3020, 0.4118, 0.3333, 1)
-border_color = Color(0.3216, 0.4275, 0.3490, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
 
 [node name="Story" type="Control"]
 anchors_preset = 15
@@ -107,7 +58,7 @@ offset_top = 24.0
 offset_right = 89.0
 offset_bottom = 90.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("stamp")
+theme_override_styles/panel = ExtResource("stamp")
 
 [node name="Fir" type="TextureRect" parent="Woodcut"]
 offset_left = 12.0
@@ -221,77 +172,7 @@ alignment = 1
 theme_override_constants/separation = 10
 script = ExtResource("strip")
 
-[node name="Dialogue" type="Panel" parent="."]
-script = ExtResource("dialogue")
-offset_left = 36.0
-offset_top = 511.0
-offset_right = 860.0
-offset_bottom = 614.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("paper")
-
-[node name="Voice" type="AudioStreamPlayer" parent="Dialogue"]
-bus = &"SFX"
-volume_db = -21.0
-
-[node name="SyllableTimer" type="Timer" parent="Dialogue"]
-one_shot = true
-
-[node name="PortraitFrame" type="Panel" parent="Dialogue"]
-offset_left = 14.0
-offset_top = 15.0
-offset_right = 86.0
-offset_bottom = 87.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("stamp")
-
-[node name="Portrait" type="TextureRect" parent="Dialogue"]
-offset_left = 26.0
-offset_top = 27.0
-offset_right = 74.0
-offset_bottom = 75.0
-texture = ExtResource("portrait")
-expand_mode = 1
-mouse_filter = 2
-
-[node name="Speaker" type="Label" parent="Dialogue"]
-offset_left = 107.0
-offset_top = 12.0
-offset_right = 617.0
-offset_bottom = 34.0
-text = "YUI"
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.4157, 0.4667, 0.3569, 1)
-vertical_alignment = 1
-horizontal_alignment = 0
-
-[node name="Line" type="Label" parent="Dialogue"]
-visible_characters_behavior = 1
-offset_left = 105.0
-offset_top = 33.0
-offset_right = 650.0
-offset_bottom = 91.0
-text = ""
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.1451, 0.2431, 0.2000, 1)
-vertical_alignment = 1
-horizontal_alignment = 0
-theme_override_fonts/font = ExtResource("serif")
-autowrap_mode = 2
-
-[node name="Next" type="Button" parent="Dialogue"]
-offset_left = 661.0
-offset_top = 29.0
-offset_right = 808.0
-offset_bottom = 74.0
-text = "Enter"
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_colors/font_color = Color(0.9608, 0.9373, 0.8549, 1)
+[node name="Dialogue" parent="." instance=ExtResource("dialogue")]
 
 [node name="Bag" type="Button" parent="."]
 visible = false
@@ -305,9 +186,9 @@ alignment = 0
 tooltip_text = "Open inventory (I)"
 accessibility_name = "Open bag"
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
+theme_override_styles/pressed = ExtResource("hover")
 
 [node name="SaveExit" type="Button" parent="."]
 visible = false
@@ -318,8 +199,8 @@ offset_bottom = 76.0
 text = "Save & exit"
 mouse_default_cursor_shape = 2
 tooltip_text = "Save and return to story slots"
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
 
 [node name="Help" type="Button" parent="."]
 offset_left = 674.0
@@ -330,8 +211,8 @@ text = "?"
 tooltip_text = "Controls (Esc)"
 accessibility_name = "Controls"
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
 
 [node name="Controls" type="ColorRect" parent="."]
 visible = false
@@ -346,7 +227,7 @@ offset_left = 248.0
 offset_top = 249.0
 offset_right = 648.0
 offset_bottom = 471.0
-theme_override_styles/panel = SubResource("paper")
+theme_override_styles/panel = ExtResource("paper")
 
 [node name="Title" type="Label" parent="Controls/Card"]
 offset_left = 24.0
@@ -373,8 +254,8 @@ offset_right = 377.0
 offset_bottom = 201.0
 text = "Close"
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
 
 [node name="BagMenu" parent="." instance=ExtResource("bag_menu")]
 
@@ -400,5 +281,5 @@ offset_right = 625.0
 offset_bottom = 512.0
 text = "Close"
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")

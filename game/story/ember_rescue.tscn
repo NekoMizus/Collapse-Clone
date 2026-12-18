@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://game/story/stoica_spell.gd" id="spell"]
 [ext_resource type="AudioStream" path="res://assets/audio/stoica_cast.wav" id="cast"]
 [ext_resource type="AudioStream" path="res://assets/audio/ember_blast.wav" id="blast"]
-[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="PackedScene" path="res://game/story/dialogue.tscn" id="dialogue"]
 
 [node name="Rescue" type="ColorRect"]
 anchors_preset = 15
@@ -65,7 +65,7 @@ position = Vector2(36, 34)
 offset = Vector2(0, -10)
 texture = ExtResource("poses")
 hframes = 5
-vframes = 3
+vframes = 4
 frame = 6
 
 [node name="Yui" type="Sprite2D" parent="Screen/View/Stage"]
@@ -73,17 +73,17 @@ position = Vector2(48, 50)
 offset = Vector2(0, -10)
 texture = ExtResource("poses")
 hframes = 5
-vframes = 3
+vframes = 4
 
 [node name="Spell" type="Node2D" parent="Screen/View/Stage"]
 script = ExtResource("spell")
 
 [node name="Heart" type="Sprite2D" parent="Screen/View/Stage"]
 visible = false
-position = Vector2(48, 30)
+position = Vector2(55, 28)
 texture = ExtResource("poses")
 hframes = 5
-vframes = 3
+vframes = 4
 frame = 14
 
 [node name="Cast" type="AudioStreamPlayer" parent="."]
@@ -96,24 +96,5 @@ stream = ExtResource("blast")
 volume_db = -12.0
 bus = &"SFX"
 
-[node name="Closing" type="VBoxContainer" parent="."]
-modulate = Color(1, 1, 1, 0)
-offset_top = 306.0
-offset_right = 896.0
-offset_bottom = 414.0
-mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="Speaker" type="Label" parent="Closing"]
-theme_override_colors/font_color = Color(0.94, 0.78, 0.48, 1)
-theme_override_font_sizes/font_size = 16
-text = "KURO"
-horizontal_alignment = 1
-
-[node name="Line" type="Label" parent="Closing"]
-theme_override_colors/font_color = Color(0.97, 0.95, 0.89, 1)
-theme_override_fonts/font = ExtResource("serif")
-theme_override_font_sizes/font_size = 28
-text = "(About time you showed up.)"
-horizontal_alignment = 1
+[node name="Dialogue" parent="." instance=ExtResource("dialogue")]
+visible = false

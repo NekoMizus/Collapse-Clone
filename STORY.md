@@ -127,7 +127,8 @@ the party survives. Neither of the other slimes needs to be defeated.
 
 Back in the woods, the Ember Slime is still standing. Yui falters and
 collapses beside Kuro. Stoica runs in, raises her wand and blasts the
-slime away with a single spell. She kneels beside Yui and kisses her.
+slime away with a single spell. Spent, she lowers her wand and doubles
+over. She makes her way to Yui, kneels and kisses her on the lips.
 The screen fades to black on Kuro’s thought, “(About time you showed up.)”
 
 The game saves earned skill experience and any drop before the scene.
