@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[node name="Delete" type="Button"]
+custom_minimum_size = Vector2(88, 42)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+theme_override_colors/font_color = Color(0.42, 0.20, 0.26, 1)
+theme_override_colors/font_hover_color = Color(0.42, 0.20, 0.26, 1)
+theme_override_colors/font_pressed_color = Color(0.42, 0.20, 0.26, 1)
+theme_override_colors/font_focus_color = Color(0.42, 0.20, 0.26, 1)
+text = "Delete"

@@ -109,6 +109,9 @@ text = "↑  ↓   Choose        •        Enter   Select"
 [node name="SaveError" type="AcceptDialog" parent="."]
 title = "Pocket Parade"
 
+[node name="ConfirmDelete" type="ConfirmationDialog" parent="."]
+ok_button_text = "Delete"
+
 [node name="MenuMusic" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 stream = ExtResource("music")

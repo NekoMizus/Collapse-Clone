@@ -2,13 +2,13 @@
 
 Pocket Parade combines a forest RPG with a rising-block puzzle game in Godot 4.8.
 
-Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** adjusts master, music, and sound effects volume independently and remembers each setting. [Preview the opening menu](art/opening_menu.png).
+Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** adjusts master, music, and sound effects volume independently and remembers each setting. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation. [Preview the opening menu](art/opening_menu.png).
 
 ## Story mode
 
 [Preview the forest opening](art/story_opening.png).
 
-Choose one of three save slots to enter Alderfall Wood with Yui and her black cat, Kuro. **Save & exit** returns to the slot list. Story checkpoints keep your location, party, items, skill experience, and defeated enemies. Closing during a battle resumes from the forest checkpoint before the encounter.
+Choose one of three save slots to enter Alderfall Wood with Yui and her black cat, Kuro. **Save & exit** returns to the slot list. Choose **Delete** beside a saved story and confirm to free that slot for a new adventure. Story checkpoints keep your location, party, items, skill experience, and defeated enemies. Closing during a battle resumes from the forest checkpoint before the encounter.
 
 Yui’s dialogue appears one syllable at a time with her voice. Press **Enter** or **Space**, or tap **Show line**, to reveal the rest immediately. Once the line is complete, press again to advance. Walk with **WASD**, the **arrow keys**, or a swipe across the map. Open **?** or press **Esc** while exploring for controls. Kuro follows Yui’s previous square around each turn.
 

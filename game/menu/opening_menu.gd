@@ -2,6 +2,7 @@ extends Control
 
 const Choice := preload("res://game/menu/menu_choice.gd")
 const ChoiceScene := preload("res://game/menu/menu_choice.tscn")
+const DeleteButton := preload("res://game/menu/delete_button.tscn")
 const SERIF := preload("res://assets/fonts/DejaVuSerif-Bold.ttf")
 const VolumeRow := preload("res://game/menu/volume_row.tscn")
 const SELECT_CHIME := preload("res://assets/audio/menu_select.wav")
@@ -12,10 +13,12 @@ enum Page { HOME, SLOTS, STYLES, LEVELS, SETTINGS }
 @export var styles: Array[ArcadeStyle]
 
 @onready var choices: VBoxContainer = %Choices
+@onready var confirm_delete: ConfirmationDialog = $ConfirmDelete
 var profile := PlayerProfile
 var page := Page.HOME
 var style: ArcadeStyle
 var game: Control
+var _slot_to_delete := 0
 
 
 func _ready() -> void:
@@ -23,6 +26,7 @@ func _ready() -> void:
 	$Page/Back.mouse_entered.connect($HoverSparkle.play)
 	$BeamTimer.timeout.connect($MagicBeam.play)
 	profile.save_failed.connect(_show_save_error)
+	confirm_delete.confirmed.connect(_confirm_deletion)
 	_show_page(Page.HOME)
 
 
@@ -46,33 +50,21 @@ func _show_page(next: Page, focus_index := 0) -> void:
 	match page:
 		Page.HOME:
 			$Page/Title.text = "Pocket Parade"
-			targets.append(_choice("Story mode", "Explore Alderfall Wood with Yui and Kuro.",
+			targets.append(_choice(choices, "Story mode", "Explore Alderfall Wood with Yui and Kuro.",
 					Choice.Motif.STORY, 0, _show_page.bind(Page.SLOTS)))
-			targets.append(_choice("Arcade mode", "Clear rising rows and unlock new levels.",
+			targets.append(_choice(choices, "Arcade mode", "Clear rising rows and unlock new levels.",
 					Choice.Motif.ARCADE, 1, _show_page.bind(Page.STYLES)))
-			targets.append(_choice("Settings", "Adjust music and sound effects.",
+			targets.append(_choice(choices, "Settings", "Adjust volume and manage save data.",
 					Choice.Motif.SETTINGS, 2, _show_page.bind(Page.SETTINGS)))
 		Page.SLOTS:
 			_heading("Story mode", "Choose a save slot")
 			for i in profile.SLOT_COUNT:
-				var slot := i + 1
-				var saved := profile.story_slot(slot)
-				var heading := "Start a new story" if saved.is_empty() else "Continue story"
-				var detail := "Empty save slot"
-				if not saved.is_empty():
-					var forest: Dictionary = saved.get("forest", {})
-					var cleared: int = forest.get("defeated", []).size()
-					var total: int = cleared + forest.get("enemies", {}).size()
-					detail = "Alderfall Wood  ·  %d/%d encounters cleared" % [cleared, total]
-				var button := _choice(heading, detail, Choice.Motif.SLOT, i, _start_story.bind(slot))
-				button.slot_number = slot
-				button.accessibility_name = "Slot %d. %s. %s" % [slot, heading, detail]
-				targets.append(button)
+				targets.append(_story_slot_row(i + 1))
 		Page.STYLES:
 			_heading("Arcade mode", "Choose a game style")
 			for series in styles:
 				var detail := "%d levels  ·  %d cleared" % [series.level_count, profile.levels_cleared(series.id)]
-				targets.append(_choice(series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series)))
+				targets.append(_choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series)))
 		Page.LEVELS:
 			var cleared := mini(profile.levels_cleared(style.id), style.level_count)
 			_heading(style.title, "Choose a level   ·   %d of %d cleared" % [cleared, style.level_count])
@@ -85,9 +77,15 @@ func _show_page(next: Page, focus_index := 0) -> void:
 				targets.append(_level_tile(grid, level, cleared))
 			focus_index = mini(cleared, style.level_count - 1)
 		Page.SETTINGS:
-			_heading("Settings", "Volume")
+			_heading("Settings", "Volume and save data")
+			$Page/Body.offset_top = 238
 			for bus: StringName in VOLUME_LABELS:
 				targets.append(_volume_control(bus))
+			var delete_all := DeleteButton.instantiate() as Button
+			delete_all.text = "Delete all save data"
+			delete_all.pressed.connect(_request_deletion)
+			choices.add_child(delete_all)
+			targets.append(delete_all)
 	for target in targets:
 		if target is BaseButton and target.disabled:
 			continue
@@ -107,14 +105,63 @@ func _play_navigation_chime(chime: AudioStream) -> void:
 	$NavigationSound.play()
 
 
-func _choice(heading: String, detail: String, motif: Choice.Motif, accent: int, action: Callable) -> Choice:
+func _choice(parent: Container, heading: String, detail: String, motif: Choice.Motif, accent: int, action: Callable) -> Choice:
 	var button := ChoiceScene.instantiate() as Choice
 	button.theme_type_variation = &"RaiseButton"
 	button.configure(heading, detail, motif, accent)
 	button.pressed.connect(_play_navigation_chime.bind(SELECT_CHIME))
 	button.pressed.connect(action)
-	choices.add_child(button)
+	parent.add_child(button)
 	return button
+
+
+func _story_slot_row(slot: int) -> Choice:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	choices.add_child(row)
+	var saved := profile.story_slot(slot)
+	var heading := "Start a new story" if saved.is_empty() else "Continue story"
+	var detail := "Empty save slot"
+	if not saved.is_empty():
+		var forest: Dictionary = saved.get("forest", {})
+		var cleared: int = forest.get("defeated", []).size()
+		var total: int = cleared + forest.get("enemies", {}).size()
+		detail = "Alderfall Wood  ·  %d/%d cleared" % [cleared, total]
+	var button := _choice(row, heading, detail, Choice.Motif.SLOT, slot - 1, _start_story.bind(slot))
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.slot_number = slot
+	button.accessibility_name = "Slot %d. %s. %s" % [slot, heading, detail]
+	if not saved.is_empty():
+		var delete := DeleteButton.instantiate() as Button
+		delete.accessibility_name = "Delete story in slot %d" % slot
+		delete.pressed.connect(_request_deletion.bind(slot))
+		delete.mouse_entered.connect($HoverSparkle.play)
+		row.add_child(delete)
+	return button
+
+
+func _request_deletion(slot := 0) -> void:
+	_slot_to_delete = slot
+	if slot > 0:
+		confirm_delete.title = "Delete story in slot %d?" % slot
+		confirm_delete.dialog_text = "All story progress in slot %d will be permanently deleted." % slot
+		confirm_delete.ok_button_text = "Delete story"
+	else:
+		confirm_delete.title = "Delete all save data?"
+		confirm_delete.dialog_text = "Permanently delete every Story save and all Arcade progress?\nAll volume settings will return to 100%."
+		confirm_delete.ok_button_text = "Delete all save data"
+	_play_navigation_chime(SELECT_CHIME)
+	confirm_delete.reset_size()
+	confirm_delete.popup_centered()
+	confirm_delete.get_cancel_button().grab_focus()
+
+
+func _confirm_deletion() -> void:
+	if page == Page.SLOTS and profile.delete_story(_slot_to_delete):
+		_show_page(Page.SLOTS, _slot_to_delete - 1)
+	elif page == Page.SETTINGS and _slot_to_delete == 0 and profile.delete_all_save_data():
+		_show_page(Page.SETTINGS)
+		$Page/Subtitle.text = "All save data deleted"
 
 
 func _select_style(selected: ArcadeStyle) -> void:

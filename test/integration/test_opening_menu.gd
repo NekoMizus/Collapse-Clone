@@ -13,6 +13,7 @@ func before_each() -> void:
 	save_path = "user://gut-menu-%d-%d.save" % [OS.get_process_id(), Time.get_ticks_usec()]
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(896, 720)
+	viewport.gui_embed_subwindows = true
 	add_child_autofree(viewport)
 	viewport.notify_mouse_entered()
 	await launch()
@@ -50,6 +51,8 @@ func move_mouse(point: Vector2) -> void:
 
 func click(control: Control) -> void:
 	var point := control.get_global_rect().get_center()
+	if control.get_viewport() is Window:
+		point += Vector2(control.get_window().position)
 	move_mouse(point)
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -73,6 +76,10 @@ func open_grid() -> void:
 	await click(menu.choices.get_child(1))
 	assert_eq(menu.choices.get_child_count(), 1)
 	await click(menu.choices.get_child(0))
+
+
+func slot_card(slot: int) -> Button:
+	return menu.choices.get_child(slot - 1).get_child(0)
 
 
 func test_sparkle_plays_once_per_hover_and_skips_locked_levels() -> void:
@@ -128,7 +135,7 @@ func test_beam_counts_across_menu_pages_and_restarts_after_gameplay() -> void:
 	await wait_for_signal(timer.timeout, 1.0)
 	assert_true(beam.playing)
 	assert_gt(timer.time_left, 19.0)
-	await click(menu.choices.get_child(0))
+	await click(slot_card(1))
 	assert_true(timer.is_stopped())
 	assert_false(beam.playing)
 	assert_false(menu.get_node("HoverSparkle").playing)
@@ -242,7 +249,7 @@ func test_arcade_previews_and_clears_mixed_suits_for_points_only() -> void:
 func test_story_slots_resume_their_own_party_and_forest() -> void:
 	await click(menu.choices.get_child(0))
 	assert_eq(menu.choices.get_child_count(), 3)
-	await click(menu.choices.get_child(1))
+	await click(slot_card(2))
 	var story = menu.game
 	for i in story.OPENING.size():
 		story.dialogue.finish_line()
@@ -261,15 +268,15 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	var cell: Vector2i = story.forest.cell
 	await click(story.get_node("SaveExit"))
 	assert_eq(menu.page, menu.Page.SLOTS)
-	await click(menu.choices.get_child(0))
+	await click(slot_card(1))
 	assert_eq(menu.game.mode, menu.game.Mode.INTRO)
 	assert_eq(menu.game.forest.enemies.size(), 3)
 	await click(menu.game.get_node("SaveExit"))
 	await relaunch()
 	await click(menu.choices.get_child(0))
-	assert_string_contains(menu.choices.get_child(1).accessibility_name, "1/3")
-	assert_string_contains(menu.choices.get_child(2).accessibility_name, "Empty")
-	await click(menu.choices.get_child(1))
+	assert_string_contains(slot_card(2).accessibility_name, "1/3")
+	assert_string_contains(slot_card(3).accessibility_name, "Empty")
+	await click(slot_card(2))
 	story = menu.game
 	assert_eq(story.mode, story.Mode.WALK)
 	assert_eq(story.forest.cell, cell)
@@ -280,6 +287,100 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	var skills: StorySkills = story.party.skills_for(StoryParty.Character.RIKU)
 	assert_eq(skills.level(&"speed"), 2)
 	assert_eq(skills.experience(&"speed"), 3)
+
+
+func test_deleting_one_story_slot_persists_and_allows_a_new_story() -> void:
+	assert_true(profile.save_story(1, {"line": 1}))
+	assert_true(profile.save_story(2, {"line": 2}))
+	profile.record_clear(&"classic", 1)
+	profile.set_volume(&"Music", 42)
+	await click(menu.choices.get_child(0))
+	assert_eq(slot_card(3).get_parent().get_child_count(), 1)
+	var delete: Button = slot_card(2).get_parent().get_node("Delete")
+	await key(KEY_DOWN)
+	assert_true(slot_card(2).has_focus())
+	await key(KEY_RIGHT)
+	assert_true(delete.has_focus())
+	await key(KEY_ENTER)
+	var dialog: ConfirmationDialog = menu.confirm_delete
+	assert_string_contains(dialog.dialog_text, "slot 2")
+	assert_true(dialog.get_cancel_button().has_focus())
+	await key(KEY_ESCAPE)
+	assert_false(dialog.visible)
+	assert_eq(menu.page, menu.Page.SLOTS)
+	assert_eq(profile.story_slot(2), {"line": 2})
+	await click(delete)
+	await click(dialog.get_ok_button())
+	assert_string_contains(slot_card(2).accessibility_name, "Empty")
+	assert_true(slot_card(2).has_focus())
+	await relaunch()
+	assert_eq(profile.story_slot(1), {"line": 1})
+	assert_eq(profile.story_slot(2), {})
+	assert_eq(profile.levels_cleared(&"classic"), 1)
+	assert_eq(profile.volume(&"Music"), 42)
+	await click(menu.choices.get_child(0))
+	await click(slot_card(2))
+	assert_eq(menu.game.mode, menu.game.Mode.INTRO)
+	assert_eq(menu.game.line, 0)
+
+
+func test_settings_deletes_the_profile_and_resets_live_and_saved_volume() -> void:
+	for slot in range(1, profile.SLOT_COUNT + 1):
+		assert_true(profile.save_story(slot, {"line": slot}))
+	profile.record_clear(&"classic", 1)
+	await click(menu.choices.get_child(2))
+	var master: HSlider = menu.choices.get_child(0).get_node("Slider")
+	master.value = 0
+	var delete_all: Button = menu.choices.get_node("Delete")
+	await click(delete_all)
+	var dialog: ConfirmationDialog = menu.confirm_delete
+	assert_string_contains(dialog.dialog_text, "Arcade")
+	assert_true(dialog.get_cancel_button().has_focus())
+	await click(dialog.get_cancel_button())
+	assert_eq(profile.story_slot(3), {"line": 3})
+	assert_eq(profile.volume(&"Master"), 0)
+	assert_eq(profile.levels_cleared(&"classic"), 1)
+	# Simulate a temporary file left by an interrupted write.
+	var temp := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
+	temp.store_var(profile.data)
+	temp.close()
+	await click(delete_all)
+	await click(dialog.get_ok_button())
+	assert_eq(profile.data, {})
+	assert_false(profile.dirty)
+	assert_false(FileAccess.file_exists(save_path + ".tmp"))
+	for i in menu.VOLUME_LABELS.size():
+		assert_eq(menu.choices.get_child(i).get_node("Slider").value, 100.0)
+	for bus in profile.AUDIO_BUSES.values():
+		var index := AudioServer.get_bus_index(bus)
+		assert_false(AudioServer.is_bus_mute(index))
+		assert_almost_eq(AudioServer.get_bus_volume_linear(index), 1.0, 0.001)
+	await wait_seconds(0.5)
+	assert_false(FileAccess.file_exists(save_path))
+	await relaunch()
+	assert_eq(profile.data, {})
+	await open_grid()
+	assert_false(menu.choices.get_child(0).get_child(0).disabled)
+	assert_true(menu.choices.get_child(0).get_child(1).disabled)
+
+
+func test_failed_story_deletion_preserves_the_slot_and_pending_settings() -> void:
+	assert_true(profile.save_story(2, {"line": 2}))
+	await click(menu.choices.get_child(0))
+	await click(slot_card(2).get_parent().get_node("Delete"))
+	profile.set_volume(&"Music", 41)
+	# A directory at the staging path prevents the atomic write.
+	assert_eq(DirAccess.make_dir_absolute(save_path + ".tmp"), OK)
+	await click(menu.confirm_delete.get_ok_button())
+	assert_true(menu.get_node("SaveError").visible)
+	assert_string_contains(menu.get_node("SaveError").dialog_text, "slot 2")
+	assert_string_contains(slot_card(2).accessibility_name, "Continue story")
+	assert_eq(profile.story_slot(2), {"line": 2})
+	assert_true(profile.dirty)
+	assert_eq(DirAccess.remove_absolute(save_path + ".tmp"), OK)
+	await relaunch()
+	assert_eq(profile.story_slot(2), {"line": 2})
+	assert_eq(profile.volume(&"Music"), 41)
 
 
 func test_volume_sliders_apply_immediately_and_reload_independently() -> void:

@@ -1,0 +1,10 @@
+Save deletion in Story mode and Settings
+
+Each occupied Story slot now has a Delete button. Confirming clears that
+slot and makes it available for a new story. The other slots, Arcade
+unlocks and volume settings are preserved.
+
+Settings now offers Delete all save data for players who want a fresh
+start. Confirming removes the profile and any unfinished save file, clears
+all Story and Arcade progress, and restores the three volume sliders to
+100%. Both confirmation prompts open with Cancel selected.

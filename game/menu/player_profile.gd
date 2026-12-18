@@ -40,6 +40,34 @@ func save_story(slot: int, checkpoint: Dictionary) -> bool:
 	return flush()
 
 
+func delete_story(slot: int) -> bool:
+	if slot < 1 or slot > SLOT_COUNT:
+		return false
+	var remaining := data.duplicate()
+	if not remaining.erase("story_%d" % slot):
+		return true
+	if not _write_profile(remaining):
+		save_failed.emit("Couldn't delete the story in slot %d. Please try again." % slot)
+		return false
+	data = remaining
+	dirty = false
+	return true
+
+
+func delete_all_save_data() -> bool:
+	# Remove any interrupted write before removing the live profile.
+	for path: String in [save_path + ".tmp", save_path]:
+		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
+			save_failed.emit("Couldn't delete all save data. Please try again.")
+			return false
+	_volume_timer.stop()
+	data.clear()
+	dirty = false
+	for bus: StringName in AUDIO_BUSES:
+		_apply_volume(bus)
+	return true
+
+
 func levels_cleared(style_id: StringName) -> int:
 	return maxi(0, data.get("arcade", {}).get(style_id, 0))
 
@@ -79,17 +107,22 @@ func _apply_volume(bus: StringName) -> void:
 func flush() -> bool:
 	if not dirty:
 		return true
+	if _write_profile(data):
+		dirty = false
+		return true
+	save_failed.emit("Couldn't save to this device. Your progress is still available while the game is open.")
+	return false
+
+
+func _write_profile(contents: Dictionary) -> bool:
 	# Replace the previous checkpoint only after the complete new file reaches disk.
 	var temp_path := save_path + ".tmp"
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)
-	if file and file.store_var(data, false):
+	if file and file.store_var(contents, false):
 		file.flush()
 		var written := file.get_error() == OK
 		file.close()
-		if written and DirAccess.rename_absolute(temp_path, save_path) == OK:
-			dirty = false
-			return true
-	save_failed.emit("Couldn't save to this device. Your progress is still available while the game is open.")
+		return written and DirAccess.rename_absolute(temp_path, save_path) == OK
 	return false
 
 
