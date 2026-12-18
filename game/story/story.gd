@@ -3,6 +3,8 @@ extends Control
 signal return_requested
 
 const Battle := preload("res://game/story/battle.tscn")
+const Rescue := preload("res://game/story/ember_rescue.tscn")
+const EMBER := &"RedSlime"
 const Forest := preload("res://game/story/forest.gd")
 const Dialogue := preload("res://game/story/dialogue.gd")
 const OPENING := [
@@ -18,7 +20,7 @@ const KEY_DIRECTIONS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
 	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
-enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU }
+enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
 @onready var dialogue: Dialogue = $Dialogue
@@ -29,6 +31,7 @@ var mode := Mode.INTRO
 var previous_mode := Mode.INTRO
 var menu_opener: Button
 var line := 0
+var rescue_seen := false
 var battle: Control
 var transition: AnimationPlayer
 var opponent: OverworldMonster
@@ -58,13 +61,17 @@ func _ready() -> void:
 		party.restore(saved.get("party", {}))
 		forest.restore(saved.get("forest", {}))
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
+		rescue_seen = saved.get("rescue_seen", false)
 		_sync_marks()
 	$PartyStrip.inspect_requested.connect(_inspect_member)
 	$PartyStrip.card_input.connect(_on_map_input)
 	$MemberStats/Close.pressed.connect(_close_field_menu)
 	$MemberStats.gui_input.connect(_on_stats_backdrop)
 	$PartyStrip.setup(party)
-	if line == OPENING.size():
+	if EMBER in forest.defeated:
+		# Also covers older saves that cleared Ember before the rescue existed.
+		_play_rescue()
+	elif line == OPENING.size():
 		_explore()
 	else:
 		_message(OPENING[line])
@@ -77,6 +84,7 @@ func _save_checkpoint() -> bool:
 		return true
 	return profile.save_story(slot_number, {
 		"line": line, "party": party.snapshot(), "forest": forest.snapshot(),
+		"rescue_seen": rescue_seen,
 	})
 
 
@@ -279,6 +287,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	battle.party = party
 	battle.encounter = enemy.encounter
 	battle.enemy_title = enemy.title
+	battle.ends_opening = enemy.name == EMBER
 	battle.enemy_health = enemy.health
 	battle.opening = opening
 	battle.enemy_frames = enemy.battler
@@ -296,10 +305,12 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 
 
 func _finish_battle(victory: bool) -> void:
+	var rescue: bool = battle.ends_opening
 	if victory:
 		var dropped_item: StringName = battle.round_data.dropped_item
 		if dropped_item != &"":
 			party.add_item(dropped_item)
+	if victory or rescue:
 		forest.remove_enemy(opponent)
 		_sync_marks()
 		forest.place_party(forest.cell, forest.cat_cell)
@@ -308,7 +319,27 @@ func _finish_battle(victory: bool) -> void:
 	battle.queue_free()
 	battle = null
 	opponent = null
+	if rescue:
+		_play_rescue()
+		_save_checkpoint()
+		return
 	$Window.show()
 	forest_music.stream_paused = false
 	_explore()
 	_save_checkpoint()
+
+
+func _play_rescue() -> void:
+	mode = Mode.RESCUE
+	forest_music.stop()
+	$Window.hide()
+	$SaveExit.hide()
+	$PartyStrip.hide()
+	var scene := Rescue.instantiate()
+	scene.finished.connect(_end_rescue)
+	add_child(scene)
+
+
+func _end_rescue() -> void:
+	rescue_seen = true
+	_save_and_exit()

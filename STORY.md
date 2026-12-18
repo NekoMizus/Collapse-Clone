@@ -118,39 +118,34 @@ birdsong. She finds pine needles in his whiskers and notices round prints
 beside his paw prints. The player explores with Kuro following Yui. Fern,
 Dew, and Ember Slimes roam the woods.
 
-### Planned scene
+### Stoica’s rescue
 
-**The red Ember Slime encounter ends the opening. Stoica saves Yui and Riku
-the same way every time.** Even a player who wins without taking a hit sees
-the same scene. Play it straight. Nobody comments on the discrepancy.
+Finishing the red Ember Slime encounter ends the opening, even if Yui won
+without taking a hit. Losing all HP, overflowing the board and successfully
+escaping lead to the same scene. A failed escape continues the battle if
+the party survives. Neither of the other slimes needs to be defeated.
 
-1. The battle ends. Cut back to the woods. Yui is exhausted, Kuro is beside
-   her, and the Ember Slime is still standing.
-2. A girl in blue steps in. Stoica dispatches the slime with one spectacularly
-   excessive spell. This is her rescue, in place of Riku's usual secret
-   intervention.
-3. Yui catches a glimpse of the stranger before losing consciousness.
-   Fade out. Stoica takes them both back to the Guild.
-4. Fade in on Yui waking up in a bed at the Adventurer's Guild with Kuro
-   nearby. End the sequence here. Introductions and recruitment come later.
+Back in the woods, the Ember Slime is still standing. Yui falters and
+collapses beside Kuro. Stoica runs in, raises her wand and blasts the
+slime away with a single spell. She kneels beside Yui and kisses her.
+The screen fades to black on Kuro’s thought, “(About time you showed up.)”
 
-### Handoff to gameplay
+The game saves earned skill experience and any drop before the scene.
+Continuing an interrupted rescue or loading an older save that already
+cleared Ember plays the scene without another fight. Completed slots
+offer a replay until the next scene is playable.
 
-- Use the same scene after victory, loss of all HP, board overflow, or
-  successful escape. A failed escape that leaves the fight running continues
-  normally. Neither of the other slimes needs to have been defeated.
-- Keep earned skill experience and any drops awarded by the actual result.
-  Skip the ordinary retreat, Kuro rescue message, and return to exploration.
-- Save the transition so the rescue happens once. After waking, continuing
-  the save should put the player at the Guild. Earlier forest saves that
-  already cleared the Ember Slime will need a way into the scene.
+### Planned Guild scene
+
+Stoica takes Yui and Kuro to the Guild offscreen. Fade in on Yui waking
+up in a bed with Kuro nearby. Introductions and recruitment come later.
+When this scene is playable, completed opening saves should resume here.
 
 ## Open writing and design questions
 
 - What does Riku remember about the trip from Japan, and when does the
   audience first hear his thoughts?
-- What are the exact lines and choreography of the rescue? What does Yui
-  learn from Stoica when she wakes up, and what makes her want to join?
+- What does Yui learn from Stoica when she wakes up, and what makes her want to join?
 - How does Patricia enter the party? Which assignment introduces the first
   recurring antagonist?
 - Which shared spaces are explorable? Ideas include reception, a common

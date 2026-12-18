@@ -1,0 +1,17 @@
+Play Stoica’s rescue after the Ember Slime battle
+
+Yui now collapses beside Kuro when the red slime fight ends. Stoica rushes
+in, casts a spell that blows the slime away, and kneels to kiss Yui. The
+screen fades to black on Kuro’s thought, “(About time you showed up.)”
+The trip to the Guild stays offscreen.
+
+Added hand-drawn poses, an animated spell and separate cast and explosion
+sounds. The editable Aseprite file and a silent preview are in art/.
+
+Victory, HP loss, board overflow and a successful escape all lead straight
+to the rescue. A failed escape keeps the battle going if the party survives.
+The game saves earned XP and any victory drop before playing the scene.
+
+Press Enter or Space or tap after Kuro’s line to return to the story slots.
+Completed slots can replay the scene without another reward. Interrupted
+saves and older saves that cleared Ember go straight to the rescue.

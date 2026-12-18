@@ -122,7 +122,10 @@ func _story_slot_row(slot: int) -> Choice:
 	var saved := profile.story_slot(slot)
 	var heading := "Start a new story" if saved.is_empty() else "Continue story"
 	var detail := "Empty save slot"
-	if not saved.is_empty():
+	if saved.get("rescue_seen", false):
+		heading = "Replay rescue"
+		detail = "Alderfall Wood  ·  Opening complete"
+	elif not saved.is_empty():
 		var forest: Dictionary = saved.get("forest", {})
 		var cleared: int = forest.get("defeated", []).size()
 		var total: int = cleared + forest.get("enemies", {}).size()

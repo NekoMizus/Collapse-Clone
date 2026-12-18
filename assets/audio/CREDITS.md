@@ -18,6 +18,12 @@ The cues were adapted from the public high-quality previews. Freesound distribut
 
 **Opponent slash** uses “Slash - Rpg” by colorsCrimsonTears, who created it in MilkyTracker and released it under CC0 1.0 for use in any project. The game uses the public high-quality preview, converted to 22.05 kHz mono with the trailing silence trimmed. [Sound and creator’s permission](https://freesound.org/people/colorsCrimsonTears/sounds/580307/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+## Ember Slime rescue
+
+**Stoica’s cast** layers a rising bell arpeggio and a falling synthesized sweep with a pitched accent from [Pick up by Alexander Kenaro Chen (CAT-FOX_ALEX)](https://freesound.org/people/CAT-FOX_ALEX/sounds/886511/), the same [CC0](https://creativecommons.org/publicdomain/zero/1.0/) sample used for Stoica’s blocks.
+
+**Ember blast** is an original Pocket Parade effect under the [project’s MIT license](../../LICENSE). Two descending tones, filtered noise and short crackles form the impact and rumbling tail.
+
 ## Dialogue
 
 Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade and use the [project’s MIT license](../../LICENSE). All three were synthesized from oscillators with moving vowel resonances and individually timed syllables.

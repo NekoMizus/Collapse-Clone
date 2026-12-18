@@ -9,6 +9,8 @@ var opening := StoryBattleRound.Opening.NEUTRAL
 var enemy_frames := preload("res://assets/battlers/slime_green.tres")
 var resume_after_bag := false
 var defeat_fade: Tween
+var ends_opening := false
+var rescue_delay: Tween
 
 
 func _ready() -> void:
@@ -132,6 +134,17 @@ func _use_special(character: int) -> void:
 func _sync_controls() -> void:
 	super._sync_controls()
 	%Bag.disabled = overlay.visible or guide.visible or $BagMenu.visible
+	if overlay.visible and ends_opening:
+		# Let the final hit land, without offering a restart or narrating a retreat.
+		$Toolbar.hide()
+		$Overlay/Note.hide()
+		overlay.color = Color.TRANSPARENT
+		focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+		if not rescue_delay:
+			rescue_delay = create_tween()
+			rescue_delay.tween_interval(0.75)
+			rescue_delay.tween_callback(_play_again)
+		return
 	if overlay.visible:
 		var battle := round_data as StoryBattleRound
 		var won := battle.state == ClassicRound.State.WON

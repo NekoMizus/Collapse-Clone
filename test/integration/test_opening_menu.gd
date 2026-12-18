@@ -300,6 +300,36 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	assert_eq(menu.game.mode, menu.game.Mode.WALK)
 
 
+func test_ember_checkpoint_survives_interruption_and_replay_without_another_drop() -> void:
+	await click(menu.choices.get_child(0))
+	await click(slot_card(1))
+	var story = menu.game
+	story.line = story.OPENING.size()
+	story._explore()
+	var ember: OverworldMonster = story.forest.map.get_node("RedSlime")
+	ember.health = 1
+	story._start_battle(ember, StoryBattleRound.Opening.PLAYER_FIRST)
+	story.transition.advance(story.transition.current_animation_length)
+	story.transition.advance(story.transition.current_animation_length)
+	story.battle.rescue_delay.custom_step(1.0)
+	assert_false(profile.story_slot(1).rescue_seen)
+	await relaunch()
+	await click(menu.choices.get_child(0))
+	await click(slot_card(1))
+	assert_eq(menu.game.mode, menu.game.Mode.RESCUE)
+	assert_eq(menu.game.party.item_count(&"gelatin"), 1)
+	menu.game.get_node("Rescue").timeline.custom_step(10.0)
+	await key(KEY_ENTER)
+	assert_null(menu.game)
+	assert_true(profile.story_slot(1).rescue_seen)
+	assert_string_contains(slot_card(1).accessibility_name, "Replay rescue")
+	await click(slot_card(1))
+	assert_eq(menu.game.party.item_count(&"gelatin"), 1)
+	menu.game.get_node("Rescue").timeline.custom_step(10.0)
+	await click(menu.game.get_node("Rescue"))
+	assert_null(menu.game)
+
+
 func test_deleting_one_story_slot_persists_and_allows_a_new_story() -> void:
 	assert_true(profile.save_story(1, {"line": 1}))
 	assert_true(profile.save_story(2, {"line": 2}))

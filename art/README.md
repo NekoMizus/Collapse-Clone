@@ -55,6 +55,10 @@ For Godot, assign the character’s [SpriteFrames resource](../assets/overworld/
 
 Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and walk timing. Its amber eyes and rose collar distinguish the head and neck at map scale. [Editable cat frames](cat_overworld.aseprite) · [Godot animations](../assets/overworld/cat.tres)
 
+## Ember Slime rescue
+
+[Watch the rescue](ember_rescue.gif) or play [the scene](../game/story/ember_rescue.tscn) with **F6** in Godot. The [Aseprite file](ember_rescue.aseprite) uses the same pixel scale as the walk cycles, with extra space for the fall and raised wand. Export the [sheet](../assets/overworld/ember_rescue.png) in five columns without trimming. Each 24 × 20 pose has a bottom-center anchor at (12, 20). Frames 1–6 show Yui falling, 7–10 cover Stoica’s cast, 11–14 show the kiss, and 15 is the floating heart. Godot draws the spell separately.
+
 ## Overworld slimes
 
 Each slime has a 48 × 64 sheet of 16 × 16 cells. Rows face down, up, left and right. The three columns show the resting, squashed and stretched poses, held for 160, 200 and 160 ms. The base stays at the bottom-center anchor (8, 16) throughout the loop. [Preview the three slimes in motion](slime_bounce.gif).

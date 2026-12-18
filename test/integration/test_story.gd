@@ -658,6 +658,86 @@ func test_lethal_ambush_opens_defeat_and_allows_a_safe_return() -> void:
 	assert_eq(story.mode, story.Mode.WALK)
 
 
+func meet_ember() -> void:
+	open_trail()
+	story._start_battle(forest.map.get_node("RedSlime"))
+	finish_transition()
+
+
+func test_ember_victory_preserves_rewards_and_plays_the_rescue_in_order() -> void:
+	meet_ember()
+	var battle = story.battle
+	var round_data: StoryBattleRound = battle.round_data
+	round_data.cells.fill(StoryBattleRound.shaped_block(StoryParty.Character.YUI, Shape.SPADE))
+	battle._on_clear(round_data.clear_at(Vector2i.ZERO), Vector2i.ZERO)
+	assert_eq(round_data.state, ClassicRound.State.WON)
+	assert_false(battle.get_node("Overlay/Note").visible)
+	battle.rescue_delay.custom_step(1.0)
+	assert_eq(story.mode, story.Mode.RESCUE)
+	assert_false(forest.exploring)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_gt(story.party.skills_for(StoryParty.Character.YUI).level(&"attack"), 1)
+	var scene = story.get_node("Rescue")
+	scene.timeline.custom_step(1.5)
+	assert_eq(scene.stage.get_node("Yui").frame, 5)
+	assert_true(scene.stage.get_node("Slime").visible)
+	assert_lt(scene.stoica.position.x, 0.0)
+	key(KEY_ENTER)
+	key(KEY_I)
+	assert_eq(story.mode, story.Mode.RESCUE)
+	scene.timeline.custom_step(1.7)
+	assert_true(scene.get_node("Cast").playing)
+	assert_true(scene.pose.visible)
+	assert_false(scene.heart.visible)
+	scene.timeline.custom_step(0.7)
+	assert_true(scene.get_node("Blast").playing)
+	assert_false(scene.stage.get_node("Slime").visible)
+	scene.timeline.custom_step(3.0)
+	assert_eq(scene.pose.frame, 13)
+	assert_true(scene.heart.visible)
+	assert_true(scene.get_node("Screen").visible)
+	scene.timeline.custom_step(2.0)
+	assert_false(scene.get_node("Screen").visible)
+	assert_eq(scene.get_node("Closing/Speaker").text, "KURO")
+	assert_eq(scene.get_node("Closing/Line").text, "(About time you showed up.)")
+	assert_eq(scene.get_node("Closing").modulate.a, 1.0)
+
+
+func test_ember_overflow_skips_the_retreat() -> void:
+	meet_ember()
+	var battle = story.battle
+	battle.round_data.cells[0] = StoryParty.Character.YUI
+	battle._raise_row()
+	assert_eq(battle.round_data.state, ClassicRound.State.LOST)
+	assert_false(battle.round_data.party_defeated)
+	battle.rescue_delay.custom_step(1.0)
+	assert_eq(story.mode, story.Mode.RESCUE)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+
+
+func test_ember_lethal_ambush_also_triggers_the_rescue() -> void:
+	open_trail()
+	story.party.take_damage(StoryParty.Character.YUI, 9)
+	story._start_battle(forest.map.get_node("RedSlime"), StoryBattleRound.Opening.AMBUSH)
+	finish_transition()
+	assert_true(story.battle.round_data.party_defeated)
+	story.battle.rescue_delay.custom_step(1.0)
+	assert_eq(story.mode, story.Mode.RESCUE)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+
+
+func test_ember_escape_only_triggers_the_rescue_when_the_fight_ends() -> void:
+	meet_ember()
+	story.battle.round_data._rng.seed = 0
+	story.battle._leave_game()
+	assert_eq(story.mode, story.Mode.BATTLE)
+	assert_null(story.battle.rescue_delay)
+	story.battle.round_data._rng.seed = 2
+	story.battle._leave_game()
+	assert_eq(story.mode, story.Mode.RESCUE)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+
+
 func test_each_forest_slime_adds_one_guaranteed_gelatin_to_the_bag() -> void:
 	open_trail()
 	var victories := 0

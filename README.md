@@ -26,7 +26,9 @@ Click **Escape** in battle to try to return to the forest. Each point of Speed g
 
 Open **Bag** or press **I** while exploring to pause the forest and use items. Battles share the same 5×5 bag, accessible beside **Hint**. The bag starts empty. Each defeated slime drops one Gelatin. Select it and choose a recruit to restore up to 3 HP, including from 0 HP. In the forest, each use saves immediately, and the bag stays open until you select **Close** or press **I** or **Esc**. [Preview the bag](art/story_bag.png).
 
-Each recruit’s maximum HP equals **10 × their HP level**. Recruits start with 10 HP. When a recruit’s HP level increases, their HP refills to the new maximum. Current HP carries through victories, retreats, board overflows and retries within the Story run. If the whole party falls, Kuro takes them to safety and each recruit recovers to full HP. Victory clears a slime from the forest. After a loss or retreat, Yui steps back to a nearby free square.
+Each recruit’s maximum HP equals **10 × their HP level**. Recruits start with 10 HP. When a recruit’s HP level increases, their HP refills to the new maximum. Current HP carries through victories, retreats, board overflows and retries within the Story run. If the whole party falls, each recruit recovers to full HP. Against Fern or Dew, victory clears the slime from the forest. After a loss or retreat, Yui steps back to a nearby free square.
+
+**The Ember Slime ends the opening.** Winning, losing all HP, overflowing the board or successfully escaping starts [Stoica’s rescue](art/ember_rescue.gif). You keep the skill XP you earned and receive Gelatin only for a win. The story pauses on Kuro’s line over black. Press **Enter** or **Space**, or tap to return to the slots. Choose **Replay rescue** to watch again. The trip to the Guild happens offscreen.
 
 Edit the [map layers](game/story/alderfall.tscn) to paint the forest and the [actors](game/story/forest.tscn) to move slimes or tune their health. The [Story battle scene](game/story/battle.tscn) has its own [round rules](game/story/battle_round.gd) and [encounter settings](game/story/slime_encounter.tres).
 
