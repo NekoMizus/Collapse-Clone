@@ -34,6 +34,7 @@ var swipe_start := Vector2.INF
 
 
 func _ready() -> void:
+	forest.party = party
 	forest.reached_enemy.connect(_start_battle)
 	forest.reached_rockfall.connect(_at_rocks)
 	$Dialogue/Next.pressed.connect(_advance)

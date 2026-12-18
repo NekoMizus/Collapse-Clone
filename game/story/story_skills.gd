@@ -4,9 +4,14 @@ extends RefCounted
 const ATTACK := &"attack"
 const NAMES: Array[StringName] = [ATTACK, &"speed", &"defence", &"hp"]
 const XP_PER_LEVEL := 10
+const OVERWORLD_BONUS_PER_SPEED_LEVEL := 0.25
 
 var _levels: Dictionary[StringName, int] = {}
 var _experience: Dictionary[StringName, int] = {}
+
+
+static func overworld_speed_multiplier(speed_level: int) -> float:
+	return 1.0 + (speed_level - 1) * OVERWORLD_BONUS_PER_SPEED_LEVEL
 
 
 func level(skill: StringName) -> int:

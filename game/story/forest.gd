@@ -3,7 +3,7 @@ extends Node2D
 signal reached_enemy(enemy: OverworldMonster, opening: StoryBattleRound.Opening)
 signal reached_rockfall
 
-const STEP_TIME := 0.17
+const STEP_TIME := 0.17 # Seconds per tile at Speed level 1.
 const FACING := OverworldMonster.DIRECTIONS
 const CONTACT_RADIUS := 7.0
 
@@ -11,6 +11,7 @@ const CONTACT_RADIUS := 7.0
 @onready var ground: TileMapLayer = $Alderfall/Grass
 @onready var player: AnimatedSprite2D = $Alderfall/Yui
 @onready var cat: AnimatedSprite2D = $Alderfall/Kuro
+var party: StoryParty
 var cell := Vector2i(14, 34)
 var cat_cell := Vector2i(14, 35)
 var previous_cat_cell := cat_cell
@@ -24,6 +25,7 @@ var enemies: Array[OverworldMonster] = []
 var defeated := PackedStringArray()
 var paths := AStarGrid2D.new()
 var _step_elapsed := 0.0
+var _step_duration := STEP_TIME
 
 
 func _ready() -> void:
@@ -99,6 +101,8 @@ func walk(direction: Vector2i) -> bool:
 	cell = next
 	moving = true
 	_step_elapsed = 0.0
+	var speed_level := party.lowest_speed() if party else 1
+	_step_duration = STEP_TIME / StorySkills.overworld_speed_multiplier(speed_level)
 	_pose(true)
 	return true
 
@@ -108,8 +112,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var player_before := player.position
 	if moving:
-		_step_elapsed = minf(_step_elapsed + delta, STEP_TIME)
-		var progress := _step_elapsed / STEP_TIME
+		_step_elapsed = minf(_step_elapsed + delta, _step_duration)
+		var progress := _step_elapsed / _step_duration
 		player.position = _feet(cat_cell).lerp(_feet(cell), progress)
 		cat.position = _feet(previous_cat_cell).lerp(_feet(cat_cell), progress)
 	if exploring:
@@ -122,7 +126,7 @@ func _physics_process(delta: float) -> void:
 				_pose(false)
 				reached_enemy.emit(enemy, _opening_from(before if offset.is_zero_approx() else offset))
 				return
-	if moving and _step_elapsed >= STEP_TIME:
+	if moving and _step_elapsed >= _step_duration:
 		moving = false
 		if exploring and not held.is_empty():
 			walk(held.back())

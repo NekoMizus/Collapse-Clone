@@ -1,0 +1,7 @@
+Party walking speed in the overworld
+
+The slowest recruited member sets the party’s walking pace, including when
+that member is at zero HP. At Speed 1 a tile takes 0.17 seconds. Each level
+above 1 adds 25% of the base walking speed, following the same rule as enemy
+pursuit. Yui and Kuro use that pace together, and each new step accounts for
+new recruits and Speed levels.

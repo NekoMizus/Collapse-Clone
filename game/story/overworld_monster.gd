@@ -2,7 +2,6 @@ class_name OverworldMonster
 extends AnimatedSprite2D
 
 const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: "down", Vector2i.LEFT: "left"}
-const CHASE_BONUS_PER_SPEED_LEVEL := 0.25
 
 @export var title: String
 @export var battler: SpriteFrames
@@ -68,8 +67,7 @@ func _choose_step(target: Vector2i, paths: AStarGrid2D) -> void:
 		if chase.size() >= 2 and chase.size() - 1 <= detection_tiles:
 			destination = chase[1]
 			var level := encounter.enemy_level(&"speed") if encounter else 1
-			var multiplier := 1.0 + (level - 1) * CHASE_BONUS_PER_SPEED_LEVEL
-			_speed = paths.cell_size.x / chase_step_seconds * multiplier
+			_speed = paths.cell_size.x / chase_step_seconds * StorySkills.overworld_speed_multiplier(level)
 			_rest = 0.0
 			return
 

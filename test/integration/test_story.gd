@@ -239,6 +239,35 @@ func test_opening_locks_movement_then_cat_tracks_the_previous_tile_around_turns(
 	assert_eq(forest.cat.animation, &"idle_right")
 
 
+func test_walk_pace_tracks_the_slowest_recruit_as_the_party_changes() -> void:
+	open_trail()
+	story.party.skills_for(StoryParty.Character.YUI).earn(&"speed", 30) # Speed 3.
+	assert_walk_timing(KEY_RIGHT, 0.17 / 1.5)
+
+	var riku := StoryParty.Character.RIKU
+	story.party.unlock(riku)
+	story.party.take_damage(riku, StoryParty.STARTING_HP)
+	assert_walk_timing(KEY_DOWN, 0.17)
+
+	story.party.skills_for(riku).earn(&"speed", 10) # Speed 2.
+	assert_walk_timing(KEY_LEFT, 0.17 / 1.25)
+
+
+func assert_walk_timing(code: Key, seconds: float) -> void:
+	var player_start: Vector2 = forest.player.position
+	var cat_start: Vector2 = forest.cat.position
+	key(code)
+	assert_true(forest.moving)
+	var player_end: Vector2 = forest._feet(forest.cell)
+	forest._physics_process(seconds * 0.5)
+	assert_eq(forest.player.position, player_start.lerp(player_end, 0.5))
+	assert_eq(forest.cat.position, cat_start.lerp(player_start, 0.5))
+	forest._physics_process(seconds * 0.5)
+	assert_false(forest.moving)
+	assert_eq(forest.player.position, player_end)
+	assert_eq(forest.cat.position, player_start)
+
+
 func test_every_slime_is_reachable_and_the_boulders_seal_the_north_pass() -> void:
 	assert_eq(forest.ground.get_used_rect(), Rect2i(0, 0, 30, 40))
 	assert_eq(forest.enemies.size(), 3)

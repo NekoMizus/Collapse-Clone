@@ -43,6 +43,13 @@ func total_speed() -> int:
 	return speed
 
 
+func lowest_speed() -> int:
+	var lowest := _members[Character.YUI].level(&"speed")
+	for character: int in _members:
+		lowest = mini(lowest, _members[character].level(&"speed"))
+	return lowest
+
+
 func member_hp(character: int) -> int:
 	return _hp.get(character, 0)
 
