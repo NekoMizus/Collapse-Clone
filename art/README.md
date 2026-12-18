@@ -57,7 +57,7 @@ Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and wal
 
 ## Ember Slime rescue
 
-[Watch the rescue](ember_rescue.gif) or play [the scene](../game/story/ember_rescue.tscn) with **F6** in Godot. The [Aseprite file](ember_rescue.aseprite) uses the same pixel scale as the walk cycles, with extra space for the fall and raised wand. Export the [sheet](../assets/overworld/ember_rescue.png) in five columns without trimming. Each 24 × 20 pose has a bottom-center anchor at (12, 20). Frames 1–6 show Yui falling, 7–10 cover Stoica’s cast, 11–14 show the kiss, and 15 is the floating heart. Frames 16–18 show Stoica sagging after the spell and 19–20 give her a slow, hunched walk. Godot draws the spell separately.
+[Watch the rescue](ember_rescue.gif) or play [the scene](../game/story/ember_rescue.tscn) with **F6** in Godot. The [Aseprite file](ember_rescue.aseprite) uses the same pixel scale as the walk cycles, with extra space for the fall and raised wand. Export the [sheet](../assets/overworld/ember_rescue.png) in five columns without trimming. Each 24 × 20 pose has a bottom-center anchor at (12, 20). Frames 1–6 show Yui falling, 7–10 cover Stoica’s cast, 11–14 show the kiss, and 15 is the floating heart. Frames 16–18 show Stoica sagging after the spell and 19–23 show her tired steps to the right and down toward Yui’s skates. Godot draws the spell separately.
 
 ## Overworld slimes
 

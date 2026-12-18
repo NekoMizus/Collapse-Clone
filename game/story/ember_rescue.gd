@@ -42,13 +42,19 @@ func _ready() -> void:
 	timeline.tween_interval(0.16)
 	_poses(pose, 16, [0.24, 0.42])
 
-	# Keep the hunched silhouette through the walk and lean into the kiss.
-	timeline.tween_property(pose, "position", Vector2(37, 43), 1.08)
-	timeline.parallel().tween_property(stage, "position:x", 14, 1.08).set_trans(Tween.TRANS_SINE)
-	for step in 4:
-		timeline.parallel().tween_callback(pose.set_frame.bind(18 + step % 2)).set_delay(step * 0.27)
-	_poses(pose, 10, [0.25, 0.18, 0.20])
-	timeline.parallel().tween_property(pose, "position:x", 40, 0.20)
+	# Go around to Yui's skates before turning back to face her.
+	timeline.tween_property(pose, "position", Vector2(59, 35), 1.32)
+	timeline.parallel().tween_property(stage, "position:x", 9, 1.32).set_trans(Tween.TRANS_SINE)
+	for step in 6:
+		timeline.parallel().tween_callback(pose.set_frame.bind(18 + step % 2)).set_delay(step * 0.22)
+	timeline.tween_property(pose, "position:y", 45, 0.64)
+	timeline.parallel().tween_callback(pose.set_frame.bind(20))
+	timeline.parallel().tween_callback(pose.set_frame.bind(21)).set_delay(0.21)
+	timeline.parallel().tween_callback(pose.set_frame.bind(22)).set_delay(0.43)
+	timeline.tween_property(pose, "position", Vector2(55, 46), 0.62)
+	timeline.parallel().tween_callback(pose.set_frame.bind(10))
+	timeline.parallel().tween_callback(pose.set_frame.bind(11)).set_delay(0.22)
+	timeline.parallel().tween_callback(pose.set_frame.bind(12)).set_delay(0.42)
 	timeline.tween_callback(pose.set_frame.bind(13))
 	timeline.tween_interval(0.12)
 	timeline.tween_callback(heart.show)

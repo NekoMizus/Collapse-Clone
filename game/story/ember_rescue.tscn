@@ -65,7 +65,7 @@ position = Vector2(36, 34)
 offset = Vector2(0, -10)
 texture = ExtResource("poses")
 hframes = 5
-vframes = 4
+vframes = 5
 frame = 6
 
 [node name="Yui" type="Sprite2D" parent="Screen/View/Stage"]
@@ -73,17 +73,17 @@ position = Vector2(48, 50)
 offset = Vector2(0, -10)
 texture = ExtResource("poses")
 hframes = 5
-vframes = 4
+vframes = 5
 
 [node name="Spell" type="Node2D" parent="Screen/View/Stage"]
 script = ExtResource("spell")
 
 [node name="Heart" type="Sprite2D" parent="Screen/View/Stage"]
 visible = false
-position = Vector2(55, 28)
+position = Vector2(40, 28)
 texture = ExtResource("poses")
 hframes = 5
-vframes = 4
+vframes = 5
 frame = 14
 
 [node name="Cast" type="AudioStreamPlayer" parent="."]
