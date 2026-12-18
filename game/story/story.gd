@@ -37,6 +37,7 @@ func _ready() -> void:
 	forest.party = party
 	forest.reached_enemy.connect(_start_battle)
 	forest.reached_rockfall.connect(_at_rocks)
+	forest.found_gelatin.connect(_on_found_gelatin)
 	$Dialogue/Next.pressed.connect(_advance)
 	$WalkInput.gui_input.connect(_on_map_input)
 	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
@@ -207,6 +208,12 @@ func _notification(what: int) -> void:
 func _at_rocks() -> void:
 	mode = Mode.MESSAGE
 	_message(ROCKFALL)
+
+
+func _on_found_gelatin() -> void:
+	mode = Mode.MESSAGE
+	_message({"text": "Ku|ro, look! I found Gel|a|tin be|hind this rock!", "voice": Dialogue.BRIGHT})
+	_save_checkpoint()
 
 
 func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.NEUTRAL) -> void:

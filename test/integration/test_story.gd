@@ -291,6 +291,30 @@ func assert_walk_timing(code: Key, seconds: float) -> void:
 	assert_eq(forest.cat.position, player_start)
 
 
+func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
+	open_trail()
+	for code: Key in [KEY_RIGHT, KEY_RIGHT, KEY_RIGHT, KEY_DOWN]:
+		key(code)
+		finish_step()
+	assert_eq(forest.cell, Vector2i(17, 34))
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	key(KEY_RIGHT)
+	assert_eq(forest.cell, Vector2i(17, 34))
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_eq(story.mode, story.Mode.MESSAGE)
+	assert_string_contains(story.dialogue.line_label.text, "I found Gelatin")
+	key(KEY_ENTER)
+	key(KEY_ENTER)
+	assert_true(forest.exploring)
+	var saved: Dictionary = forest.snapshot()
+	forest.restore({})
+	assert_false(forest.gelatin_found)
+	forest.restore(saved)
+	key(KEY_RIGHT)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_eq(story.mode, story.Mode.WALK)
+
+
 func test_every_slime_is_reachable_and_the_boulders_seal_the_north_pass() -> void:
 	assert_eq(forest.ground.get_used_rect(), Rect2i(0, 0, 30, 40))
 	assert_eq(forest.enemies.size(), 3)

@@ -1,0 +1,13 @@
+Hidden Gelatin in Alderfall
+
+Walk into the first boulder east of Yui’s starting spot to find one
+Gelatin. Yui tells Kuro what she found, and the Gelatin goes into the
+party’s bag. Trees block the space behind the boulder, so Yui can
+search it from any accessible side.
+
+The forest saves the discovery separately from the bag so using the
+Gelatin or reloading a save won’t make it reappear. Older saves can
+still collect it.
+
+An integration test walks from the opening to the boulder, checks the
+dialogue and bag, and verifies that reloading prevents a second pickup.

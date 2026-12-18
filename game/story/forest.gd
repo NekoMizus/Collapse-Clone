@@ -2,11 +2,13 @@ extends Node2D
 
 signal reached_enemy(enemy: OverworldMonster, opening: StoryBattleRound.Opening)
 signal reached_rockfall
+signal found_gelatin
 
 const STEP_TIME := 0.17 # Seconds per tile at Speed level 1.
 const FACING := OverworldMonster.DIRECTIONS
 const SIGHT_MARGIN_TILES := 3
 const CONTACT_RADIUS := 7.0
+const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
 
 @onready var map: Node2D = $Alderfall
 @onready var ground: TileMapLayer = $Alderfall/Grass
@@ -25,6 +27,7 @@ var held: Array[Vector2i] = []
 var blocked: Dictionary[Vector2i, bool] = {}
 var enemies: Array[OverworldMonster] = []
 var defeated := PackedStringArray()
+var gelatin_found := false
 var paths := AStarGrid2D.new()
 var _step_elapsed := 0.0
 var _step_duration := STEP_TIME
@@ -96,6 +99,10 @@ func walk(direction: Vector2i) -> bool:
 		_pose(false)
 		if exploring and next.y == 4 and next.x >= 12 and next.x <= 15:
 			reached_rockfall.emit()
+		elif exploring and not gelatin_found and FIRST_BOULDER.has_point(next):
+			if party.add_item(&"gelatin"):
+				gelatin_found = true
+				found_gelatin.emit()
 		return false
 	previous_cat_cell = cat_cell
 	cat_facing = cell - cat_cell
@@ -198,10 +205,12 @@ func snapshot() -> Dictionary:
 		"cell": cell, "cat": cat_cell, "previous_cat": previous_cat_cell,
 		"facing": facing, "cat_facing": cat_facing,
 		"enemies": positions, "defeated": defeated.duplicate(),
+		"gelatin_found": gelatin_found,
 	}
 
 
 func restore(saved: Dictionary) -> void:
+	gelatin_found = saved.get("gelatin_found", false)
 	var cleared: PackedStringArray = saved.get("defeated", PackedStringArray())
 	for enemy: OverworldMonster in enemies.duplicate():
 		if enemy.name in cleared:
