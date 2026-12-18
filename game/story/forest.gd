@@ -99,6 +99,8 @@ func walk(direction: Vector2i) -> bool:
 	cat_facing = cell - cat_cell
 	cat_cell = cell
 	cell = next
+	if exploring and party:
+		party.record_walk_step()
 	moving = true
 	_step_elapsed = 0.0
 	var speed_level := party.lowest_speed() if party else 1

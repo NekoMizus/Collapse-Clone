@@ -87,15 +87,28 @@ func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 	return super._group_from(start, seen)
 
 
-func clear_at(cell: Vector2i) -> int:
+func use_special(character: int) -> int:
+	if state != State.PLAYING:
+		return 0
+	var matches := PackedInt32Array()
+	for index in cells.size():
+		if block_kind(cells[index]) == character:
+			matches.append(index)
+	if matches.is_empty() or not party.spend_special(character):
+		return 0
+	return _clear_blocks(matches)
+
+
+func _clear_blocks(group: PackedInt32Array) -> int:
 	last_xp = 0
 	last_xp_by_skill.clear()
 	last_new_levels.clear()
 	critical_blocks = 0
 	last_hit_dealt = 0
-	var points := super.clear_at(cell)
+	var points := super._clear_blocks(group)
 	if points == 0:
 		return 0
+	party.charge_special(last_cleared_kind, last_clear_size)
 	var has_face := member_hp(last_cleared_kind) > 0
 	for block in last_cleared_blocks:
 		if _roll_one_in(BLOCK_CRIT_ODDS):

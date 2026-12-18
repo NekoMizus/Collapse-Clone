@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "special_flame",
+  "canvas": [40, 23],
+  "pivot": [20, 23],
+  "palette": {"o": "#963f4e", "r": "#e26841", "h": "#ffac49", "y": "#ffe997"},
+  "frames": [{
+    "name": "ready",
+    "rows": [
+      "...................................o....",
+      "..o................................or...",
+      "..ro.............................ooor...",
+      "..oro............................oror...",
+      "..orro...........................ororr..",
+      "...oroo.........................oroorr..",
+      "...orho.........................orhrro..",
+      "o..orhro........................orhhro..",
+      "oo.orhyo........................orhyro.o",
+      "orooryyo....................o...orhyroro",
+      "ororhyho...o................or..ohyyrrro",
+      "orrrhyhro..oo...............oro.ohyyhrro",
+      ".orhhyyhro.or...............orhrohhyyhro",
+      ".orhyyyhrroro.............orhyrohyyyhro.",
+      "..orhyyyhrrhro............orhyyhhyyyhro.",
+      "..orrhyyyhhyhro.......o..orhyyyyyyhhro..",
+      "...orrhhyyyyyhro......orrohhyyyyyhhro...",
+      "....orrhhhyyyyhrroo.orrhhhyyyyyhhhrro...",
+      ".....orrrhhhhyyyhhhhrrrhhhyyyhhhhrrro...",
+      "......oorrrrhhhhhhhhhhhhhhhhhhhrrroo....",
+      "........oooorrrrrrrhhhhrrrrrrrrooo......",
+      "............ooooooorrrroooooooo.........",
+      "...................oooo................."
+    ]
+  }]
+}

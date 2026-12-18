@@ -20,6 +20,7 @@ func _ready() -> void:
 	$Enemy.play(&"idle_down")
 	$EnemyInspect.accessibility_name = "Inspect %s" % enemy_title
 	$Stats.connect_inspector($EnemyInspect, $Stats.ENEMY)
+	$Stats.special_requested.connect(_use_special)
 	party.roster_changed.connect(_refresh_roster)
 	super._ready()
 
@@ -111,9 +112,21 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 		$ScreenShake.stop()
 		$ScreenShake.play(&"critical_shake")
 	$Stats.show_clear()
-	if battle.last_xp > 0:
-		$Stats.inspect($Stats.inspected)
 	_sync_controls()
+
+
+func _use_special(character: int) -> void:
+	var battle := round_data as StoryBattleRound
+	if battle.state != ClassicRound.State.PLAYING or not party.special_ready(character):
+		return
+	var points := battle.use_special(character)
+	if points == 0:
+		$Stats/PartyStatus.text = "No %s blocks on the board." % StoryParty.NAMES[character]
+		return
+	board.start_slide(false)
+	@warning_ignore("integer_division")
+	var center := Vector2i(battle.settings.grid_x / 2, battle.settings.grid_y / 2)
+	_on_clear(points, center)
 
 
 func _sync_controls() -> void:

@@ -1,5 +1,7 @@
 extends Control
 
+signal special_requested(character: int)
+
 const BoardView := preload("res://game/board.gd")
 const Portrait := preload("res://game/story/battle_portrait.tscn")
 const ENEMY := 0
@@ -46,7 +48,6 @@ func set_round(data: StoryBattleRound, enemy_name: String) -> void:
 	battle = data
 	opponent_name = enemy_name
 	refresh_health()
-	inspect(inspected)
 
 
 func _add_portrait(character: int) -> void:
@@ -55,6 +56,7 @@ func _add_portrait(character: int) -> void:
 	button.get_node("Center/Face").texture = BoardView.NORMAL[character - 1]
 	$Roster.add_child(button)
 	connect_inspector(button, character)
+	button.pressed.connect(special_requested.emit.bind(character))
 	portraits[character] = button
 
 
@@ -67,7 +69,7 @@ func reset_hit_effects() -> void:
 		portrait.reset_hit()
 
 
-func refresh_health() -> void:
+func _refresh_portraits() -> void:
 	for character in StoryParty.ROSTER:
 		if not battle.party.skills_for(character):
 			continue
@@ -76,7 +78,14 @@ func refresh_health() -> void:
 		var hp := battle.member_hp(character)
 		var button := portraits[character]
 		button.get_node("Hearts").text = "♥ %d" % hp
-		button.accessibility_name = "%s, %d hit points" % [button.name, hp]
+		var charge := battle.party.special_charge(character)
+		var ready_to_attack := battle.party.special_ready(character)
+		button.get_node("Center/Flame").visible = ready_to_attack
+		button.accessibility_name = "%s, %d hit points, special attack %d%%" % [button.name, hp, charge]
+		button.tooltip_text = "%s · Special attack %d%%" % [button.name, charge]
+		if ready_to_attack:
+			button.accessibility_name += ", press to use special attack"
+			button.tooltip_text += "\nPress to clear all %s blocks." % button.name
 		var turns := battle.slime_turns(character)
 		var condition: Label = button.get_node("Condition")
 		condition.visible = turns > 0
@@ -85,6 +94,11 @@ func refresh_health() -> void:
 			condition.text = "Slimed · %d" % turns
 			button.accessibility_name += ", slimed for %d more row rises" % turns
 		button.modulate = Color.WHITE if hp > 0 else Color("#bcb3bb")
+	inspect(inspected)
+
+
+func refresh_health() -> void:
+	_refresh_portraits()
 	$PartyStatus.text = ""
 	if battle.last_escape_failed:
 		$PartyStatus.text = "Escape failed. %s lost 1 HP." % StoryParty.NAMES[battle.last_target]
@@ -102,6 +116,7 @@ func refresh_health() -> void:
 
 
 func show_clear() -> void:
+	_refresh_portraits()
 	if battle.member_hp(battle.last_cleared_kind) > 0:
 		$PartyStatus.text = "%s hits %s for %d." % [
 				StoryParty.NAMES[battle.last_cleared_kind], opponent_name, battle.last_hit_dealt]
@@ -123,10 +138,13 @@ func inspect(subject: int) -> void:
 	for character: int in portraits:
 		portraits[character].set_pressed_no_signal(character == subject)
 	$Sheet/Subject.text = opponent_name if is_enemy else StoryParty.NAMES[subject]
+	$Sheet/Special.visible = not is_enemy
 	if is_enemy:
 		$Sheet/Role.text = "OPPONENT"
 	else:
 		$Sheet/Role.text = "PARTY MEMBER"
+		$Sheet/Special/Meter.value = battle.party.special_charge(subject)
+		$Sheet/Special/Caption.text = "Special · Press portrait" if battle.party.special_ready(subject) else "Special attack"
 	progress_heading.text = "XP per block" if is_enemy else "Experience"
 	for skill in StorySkills.NAMES:
 		if is_enemy:

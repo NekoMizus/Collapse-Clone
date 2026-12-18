@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/story/battle_portrait.gd" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/effects/slash.png" id="slash"]
+[ext_resource type="Texture2D" path="res://assets/effects/special_flame.png" id="flame"]
 
 [sub_resource type="Animation" id="hit"]
 resource_name = "hit"
@@ -42,6 +43,12 @@ offset_bottom = 21.0
 mouse_filter = 2
 
 [node name="Face" type="Sprite2D" parent="Center"]
+
+[node name="Flame" type="Sprite2D" parent="Center"]
+visible = false
+position = Vector2(-20, -6)
+centered = false
+texture = ExtResource("flame")
 
 [node name="Hit" type="Node2D" parent="Center"]
 visible = false

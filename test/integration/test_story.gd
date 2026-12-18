@@ -254,6 +254,28 @@ func test_walk_pace_tracks_the_slowest_recruit_as_the_party_changes() -> void:
 	assert_walk_timing(KEY_LEFT, 0.17 / 1.25)
 
 
+func test_overworld_meter_counts_only_successful_exploration_steps() -> void:
+	open_trail()
+	var yui := StoryParty.Character.YUI
+	var riku := StoryParty.Character.RIKU
+	story.party.unlock(riku)
+	for enemy in forest.enemies.duplicate():
+		forest.remove_enemy(enemy)
+	for step in 49:
+		key(KEY_RIGHT if step % 2 == 0 else KEY_LEFT)
+		finish_step()
+	assert_eq(story.party.special_charge(yui), 0)
+	forest.place_party(Vector2i(14, 5), Vector2i(14, 6))
+	key(KEY_UP)
+	assert_eq(story.mode, story.Mode.MESSAGE)
+	assert_eq(story.party.special_charge(yui), 0)
+	story._explore()
+	key(KEY_DOWN)
+	finish_step()
+	assert_eq(story.party.special_charge(yui), 1)
+	assert_eq(story.party.special_charge(riku), 1)
+
+
 func assert_walk_timing(code: Key, seconds: float) -> void:
 	var player_start: Vector2 = forest.player.position
 	var cat_start: Vector2 = forest.cat.position
@@ -558,6 +580,7 @@ func test_skill_experience_survives_retry_and_carries_into_another_slime() -> vo
 	finish_transition()
 	var dew: StoryBattleRound = story.battle.round_data
 	assert_eq(dew.member_hp(StoryParty.Character.YUI), 9)
+	assert_eq(dew.party.special_charge(StoryParty.Character.YUI), 19)
 	assert_eq(dew.enemy_level(&"attack"), 2)
 	assert_eq(dew.enemy_level(&"speed"), 3)
 	assert_same(dew.party.skills_for(StoryParty.Character.YUI), yui)
@@ -663,6 +686,49 @@ func clear_three_blocks(battle, seed_value: int) -> void:
 	click.pressed = true
 	click.position = (Vector2(tile) + Vector2.ONE / 2) * battle.board.TILE
 	battle.board._gui_input(click)
+
+
+func test_flaming_portrait_activates_the_selected_characters_special() -> void:
+	var yui := StoryParty.Character.YUI
+	var riku := StoryParty.Character.RIKU
+	story.party.unlock(riku)
+	story.party.charge_special(yui, 97)
+	story.party.charge_special(riku, 17)
+	meet_fern_slime()
+	var battle = story.battle
+	var data: StoryBattleRound = battle.round_data
+	var stats = battle.get_node("Stats")
+	var meter: ProgressBar = stats.get_node("Sheet/Special/Meter")
+	var portrait: BattlePortrait = stats.portraits[yui]
+	var flame: Sprite2D = portrait.get_node("Center/Flame")
+	assert_eq(meter.value, 97.0)
+	assert_false(flame.visible)
+	clear_three_blocks(battle, 42)
+	assert_eq(meter.value, 100.0)
+	assert_true(flame.visible)
+	assert_false(stats.portraits[riku].get_node("Center/Flame").visible)
+	await get_tree().process_frame
+	click_button(portrait)
+	assert_string_contains(stats.get_node("PartyStatus").text, "No Yui blocks")
+	assert_eq(meter.value, 100.0)
+	click_button(battle.get_node("EnemyInspect"))
+	assert_false(meter.is_visible_in_tree())
+	click_button(stats.portraits[riku])
+	assert_eq(meter.value, 17.0)
+	data.cells[-1] = yui
+	data.cells[-3] = yui
+	data.cells[-2] = riku
+	click_button(battle.get_node("%Pause"))
+	click_button(portrait)
+	assert_eq(meter.value, 100.0)
+	click_button(battle.get_node("%Pause"))
+	portrait.grab_focus()
+	key(KEY_ENTER)
+	assert_eq(meter.value, 2.0)
+	assert_false(flame.visible)
+	assert_eq(data.cells.count(yui), 0)
+	assert_eq(data.cells.count(riku), 1)
+	assert_eq(story.party.special_charge(riku), 17)
 
 
 func test_player_critical_clear_shakes_the_battle_and_settles_at_the_origin() -> void:

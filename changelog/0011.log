@@ -1,0 +1,20 @@
+Story special attacks
+
+Yui, Patricia, Riku and Stoica each have a special attack meter. Inspect
+a recruit in battle to see their percentage. Their meter gains 1% per
+block of their color cleared and 3% per HP they actually lose. Every
+50 steps walked in the forest adds 1% to everyone in the party.
+
+At 100%, a conscious recruit’s portrait lights up with a flame. Click or
+tap the portrait, or focus it and press Enter, to clear all of their
+blocks from the board. This reaches singles, disconnected groups and
+slimed tiles. The incoming row keeps its blocks. If the board has none
+of the recruit’s color, the meter stays full.
+
+Specials use the usual damage, scoring, skill XP and board settling
+rules. They spend the full meter first, so the blocks they destroy
+count toward the next special.
+
+Story checkpoints now save each recruit’s charge and the party’s steps
+toward its next 50. Meters carry through battles, retreats and retries.
+Older saves start with empty meters.

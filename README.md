@@ -16,7 +16,11 @@ Three slimes roam the 30 × 40 forest. The Fern, Dew and Ember Slimes have 48, 6
 
 Face blocks use the pictured character’s Attack and the slime’s Defence. Damage is the number of blocks × Attack ÷ Defence, rounded to the nearest integer, with a minimum of 1. Each destroyed block independently has a 1 in 100 chance to count twice for damage, including plain blocks. Score and XP use the actual block count. Slimes use the same formula with a base of 1 and the target’s Defence. Each plain block deals 1 base damage. A fallen character’s color uses plain blocks until they recover.
 
-Each slime attack independently rolls a **1 in 50** chance to double its damage and a **1 in 20** chance to slime its target. A slimed character’s tiles stay on the board and cannot be cleared. The coating lifts after three more successful row rises, automatic or manual. A fresh application resets the countdown. The status lasts only for that encounter.
+Each slime attack independently rolls a **1 in 50** chance to double its damage and a **1 in 20** chance to slime its target. Slime blocks ordinary matches of that character’s color for three more successful row rises, automatic or manual. A fresh application resets the countdown. The status lasts only for that encounter.
+
+Each recruit has a **special attack meter** in their battle stats. Clearing a block of their color adds 1%, and each HP they lose adds 3%. Every 50 steps in the forest adds 1% to each recruit’s meter. Charge and progress toward the next 50 steps carry between encounters and are saved with the party.
+
+At 100%, a conscious character’s portrait catches fire. Click or tap it, or focus it and press **Enter**, to clear every block of their color on the board, including isolated and slimed blocks. The incoming row stays in the tray. The attack spends the meter and earns 1% back per block it clears. If the board has no blocks of that color, the character keeps their charge.
 
 Click **Escape** in battle to try to return to the forest. Each point of Speed gives its side one chance in the draw. All recruited characters contribute their Speed, including fallen allies. If the enemy wins the roll, one random conscious ally loses exactly 1 HP.
 

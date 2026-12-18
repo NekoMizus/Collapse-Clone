@@ -5,6 +5,9 @@ signal roster_changed
 
 # Character IDs are also the color IDs carried by Classic board cells.
 const STARTING_HP := 10
+const SPECIAL_MAX := 100
+const SPECIAL_PER_HP_LOST := 3
+const STEPS_PER_SPECIAL_POINT := 50
 const BAG_SLOTS := 25
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"gelatin": preload("res://game/story/items/gelatin.tres"),
@@ -17,6 +20,8 @@ const NAMES := {
 }
 
 var _hp: Dictionary[int, int] = {}
+var _special: Dictionary[int, int] = {}
+var _walk_steps := 0
 var _members: Dictionary[int, StorySkills] = {}
 var _items: Dictionary[StringName, int] = {}
 
@@ -29,6 +34,7 @@ func unlock(character: int) -> void:
 	if NAMES.has(character) and not _members.has(character):
 		_members[character] = StorySkills.new()
 		_hp[character] = STARTING_HP
+		_special[character] = 0
 		roster_changed.emit()
 
 
@@ -52,6 +58,34 @@ func lowest_speed() -> int:
 
 func member_hp(character: int) -> int:
 	return _hp.get(character, 0)
+
+
+func special_charge(character: int) -> int:
+	return _special.get(character, 0)
+
+
+func charge_special(character: int, amount: int) -> void:
+	if _special.has(character) and amount > 0:
+		_special[character] = mini(SPECIAL_MAX, _special[character] + amount)
+
+
+func special_ready(character: int) -> bool:
+	return member_hp(character) > 0 and special_charge(character) == SPECIAL_MAX
+
+
+func spend_special(character: int) -> bool:
+	if not special_ready(character):
+		return false
+	_special[character] = 0
+	return true
+
+
+func record_walk_step() -> void:
+	_walk_steps += 1
+	if _walk_steps == STEPS_PER_SPECIAL_POINT:
+		_walk_steps = 0
+		for character: int in _members:
+			charge_special(character, 1)
 
 
 func held_items() -> Array[StringName]:
@@ -91,6 +125,7 @@ func take_damage(character: int, amount: int) -> int:
 	var lost := clampi(amount, 0, member_hp(character))
 	if lost > 0:
 		_hp[character] -= lost
+		charge_special(character, SPECIAL_PER_HP_LOST * lost)
 	return lost
 
 
@@ -110,13 +145,18 @@ func recover_from_defeat() -> void:
 func snapshot() -> Dictionary:
 	var members := {}
 	for character: int in _members:
-		members[character] = {"hp": member_hp(character), "skills": _members[character].snapshot()}
-	return {"members": members, "items": _items.duplicate()}
+		members[character] = {
+			"hp": member_hp(character), "skills": _members[character].snapshot(),
+			"special": special_charge(character),
+		}
+	return {"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps}
 
 
 func restore(saved: Dictionary) -> void:
 	_members.clear()
 	_hp.clear()
+	_special.clear()
+	_walk_steps = clampi(saved.get("walk_steps", 0), 0, STEPS_PER_SPECIAL_POINT - 1)
 	_items.clear()
 	var members: Dictionary = saved.get("members", {})
 	for character in ROSTER:
@@ -124,6 +164,7 @@ func restore(saved: Dictionary) -> void:
 			var member: Dictionary = members.get(character, {})
 			unlock(character)
 			_hp[character] = clampi(member.get("hp", STARTING_HP), 0, STARTING_HP)
+			_special[character] = clampi(member.get("special", 0), 0, SPECIAL_MAX)
 			_members[character].restore(member.get("skills", {}))
 	for item: StringName in ITEM_DATABASE:
 		add_item(item, saved.get("items", {}).get(item, 0))

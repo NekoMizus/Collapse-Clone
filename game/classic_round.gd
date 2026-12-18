@@ -195,7 +195,10 @@ func buy_hint() -> bool:
 
 
 func clear_at(cell: Vector2i) -> int:
-	var group := group_at(cell)
+	return _clear_blocks(group_at(cell))
+
+
+func _clear_blocks(group: PackedInt32Array) -> int:
 	if group.is_empty():
 		return 0
 	last_cleared_kind = block_kind(cells[group[0]])

@@ -283,6 +283,8 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	assert_eq(story.forest.enemies.size(), 2)
 	assert_eq(story.get_node("GreenMark").modulate.a, 0.25)
 	assert_eq(story.party.member_hp(StoryParty.Character.YUI), 6)
+	assert_eq(story.party.special_charge(StoryParty.Character.YUI), 12)
+	assert_eq(story.party.special_charge(StoryParty.Character.RIKU), 0)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	var skills: StorySkills = story.party.skills_for(StoryParty.Character.RIKU)
 	assert_eq(skills.level(&"speed"), 2)
