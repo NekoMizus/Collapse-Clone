@@ -1,0 +1,13 @@
+Inspect party members on the Story map
+
+Click or tap an unlocked character’s card below the map to see their
+HP, skill levels, experience and special charge. The map and battle
+now use the same stat sheet. Inspecting a character never spends
+their special attack.
+
+Exploration pauses while the sheet is open. Choose Close, press Esc
+or click outside the sheet to return. Swiping from a card still moves
+the party.
+
+Integration tests cover character selection, keyboard controls,
+dismissal, dialogue, swipes and keeping a charged special ready.

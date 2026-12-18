@@ -26,6 +26,8 @@ var slot_number := 0
 var profile := PlayerProfile
 var party := StoryParty.new()
 var mode := Mode.INTRO
+var previous_mode := Mode.INTRO
+var menu_opener: Button
 var line := 0
 var battle: Control
 var transition: AnimationPlayer
@@ -57,6 +59,10 @@ func _ready() -> void:
 		forest.restore(saved.get("forest", {}))
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
 		_sync_marks()
+	$PartyStrip.inspect_requested.connect(_inspect_member)
+	$PartyStrip.card_input.connect(_on_map_input)
+	$MemberStats/Close.pressed.connect(_close_field_menu)
+	$MemberStats.gui_input.connect(_on_stats_backdrop)
 	$PartyStrip.setup(party)
 	if line == OPENING.size():
 		_explore()
@@ -128,24 +134,44 @@ func _explore() -> void:
 	$SaveExit.visible = slot_number > 0
 
 
-func _on_map_input(event: InputEvent) -> void:
-	if not forest.exploring or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var on_card := character != StoryParty.Character.NEUTRAL
+	if not forest.exploring and not on_card:
 		return
 	if event.pressed:
 		swipe_start = event.position
 	elif swipe_start != Vector2.INF:
 		var delta: Vector2 = event.position - swipe_start
 		swipe_start = Vector2.INF
-		if delta.length() >= 16 and not forest.moving:
+		if delta.length() < 16:
+			if on_card and Rect2(Vector2.ZERO, $PartyStrip.cards[character].size).has_point(event.position):
+				_inspect_member(character)
+		elif forest.exploring and not forest.moving:
 			if absf(delta.x) > absf(delta.y):
 				forest.walk(Vector2i.RIGHT if delta.x > 0 else Vector2i.LEFT)
 			else:
 				forest.walk(Vector2i.DOWN if delta.y > 0 else Vector2i.UP)
 
 
-func _open_field_menu(menu: Control) -> void:
-	if mode != Mode.WALK:
+func _inspect_member(character: int) -> void:
+	if mode not in [Mode.WALK, Mode.INTRO, Mode.MESSAGE]:
 		return
+	$MemberStats/Sheet.show_member(party, character)
+	_open_field_menu($MemberStats)
+
+
+func _on_stats_backdrop(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_close_field_menu()
+
+
+func _open_field_menu(menu: Control) -> void:
+	if mode != Mode.WALK and menu != $MemberStats:
+		return
+	previous_mode = mode
+	menu_opener = get_viewport().gui_get_focus_owner() as Button
 	mode = Mode.FIELD_MENU
 	forest.exploring = false
 	forest.process_mode = Node.PROCESS_MODE_DISABLED
@@ -153,20 +179,28 @@ func _open_field_menu(menu: Control) -> void:
 	swipe_start = Vector2.INF
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	if menu == $BagMenu:
+		menu_opener = $Bag
 		$BagMenu.open_for(party)
-	else:
+	elif menu == $Controls:
+		menu_opener = $Help
 		$Controls.show()
 		$Controls/Card/Close.grab_focus()
+	else:
+		$MemberStats.show()
+		$MemberStats/Close.grab_focus()
 
 
 func _close_field_menu() -> void:
-	var opener: Button = $Bag if $BagMenu.visible else $Help
 	$BagMenu.hide()
 	$Controls.hide()
+	$MemberStats.hide()
 	focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
 	forest.process_mode = Node.PROCESS_MODE_INHERIT
-	_explore()
-	opener.grab_focus()
+	mode = previous_mode
+	if mode == Mode.WALK:
+		_explore()
+	if is_instance_valid(menu_opener):
+		menu_opener.grab_focus()
 
 
 func _input(event: InputEvent) -> void:

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[sub_resource type="StyleBoxEmpty" id="clear"]
+
 [sub_resource type="StyleBoxFlat" id="paper"]
 bg_color = Color(0.9804, 0.9608, 0.902, 1)
 border_color = Color(0.2667, 0.3686, 0.2863, 1)
@@ -79,3 +81,14 @@ offset_bottom = 49.0
 show_percentage = false
 theme_override_styles/background = SubResource("track")
 theme_override_styles/fill = SubResource("fill")
+
+[node name="Inspect" type="Button" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_behavior_recursive = 2
+mouse_default_cursor_shape = 2
+button_mask = 0
+flat = true
+theme_override_styles/hover = SubResource("clear")
+theme_override_styles/pressed = SubResource("clear")

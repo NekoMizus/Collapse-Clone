@@ -1,5 +1,8 @@
 extends HBoxContainer
 
+signal inspect_requested(character: int)
+signal card_input(event: InputEvent, character: int)
+
 const Card := preload("res://game/story/party_card.tscn")
 const BoardView := preload("res://game/board.gd")
 
@@ -25,6 +28,11 @@ func refresh() -> void:
 		if not cards.has(character):
 			var card: Panel = Card.instantiate()
 			card.name = StoryParty.NAMES[character]
+			var inspect: Button = card.get_node("Inspect")
+			inspect.tooltip_text = "View %s’s stats" % card.name
+			# Keyboard activation uses pressed. Pointer input shares the map swipe threshold.
+			inspect.pressed.connect(inspect_requested.emit.bind(character))
+			inspect.gui_input.connect(card_input.emit.bind(character))
 			card.get_node("Portrait").texture = BoardView.NORMAL[character - 1]
 			card.get_node("Meter").max_value = StoryParty.SPECIAL_MAX
 			add_child(card)
@@ -43,5 +51,5 @@ func _update_card(character: int) -> void:
 	card.get_node("Meter").value = charge
 	card.get_node("Special").text = "Ready" if party.special_ready(character) else "Special"
 	card.modulate = Color.WHITE if hp > 0 else Color("#bcb3bb")
-	card.accessibility_name = "%s, %d of %d HP, special attack %d%%" % [
+	card.get_node("Inspect").accessibility_name = "View stats for %s, %d of %d HP, special attack %d%%" % [
 			card.name, hp, maximum, charge]

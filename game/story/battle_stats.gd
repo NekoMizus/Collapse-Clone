@@ -10,32 +10,6 @@ var battle: StoryBattleRound
 var opponent_name: String
 var inspected := StoryParty.Character.YUI
 var portraits: Dictionary[int, BattlePortrait] = {}
-var levels: Dictionary[StringName, Label] = {}
-var progress: Dictionary[StringName, Label] = {}
-var progress_heading: Label
-
-
-func _ready() -> void:
-	_column("Skill", 116, HORIZONTAL_ALIGNMENT_LEFT, true)
-	_column("Level", 60, HORIZONTAL_ALIGNMENT_CENTER, true)
-	progress_heading = _column("Experience", 129, HORIZONTAL_ALIGNMENT_RIGHT, true)
-	for skill in StorySkills.NAMES:
-		var name_text := "HP" if skill == &"hp" else String(skill).capitalize()
-		_column("%s  %s" % [StoryBattleRound.SUIT_BY_SKILL[skill], name_text], 116, HORIZONTAL_ALIGNMENT_LEFT)
-		levels[skill] = _column("", 60, HORIZONTAL_ALIGNMENT_CENTER)
-		progress[skill] = _column("", 129, HORIZONTAL_ALIGNMENT_RIGHT)
-
-
-func _column(caption: String, width: int, align: HorizontalAlignment, heading := false) -> Label:
-	var label := Label.new()
-	label.text = caption
-	label.custom_minimum_size = Vector2(width, 23 if heading else 29)
-	label.horizontal_alignment = align
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 13 if heading else 17)
-	label.add_theme_color_override("font_color", Color("#806d76") if heading else Color("#584352"))
-	$Sheet/Columns.add_child(label)
-	return label
 
 
 func connect_inspector(button: Button, subject: int) -> void:
@@ -137,20 +111,7 @@ func inspect(subject: int) -> void:
 	inspected = subject
 	for character: int in portraits:
 		portraits[character].set_pressed_no_signal(character == subject)
-	$Sheet/Subject.text = opponent_name if is_enemy else StoryParty.NAMES[subject]
-	$Sheet/Special.visible = not is_enemy
 	if is_enemy:
-		$Sheet/Role.text = "OPPONENT"
+		$Sheet.show_enemy(battle, opponent_name)
 	else:
-		$Sheet/Role.text = "PARTY MEMBER"
-		$Sheet/Special/Meter.value = battle.party.special_charge(subject)
-		$Sheet/Special/Caption.text = "Special · Press portrait" if battle.party.special_ready(subject) else "Special attack"
-	progress_heading.text = "XP per block" if is_enemy else "Experience"
-	for skill in StorySkills.NAMES:
-		if is_enemy:
-			var enemy_level := battle.enemy_level(skill)
-			levels[skill].text = str(enemy_level)
-			progress[skill].text = "× %d" % enemy_level
-		else:
-			levels[skill].text = str(skills.level(skill))
-			progress[skill].text = "%d / %d" % [skills.experience(skill), skills.next_level_cost(skill)]
+		$Sheet.show_member(battle.party, subject, true)
