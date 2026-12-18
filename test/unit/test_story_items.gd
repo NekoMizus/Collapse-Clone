@@ -29,6 +29,7 @@ func test_healing_and_save_data_respect_each_recruits_hp_level() -> void:
 	var riku := StoryParty.Character.RIKU
 	party.unlock(riku)
 	party.skills_for(riku).earn(&"hp", 30)
+	party.take_damage(riku, 20)
 	party.add_item(&"gelatin")
 	assert_eq(party.use_item(&"gelatin", riku), 3)
 

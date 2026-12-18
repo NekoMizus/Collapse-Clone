@@ -33,10 +33,21 @@ func _init() -> void:
 
 func unlock(character: int) -> void:
 	if NAMES.has(character) and not _members.has(character):
-		_members[character] = StorySkills.new()
+		_create_skills(character)
 		_hp[character] = member_max_hp(character)
 		_special[character] = 0
 		roster_changed.emit()
+
+
+func _create_skills(character: int) -> void:
+	var skills := StorySkills.new()
+	_members[character] = skills
+	skills.hp_leveled_up.connect(_on_hp_leveled_up.bind(character))
+
+
+func _on_hp_leveled_up(character: int) -> void:
+	_hp[character] = member_max_hp(character)
+	status_changed.emit(character)
 
 
 func skills_for(character: int) -> StorySkills:
@@ -164,6 +175,8 @@ func snapshot() -> Dictionary:
 
 
 func restore(saved: Dictionary) -> void:
+	for character: int in _members:
+		_members[character].hp_leveled_up.disconnect(_on_hp_leveled_up.bind(character))
 	_members.clear()
 	_hp.clear()
 	_special.clear()
@@ -173,7 +186,7 @@ func restore(saved: Dictionary) -> void:
 	for character in ROSTER:
 		if character == Character.YUI or members.has(character):
 			var member: Dictionary = members.get(character, {})
-			_members[character] = StorySkills.new()
+			_create_skills(character)
 			_members[character].restore(member.get("skills", {}))
 			var max_hp := member_max_hp(character)
 			_hp[character] = clampi(member.get("hp", max_hp), 0, max_hp)

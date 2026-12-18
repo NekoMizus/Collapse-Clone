@@ -1,0 +1,8 @@
+Refill HP when a recruit gains an HP level
+
+The recruit now heals to their new maximum as soon as their HP level
+increases, even if one reward grants several levels. The party display
+updates immediately. Other skill gains leave HP unchanged.
+
+Updated the Story guide and tests to cover the refill and confirm
+that loading a save still preserves injuries.

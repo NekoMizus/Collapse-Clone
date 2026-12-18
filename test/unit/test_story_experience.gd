@@ -29,6 +29,20 @@ func test_skill_thresholds_exact_boundaries_and_multiple_level_carry() -> void:
 	assert_eq(skills.experience(&"defence"), 0)
 
 
+func test_only_an_hp_level_up_refills_the_injured_recruit() -> void:
+	var party := StoryParty.new()
+	party.unlock(CHAR.RIKU)
+	party.take_damage(CHAR.YUI, 2)
+	party.take_damage(CHAR.RIKU, 4)
+	var skills := party.skills_for(CHAR.RIKU)
+	skills.earn(&"hp", 9)
+	skills.earn(&"attack", 10)
+	assert_eq(party.member_hp(CHAR.RIKU), 6)
+	skills.earn(&"hp", 21)
+	assert_eq(party.member_hp(CHAR.RIKU), 30)
+	assert_eq(party.member_hp(CHAR.YUI), 8)
+
+
 func test_face_clear_awards_its_owner_only_and_uses_the_matching_enemy_skill() -> void:
 	var settings := ClassicSettings.new()
 	settings.enemy_stats = {&"attack": 4, &"speed": 9, &"defence": 2, &"hp": 1}
@@ -129,7 +143,7 @@ func test_mixed_suits_train_four_skills_and_square_faces_still_attack() -> void:
 	var skills := battle.party.skills_for(CHAR.YUI)
 	assert_eq(skills.level(&"hp"), 2)
 	assert_eq(battle.party.member_max_hp(CHAR.YUI), 20)
-	assert_eq(battle.member_hp(CHAR.YUI), 10)
+	assert_eq(battle.member_hp(CHAR.YUI), 20)
 	assert_eq(skills.experience(&"hp"), 0)
 	for skill: StringName in [&"attack", &"speed", &"defence"]:
 		assert_eq(skills.experience(skill), battle.last_xp_by_skill[skill])

@@ -1,6 +1,8 @@
 class_name StorySkills
 extends RefCounted
 
+signal hp_leveled_up
+
 const ATTACK := &"attack"
 const NAMES: Array[StringName] = [ATTACK, &"speed", &"defence", &"hp"]
 const XP_PER_LEVEL := 10
@@ -29,11 +31,14 @@ func next_level_cost(skill: StringName) -> int:
 func earn(skill: StringName, amount: int) -> void:
 	if amount <= 0 or skill not in NAMES:
 		return
+	var previous_level := level(skill)
 	var remaining := experience(skill) + amount
 	while remaining >= next_level_cost(skill):
 		remaining -= next_level_cost(skill)
 		_levels[skill] = level(skill) + 1
 	_experience[skill] = remaining
+	if skill == &"hp" and level(skill) > previous_level:
+		hp_leveled_up.emit()
 
 
 func snapshot() -> Dictionary:

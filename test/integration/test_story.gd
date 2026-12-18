@@ -1167,11 +1167,12 @@ func test_field_party_strip_tracks_unlocked_members_health_and_special() -> void
 	assert_true(forest.moving)
 	assert_false(story.get_node("MemberStats").visible)
 	party.skills_for(yui).earn(&"hp", 10)
+	assert_eq(health.text, "20/20")
 	var save := party.snapshot()
 	save.members.erase(StoryParty.Character.RIKU)
 	party.restore(save)
 	assert_false(strip.has_node("Riku"))
-	assert_eq(health.text, "9/20")
+	assert_eq(health.text, "20/20")
 
 
 func test_party_card_opens_member_stats_and_resumes_exploration() -> void:
