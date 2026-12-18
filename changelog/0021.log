@@ -1,0 +1,10 @@
+Party status below the map
+
+The party cards now sit beneath the forest frame so they never cover
+the trail. They stay visible during dialogue, and swipes can still
+start on a portrait.
+
+The map is 72 screen pixels shorter to fit the row at the existing
+window size and pixel scale. The dialogue box moved up with the frame.
+The layout test checks that the cards fit below the frame and the
+dialogue box stays inside it.

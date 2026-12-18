@@ -1118,7 +1118,11 @@ func test_closing_bag_preserves_pause_state_and_inventory() -> void:
 
 func test_field_party_strip_tracks_unlocked_members_health_and_special() -> void:
 	var strip: HBoxContainer = story.get_node("PartyStrip")
-	assert_false(strip.visible)
+	assert_true(strip.visible)
+	var frame: Control = story.get_node("Frame")
+	assert_gt(strip.position.y, frame.get_rect().end.y)
+	assert_true(story.get_rect().encloses(strip.get_rect()))
+	assert_true(frame.get_rect().encloses(story.dialogue.get_rect()))
 	open_trail()
 	assert_true(strip.visible)
 	assert_eq(strip.get_child_count(), 1)

@@ -92,7 +92,6 @@ func _message(cue: Dictionary) -> void:
 	forest.exploring = false
 	forest.held.clear()
 	dialogue.show_line(cue.text, cue.voice)
-	$PartyStrip.hide()
 	$Bag.hide()
 	$Help.hide()
 
