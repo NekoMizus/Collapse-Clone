@@ -1,0 +1,16 @@
+Monster movement and directional sight
+
+Each monster now has a Pursues switch and a separate movement setting.
+It can roam, stand still, turn clockwise in place or follow a repeating
+patrol. Patrol waypoints are tile offsets from the spawn point. A monster
+waits for occupied waypoints and resumes its route after a chase.
+
+Front, right, back and left sight rotate with the sprite. Each direction
+uses a configurable percentage of the normal Attack-based range. Rear
+sight defaults to half so players can approach more closely from behind.
+The current slimes still roam and pursue, with two steps of sight ahead
+and to either side and one behind.
+
+Saves retain facing and patrol progress. Older saves with only monster
+positions still load. Tests cover pursuit, turning, directional sight,
+blocked patrols and save compatibility.

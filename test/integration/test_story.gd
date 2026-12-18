@@ -390,6 +390,72 @@ func test_distant_slimes_roam_and_hold_their_position_during_dialogue_and_help()
 	assert_ne(dew.position, paused)
 
 
+func test_standing_monster_only_chases_when_pursuit_is_enabled() -> void:
+	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
+	fern.movement = OverworldMonster.Movement.STAND_STILL
+	fern.pursues = false
+	var target := fern.home + Vector2i.DOWN
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, fern.home)
+	assert_eq(fern.facing, Vector2i.DOWN)
+	fern.pursues = true
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, target)
+
+
+func test_turning_rotates_all_four_sight_ranges() -> void:
+	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
+	fern.movement = OverworldMonster.Movement.TURN_IN_PLACE
+	assert_eq(fern.sight_toward(Vector2i.UP), 1)
+	assert_eq(fern.sight_toward(Vector2i.DOWN), 2)
+	# A target two steps behind is outside the rear range.
+	fern.advance(1.0, fern.home + Vector2i.UP * 2, forest.paths, true)
+	assert_eq(fern.cell, fern.home)
+	assert_eq(fern.animation, &"idle_left")
+	assert_eq(fern.sight_toward(Vector2i.RIGHT), 1)
+	assert_eq(fern.sight_toward(Vector2i.UP), 2)
+	fern.vision_right = 0
+	fern.vision_front = 50
+	fern.vision_back = 100
+	assert_eq(fern.sight_toward(Vector2i.UP), 0)
+	assert_eq(fern.sight_toward(Vector2i.LEFT), 1)
+	assert_eq(fern.sight_toward(Vector2i.RIGHT), 2)
+	assert_eq(fern.sight_toward(Vector2i.DOWN), 2)
+	fern.vision_left = 0
+	assert_eq(fern.sight_toward(Vector2i.DOWN), 0)
+
+
+func test_patrol_waits_for_a_blocked_tile_and_resumes_after_loading() -> void:
+	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
+	fern.movement = OverworldMonster.Movement.PATROL
+	fern.patrol_offsets = [Vector2i.DOWN, Vector2i.ZERO]
+	fern.pursues = false
+	var target := fern.home + Vector2i.RIGHT
+	var waypoint := fern.home + Vector2i.DOWN
+	forest.paths.set_point_solid(waypoint)
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, fern.home)
+	forest.paths.set_point_solid(waypoint, false)
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, waypoint)
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, fern.home)
+	var saved: Dictionary = forest.snapshot()
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, waypoint)
+	forest.restore(saved)
+	assert_eq(fern.cell, fern.home)
+	assert_eq(fern.patrol_index, 1)
+	assert_eq(fern.facing, Vector2i.UP)
+	assert_eq(fern.animation, &"idle_up")
+	fern.advance(1.0, target, forest.paths, true)
+	assert_eq(fern.cell, waypoint)
+	saved.enemies[fern.name] = fern.home
+	forest.restore(saved)
+	assert_eq(fern.cell, fern.home)
+	assert_eq(fern.patrol_index, 0)
+
+
 func test_attack_sets_sight_in_walkable_steps_and_caps_at_six() -> void:
 	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
 	var dew: OverworldMonster = forest.map.get_node("BlueSlime")

@@ -12,7 +12,7 @@ Choose one of three save slots to enter Alderfall Wood with Yui and her black ca
 
 Yui’s dialogue appears one syllable at a time with her voice. Press **Enter** or **Space**, or tap **Show line**, to reveal the rest immediately. Once the line is complete, press again to advance. Walk with **WASD**, the **arrow keys**, or a swipe across the map. Open **?** or press **Esc** while exploring for controls. Kuro follows Yui’s previous square around each turn.
 
-Three slimes roam the 30 × 40 forest. The Fern, Dew and Ember Slimes have 48, 60 and 72 HP respectively. All three spot Yui within two walkable steps. Enemy sight increases by one step at Attack levels 10, 20, 30 and 40, up to six steps. A slime must be at least three tiles inside the screen to chase her. Face a slime at contact to deal 1 opening damage. If it catches Yui from behind, each conscious party member loses 1 HP. Side contact starts an even fight. Clear groups to attack. Each timed or manual row rise lets the slime strike a random conscious party member.
+Three slimes roam the 30 × 40 forest. The Fern, Dew and Ember Slimes have 48, 60 and 72 HP respectively. All three spot Yui within two walkable steps ahead or to either side, but only one step behind. Enemy sight increases by one step at Attack levels 10, 20, 30 and 40, up to six steps. A slime must be at least three tiles inside the screen to chase her. Face a slime at contact to deal 1 opening damage. If it catches Yui from behind, each conscious party member loses 1 HP. Side contact starts an even fight. Clear groups to attack. Each timed or manual row rise lets the slime strike a random conscious party member.
 
 Face blocks use the pictured character’s Attack and the slime’s Defence. Damage is the number of blocks × Attack ÷ Defence, rounded to the nearest integer, with a minimum of 1. Each destroyed block independently has a 1 in 100 chance to count twice for damage, including plain blocks. Score and XP use the actual block count. Slimes use the same formula with a base of 1 and the target’s Defence. Each plain block deals 1 base damage. A fallen character’s color uses plain blocks until they recover.
 
@@ -99,3 +99,11 @@ From the project directory, import assets once and run the GUT 9.6.0 suite.
 godot --headless --import
 godot --headless -s addons/gut/gut_cmdln.gd -gexit
 ```
+
+## Configuring overworld monsters
+
+Select a monster in the Godot Inspector. **Pursues** lets it chase a visible party independently of its **Movement** setting. Turn pursuit off for a monster that follows its routine even when Yui approaches. Contact still triggers a battle.
+
+Choose **Roam**, **Stand Still**, **Turn In Place** or **Patrol**. Turning rotates clockwise. Patrol visits **Patrol Offsets** in order and repeats. Each offset counts tiles from the spawn point. For example, `(2, 0)` followed by `(0, 0)` sends the monster two tiles east and back. Use walkable destinations. A monster waits if its next waypoint is occupied.
+
+**Vision** sets front, right, back and left sight as percentages of the Attack-based range, rounded down to whole steps. Set a direction to zero for a blind spot. Directions rotate with the sprite. Exact diagonals use the front or back setting.

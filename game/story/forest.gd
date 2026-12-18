@@ -191,7 +191,9 @@ func retreat_from(enemy: OverworldMonster) -> void:
 func snapshot() -> Dictionary:
 	var positions := {}
 	for enemy in enemies:
-		positions[enemy.name] = enemy.cell
+		positions[enemy.name] = {
+			"cell": enemy.cell, "facing": enemy.facing, "patrol_index": enemy.patrol_index,
+		}
 	return {
 		"cell": cell, "cat": cat_cell, "previous_cat": previous_cat_cell,
 		"facing": facing, "cat_facing": cat_facing,
@@ -206,11 +208,20 @@ func restore(saved: Dictionary) -> void:
 			remove_enemy(enemy)
 		else:
 			paths.set_point_solid(enemy.cell, false)
+			paths.set_point_solid(enemy.destination, false)
 	for enemy in enemies:
-		var at: Vector2i = saved.get("enemies", {}).get(enemy.name, enemy.home)
+		# Older saves contain just the tile.
+		var state: Variant = saved.get("enemies", {}).get(enemy.name, enemy.home)
+		if state is Vector2i:
+			state = {"cell": state}
+		var at: Vector2i = state.get("cell", enemy.home)
+		var direction: Vector2i = state.get("facing", enemy.facing)
+		if direction in FACING:
+			enemy.facing = direction
+		enemy.patrol_index = maxi(0, state.get("patrol_index", 0))
 		enemy.cell = at if can_enter(at) else enemy.home
 		enemy.destination = enemy.cell
-		enemy.position = paths.get_point_position(enemy.cell)
+		enemy.break_off_chase(paths)
 		paths.set_point_solid(enemy.cell)
 	var at: Vector2i = saved.get("cell", cell)
 	var follower: Vector2i = saved.get("cat", cat_cell)
