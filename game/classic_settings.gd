@@ -41,3 +41,7 @@ const DEFAULT_RISE_SPEED := 7.5
 ## Item rolled when the enemy is defeated in a Story battle.
 @export var drop_item: StringName
 @export_range(0, 100, 1, "suffix:%") var drop_chance_percent := 0
+
+
+func enemy_level(skill: StringName) -> int:
+	return maxi(1, enemy_stats.get(skill, 1))

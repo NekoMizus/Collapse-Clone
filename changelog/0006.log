@@ -1,0 +1,5 @@
+Enemy Speed in overworld chases
+
+Monsters use their encounter’s Speed stat when chasing Yui. Each point above
+Speed 1 adds 25% of the base chase speed. Fern and Ember take 0.30 seconds per
+tile, and Dew takes 0.20 seconds. All three use their usual pace when roaming.

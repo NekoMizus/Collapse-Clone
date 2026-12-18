@@ -333,6 +333,18 @@ func test_distant_slimes_roam_and_hold_their_position_during_dialogue_and_help()
 	assert_ne(dew.position, paused)
 
 
+func test_speed_stat_changes_how_far_a_slime_chases_in_the_same_time() -> void:
+	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
+	var dew: OverworldMonster = forest.map.get_node("BlueSlime")
+	fern._rest = 0.0
+	dew._rest = 0.0
+	fern.advance(0.15, fern.cell + Vector2i.DOWN, forest.paths)
+	dew.advance(0.15, Vector2i(6, 23), forest.paths)
+	var tile_size: float = forest.paths.cell_size.x
+	assert_almost_eq(fern.position.distance_to(forest._feet(fern.home)), tile_size * 0.5, 0.001)
+	assert_almost_eq(dew.position.distance_to(forest._feet(dew.home)), tile_size * 0.75, 0.001)
+
+
 func test_dew_chases_around_the_woods_and_hits_a_stationary_party_from_behind() -> void:
 	open_trail()
 	var dew: OverworldMonster = forest.map.get_node("BlueSlime")

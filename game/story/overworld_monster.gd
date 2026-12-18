@@ -2,6 +2,7 @@ class_name OverworldMonster
 extends AnimatedSprite2D
 
 const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: "down", Vector2i.LEFT: "left"}
+const CHASE_BONUS_PER_SPEED_LEVEL := 0.25
 
 @export var title: String
 @export var battler: SpriteFrames
@@ -14,6 +15,7 @@ const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: 
 ## Maximum walkable distance at which the monster can sense the player.
 @export_range(1, 20) var detection_tiles := 5
 @export_range(1, 20) var roam_radius := 3
+## Seconds to chase one tile at Speed level 1.
 @export_range(0.1, 2.0, 0.01) var chase_step_seconds := 0.30
 
 var home: Vector2i
@@ -65,7 +67,9 @@ func _choose_step(target: Vector2i, paths: AStarGrid2D) -> void:
 		var chase := paths.get_id_path(cell, target)
 		if chase.size() >= 2 and chase.size() - 1 <= detection_tiles:
 			destination = chase[1]
-			_speed = paths.cell_size.x / chase_step_seconds
+			var level := encounter.enemy_level(&"speed") if encounter else 1
+			var multiplier := 1.0 + (level - 1) * CHASE_BONUS_PER_SPEED_LEVEL
+			_speed = paths.cell_size.x / chase_step_seconds * multiplier
 			_rest = 0.0
 			return
 

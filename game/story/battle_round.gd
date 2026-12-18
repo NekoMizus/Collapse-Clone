@@ -60,7 +60,7 @@ func _hit_enemy(damage: int) -> void:
 
 
 func enemy_level(skill: StringName) -> int:
-	return maxi(1, settings.enemy_stats.get(skill, 1))
+	return settings.enemy_level(skill)
 
 
 # Equal levels give base damage. Round once for the whole attack.
