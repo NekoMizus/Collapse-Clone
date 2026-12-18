@@ -81,6 +81,7 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	await click(grid.get_child(1))
 	assert_null(menu.game)
 	await click(grid.get_child(0))
+	assert_false(menu.get_node("MenuMusic").playing)
 	var rules: ClassicSettings = menu.game.round_data.settings
 	assert_eq(rules.rows, ClassicSettings.DEFAULT_ROWS)
 	assert_eq(rules.rise_speed, ClassicSettings.DEFAULT_RISE_SPEED)
@@ -113,6 +114,7 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	assert_string_contains(menu.game.get_node("Mode").text, "02")
 	await click(menu.game.get_node("%Escape"))
 	assert_eq(menu.page, menu.Page.LEVELS)
+	assert_true(menu.get_node("MenuMusic").playing)
 	await click(menu.choices.get_child(0).get_child(0))
 	menu.game.round_data.bumps = rules.rows - 1
 	await click(menu.game.get_node("%Raise"))
@@ -165,7 +167,13 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 
 
 func test_volume_sliders_apply_immediately_and_reload_independently() -> void:
+	var theme_player: AudioStreamPlayer = menu.get_node("MenuMusic")
+	assert_true(theme_player.playing)
+	assert_true(theme_player.stream.has_loop())
+	assert_eq(theme_player.bus, &"Music")
+	var title_playback := theme_player.get_stream_playback()
 	await click(menu.choices.get_child(2))
+	assert_eq(theme_player.get_stream_playback(), title_playback)
 	var master: HSlider = menu.choices.get_child(0).get_node("Slider")
 	var music: HSlider = menu.choices.get_child(1).get_node("Slider")
 	var effects: HSlider = menu.choices.get_child(2).get_node("Slider")
@@ -181,6 +189,7 @@ func test_volume_sliders_apply_immediately_and_reload_independently() -> void:
 	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(&"Music")), &"MusicVolume")
 	await key(KEY_ESCAPE)
 	assert_eq(menu.page, menu.Page.HOME)
+	assert_eq(theme_player.get_stream_playback(), title_playback)
 	await relaunch()
 	await click(menu.choices.get_child(2))
 	assert_eq(menu.choices.get_child(0).get_node("Slider").value, 99.0)

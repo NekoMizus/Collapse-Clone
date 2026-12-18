@@ -24,7 +24,6 @@ func _ready() -> void:
 
 func _show_page(next: Page, focus_index := 0) -> void:
 	if page == Page.SETTINGS:
-		$MusicPreview.stop()
 		$EffectPreview.stop()
 		profile.flush()
 	page = next
@@ -82,7 +81,6 @@ func _show_page(next: Page, focus_index := 0) -> void:
 				targets.append(_level_tile(grid, level, cleared))
 			focus_index = mini(cleared, style.level_count - 1)
 		Page.SETTINGS:
-			$MusicPreview.play()
 			_heading("Settings", "Volume")
 			for bus: StringName in VOLUME_LABELS:
 				targets.append(_volume_control(bus))
@@ -184,6 +182,7 @@ func _start_level(level: int) -> void:
 
 
 func _enter_game(scene: Control) -> void:
+	$MenuMusic.stop()
 	$Page.hide()
 	$Paper.hide()
 	game = scene
@@ -198,6 +197,7 @@ func _return_from_game(destination: Page, focus_index: int) -> void:
 	$Paper.show()
 	$Page.show()
 	_show_page(destination, focus_index)
+	$MenuMusic.play()
 
 
 func _back() -> void:

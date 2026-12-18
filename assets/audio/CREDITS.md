@@ -22,6 +22,10 @@ The cues were adapted from the public high-quality previews. Freesound distribut
 
 Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade and use the [project’s MIT license](../../LICENSE). All three were synthesized from oscillators with moving vowel resonances and individually timed syllables.
 
+## Menu music
+
+**Lively City** by HydroGene plays on the title screen and throughout the opening menus. The game loops the original `02. Lively City.ogg` from *High Quality 16-bit RPG Music*. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Forest music
 
 **Spirit Forest** by HydroGene plays in Alderfall Wood. The game uses the original `07. Spirits Forest (full).ogg` from *High Quality 16-bit RPG Music* and loops back to the end of the composer’s intro at sample 1,205,859 (44.1 kHz). [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

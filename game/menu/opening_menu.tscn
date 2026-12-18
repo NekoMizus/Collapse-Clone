@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://game/menu/arcade_style.gd" id="series"]
 [ext_resource type="Resource" path="res://game/menu/classic.tres" id="classic"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/spirit_forest.ogg" id="music"]
+[ext_resource type="AudioStream" path="res://assets/audio/lively_city.ogg" id="music"]
 [ext_resource type="AudioStream" path="res://assets/audio/yui.wav" id="effect"]
 
 [node name="OpeningMenu" type="Control"]
@@ -107,10 +107,11 @@ text = "↑  ↓   Choose        •        Enter   Select"
 [node name="SaveError" type="AcceptDialog" parent="."]
 title = "Pocket Parade"
 
-[node name="MusicPreview" type="AudioStreamPlayer" parent="."]
+[node name="MenuMusic" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 stream = ExtResource("music")
-volume_db = -22.0
+volume_db = -24.0
+autoplay = true
 
 [node name="EffectPreview" type="AudioStreamPlayer" parent="."]
 bus = &"SFX"
