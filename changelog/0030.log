@@ -1,0 +1,13 @@
+Explain the Pocket Parade gameplay recording
+
+Rendered a 60 fps widescreen guide in .ai/video and kept the original AVI.
+Illustrated notes sit beside the game so viewers can still read dialogue,
+watch the board and follow the row count. Five brief pauses highlight
+the exact blocks behind key moves in Story and Arcade.
+
+Raised the quiet game audio and used HydroGene’s battle and menu music
+to cover the pauses and accompany Classic. Added credits and nine chapters
+so viewers can jump to a fight, the rescue or the Arcade run.
+
+The 31 explanations are also in art/gameplay_guide.vtt with timings for
+the edited MP4. Both videos stay in the local, Git-ignored directory.
