@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.9804, 0.9608, 0.902, 1)
+border_color = Color(0.2667, 0.3686, 0.2863, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+shadow_color = Color(0.08, 0.16, 0.1, 0.4)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.8471, 0.8471, 0.7569, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.1608, 0.4627, 0.3843, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="PartyCard" type="Panel"]
+custom_minimum_size = Vector2(196, 64)
+mouse_filter = 2
+mouse_behavior_recursive = 1
+theme_override_styles/panel = SubResource("paper")
+
+[node name="Portrait" type="TextureRect" parent="."]
+offset_left = 9.0
+offset_top = 8.0
+offset_right = 57.0
+offset_bottom = 56.0
+texture_filter = 1
+expand_mode = 1
+
+[node name="Heart" type="Label" parent="."]
+offset_left = 66.0
+offset_top = 5.0
+offset_right = 86.0
+offset_bottom = 32.0
+text = "♥"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.702, 0.2431, 0.349, 1)
+
+[node name="Health" type="Label" parent="."]
+offset_left = 90.0
+offset_top = 5.0
+offset_right = 190.0
+offset_bottom = 32.0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.1451, 0.2431, 0.2, 1)
+
+[node name="Special" type="Label" parent="."]
+offset_left = 66.0
+offset_top = 32.0
+offset_right = 119.0
+offset_bottom = 56.0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.2118, 0.349, 0.2902, 1)
+
+[node name="Meter" type="ProgressBar" parent="."]
+offset_left = 121.0
+offset_top = 39.0
+offset_right = 184.0
+offset_bottom = 49.0
+show_percentage = false
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("fill")

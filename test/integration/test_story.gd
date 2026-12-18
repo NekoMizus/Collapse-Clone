@@ -1114,3 +1114,54 @@ func test_closing_bag_preserves_pause_state_and_inventory() -> void:
 	assert_false(bag.visible)
 	assert_eq(battle.round_data.state, ClassicRound.State.PLAYING)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
+
+
+func test_field_party_strip_tracks_unlocked_members_health_and_special() -> void:
+	var strip: HBoxContainer = story.get_node("PartyStrip")
+	assert_false(strip.visible)
+	open_trail()
+	assert_true(strip.visible)
+	assert_eq(strip.get_child_count(), 1)
+	var party: StoryParty = story.party
+	var yui := StoryParty.Character.YUI
+	var health: Label = strip.get_node("Yui/Health")
+	var meter: ProgressBar = strip.get_node("Yui/Meter")
+	assert_eq(health.text, "10/10")
+	assert_eq(meter.value, 0.0)
+	party.take_damage(yui, 4)
+	assert_eq(health.text, "6/10")
+	assert_eq(meter.value, 12.0)
+	for step in StoryParty.STEPS_PER_SPECIAL_POINT:
+		party.record_walk_step()
+	assert_eq(meter.value, 13.0)
+	party.charge_special(yui, 100)
+	assert_eq(strip.get_node("Yui/Special").text, "Ready")
+	party.spend_special(yui)
+	assert_eq(meter.value, 0.0)
+	party.add_item(&"gelatin")
+	party.use_item(&"gelatin", yui)
+	assert_eq(health.text, "9/10")
+	party.unlock(StoryParty.Character.STOICA)
+	party.unlock(StoryParty.Character.PATRICIA)
+	assert_eq(strip.get_child_count(), 3)
+	assert_false(strip.has_node("Riku"))
+	party.unlock(StoryParty.Character.RIKU)
+	await get_tree().process_frame
+	for index in StoryParty.ROSTER.size():
+		var card: Panel = strip.get_child(index)
+		assert_eq(String(card.name), StoryParty.NAMES[StoryParty.ROSTER[index]])
+		assert_true(strip.get_global_rect().encloses(card.get_global_rect()))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = strip.get_node("Yui/Portrait").get_global_rect().get_center()
+	press.pressed = true
+	story.get_viewport().push_input(press, true)
+	assert_eq(story.swipe_start, press.position - story.get_node("WalkInput").position)
+	press.pressed = false
+	story.get_viewport().push_input(press, true)
+	party.skills_for(yui).earn(&"hp", 10)
+	var save := party.snapshot()
+	save.members.erase(StoryParty.Character.RIKU)
+	party.restore(save)
+	assert_false(strip.has_node("Riku"))
+	assert_eq(health.text, "9/20")

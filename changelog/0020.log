@@ -1,0 +1,13 @@
+Party status in Alderfall Wood
+
+The bottom of the Story map now shows a portrait for each unlocked
+character. A heart marks current and maximum HP. The special attack
+meter fills as the character gains charge and says Ready when they
+can use the attack.
+
+The row updates when party stats change and refreshes after battle.
+It leaves room for dialogue by hiding while characters speak. Swipes
+on the portraits still move the party.
+
+An integration test covers unlocks, saved stats, damage, healing,
+special charge, swipe input and the full four-character layout.

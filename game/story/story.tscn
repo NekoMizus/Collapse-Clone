@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://game/story/party_strip.gd" id="strip"]
 [ext_resource type="Script" path="res://game/story/story.gd" id="script"]
 [ext_resource type="Script" path="res://game/story/dialogue.gd" id="dialogue"]
 [ext_resource type="PackedScene" path="res://game/story/forest.tscn" id="forest"]
@@ -208,6 +209,17 @@ offset_left = 28.0
 offset_top = 109.0
 offset_right = 868.0
 offset_bottom = 697.0
+
+[node name="PartyStrip" type="HBoxContainer" parent="."]
+visible = false
+offset_left = 36.0
+offset_top = 621.0
+offset_right = 860.0
+offset_bottom = 685.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 10
+script = ExtResource("strip")
 
 [node name="Dialogue" type="Panel" parent="."]
 script = ExtResource("dialogue")

@@ -57,6 +57,7 @@ func _ready() -> void:
 		forest.restore(saved.get("forest", {}))
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
 		_sync_marks()
+	$PartyStrip.setup(party)
 	if line == OPENING.size():
 		_explore()
 	else:
@@ -91,6 +92,7 @@ func _message(cue: Dictionary) -> void:
 	forest.exploring = false
 	forest.held.clear()
 	dialogue.show_line(cue.text, cue.voice)
+	$PartyStrip.hide()
 	$Bag.hide()
 	$Help.hide()
 
@@ -120,6 +122,8 @@ func _explore() -> void:
 	mode = Mode.WALK
 	forest.exploring = true
 	dialogue.hide()
+	$PartyStrip.refresh()
+	$PartyStrip.show()
 	$Bag.show()
 	$Help.show()
 	$SaveExit.visible = slot_number > 0
@@ -221,6 +225,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 		return
 	_save_checkpoint()
 	$SaveExit.hide()
+	$PartyStrip.hide()
 	$Bag.hide()
 	mode = Mode.ENCOUNTER
 	forest_music.stream_paused = true
