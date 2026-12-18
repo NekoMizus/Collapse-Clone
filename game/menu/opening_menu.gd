@@ -18,6 +18,8 @@ var game: Control
 
 func _ready() -> void:
 	$Page/Back.pressed.connect(_back)
+	$Page/Back.mouse_entered.connect($HoverSparkle.play)
+	$BeamTimer.timeout.connect($MagicBeam.play)
 	profile.save_failed.connect(_show_save_error)
 	_show_page(Page.HOME)
 
@@ -84,6 +86,10 @@ func _show_page(next: Page, focus_index := 0) -> void:
 			_heading("Settings", "Volume")
 			for bus: StringName in VOLUME_LABELS:
 				targets.append(_volume_control(bus))
+	for target in targets:
+		if target is BaseButton and target.disabled:
+			continue
+		target.mouse_entered.connect($HoverSparkle.play)
 	if not targets.is_empty():
 		targets[clampi(focus_index, 0, targets.size() - 1)].grab_focus()
 
@@ -182,6 +188,9 @@ func _start_level(level: int) -> void:
 
 
 func _enter_game(scene: Control) -> void:
+	$BeamTimer.stop()
+	$MagicBeam.stop()
+	$HoverSparkle.stop()
 	$MenuMusic.stop()
 	$Page.hide()
 	$Paper.hide()
@@ -198,6 +207,7 @@ func _return_from_game(destination: Page, focus_index: int) -> void:
 	$Page.show()
 	_show_page(destination, focus_index)
 	$MenuMusic.play()
+	$BeamTimer.start()
 
 
 func _back() -> void:

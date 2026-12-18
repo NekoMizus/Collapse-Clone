@@ -42,11 +42,15 @@ func after_each() -> void:
 		PlayerProfile._apply_volume(bus)
 
 
-func click(control: Control) -> void:
-	var point := control.get_global_rect().get_center()
+func move_mouse(point: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	viewport.push_input(motion, true)
+
+
+func click(control: Control) -> void:
+	var point := control.get_global_rect().get_center()
+	move_mouse(point)
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
@@ -69,6 +73,48 @@ func open_grid() -> void:
 	await click(menu.choices.get_child(1))
 	assert_eq(menu.choices.get_child_count(), 1)
 	await click(menu.choices.get_child(0))
+
+
+func test_sparkle_plays_once_per_hover_and_skips_locked_levels() -> void:
+	var sparkle: AudioStreamPlayer = menu.get_node("HoverSparkle")
+	assert_eq(sparkle.bus, &"SFX")
+	var card: Rect2 = menu.choices.get_child(1).get_global_rect()
+	move_mouse(card.get_center())
+	assert_true(sparkle.playing)
+	var playback := sparkle.get_stream_playback()
+	move_mouse(card.get_center() + Vector2(8, 0))
+	assert_same(sparkle.get_stream_playback(), playback)
+	await open_grid()
+	var grid: GridContainer = menu.choices.get_child(0)
+	sparkle.stop()
+	move_mouse(grid.get_child(1).get_global_rect().get_center())
+	assert_false(sparkle.playing)
+	move_mouse(grid.get_child(0).get_global_rect().get_center())
+	assert_true(sparkle.playing)
+
+
+func test_beam_counts_across_menu_pages_and_restarts_after_gameplay() -> void:
+	var timer: Timer = menu.get_node("BeamTimer")
+	var beam: AudioStreamPlayer = menu.get_node("MagicBeam")
+	assert_eq(beam.bus, &"SFX")
+	assert_eq(timer.wait_time, 20.0)
+	assert_false(timer.is_stopped())
+	assert_false(beam.playing)
+	# Move this countdown near its end while preserving the normal repeat interval.
+	timer.start(0.2)
+	timer.wait_time = 20.0
+	await click(menu.choices.get_child(0))
+	assert_lte(timer.time_left, 0.2)
+	await wait_for_signal(timer.timeout, 1.0)
+	assert_true(beam.playing)
+	assert_gt(timer.time_left, 19.0)
+	await click(menu.choices.get_child(0))
+	assert_true(timer.is_stopped())
+	assert_false(beam.playing)
+	assert_false(menu.get_node("HoverSparkle").playing)
+	await click(menu.game.get_node("SaveExit"))
+	assert_gt(timer.time_left, 19.0)
+	assert_false(beam.playing)
 
 
 func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> void:

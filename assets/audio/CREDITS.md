@@ -26,6 +26,10 @@ Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade an
 
 **Lively City** by HydroGene plays on the title screen and throughout the opening menus. The game loops the original `02. Lively City.ogg` from *High Quality 16-bit RPG Music*. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+## Menu sounds
+
+**Hover sparkle** plays three short bell notes built from Alexander Kenaro Chen’s “Random Shape 21” waveform. **Magic beam** uses the same bell for the charge and chime tail. Yui’s block-clear sample, adapted from Chen’s “SFX 31,” accents the start of a descending synthesized blast. [Random Shape 21](https://freesound.org/people/CAT-FOX_ALEX/sounds/872357/) · [SFX 31](https://freesound.org/people/CAT-FOX_ALEX/sounds/887028/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Forest music
 
 **Spirit Forest** by HydroGene plays in Alderfall Wood. The game uses the original `07. Spirits Forest (full).ogg` from *High Quality 16-bit RPG Music* and loops back to the end of the composer’s intro at sample 1,205,859 (44.1 kHz). [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

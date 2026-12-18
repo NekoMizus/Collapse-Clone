@@ -1,0 +1,13 @@
+Menu sound effects
+
+Hovering over a menu choice, playable level, volume slider or Back button
+plays a short three-note sparkle. Locked levels stay quiet.
+
+A magical beam charges, fires and trails off in bells every 20 seconds spent
+in the opening menus. Browsing between pages keeps the countdown running.
+Starting Story or Arcade stops both cues and the timer. Returning to the menu
+starts a fresh countdown.
+
+Both sounds use the Sound effects volume setting. The beam borrows Yui’s
+block-clear sound so it feels like one of her spells. The audio credits
+document Alexander Kenaro Chen’s source samples.

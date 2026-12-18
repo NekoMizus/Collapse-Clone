@@ -10,6 +10,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/lively_city.ogg" id="music"]
 [ext_resource type="AudioStream" path="res://assets/audio/yui.wav" id="effect"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu_sparkle.wav" id="sparkle"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu_magic_beam.wav" id="beam"]
 
 [node name="OpeningMenu" type="Control"]
 anchor_right = 1.0
@@ -117,3 +119,17 @@ autoplay = true
 bus = &"SFX"
 stream = ExtResource("effect")
 volume_db = -12.0
+
+[node name="HoverSparkle" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+stream = ExtResource("sparkle")
+volume_db = -16.0
+
+[node name="MagicBeam" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+stream = ExtResource("beam")
+volume_db = -14.0
+
+[node name="BeamTimer" type="Timer" parent="."]
+wait_time = 20.0
+autostart = true
