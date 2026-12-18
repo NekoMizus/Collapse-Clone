@@ -4,6 +4,8 @@ const Choice := preload("res://game/menu/menu_choice.gd")
 const ChoiceScene := preload("res://game/menu/menu_choice.tscn")
 const SERIF := preload("res://assets/fonts/DejaVuSerif-Bold.ttf")
 const VolumeRow := preload("res://game/menu/volume_row.tscn")
+const SELECT_CHIME := preload("res://assets/audio/menu_select.wav")
+const BACK_CHIME := preload("res://assets/audio/menu_back.wav")
 const VOLUME_LABELS := {&"Master": "Master", &"Music": "Music", &"SFX": "Sound effects"}
 enum Page { HOME, SLOTS, STYLES, LEVELS, SETTINGS }
 
@@ -99,10 +101,17 @@ func _heading(title: String, subtitle: String) -> void:
 	$Page/Subtitle.text = subtitle
 
 
+func _play_navigation_chime(chime: AudioStream) -> void:
+	$HoverSparkle.stop()
+	$NavigationSound.stream = chime
+	$NavigationSound.play()
+
+
 func _choice(heading: String, detail: String, motif: Choice.Motif, accent: int, action: Callable) -> Choice:
 	var button := ChoiceScene.instantiate() as Choice
 	button.theme_type_variation = &"RaiseButton"
 	button.configure(heading, detail, motif, accent)
+	button.pressed.connect(_play_navigation_chime.bind(SELECT_CHIME))
 	button.pressed.connect(action)
 	choices.add_child(button)
 	return button
@@ -128,6 +137,7 @@ func _level_tile(grid: GridContainer, level: int, cleared: int) -> Button:
 	tile.add_theme_stylebox_override("disabled", Choice.paper(Color("#eee8e6"), Color("#d7cbcd")))
 	tile.add_theme_stylebox_override("normal", Choice.paper(Choice.FILLS[1], Choice.BORDERS[1]))
 	tile.add_theme_stylebox_override("hover", Choice.paper(Color("#f0f7ea"), Choice.INK))
+	tile.pressed.connect(_play_navigation_chime.bind(SELECT_CHIME))
 	tile.pressed.connect(_start_level.bind(level))
 	grid.add_child(tile)
 	var number := Label.new()
@@ -206,6 +216,7 @@ func _return_from_game(destination: Page, focus_index: int) -> void:
 	$Paper.show()
 	$Page.show()
 	_show_page(destination, focus_index)
+	_play_navigation_chime(BACK_CHIME)
 	$MenuMusic.play()
 	$BeamTimer.start()
 
@@ -216,6 +227,8 @@ func _back() -> void:
 		Page.STYLES: _show_page(Page.HOME, 1)
 		Page.SETTINGS: _show_page(Page.HOME, 2)
 		Page.LEVELS: _show_page(Page.STYLES, styles.find(style))
+		_: return
+	_play_navigation_chime(BACK_CHIME)
 
 
 func _unhandled_input(event: InputEvent) -> void:

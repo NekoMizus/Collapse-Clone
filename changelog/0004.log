@@ -1,0 +1,9 @@
+Magical menu navigation chimes
+
+Choosing a mode, save slot, arcade style or playable level now plays a rising
+chime. The Back button, the cancel shortcut and returning from a game play a
+lower, descending chime. Both follow the Sound effects volume setting.
+
+The pair comes from ObsydianX’s CC0 Interface SFX Pack 1. The short edits
+keep the menu responsive and share a synth tone with two distinct melodies,
+so players can hear which way they navigated.

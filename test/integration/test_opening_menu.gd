@@ -93,6 +93,26 @@ func test_sparkle_plays_once_per_hover_and_skips_locked_levels() -> void:
 	assert_true(sparkle.playing)
 
 
+func test_cards_and_back_actions_play_distinct_navigation_chimes() -> void:
+	var sound: AudioStreamPlayer = menu.get_node("NavigationSound")
+	assert_eq(sound.bus, &"SFX")
+	move_mouse(menu.choices.get_child(0).get_global_rect().get_center())
+	await key(KEY_ESCAPE)
+	assert_false(sound.playing)
+	await click(menu.choices.get_child(0))
+	assert_eq(menu.page, menu.Page.SLOTS)
+	assert_true(sound.playing)
+	assert_same(sound.stream, menu.SELECT_CHIME)
+	await click(menu.get_node("Page/Back"))
+	assert_same(sound.stream, menu.BACK_CHIME)
+	await key(KEY_ENTER)
+	assert_same(sound.stream, menu.SELECT_CHIME)
+	await key(KEY_ESCAPE)
+	assert_eq(menu.page, menu.Page.HOME)
+	assert_true(sound.playing)
+	assert_same(sound.stream, menu.BACK_CHIME)
+
+
 func test_beam_counts_across_menu_pages_and_restarts_after_gameplay() -> void:
 	var timer: Timer = menu.get_node("BeamTimer")
 	var beam: AudioStreamPlayer = menu.get_node("MagicBeam")
@@ -124,9 +144,14 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	assert_eq(grid.get_child_count(), 12)
 	for i in grid.get_child_count():
 		assert_eq(grid.get_child(i).disabled, i > 0)
+	var sound: AudioStreamPlayer = menu.get_node("NavigationSound")
+	sound.stop()
 	await click(grid.get_child(1))
 	assert_null(menu.game)
+	assert_false(sound.playing)
 	await click(grid.get_child(0))
+	assert_true(sound.playing)
+	assert_same(sound.stream, menu.SELECT_CHIME)
 	assert_false(menu.get_node("MenuMusic").playing)
 	var rules: ClassicSettings = menu.game.round_data.settings
 	assert_eq(rules.rows, ClassicSettings.DEFAULT_ROWS)
@@ -161,6 +186,7 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	await click(menu.game.get_node("%Escape"))
 	assert_eq(menu.page, menu.Page.LEVELS)
 	assert_true(menu.get_node("MenuMusic").playing)
+	assert_same(menu.get_node("NavigationSound").stream, menu.BACK_CHIME)
 	await click(menu.choices.get_child(0).get_child(0))
 	menu.game.round_data.bumps = rules.rows - 1
 	await click(menu.game.get_node("%Raise"))

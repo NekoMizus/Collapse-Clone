@@ -30,6 +30,8 @@ Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade an
 
 **Hover sparkle** plays three short bell notes built from Alexander Kenaro Chen’s “Random Shape 21” waveform. **Magic beam** uses the same bell for the charge and chime tail. Yui’s block-clear sample, adapted from Chen’s “SFX 31,” accents the start of a descending synthesized blast. [Random Shape 21](https://freesound.org/people/CAT-FOX_ALEX/sounds/872357/) · [SFX 31](https://freesound.org/people/CAT-FOX_ALEX/sounds/887028/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+**Menu select** and **Menu back** use `confirm_style_2_001.wav` and `back_style_2_001.wav` from ObsydianX’s *Interface SFX Pack 1*. The game uses short 32 kHz mono edits with faded tails and adjusted levels. The back chime is pitched down five semitones. [Creator’s release](https://obsydianx.itch.io/interface-sfx-pack-1) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Forest music
 
 **Spirit Forest** by HydroGene plays in Alderfall Wood. The game uses the original `07. Spirits Forest (full).ogg` from *High Quality 16-bit RPG Music* and loops back to the end of the composer’s intro at sample 1,205,859 (44.1 kHz). [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

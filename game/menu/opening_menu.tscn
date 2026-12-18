@@ -125,6 +125,10 @@ bus = &"SFX"
 stream = ExtResource("sparkle")
 volume_db = -16.0
 
+[node name="NavigationSound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+volume_db = -14.0
+
 [node name="MagicBeam" type="AudioStreamPlayer" parent="."]
 bus = &"SFX"
 stream = ExtResource("beam")
