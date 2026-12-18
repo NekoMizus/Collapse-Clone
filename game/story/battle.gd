@@ -2,8 +2,6 @@ extends "res://game/main.gd"
 
 signal finished(victory: bool)
 
-const Shape := StoryBattleRound.Shape
-
 var party := StoryParty.new()
 var enemy_title := "Fern Slime"
 var enemy_health := 48
@@ -38,9 +36,7 @@ func _layout_board() -> void:
 	%Bag.position.y = %Hint.position.y
 	%Pips.target = enemy_health
 	var matches := guide.get_node("Cover/Matches")
-	matches.get_node("MatchHint").text = "Match 3 or more blocks of one color, joined along their edges."
 	guide.get_node("Cover/Rows/LimitHint").text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
-	matches.get_node("Block").text = "Each block"
 	matches.get_node("SweepHint").text = "Suited faces earn XP. Squares earn none."
 	guide.get_node("%Goal").text = "Each critical block doubles its damage. Reduce enemy HP to 0."
 
@@ -72,12 +68,7 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 func _refresh_roster() -> void:
 	$Stats.set_round(round_data, enemy_title)
-	var matches := guide.get_node("Cover/Matches")
-	var yui := StoryParty.Character.YUI
-	matches.get_node("Face1").texture = board.block_texture(StoryBattleRound.shaped_block(yui, Shape.SPADE))
-	matches.get_node("Face2").texture = board.block_texture(StoryParty.Character.STOICA)
-	matches.get_node("Face3").texture = board.block_texture(StoryBattleRound.shaped_block(yui, Shape.HEART))
-	matches.get_node("Face4").texture = board.block_texture(StoryBattleRound.shaped_block(yui, Shape.CLUB))
+	_show_suit_examples()
 	board.queue_redraw()
 	_sync_incoming()
 

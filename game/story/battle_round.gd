@@ -4,7 +4,6 @@ extends ClassicRound
 signal party_member_hit(character: int, hp_lost: int)
 
 enum Opening { NEUTRAL, PLAYER_FIRST, AMBUSH }
-enum Shape { SQUARE, SPADE, DIAMOND, CLUB, HEART }
 
 const SKILL_BY_SHAPE: Array[StringName] = [&"", StorySkills.ATTACK, &"speed", &"defence", &"hp"]
 const SUIT_BY_SKILL := {&"attack": "♠", &"speed": "♦", &"defence": "♣", &"hp": "♥"}
@@ -34,14 +33,10 @@ var enemy_critical := false
 var last_escape_failed := false
 # A character is slimed until this successful row number.
 var _slimed_until: Dictionary[int, int] = {}
-var _shape_rng := RandomNumberGenerator.new()
 
 
 func _init(hp: int, encounter: ClassicSettings, random_seed := -1, story_party: StoryParty = null, first_hit := Opening.NEUTRAL) -> void:
-	super(random_seed, encounter)
-	_shape_rng.seed = _rng.state
-	_deal_shapes(cells)
-	_deal_shapes(incoming)
+	super(random_seed, encounter, BlockSet.SUITS)
 	party = story_party if story_party else StoryParty.new()
 	max_health = maxi(1, hp)
 	health = max_health
@@ -55,21 +50,6 @@ func _init(hp: int, encounter: ClassicSettings, random_seed := -1, story_party: 
 		_refresh_hint()
 	elif opening == Opening.PLAYER_FIRST:
 		_hit_enemy(1)
-
-
-static func shaped_block(kind: int, shape: Shape) -> int:
-	return (shape << KIND_BITS) | kind
-
-
-static func shape_of(block: int) -> Shape:
-	return (block >> KIND_BITS) as Shape
-
-
-func _deal_shapes(blocks: PackedByteArray) -> void:
-	for i in blocks.size():
-		if blocks[i] != 0:
-			var shape := _shape_rng.randi_range(Shape.SQUARE, Shape.HEART) as Shape
-			blocks[i] = shaped_block(blocks[i], shape)
 
 
 func _hit_enemy(damage: int) -> void:
@@ -203,7 +183,6 @@ func bump() -> void:
 		cells = cells.slice(settings.grid_x)
 		cells.append_array(incoming)
 		incoming = _new_row()
-		_deal_shapes(incoming)
 		bumps += 1
 		moved_from.clear()
 		_enemy_attack()

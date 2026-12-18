@@ -1,6 +1,7 @@
 extends Control
 
 const BoardView := preload("res://game/board.gd")
+const Shape := ClassicRound.Shape
 const TILE := BoardView.TILE
 const BOARD_AREA := Rect2(66, 113, 384, 512)
 const PAUSE_ICON := preload("res://assets/ui/pause.png")
@@ -48,6 +49,17 @@ func _ready() -> void:
 
 func _create_round() -> ClassicRound:
 	return ClassicRound.new(-1, encounter)
+
+
+func _show_suit_examples(blank_heart := false) -> void:
+	var matches := guide.get_node("Cover/Matches")
+	var yui := ClassicSettings.Favor.YUI
+	matches.get_node("MatchHint").text = "Match 3 or more blocks of one color, joined along their edges. Shapes can mix."
+	matches.get_node("Block").text = "Each block"
+	matches.get_node("Face1").texture = board.block_texture(ClassicRound.shaped_block(yui, Shape.SPADE))
+	matches.get_node("Face2").texture = board.block_texture(ClassicRound.shaped_block(ClassicSettings.Favor.STOICA, Shape.DIAMOND))
+	matches.get_node("Face3").texture = board.block_texture(ClassicRound.shaped_block(yui, Shape.HEART, blank_heart))
+	matches.get_node("Face4").texture = board.block_texture(ClassicRound.shaped_block(yui, Shape.CLUB))
 
 
 func _leave_game() -> void:

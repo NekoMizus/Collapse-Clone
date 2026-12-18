@@ -195,6 +195,50 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	assert_eq(menu.page, menu.Page.LEVELS)
 
 
+func test_arcade_previews_and_clears_mixed_suits_for_points_only() -> void:
+	await open_grid()
+	await click(menu.choices.get_child(0).get_child(0))
+	var arcade = menu.game
+	var round_data: ClassicRound = arcade.round_data
+	assert_eq(round_data._block_set, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
+	var saved := profile.data.duplicate(true)
+	var yui := ClassicSettings.Favor.YUI
+	var heart := ClassicRound.shaped_block(yui, ClassicRound.Shape.HEART, true)
+	var spade := ClassicRound.shaped_block(yui, ClassicRound.Shape.SPADE)
+	round_data.cells.fill(0)
+	round_data.incoming.fill(ClassicRound.shaped_block(ClassicSettings.Favor.RIKU, ClassicRound.Shape.SPADE))
+	round_data.incoming[0] = yui
+	round_data.incoming[1] = heart
+	round_data.incoming[2] = spade
+	arcade._sync_incoming()
+	var preview := round_data.incoming.duplicate()
+	for x in preview.size():
+		assert_same(arcade.next_faces[x].texture, arcade.board.block_texture(preview[x]))
+	var blank_tile: AtlasTexture = arcade.next_faces[1].texture
+	assert_eq(blank_tile.region, Rect2(15 * 32, 0, 32, 32))
+	var face_tile: AtlasTexture = arcade.next_faces[2].texture
+	assert_eq(face_tile.region, Rect2(3 * 32, 2 * 32, 32, 32))
+	await click(arcade.get_node("%Raise"))
+	arcade.board._process(1.0)
+	assert_eq(round_data.cells.slice(-preview.size()), preview)
+	var point: Vector2 = arcade.board.global_position + Vector2(16, arcade.board.size.y - 16)
+	move_mouse(point)
+	assert_eq(arcade.board.hovered.size(), 3)
+	var lit_blank: AtlasTexture = arcade.board.block_texture(heart, true)
+	assert_eq(lit_blank.region, Rect2(15 * 32, 32, 32, 32))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = point
+	press.pressed = true
+	viewport.push_input(press, true)
+	press.pressed = false
+	viewport.push_input(press, true)
+	assert_eq(round_data.last_cleared_kind, yui)
+	assert_eq(round_data.score, 300)
+	assert_eq(arcade.pop.text, "+300")
+	assert_eq(profile.data, saved)
+
+
 func test_story_slots_resume_their_own_party_and_forest() -> void:
 	await click(menu.choices.get_child(0))
 	assert_eq(menu.choices.get_child_count(), 3)

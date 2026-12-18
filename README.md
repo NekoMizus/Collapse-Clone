@@ -46,6 +46,8 @@ A skill starts at level 1. The next level costs **10 × its current level** XP. 
 
 Choose **Arcade mode → Classic** to open the level grid. Level 1 starts with the original 20-row goal and an eight-second rise timer. Each of the next 11 levels adds two rows to the goal and one row per minute to the rise speed. Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
 
+Arcade deals squares, spades, diamonds, clubs and hearts with equal odds. Each block has a one-in-five chance to appear blank. Clear three or more blocks of one color joined along their edges, in any mix of shapes, blanks and faces. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
+
 The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/menu/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
 
 ## Standalone Classic

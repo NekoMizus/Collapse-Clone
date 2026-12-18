@@ -1,0 +1,11 @@
+Playing-card suits in Arcade Classic
+
+Every Arcade Classic level now deals spades, diamonds, clubs, hearts and
+squares. The five shapes are equally likely. Each block also has a one-in-five
+chance to be blank, so all four character faces and blank tiles appear in play.
+The next-row tray shows the exact blocks that will rise onto the board.
+
+Match by color across shapes and faces. A blank heart, a spade with a head
+and a square of the same color can clear together for 300 points. A full-board
+sweep adds 1,000 points. Arcade awards score only. The guide now illustrates
+a mixed-shape match.

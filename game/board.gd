@@ -13,6 +13,14 @@ const SLIDE_TIME := 0.16
 const HINT_BORDER := Color("#52394f")
 const HINT_INNER := Color("#fff1a3")
 
+const EMPTY_SHEET := preload("res://assets/blocks/empty_tiles.png")
+const SLIMED_SHEET := preload("res://assets/blocks/slimed_faces.png")
+const SUIT_SHEET := preload("res://assets/blocks/suit_blocks.png")
+
+# Each atlas row describes the same four suits in the same four colors.
+enum Appearance { BLANK, BLANK_HOVER, FACE, FACE_HOVER, SLIMED }
+
+static var _tiles: Array[Array] = _build_tiles()
 var round_data: ClassicRound
 var hovered := PackedInt32Array()
 var pointer_cell := Vector2i(-1, -1)
@@ -22,6 +30,21 @@ var rising := false
 
 func _ready() -> void:
 	mouse_exited.connect(func(): _point_at(Vector2i(-1, -1)))
+
+
+static func _build_tiles() -> Array[Array]:
+	var tiles: Array[Array] = [[], [], [], [], []]
+	for column in NORMAL.size():
+		tiles[Appearance.BLANK].append(_tile(EMPTY_SHEET, column, 0))
+		tiles[Appearance.BLANK_HOVER].append(_tile(EMPTY_SHEET, column, 1))
+		tiles[Appearance.FACE].append(NORMAL[column])
+		tiles[Appearance.FACE_HOVER].append(HOVER[column])
+		tiles[Appearance.SLIMED].append(_tile(SLIMED_SHEET, column, 0))
+	for row in tiles.size():
+		@warning_ignore("integer_division")
+		for column in SUIT_SHEET.get_width() / TILE:
+			tiles[row].append(_tile(SUIT_SHEET, column, row))
+	return tiles
 
 
 func _point_at(cell: Vector2i) -> void:
@@ -89,8 +112,22 @@ func _position_for(index: int) -> Vector2:
 	return Vector2(index % round_data.settings.grid_x, index / round_data.settings.grid_x) * TILE
 
 
-func block_texture(kind: int, highlighted := false) -> Texture2D:
-	return HOVER[kind - 1] if highlighted else NORMAL[kind - 1]
+static func _tile(sheet: Texture2D, column: int, row: int) -> AtlasTexture:
+	var tile := AtlasTexture.new()
+	tile.atlas = sheet
+	tile.region = Rect2(column * TILE, row * TILE, TILE, TILE)
+	return tile
+
+
+func _appearance_for(block: int, highlighted: bool) -> Appearance:
+	if ClassicRound.is_blank(block):
+		return Appearance.BLANK_HOVER if highlighted else Appearance.BLANK
+	return Appearance.FACE_HOVER if highlighted else Appearance.FACE
+
+
+func block_texture(block: int, highlighted := false) -> Texture2D:
+	var column := ClassicRound.shape_of(block) * NORMAL.size() + ClassicRound.block_kind(block) - 1
+	return _tiles[_appearance_for(block, highlighted)][column]
 
 
 func _draw() -> void:

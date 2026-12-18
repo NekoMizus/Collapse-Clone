@@ -234,6 +234,31 @@ func test_each_favored_character_gets_the_extra_draw_weight() -> void:
 			assert_between(totals[kind], expected - 100, expected + 100)
 
 
+func test_arcade_deals_all_shapes_with_blanks_and_faces_and_keeps_the_color_draws() -> void:
+	var settings := ClassicSettings.new()
+	settings.rows = 100
+	settings.favor = ClassicSettings.Favor.YUI
+	var plain := ClassicRound.new(187, settings)
+	var arcade := ClassicRound.new(187, settings, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
+	var seen := {}
+	for i in arcade.cells.size():
+		assert_eq(ClassicRound.block_kind(arcade.cells[i]), plain.cells[i])
+	for row in 80:
+		var colors := PackedByteArray()
+		for block in arcade.incoming:
+			colors.append(ClassicRound.block_kind(block))
+			seen[block] = true
+		assert_eq(colors, plain.incoming)
+		plain.cells.fill(0)
+		arcade.cells.fill(0)
+		plain.bump()
+		arcade.bump()
+	for kind in range(1, 5):
+		for shape: ClassicRound.Shape in ClassicRound.Shape.values():
+			assert_has(seen, ClassicRound.shaped_block(kind, shape))
+			assert_has(seen, ClassicRound.shaped_block(kind, shape, true))
+
+
 func test_hint_multiplier_scales_per_block_and_zero_allows_one_free_hint() -> void:
 	for multiplier in [0.0, 0.25, 1.5]:
 		var settings := ClassicSettings.new()

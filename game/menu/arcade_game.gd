@@ -13,6 +13,11 @@ func _ready() -> void:
 	%Escape.tooltip_text = "Return to level select"
 	%Escape.accessibility_name = %Escape.tooltip_text
 	super._ready()
+	_show_suit_examples(true)
+
+
+func _create_round() -> ClassicRound:
+	return ClassicRound.new(-1, encounter, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
 
 
 func _after_bump() -> void:

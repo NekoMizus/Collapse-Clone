@@ -12,9 +12,12 @@ const BLOCK_POINTS := 100
 const SWEEP_BONUS := 1000
 const KIND_BITS := 4
 const KIND_MASK := (1 << KIND_BITS) - 1
+const BLANK_FLAG := 0x80
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 enum State { PLAYING, PAUSED, WON, LOST }
+enum Shape { SQUARE, SPADE, DIAMOND, CLUB, HEART }
+enum BlockSet { SQUARES, SUITS, SUITS_WITH_BLANKS }
 
 var settings: ClassicSettings
 var row_seconds: float:
@@ -23,8 +26,8 @@ var row_seconds: float:
 		var speed := settings.rise_speed + (bumps / 5) * settings.rise_increase
 		return 60.0 / speed
 
-# Zero is empty. The low four bits identify the matching color. Story uses
-# the high bits for the shape, so both travel together when blocks move.
+# Zero is empty. The low four bits hold the color, the next three the shape
+# and the top bit marks a blank. The whole byte travels with the block.
 var cells := PackedByteArray()
 var incoming := PackedByteArray()
 var score := 0
@@ -43,15 +46,18 @@ var _best_group := PackedInt32Array()
 # Destination -> previous cell for the most recent successful clear.
 var moved_from: Dictionary[int, int] = {}
 var _rng := RandomNumberGenerator.new()
+var _shape_rng: RandomNumberGenerator
+var _block_set: BlockSet
 
 
-func _init(random_seed: int = -1, encounter: ClassicSettings = null) -> void:
+func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set := BlockSet.SQUARES) -> void:
 	settings = encounter.duplicate(true) if encounter else ClassicSettings.new()
+	_block_set = block_set
 	if random_seed >= 0:
 		_rng.seed = random_seed
 	cells.resize(settings.grid_x * settings.grid_y)
 	for y in range(settings.grid_y - OPENING_ROWS, settings.grid_y):
-		var row := _new_row()
+		var row := _color_row()
 		if y == settings.grid_y - 1:
 			# Give every opening a legal move.
 			var x := _rng.randi_range(0, settings.grid_x - MIN_GROUP)
@@ -59,11 +65,16 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null) -> void:
 			row[x + 2] = row[x]
 		for x in settings.grid_x:
 			cells[y * settings.grid_x + x] = row[x]
-	incoming = _new_row()
+	incoming = _color_row()
+	if _block_set != BlockSet.SQUARES:
+		_shape_rng = RandomNumberGenerator.new()
+		_shape_rng.seed = _rng.state
+		_deal_shapes(cells)
+		_deal_shapes(incoming)
 	_refresh_hint()
 
 
-func _new_row() -> PackedByteArray:
+func _color_row() -> PackedByteArray:
 	var row := PackedByteArray()
 	# The fifth ticket belongs to the favored character.
 	var tickets := 4 if settings.favor == ClassicSettings.Favor.NEUTRAL else 5
@@ -71,6 +82,33 @@ func _new_row() -> PackedByteArray:
 		var draw := _rng.randi_range(1, tickets)
 		row.append(settings.favor if draw == 5 else draw)
 	return row
+
+
+func _new_row() -> PackedByteArray:
+	var row := _color_row()
+	if _shape_rng:
+		_deal_shapes(row)
+	return row
+
+
+static func shaped_block(kind: int, shape: Shape, blank := false) -> int:
+	return kind | (shape << KIND_BITS) | (BLANK_FLAG if blank else 0)
+
+
+static func shape_of(block: int) -> Shape:
+	return ((block & ~BLANK_FLAG) >> KIND_BITS) as Shape
+
+
+static func is_blank(block: int) -> bool:
+	return (block & BLANK_FLAG) != 0
+
+
+func _deal_shapes(blocks: PackedByteArray) -> void:
+	for i in blocks.size():
+		if blocks[i] != 0:
+			var shape := _shape_rng.randi_range(Shape.SQUARE, Shape.HEART) as Shape
+			var blank := _block_set == BlockSet.SUITS_WITH_BLANKS and _shape_rng.randi_range(1, 5) == 1
+			blocks[i] = shaped_block(blocks[i], shape, blank)
 
 
 static func block_kind(block: int) -> int:
