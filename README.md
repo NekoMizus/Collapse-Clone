@@ -6,47 +6,11 @@ Press **F5** to open the title menu. Choose a mode with the arrow keys and **Ent
 
 ## Story mode
 
-[Preview the forest opening](art/story_opening.png).
+Explore Alderfall Wood with Yui and her cat, Kuro. In battle, clear groups of matching blocks to attack and build your party’s skills.
 
-Choose one of three save slots to enter Alderfall Wood with Yui and her black cat, Kuro. **Save & exit** returns to the slot list. Choose **Delete** beside a saved story and confirm to free that slot for a new adventure. Story checkpoints keep your location, party, items, skill experience, and defeated enemies. Closing during a battle resumes from the forest checkpoint before the encounter.
+Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls.
 
-Yui’s dialogue appears one syllable at a time with her voice. Press **Enter** or **Space**, or click anywhere on the map (including **Show line**), to reveal the rest immediately. Once the line is complete, press again to advance. Walk with **WASD**, the **arrow keys**, or a swipe across the map. Open **?** or press **Esc** while exploring for controls. Kuro follows Yui’s previous square around each turn.
-
-Three slimes roam the 30 × 40 forest. The Fern, Dew and Ember Slimes have 48, 60 and 72 HP respectively. All three spot Yui within two walkable steps ahead or to either side, but only one step behind. Enemy sight increases by one step at Attack levels 10, 20, 30 and 40, up to six steps. A slime must be at least three tiles inside the screen to chase her. Face a slime at contact to deal 1 opening damage. If it catches Yui from behind, each conscious party member loses 1 HP. Side contact starts an even fight. Clear groups to attack. Each timed or manual row rise lets the slime strike a random conscious party member.
-
-Face blocks use the pictured character’s Attack and the slime’s Defence. Damage is the number of blocks × Attack ÷ Defence, rounded to the nearest integer, with a minimum of 1. Each destroyed block independently has a 1 in 100 chance to count twice for damage, including plain blocks. Score and XP use the actual block count. Slimes use the same formula with a base of 1 and the target’s Defence. Each plain block deals 1 base damage. A fallen character’s color uses plain blocks until they recover.
-
-Each slime attack independently rolls a **1 in 50** chance to double its damage and a **1 in 20** chance to slime its target. Slime blocks ordinary matches of that character’s color for three more successful row rises, automatic or manual. A fresh application resets the countdown. The status lasts only for that encounter.
-
-Each recruit has a **special attack meter** in their battle stats. Clearing a block of their color adds 1%, and each HP they lose adds 3%. Every 50 steps in the forest adds 1% to each recruit’s meter. Charge and progress toward the next 50 steps carry between encounters and are saved with the party.
-
-At 100%, a conscious character’s portrait catches fire. Click or tap it, or focus it and press **Enter**, to clear every block of their color on the board, including isolated and slimed blocks. The incoming row stays in the tray. The attack spends the meter and earns 1% back per block it clears. If the board has no blocks of that color, the character keeps their charge.
-
-Click **Escape** in battle to try to return to the forest. Each point of Speed gives its side one chance in the draw. All recruited characters contribute their Speed, including fallen allies. If the enemy wins the roll, one random conscious ally loses exactly 1 HP.
-
-Open **Bag** or press **I** while exploring to pause the forest and use items. Battles share the same 5×5 bag, accessible beside **Hint**. The bag starts empty. Each defeated slime drops one Gelatin. Select it and choose a recruit to restore up to 3 HP, including from 0 HP. In the forest, each use saves immediately, and the bag stays open until you select **Close** or press **I** or **Esc**. [Preview the bag](art/story_bag.png).
-
-Each recruit’s maximum HP equals **10 × their HP level**. Recruits start with 10 HP. When a recruit’s HP level increases, their HP refills to the new maximum. Current HP carries through victories, retreats, board overflows and retries within the Story run. If the whole party falls, each recruit recovers to full HP. Against Fern or Dew, victory clears the slime from the forest. After a loss or retreat, Yui steps back to a nearby free square.
-
-**The Ember Slime ends the opening.** Winning, losing all HP, overflowing the board or successfully escaping starts [Stoica’s rescue](art/ember_rescue.gif). You keep the skill XP you earned and receive Gelatin only for a win. The story pauses on Kuro’s line over black. Press **Enter** or **Space**, or tap to return to the slots. Choose **Replay rescue** to watch again. The trip to the Guild happens offscreen.
-
-Edit the [map layers](game/story/alderfall.tscn) to paint the forest and the [actors](game/story/forest.tscn) to move slimes or tune their health. The [Story battle scene](game/story/battle.tscn) has its own [round rules](game/story/battle_round.gd) and [encounter settings](game/story/slime_encounter.tres).
-
-### Battle experience
-
-Match three or more connected blocks of one color. A group can contain any mix of shapes. Each suited face trains the pictured character and grants XP equal to the enemy’s level in that stat.
-
-| Shape | Stat |
-| --- | --- |
-| ♠ Spade | Attack |
-| ♦ Diamond | Speed |
-| ♣ Club | Defence |
-| ♥ Heart | HP |
-| Square | No XP |
-
-For example, clearing two Yui spades, one Yui diamond and one Yui square against the Dew Slime earns **4 Attack XP and 3 Speed XP for Yui**. All four blocks deal damage. The five shapes have equal draw odds. Unrecruited and fallen characters’ colors use blank versions of every shape. Blank blocks match, score and deal damage, and award zero XP. [Preview the block shapes](art/suit_blocks_preview.png).
-
-A skill starts at level 1. The next level costs **10 × its current level** XP. Excess XP carries forward. XP is awarded on the clear and stays with the party across encounters, retreats and retries for the current Story run. Hover or tap a party portrait to see its levels and progress. Hover or tap the enemy to see its skill levels and XP multipliers. [Preview the battle stat panel](art/story_battle.png).
+[Preview the forest](art/story_opening.png) · [Preview a battle](art/story_battle.png)
 
 ## Arcade mode
 
