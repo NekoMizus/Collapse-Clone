@@ -3,6 +3,7 @@ extends Panel
 const CURIOUS := preload("res://assets/audio/yui_babble_curious.wav")
 const BRIGHT := preload("res://assets/audio/yui_babble_bright.wav")
 const THOUGHTFUL := preload("res://assets/audio/yui_babble_thoughtful.wav")
+const MEOW := preload("res://assets/audio/kuro_meow.ogg")
 # Onsets in the original 16-bit mono recordings. Each slice includes its quiet tail.
 const ONSETS_MS := {
 	CURIOUS: [0, 87, 247, 319, 416],
@@ -40,18 +41,23 @@ func _slice_voice(recording: AudioStreamWAV, starts: Array) -> Array[AudioStream
 	return clips
 
 
-func show_line(marked_text: String, recording: AudioStreamWAV = null) -> void:
+func show_line(marked_text: String, recording: AudioStream = null) -> void:
 	_stop_playback()
 	# Spaces start new words. A bar marks a syllable break inside a word.
 	syllables = marked_text.replace(" ", "| ").split("|", false)
 	line_label.text = "".join(syllables)
 	line_label.visible_characters = 0
-	if recording:
-		if not voices.has(recording):
-			voices[recording] = _slice_voice(recording, ONSETS_MS[recording])
-		sounds = voices[recording]
+	var wav := recording as AudioStreamWAV
+	if ONSETS_MS.has(wav):
+		if not voices.has(wav):
+			voices[wav] = _slice_voice(wav, ONSETS_MS[wav])
+		sounds = voices[wav]
 	else:
 		sounds = []
+		# Play a whole vocalization once while the words continue to appear.
+		if recording and not syllables.is_empty():
+			voice.stream = recording
+			voice.play()
 	next_syllable = 0
 	show()
 	if syllables.is_empty():
@@ -64,7 +70,7 @@ func show_line(marked_text: String, recording: AudioStreamWAV = null) -> void:
 func _reveal_syllable() -> void:
 	var syllable := syllables[next_syllable]
 	line_label.visible_characters += syllable.length()
-	var duration := 0.11 # Silent thoughts keep the usual syllable rhythm.
+	var duration := 0.11
 	if not sounds.is_empty():
 		voice.stream = sounds[next_syllable % sounds.size()]
 		voice.play()

@@ -26,6 +26,8 @@ The cues were adapted from the public high-quality previews. Freesound distribut
 
 ## Dialogue
 
+**Kuro’s meow** is [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) by Dan Crosby (Dcrosby), who recorded his cat Silas. The original recording is included unchanged as `kuro_meow.ogg` under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The game adjusts playback volume.
+
 Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade and use the [project’s MIT license](../../LICENSE). All three were synthesized from oscillators with moving vowel resonances and individually timed syllables.
 
 ## Menu music

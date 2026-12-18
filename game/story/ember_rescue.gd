@@ -13,6 +13,7 @@ var timeline: Tween
 func _ready() -> void:
 	$Dialogue/Next.pressed.connect(_advance)
 	$Dialogue/Speaker.text = "KURO"
+	$Dialogue/Voice.volume_db = -10.0
 	$Dialogue/Portrait.texture = kuro.sprite_frames.get_frame_texture(&"idle_down", 0)
 	timeline = create_tween()
 	# Yui falters, buckles, then settles after hitting the trail.
@@ -60,7 +61,7 @@ func _ready() -> void:
 	timeline.tween_callback(heart.show)
 	timeline.tween_property(heart, "position:y", 20, 0.62).set_trans(Tween.TRANS_SINE)
 	timeline.tween_property($Screen, "modulate:a", 0.0, 1.05)
-	timeline.parallel().tween_callback($Dialogue.show_line.bind("(A|bout time you showed up.)")).set_delay(0.85)
+	timeline.parallel().tween_callback($Dialogue.show_line.bind("(A|bout time you showed up.)", $Dialogue.MEOW)).set_delay(0.85)
 	timeline.tween_callback($Screen.hide)
 
 
