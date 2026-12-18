@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://uq2emisrvv51"]
 
 [sub_resource type="Shader" id="wood"]
 code = "shader_type canvas_item;

@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dv2pflj0yskk0"]
 
-[ext_resource type="Texture2D" path="res://assets/overworld/monsters/slime_red_bounce.png" id="sheet"]
+[ext_resource type="Texture2D" uid="uid://ce2q06xe7o1b1" path="res://assets/overworld/monsters/slime_red_bounce.png" id="sheet"]
 
 [sub_resource type="AtlasTexture" id="down_0"]
 atlas = ExtResource("sheet")
@@ -13,18 +13,6 @@ region = Rect2(16, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="down_2"]
 atlas = ExtResource("sheet")
 region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="up_0"]
-atlas = ExtResource("sheet")
-region = Rect2(0, 16, 16, 16)
-
-[sub_resource type="AtlasTexture" id="up_1"]
-atlas = ExtResource("sheet")
-region = Rect2(16, 16, 16, 16)
-
-[sub_resource type="AtlasTexture" id="up_2"]
-atlas = ExtResource("sheet")
-region = Rect2(32, 16, 16, 16)
 
 [sub_resource type="AtlasTexture" id="left_0"]
 atlas = ExtResource("sheet")
@@ -50,25 +38,73 @@ region = Rect2(16, 48, 16, 16)
 atlas = ExtResource("sheet")
 region = Rect2(32, 48, 16, 16)
 
+[sub_resource type="AtlasTexture" id="up_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="up_1"]
+atlas = ExtResource("sheet")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="up_2"]
+atlas = ExtResource("sheet")
+region = Rect2(32, 16, 16, 16)
+
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("down_0")}, {"duration": 1.25, "texture": SubResource("down_1")}, {"duration": 1.0, "texture": SubResource("down_2")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("down_0")
+}, {
+"duration": 1.25,
+"texture": SubResource("down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("down_2")
+}],
+"loop": 1,
 "name": &"idle_down",
 "speed": 6.25
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("up_0")}, {"duration": 1.25, "texture": SubResource("up_1")}, {"duration": 1.0, "texture": SubResource("up_2")}],
-"loop": true,
-"name": &"idle_up",
-"speed": 6.25
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("left_0")
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("left_0")}, {"duration": 1.25, "texture": SubResource("left_1")}, {"duration": 1.0, "texture": SubResource("left_2")}],
-"loop": true,
+"duration": 1.25,
+"texture": SubResource("left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("left_2")
+}],
+"loop": 1,
 "name": &"idle_left",
 "speed": 6.25
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("right_0")}, {"duration": 1.25, "texture": SubResource("right_1")}, {"duration": 1.0, "texture": SubResource("right_2")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("right_0")
+}, {
+"duration": 1.25,
+"texture": SubResource("right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("right_2")
+}],
+"loop": 1,
 "name": &"idle_right",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("up_0")
+}, {
+"duration": 1.25,
+"texture": SubResource("up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("up_2")
+}],
+"loop": 1,
+"name": &"idle_up",
 "speed": 6.25
 }]

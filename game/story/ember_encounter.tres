@@ -1,10 +1,15 @@
-[gd_resource type="Resource" script_class="ClassicSettings" format=3]
+[gd_resource type="Resource" script_class="ClassicSettings" format=3 uid="uid://dxe3xilwwanta"]
 
-[ext_resource type="Script" path="res://game/classic_settings.gd" id="settings"]
+[ext_resource type="Script" uid="uid://vsokwu7h0vs7" path="res://game/classic_settings.gd" id="settings"]
 
 [resource]
 script = ExtResource("settings")
 favor = 4
-enemy_stats = Dictionary[StringName, int]({&"attack": 3, &"speed": 1, &"defence": 2, &"hp": 3})
+enemy_stats = Dictionary[StringName, int]({
+&"attack": 3,
+&"defence": 2,
+&"hp": 3,
+&"speed": 1
+})
 drop_item = &"gelatin"
 drop_chance_percent = 100

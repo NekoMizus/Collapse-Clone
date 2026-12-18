@@ -1,10 +1,10 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://bcyok2y5ppb85"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/board_frame.png" id="Tex_board_frame"]
-[ext_resource type="Texture2D" path="res://assets/ui/next_row_frame.png" id="Tex_next_row_frame"]
-[ext_resource type="Texture2D" path="res://assets/ui/button_normal.png" id="Tex_button_normal"]
-[ext_resource type="Texture2D" path="res://assets/ui/button_hover.png" id="Tex_button_hover"]
-[ext_resource type="Texture2D" path="res://assets/ui/button_pressed.png" id="Tex_button_pressed"]
+[ext_resource type="Texture2D" uid="uid://cms1v4ok1e6di" path="res://assets/ui/board_frame.png" id="Tex_board_frame"]
+[ext_resource type="Texture2D" uid="uid://yh2mxo36watv" path="res://assets/ui/button_hover.png" id="Tex_button_hover"]
+[ext_resource type="Texture2D" uid="uid://v3ovyujfdo7n" path="res://assets/ui/button_normal.png" id="Tex_button_normal"]
+[ext_resource type="Texture2D" uid="uid://bds1gkdbgunpe" path="res://assets/ui/button_pressed.png" id="Tex_button_pressed"]
+[ext_resource type="Texture2D" uid="uid://budxwa1lekt06" path="res://assets/ui/next_row_frame.png" id="Tex_next_row_frame"]
 
 [sub_resource type="StyleBoxTexture" id="Style_board_frame"]
 texture = ExtResource("Tex_board_frame")
@@ -14,7 +14,6 @@ texture_margin_right = 10.0
 texture_margin_bottom = 10.0
 draw_center = false
 
-
 [sub_resource type="StyleBoxTexture" id="Style_next_row_frame"]
 texture = ExtResource("Tex_next_row_frame")
 texture_margin_left = 6.0
@@ -23,31 +22,12 @@ texture_margin_right = 6.0
 texture_margin_bottom = 6.0
 draw_center = false
 
-
 [sub_resource type="StyleBoxTexture" id="Style_button_normal"]
 texture = ExtResource("Tex_button_normal")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
 texture_margin_bottom = 8.0
-
-
-[sub_resource type="StyleBoxTexture" id="Style_button_hover"]
-texture = ExtResource("Tex_button_hover")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-
-
-[sub_resource type="StyleBoxTexture" id="Style_button_pressed"]
-texture = ExtResource("Tex_button_pressed")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-content_margin_top = 10.0
-content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonFocus"]
 draw_center = false
@@ -60,11 +40,27 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-expand_margin_top = 2.0
 expand_margin_left = 2.0
+expand_margin_top = 2.0
 expand_margin_right = 2.0
 expand_margin_bottom = 2.0
 anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="Style_button_hover"]
+texture = ExtResource("Tex_button_hover")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Style_button_pressed"]
+content_margin_top = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("Tex_button_pressed")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
 [resource]
 BoardFrame/base_type = &"Panel"
@@ -72,10 +68,10 @@ BoardFrame/styles/panel = SubResource("Style_board_frame")
 NextRowFrame/base_type = &"Panel"
 NextRowFrame/styles/panel = SubResource("Style_next_row_frame")
 RaiseButton/base_type = &"Button"
-RaiseButton/styles/normal = SubResource("Style_button_normal")
-RaiseButton/styles/disabled = SubResource("Style_button_normal")
 RaiseButton/colors/font_disabled_color = Color(0.38, 0.28, 0.36, 1)
-RaiseButton/styles/hover = SubResource("Style_button_hover")
-RaiseButton/styles/pressed = SubResource("Style_button_pressed")
-RaiseButton/styles/hover_pressed = SubResource("Style_button_pressed")
+RaiseButton/styles/disabled = SubResource("Style_button_normal")
 RaiseButton/styles/focus = SubResource("ButtonFocus")
+RaiseButton/styles/hover = SubResource("Style_button_hover")
+RaiseButton/styles/hover_pressed = SubResource("Style_button_pressed")
+RaiseButton/styles/normal = SubResource("Style_button_normal")
+RaiseButton/styles/pressed = SubResource("Style_button_pressed")

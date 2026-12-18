@@ -1,12 +1,12 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://cclse4cgl5wun"]
 
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/meadow.png" id="1_l748w"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/trail.png" id="2_t07uu"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/grove.png" id="3_kbfnp"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/stone.png" id="4_01gcj"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/flowers.png" id="5_uuqis"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/log_cabin.png" id="6_cee0m"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/timber_cottage.png" id="7_d1owm"]
+[ext_resource type="Texture2D" uid="uid://bmgc45gjbjf0j" path="res://assets/overworld/forest/meadow.png" id="1_l748w"]
+[ext_resource type="Texture2D" uid="uid://cvlvbha87md1o" path="res://assets/overworld/forest/trail.png" id="2_t07uu"]
+[ext_resource type="Texture2D" uid="uid://bh0r40h57xhui" path="res://assets/overworld/forest/grove.png" id="3_kbfnp"]
+[ext_resource type="Texture2D" uid="uid://d24yuqx3vmp5l" path="res://assets/overworld/forest/stone.png" id="4_01gcj"]
+[ext_resource type="Texture2D" uid="uid://dlnmbely0353p" path="res://assets/overworld/forest/flowers.png" id="5_uuqis"]
+[ext_resource type="Texture2D" uid="uid://3koo5csrxx42" path="res://assets/overworld/forest/log_cabin.png" id="6_cee0m"]
+[ext_resource type="Texture2D" uid="uid://c5aw1akuu0l3l" path="res://assets/overworld/forest/timber_cottage.png" id="7_d1owm"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bwdbm"]
 resource_name = "Meadow"

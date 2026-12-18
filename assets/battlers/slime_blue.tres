@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://unnq0d88o20o"]
 
-[ext_resource type="Texture2D" path="res://assets/battlers/slime_blue_bounce.png" id="sheet"]
+[ext_resource type="Texture2D" uid="uid://cqcikuok35hm3" path="res://assets/battlers/slime_blue_bounce.png" id="sheet"]
 
 [sub_resource type="AtlasTexture" id="down_0"]
 atlas = ExtResource("sheet")
@@ -16,8 +16,17 @@ region = Rect2(112, 0, 56, 56)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("down_0")}, {"duration": 1.25, "texture": SubResource("down_1")}, {"duration": 1.0, "texture": SubResource("down_2")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("down_0")
+}, {
+"duration": 1.25,
+"texture": SubResource("down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("down_2")
+}],
+"loop": 1,
 "name": &"idle_down",
 "speed": 6.25
 }]
