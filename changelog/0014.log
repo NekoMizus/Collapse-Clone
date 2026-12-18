@@ -1,0 +1,10 @@
+Outlines for playable block hordes
+
+Classic and Story battles now show a cream border with a dark edge
+around each group of three or more matching characters. The border
+follows the whole group and turns gold when you hover over it.
+Paid hints still mark each suggested block individually.
+
+The board reuses the hint search to find playable groups, so mixed
+suits count together and slime-locked blocks stay unmarked. Borders
+wait until blocks settle so they always line up with the next move.

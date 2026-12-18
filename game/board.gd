@@ -10,6 +10,7 @@ const HOVER: Array[Texture2D] = [
 	preload("res://assets/blocks/patricia_hover.png"), preload("res://assets/blocks/riku_hover.png"),
 	preload("res://assets/blocks/stoica_hover.png"), preload("res://assets/blocks/yui_hover.png")]
 const SLIDE_TIME := 0.16
+const HORDE_INNER := Color("#fffaf0")
 const HINT_BORDER := Color("#52394f")
 const HINT_INNER := Color("#fff1a3")
 
@@ -150,3 +151,46 @@ func _draw() -> void:
 			var tile := Rect2(pos, Vector2(TILE, TILE))
 			draw_rect(tile.grow(-2), HINT_BORDER, false, 3.0)
 			draw_rect(tile.grow(-3), HINT_INNER, false, 2.0)
+
+	if slide_time <= 0:
+		_draw_hordes()
+
+
+@warning_ignore("integer_division")
+func _draw_hordes() -> void:
+	var outlines := PackedVector2Array()
+	var highlights := PackedVector2Array()
+	var width := round_data.settings.grid_x
+	for index in round_data.clearable_cells:
+		var cell := Vector2i(index % width, index / width)
+		var kind := round_data.kind_at(cell)
+		var center := _position_for(index) + Vector2.ONE * TILE / 2
+		var lines := highlights if hovered.has(index) else outlines
+		for normal in ClassicRound.DIRECTIONS:
+			if round_data.kind_at(cell + normal) == kind:
+				continue
+			var along := Vector2i(-normal.y, normal.x)
+			var edge := center + Vector2(normal) * (TILE / 2 - 2)
+			var start := edge - Vector2(along) * _edge_length(cell, normal, -along, kind)
+			var end := edge + Vector2(along) * _edge_length(cell, normal, along, kind)
+			lines.append(start)
+			lines.append(end)
+	_draw_outline(outlines, HORDE_INNER)
+	_draw_outline(highlights, HINT_INNER)
+
+
+func _draw_outline(lines: PackedVector2Array, color: Color) -> void:
+	if lines.is_empty():
+		return
+	# Draw the whole backing first so it never cuts across a bright corner.
+	draw_multiline(lines, HINT_BORDER, 4)
+	draw_multiline(lines, color, 2)
+
+
+# Stop short at an outside corner and extend into the next tile at an inside turn.
+func _edge_length(cell: Vector2i, normal: Vector2i, along: Vector2i, kind: int) -> float:
+	if round_data.kind_at(cell + along) != kind:
+		return TILE * 0.5 - 1
+	if round_data.kind_at(cell + along + normal) == kind:
+		return TILE * 0.5 + 3
+	return TILE * 0.5

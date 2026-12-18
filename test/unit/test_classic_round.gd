@@ -42,6 +42,26 @@ func test_diagonals_pairs_and_neighboring_flat_array_indices_do_not_count() -> v
 	assert_eq(game.score, 0)
 
 
+func test_hordes_include_all_playable_groups_across_shapes_and_refresh_after_clear() -> void:
+	game.cells.fill(0)
+	put(0, 15, 1)
+	put(1, 15, ClassicRound.shaped_block(1, ClassicRound.Shape.CLUB, true))
+	put(1, 14, ClassicRound.shaped_block(1, ClassicRound.Shape.HEART))
+	put(2, 15, 2)
+	put(3, 15, 2)
+	for x in range(4, 8):
+		put(x, 15, 3)
+	game._refresh_hint()
+	assert_eq(game.clearable_cells.size(), 7)
+	for index in game.cells.size():
+		var cell := Vector2i(index % ClassicRound.COLUMNS, floori(float(index) / ClassicRound.COLUMNS))
+		assert_eq(game.clearable_cells.has(index), not game.group_at(cell).is_empty())
+	game.clear_at(Vector2i(0, 15))
+	assert_eq(game.clearable_cells.size(), 4)
+	for index in game.clearable_cells:
+		assert_eq(int(game.cells[index]), 3)
+
+
 func test_clear_follows_turns_scores_each_block_once_and_settles_in_order() -> void:
 	game.cells.fill(0)
 	put(0, 13, 3)

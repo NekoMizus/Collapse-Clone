@@ -42,6 +42,7 @@ var last_clear_size: int:
 		return last_cleared_blocks.size()
 var hint_price := 0
 var hinted_cells: Dictionary[int, bool] = {}
+var clearable_cells := PackedInt32Array()
 var _best_group := PackedInt32Array()
 # Destination -> previous cell for the most recent successful clear.
 var moved_from: Dictionary[int, int] = {}
@@ -160,6 +161,7 @@ func _clear_points(blocks: int, sweep: bool) -> int:
 func _refresh_hint() -> void:
 	hinted_cells.clear()
 	_best_group.clear()
+	clearable_cells.clear()
 	hint_price = 0
 	if state == State.WON or state == State.LOST:
 		return
@@ -173,6 +175,7 @@ func _refresh_hint() -> void:
 		var group := _group_from(index, seen)
 		if group.is_empty():
 			continue
+		clearable_cells.append_array(group)
 		var points := _clear_points(group.size(), group.size() == occupied)
 		if points > best_points:
 			best_points = points
