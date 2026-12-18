@@ -2,11 +2,15 @@
 
 Pocket Parade combines a forest RPG with a rising-block puzzle game in Godot 4.8.
 
+Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** adjusts master, music, and sound effects volume independently and remembers each setting. [Preview the opening menu](art/opening_menu.png).
+
 ## Story mode
 
 [Preview the forest opening](art/story_opening.png).
 
-Press **F5** to enter Alderfall Wood with Yui and her black cat, Kuro. Her dialogue appears one syllable at a time with her voice. Press **Enter** or **Space**, or tap **Show line**, to reveal the rest immediately. Once the line is complete, press again to advance. Walk with **WASD**, the **arrow keys**, or a swipe across the map. Open **?** or press **Esc** while exploring for controls. Kuro follows Yui’s previous square around each turn.
+Choose one of three save slots to enter Alderfall Wood with Yui and her black cat, Kuro. **Save & exit** returns to the slot list. Story checkpoints keep your location, party, items, skill experience, and defeated enemies. Closing during a battle resumes from the forest checkpoint before the encounter.
+
+Yui’s dialogue appears one syllable at a time with her voice. Press **Enter** or **Space**, or tap **Show line**, to reveal the rest immediately. Once the line is complete, press again to advance. Walk with **WASD**, the **arrow keys**, or a swipe across the map. Open **?** or press **Esc** while exploring for controls. Kuro follows Yui’s previous square around each turn.
 
 Three slimes roam the 30 × 40 forest. The Fern, Dew and Ember Slimes have 48, 60 and 72 HP respectively. They chase Yui when they can reach her within five steps. Face a slime at contact to deal 1 opening damage. If it catches Yui from behind, each conscious party member loses 1 HP. Side contact starts an even fight. Clear groups to attack. Each timed or manual row rise lets the slime strike a random conscious party member.
 
@@ -27,6 +31,12 @@ Edit the [map layers](game/story/alderfall.tscn) to paint the forest and the [ac
 Each character tracks Attack, Speed, Defence and HP independently. Square face blocks currently train Attack. Clear four Yui faces against the Dew Slime (Attack level 2) to earn **8 Attack XP for Yui**. Unrecruited characters’ colors appear as plain tiles. Those tiles match, score, and deal damage as usual and award zero XP.
 
 A skill starts at level 1. The next level costs **10 × its current level** XP. Excess XP carries forward. XP is awarded on the clear and stays with the party across encounters, retreats and retries for the current Story run. Hover or tap a party portrait to see its levels and progress. Hover or tap the enemy to see its skill levels and XP multipliers. [Preview the battle stat panel](art/story_battle.png).
+
+## Arcade mode
+
+Choose **Arcade mode → Classic** to open the level grid. Level 1 starts with the original 20-row goal and an eight-second rise timer. Each of the next 11 levels adds two rows to the goal and one row per minute to the rise speed. Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
+
+The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/menu/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
 
 ## Standalone Classic
 

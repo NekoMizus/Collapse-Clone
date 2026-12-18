@@ -1,0 +1,188 @@
+extends GutTest
+
+const Menu := preload("res://game/menu/opening_menu.tscn")
+const Profile := preload("res://game/menu/player_profile.gd")
+
+var viewport: SubViewport
+var menu
+var profile: Profile
+var save_path: String
+
+
+func before_each() -> void:
+	save_path = "user://gut-menu-%d-%d.save" % [OS.get_process_id(), Time.get_ticks_usec()]
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(896, 720)
+	add_child_autofree(viewport)
+	viewport.notify_mouse_entered()
+	await launch()
+
+
+func launch() -> void:
+	profile = Profile.new()
+	profile.save_path = save_path
+	add_child_autofree(profile)
+	menu = Menu.instantiate()
+	menu.profile = profile
+	viewport.add_child(menu)
+	await get_tree().process_frame
+
+
+func relaunch() -> void:
+	menu.free()
+	profile.free()
+	await launch()
+
+
+func after_each() -> void:
+	profile.flush()
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
+	for bus: StringName in PlayerProfile.AUDIO_BUSES:
+		PlayerProfile._apply_volume(bus)
+
+
+func click(control: Control) -> void:
+	var point := control.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	viewport.push_input(motion, true)
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = point
+		viewport.push_input(event, true)
+	await get_tree().process_frame
+
+
+func key(code: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = down
+		viewport.push_input(event, true)
+	await get_tree().process_frame
+
+
+func open_grid() -> void:
+	await click(menu.choices.get_child(1))
+	assert_eq(menu.choices.get_child_count(), 1)
+	await click(menu.choices.get_child(0))
+
+
+func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> void:
+	assert_eq(menu.choices.get_child_count(), 3)
+	await open_grid()
+	var grid: GridContainer = menu.choices.get_child(0)
+	assert_eq(grid.get_child_count(), 12)
+	for i in grid.get_child_count():
+		assert_eq(grid.get_child(i).disabled, i > 0)
+	await click(grid.get_child(1))
+	assert_null(menu.game)
+	await click(grid.get_child(0))
+	var rules: ClassicSettings = menu.game.round_data.settings
+	assert_eq(rules.rows, ClassicSettings.DEFAULT_ROWS)
+	assert_eq(rules.rise_speed, ClassicSettings.DEFAULT_RISE_SPEED)
+
+	menu.game.round_data.cells[0] = 1
+	await click(menu.game.get_node("%Raise"))
+	assert_eq(menu.game.round_data.state, ClassicRound.State.LOST)
+	assert_eq(profile.levels_cleared(&"classic"), 0)
+	await click(menu.game.get_node("%PlayAgain"))
+	assert_eq(menu.game.round_data.state, ClassicRound.State.PLAYING)
+	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+	menu.game.round_data.bumps = rules.rows - 1
+	await click(menu.game.get_node("%Raise"))
+	assert_eq(menu.game.round_data.state, ClassicRound.State.WON)
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	assert_not_null(file)
+	assert_eq(file.get_var(false).arcade[&"classic"], 1)
+	file.close()
+	# Closing on the victory overlay must already have written the unlock.
+	await relaunch()
+	await open_grid()
+	grid = menu.choices.get_child(0)
+	assert_false(grid.get_child(1).disabled)
+	assert_true(grid.get_child(2).disabled)
+	assert_string_contains(grid.get_child(0).accessibility_name, "Cleared")
+	await click(grid.get_child(1))
+	assert_gt(menu.game.round_data.settings.rows, rules.rows)
+	assert_gt(menu.game.round_data.settings.rise_speed, rules.rise_speed)
+	assert_string_contains(menu.game.get_node("Mode").text, "02")
+	await click(menu.game.get_node("%Escape"))
+	assert_eq(menu.page, menu.Page.LEVELS)
+	await click(menu.choices.get_child(0).get_child(0))
+	menu.game.round_data.bumps = rules.rows - 1
+	await click(menu.game.get_node("%Raise"))
+	await click(menu.game.get_node("%PlayAgain"))
+	assert_eq(profile.levels_cleared(&"classic"), 1)
+	assert_eq(menu.page, menu.Page.LEVELS)
+
+
+func test_story_slots_resume_their_own_party_and_forest() -> void:
+	await click(menu.choices.get_child(0))
+	assert_eq(menu.choices.get_child_count(), 3)
+	await click(menu.choices.get_child(1))
+	var story = menu.game
+	for i in story.OPENING.size():
+		story.dialogue.finish_line()
+		story._advance()
+		story.forest._physics_process(story.forest.STEP_TIME)
+	assert_eq(story.mode, story.Mode.WALK)
+	story.party.unlock(StoryParty.Character.RIKU)
+	story.party.take_damage(StoryParty.Character.YUI, 4)
+	story.party.skills_for(StoryParty.Character.RIKU).earn(&"speed", 13)
+	story.forest.enemies[0].health = 1
+	story._start_battle(story.forest.enemies[0], StoryBattleRound.Opening.PLAYER_FIRST)
+	story.transition.advance(story.transition.current_animation_length)
+	story.transition.advance(story.transition.current_animation_length)
+	await click(story.battle.get_node("%PlayAgain"))
+	assert_eq(story.forest.enemies.size(), 2)
+	var cell: Vector2i = story.forest.cell
+	await click(story.get_node("SaveExit"))
+	assert_eq(menu.page, menu.Page.SLOTS)
+	await click(menu.choices.get_child(0))
+	assert_eq(menu.game.mode, menu.game.Mode.INTRO)
+	assert_eq(menu.game.forest.enemies.size(), 3)
+	await click(menu.game.get_node("SaveExit"))
+	await relaunch()
+	await click(menu.choices.get_child(0))
+	assert_string_contains(menu.choices.get_child(1).accessibility_name, "1/3")
+	assert_string_contains(menu.choices.get_child(2).accessibility_name, "Empty")
+	await click(menu.choices.get_child(1))
+	story = menu.game
+	assert_eq(story.mode, story.Mode.WALK)
+	assert_eq(story.forest.cell, cell)
+	assert_eq(story.forest.enemies.size(), 2)
+	assert_eq(story.get_node("GreenMark").modulate.a, 0.25)
+	assert_eq(story.party.member_hp(StoryParty.Character.YUI), 6)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	var skills: StorySkills = story.party.skills_for(StoryParty.Character.RIKU)
+	assert_eq(skills.level(&"speed"), 2)
+	assert_eq(skills.experience(&"speed"), 3)
+
+
+func test_volume_sliders_apply_immediately_and_reload_independently() -> void:
+	await click(menu.choices.get_child(2))
+	var master: HSlider = menu.choices.get_child(0).get_node("Slider")
+	var music: HSlider = menu.choices.get_child(1).get_node("Slider")
+	var effects: HSlider = menu.choices.get_child(2).get_node("Slider")
+	assert_true(master.has_focus())
+	await key(KEY_LEFT)
+	assert_eq(profile.volume(&"Master"), 99)
+	music.value = 35
+	effects.value = 0
+	var music_volume := AudioServer.get_bus_index(&"MusicVolume")
+	assert_almost_eq(AudioServer.get_bus_volume_linear(music_volume), 0.35, 0.001)
+	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")))
+	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")))
+	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(&"Music")), &"MusicVolume")
+	await key(KEY_ESCAPE)
+	assert_eq(menu.page, menu.Page.HOME)
+	await relaunch()
+	await click(menu.choices.get_child(2))
+	assert_eq(menu.choices.get_child(0).get_node("Slider").value, 99.0)
+	assert_eq(menu.choices.get_child(1).get_node("Slider").value, 35.0)
+	assert_eq(menu.choices.get_child(2).get_node("Slider").value, 0.0)

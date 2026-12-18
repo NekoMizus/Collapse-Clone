@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/main.tscn" id="classic"]
+[ext_resource type="Script" path="res://game/menu/arcade_game.gd" id="arcade"]
+
+[node name="ArcadeGame" instance=ExtResource("classic")]
+script = ExtResource("arcade")

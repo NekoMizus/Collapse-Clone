@@ -98,3 +98,25 @@ func recover_from_defeat() -> void:
 	if is_defeated():
 		for character: int in _hp:
 			_hp[character] = STARTING_HP
+
+
+func snapshot() -> Dictionary:
+	var members := {}
+	for character: int in _members:
+		members[character] = {"hp": member_hp(character), "skills": _members[character].snapshot()}
+	return {"members": members, "items": _items.duplicate()}
+
+
+func restore(saved: Dictionary) -> void:
+	_members.clear()
+	_hp.clear()
+	_items.clear()
+	var members: Dictionary = saved.get("members", {})
+	for character in ROSTER:
+		if character == Character.YUI or members.has(character):
+			var member: Dictionary = members.get(character, {})
+			unlock(character)
+			_hp[character] = clampi(member.get("hp", STARTING_HP), 0, STARTING_HP)
+			_members[character].restore(member.get("skills", {}))
+	for item: StringName in ITEM_DATABASE:
+		add_item(item, saved.get("items", {}).get(item, 0))

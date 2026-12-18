@@ -308,6 +308,8 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 
 
 func test_distant_slimes_roam_and_hold_their_position_during_dialogue_and_help() -> void:
+	# A nearby encounter would freeze the forest during the roaming check.
+	forest.remove_enemy(forest.map.get_node("GreenSlime"))
 	var dew: OverworldMonster = forest.map.get_node("BlueSlime")
 	var ember: OverworldMonster = forest.map.get_node("RedSlime")
 	advance_forest(2.0)

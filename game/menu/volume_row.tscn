@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/ui/parade_star.png" id="star"]
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.949, 0.925, 0.961, 1)
+border_color = Color(0.796, 0.741, 0.816, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.855, 0.816, 0.855, 1)
+border_color = Color(0.725, 0.667, 0.729, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.875, 0.659, 0.725, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="focus_fill"]
+bg_color = Color(0.691, 0.438, 0.536, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="VolumeRow" type="Panel"]
+custom_minimum_size = Vector2(0, 86)
+theme_override_styles/panel = SubResource("paper")
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 23.0
+offset_top = 9.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.374, 0.285, 0.357, 1)
+
+[node name="Percent" type="Label" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -90.0
+offset_top = 11.0
+offset_right = -22.0
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.374, 0.285, 0.357, 1)
+
+[node name="Slider" type="HSlider" parent="."]
+anchor_right = 1.0
+offset_left = 21.0
+offset_top = 38.0
+offset_right = -21.0
+offset_bottom = 79.0
+mouse_default_cursor_shape = 2
+theme_override_styles/slider = SubResource("track")
+theme_override_styles/grabber_area = SubResource("fill")
+theme_override_styles/grabber_area_highlight = SubResource("focus_fill")
+theme_override_icons/grabber = ExtResource("star")
+theme_override_icons/grabber_highlight = ExtResource("star")

@@ -1,5 +1,7 @@
 extends Control
 
+signal return_requested
+
 const Battle := preload("res://game/story/battle.tscn")
 const Forest := preload("res://game/story/forest.gd")
 const Dialogue := preload("res://game/story/dialogue.gd")
@@ -20,6 +22,8 @@ enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
 @onready var dialogue: Dialogue = $Dialogue
+var slot_number := 0
+var profile := PlayerProfile
 var party := StoryParty.new()
 var mode := Mode.INTRO
 var line := 0
@@ -38,7 +42,44 @@ func _ready() -> void:
 	$Controls/Card/Close.pressed.connect(_set_help.bind(false))
 	forest.facing = Vector2i.RIGHT
 	forest.player.play(&"idle_right")
-	_message(OPENING[0])
+	$SaveExit.visible = slot_number > 0
+	if slot_number > 0:
+		$Chapter.text += "     /     SLOT %d" % slot_number
+	$SaveExit.pressed.connect(_save_and_exit)
+	var saved := profile.story_slot(slot_number)
+	if not saved.is_empty():
+		party.restore(saved.get("party", {}))
+		forest.restore(saved.get("forest", {}))
+		line = clampi(saved.get("line", 0), 0, OPENING.size())
+		_sync_marks()
+	if line == OPENING.size():
+		_explore()
+	else:
+		_message(OPENING[line])
+	if saved.is_empty():
+		_save_checkpoint()
+
+
+func _save_checkpoint() -> bool:
+	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE]:
+		return true
+	return profile.save_story(slot_number, {
+		"line": line, "party": party.snapshot(), "forest": forest.snapshot(),
+	})
+
+
+func _save_and_exit() -> void:
+	if _save_checkpoint():
+		return_requested.emit()
+
+
+func _sync_marks() -> void:
+	for mark: AnimatedSprite2D in [$GreenMark, $BlueMark, $RedMark]:
+		mark.modulate.a = 0.25
+		for enemy in forest.enemies:
+			if enemy.sprite_frames == mark.sprite_frames:
+				mark.modulate.a = 1.0
+				break
 
 
 func _message(cue: Dictionary) -> void:
@@ -58,11 +99,13 @@ func _advance() -> void:
 				_explore()
 			else:
 				if line == 1:
+					forest.facing = Vector2i.DOWN
 					forest.player.play(&"idle_down")
 					forest.cat.play(&"idle_up")
 				if line == 2:
 					forest.walk(Vector2i.UP)
 				_message(OPENING[line])
+			_save_checkpoint()
 		Mode.MESSAGE:
 			_explore()
 
@@ -72,6 +115,7 @@ func _explore() -> void:
 	forest.exploring = true
 	dialogue.hide()
 	$Help.show()
+	$SaveExit.visible = slot_number > 0
 
 
 func _on_map_input(event: InputEvent) -> void:
@@ -109,6 +153,8 @@ func _input(event: InputEvent) -> void:
 	if mode == Mode.BATTLE or not event is InputEventKey or event.echo:
 		return
 	var code: Key = event.keycode
+	if $SaveExit.has_focus() and event.is_action(&"ui_accept"):
+		return
 	if mode == Mode.WALK and event.pressed and code == KEY_ESCAPE:
 		_set_help(not $Controls.visible)
 	elif $Controls.visible:
@@ -126,6 +172,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready():
+		_save_checkpoint()
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_instance_valid(forest):
 		forest.held.clear()
 		swipe_start = Vector2.INF
@@ -139,6 +187,8 @@ func _at_rocks() -> void:
 func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.NEUTRAL) -> void:
 	if mode != Mode.WALK:
 		return
+	_save_checkpoint()
+	$SaveExit.hide()
 	mode = Mode.ENCOUNTER
 	forest_music.stream_paused = true
 	forest.exploring = false
@@ -176,10 +226,8 @@ func _finish_battle(victory: bool) -> void:
 		var dropped_item: StringName = battle.round_data.dropped_item
 		if dropped_item != &"":
 			party.add_item(dropped_item)
-		for mark: AnimatedSprite2D in [$GreenMark, $BlueMark, $RedMark]:
-			if mark.sprite_frames == opponent.sprite_frames:
-				mark.modulate.a = 0.25
 		forest.remove_enemy(opponent)
+		_sync_marks()
 		forest.place_party(forest.cell, forest.cat_cell)
 	else:
 		forest.retreat_from(opponent)
@@ -189,3 +237,4 @@ func _finish_battle(victory: bool) -> void:
 	$Window.show()
 	forest_music.stream_paused = false
 	_explore()
+	_save_checkpoint()

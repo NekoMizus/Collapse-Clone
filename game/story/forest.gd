@@ -21,6 +21,7 @@ var exploring := false
 var held: Array[Vector2i] = []
 var blocked: Dictionary[Vector2i, bool] = {}
 var enemies: Array[OverworldMonster] = []
+var defeated := PackedStringArray()
 var paths := AStarGrid2D.new()
 var _step_elapsed := 0.0
 
@@ -143,6 +144,7 @@ func remove_enemy(enemy: OverworldMonster) -> void:
 	paths.set_point_solid(enemy.cell, false)
 	paths.set_point_solid(enemy.destination, false)
 	enemies.erase(enemy)
+	defeated.append(enemy.name)
 	enemy.queue_free()
 
 
@@ -163,3 +165,36 @@ func retreat_from(enemy: OverworldMonster) -> void:
 				follower_tile[next] = at
 				candidates.append(next)
 		i += 1
+
+
+func snapshot() -> Dictionary:
+	var positions := {}
+	for enemy in enemies:
+		positions[enemy.name] = enemy.cell
+	return {
+		"cell": cell, "cat": cat_cell, "previous_cat": previous_cat_cell,
+		"facing": facing, "cat_facing": cat_facing,
+		"enemies": positions, "defeated": defeated.duplicate(),
+	}
+
+
+func restore(saved: Dictionary) -> void:
+	var cleared: PackedStringArray = saved.get("defeated", PackedStringArray())
+	for enemy: OverworldMonster in enemies.duplicate():
+		if enemy.name in cleared:
+			remove_enemy(enemy)
+		else:
+			paths.set_point_solid(enemy.cell, false)
+	for enemy in enemies:
+		var at: Vector2i = saved.get("enemies", {}).get(enemy.name, enemy.home)
+		enemy.cell = at if can_enter(at) else enemy.home
+		enemy.destination = enemy.cell
+		enemy.position = paths.get_point_position(enemy.cell)
+		paths.set_point_solid(enemy.cell)
+	var at: Vector2i = saved.get("cell", cell)
+	var follower: Vector2i = saved.get("cat", cat_cell)
+	if can_enter(at) and can_enter(follower) and FACING.has(at - follower):
+		facing = saved.get("facing", facing)
+		cat_facing = saved.get("cat_facing", cat_facing)
+		place_party(at, follower)
+		previous_cat_cell = saved.get("previous_cat", follower)

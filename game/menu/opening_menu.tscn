@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/menu/opening_menu.gd" id="menu"]
+[ext_resource type="Script" path="res://game/menu/menu_ornaments.gd" id="art"]
+[ext_resource type="Texture2D" path="res://assets/ui/parade_paper.png" id="paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
+[ext_resource type="Script" path="res://game/menu/arcade_style.gd" id="series"]
+[ext_resource type="Resource" path="res://game/menu/classic.tres" id="classic"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/spirit_forest.ogg" id="music"]
+[ext_resource type="AudioStream" path="res://assets/audio/yui.wav" id="effect"]
+
+[node name="OpeningMenu" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+script = ExtResource("menu")
+styles = Array[ExtResource("series")]([ExtResource("classic")])
+
+[node name="Paper" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("paper")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Page" type="Control" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -448.0
+offset_top = -360.0
+offset_right = 448.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("art")
+
+[node name="Title" type="Label" parent="Page"]
+offset_top = 101.0
+offset_right = 896.0
+offset_bottom = 194.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 68
+theme_override_colors/font_color = Color(0.338, 0.235, 0.317, 1)
+theme_override_colors/font_shadow_color = Color(0.885, 0.696, 0.732, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Pocket Parade"
+
+[node name="Subtitle" type="Label" parent="Page"]
+offset_top = 191.0
+offset_right = 896.0
+offset_bottom = 224.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.43, 0.33, 0.40, 1)
+
+[node name="Body" type="ScrollContainer" parent="Page"]
+offset_left = 190.0
+offset_top = 309.0
+offset_right = 706.0
+offset_bottom = 600.0
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Margins" type="MarginContainer" parent="Page/Body"]
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="Choices" type="VBoxContainer" parent="Page/Body/Margins"]
+unique_name_in_owner = true
+theme_override_constants/separation = 14
+
+[node name="Back" type="Button" parent="Page"]
+offset_left = 368.0
+offset_top = 607.0
+offset_right = 528.0
+offset_bottom = 650.0
+text = "‹   Back"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.32, 0.24, 0.32, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.24, 0.32, 1)
+theme_override_colors/font_pressed_color = Color(0.32, 0.24, 0.32, 1)
+theme_override_colors/font_focus_color = Color(0.32, 0.24, 0.32, 1)
+
+[node name="Keys" type="Label" parent="Page"]
+offset_top = 627.0
+offset_right = 896.0
+offset_bottom = 665.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.49, 0.39, 0.45, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "↑  ↓   Choose        •        Enter   Select"
+
+[node name="SaveError" type="AcceptDialog" parent="."]
+title = "Pocket Parade"
+
+[node name="MusicPreview" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+stream = ExtResource("music")
+volume_db = -22.0
+
+[node name="EffectPreview" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+stream = ExtResource("effect")
+volume_db = -12.0

@@ -29,3 +29,13 @@ func earn(skill: StringName, amount: int) -> void:
 		remaining -= next_level_cost(skill)
 		_levels[skill] = level(skill) + 1
 	_experience[skill] = remaining
+
+
+func snapshot() -> Dictionary:
+	return {"levels": _levels.duplicate(), "experience": _experience.duplicate()}
+
+
+func restore(saved: Dictionary) -> void:
+	for skill in NAMES:
+		_levels[skill] = maxi(1, saved.get("levels", {}).get(skill, 1))
+		_experience[skill] = clampi(saved.get("experience", {}).get(skill, 0), 0, next_level_cost(skill) - 1)

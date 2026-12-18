@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="Pocket Parade"
-run/main_scene="res://game/story/story.tscn"
+run/main_scene="res://game/menu/opening_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/blocks/yui.png"
 
 [autoload]
 
+PlayerProfile="*res://game/menu/player_profile.gd"
 MusicDucking="*res://game/music_ducking.gd"
 
 [display]

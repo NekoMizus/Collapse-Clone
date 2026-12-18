@@ -1,0 +1,16 @@
+# Godot editor cache and generated translations
+.godot/
+*.translation
+.ai/
+
+# Local build and export output
+/build/
+/exports/
+
+# Tiled session state and editor backups
+*.tiled-session
+*~
+
+# Desktop metadata
+.DS_Store
+Thumbs.db

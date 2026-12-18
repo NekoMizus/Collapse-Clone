@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/menu/menu_choice.gd" id="choice"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+
+[node name="Choice" type="Button"]
+custom_minimum_size = Vector2(0, 83)
+mouse_default_cursor_shape = 2
+script = ExtResource("choice")
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 94.0
+offset_top = 10.0
+anchor_right = 1.0
+offset_right = -48.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.31, 0.225, 0.31, 1)
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="."]
+offset_left = 95.0
+offset_top = 47.0
+anchor_right = 1.0
+offset_right = -45.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.39, 0.32, 0.38, 1)
+vertical_alignment = 1
