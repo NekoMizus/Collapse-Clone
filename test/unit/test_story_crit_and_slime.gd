@@ -15,7 +15,7 @@ class ScriptedBattle extends StoryBattleRound:
 func set_bottom_group(battle: StoryBattleRound, kind: int) -> Vector2i:
 	battle.cells.fill(0)
 	for i in 4:
-		battle.cells[-1 - i] = kind
+		battle.cells[-1 - i] = StoryBattleRound.shaped_block(kind, StoryBattleRound.Shape.SPADE)
 	return Vector2i(battle.settings.grid_x - 1, battle.settings.grid_y - 1)
 
 

@@ -1,0 +1,16 @@
+Playing-card suits for Story battle blocks
+
+Spades train Attack, diamonds train Speed, clubs train Defence and hearts
+train HP. The four suits and the original square have equal draw odds.
+Each suit has a blank version and a portrait for each of the four characters.
+Smaller portraits leave the points, lobes and stems visible on the board
+and in the next-row tray, including when a group lights up or gets slimed.
+
+Blocks still match by color. One clear can train several stats for the
+pictured character. Each suited face earns XP equal to the enemy’s level
+in its stat. Squares and blank blocks give zero XP and still deal damage.
+The skill panel pairs each stat with its suit, and the clear popup reports
+what each suit earned.
+
+The new artwork is editable in art/suit_blocks.aseprite. The labeled sheet
+in art/suit_blocks_preview.png shows all five shapes side by side.

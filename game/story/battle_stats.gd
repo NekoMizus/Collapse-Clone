@@ -18,7 +18,8 @@ func _ready() -> void:
 	_column("Level", 60, HORIZONTAL_ALIGNMENT_CENTER, true)
 	progress_heading = _column("Experience", 129, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	for skill in StorySkills.NAMES:
-		_column("HP" if skill == &"hp" else String(skill).capitalize(), 116, HORIZONTAL_ALIGNMENT_LEFT)
+		var name_text := "HP" if skill == &"hp" else String(skill).capitalize()
+		_column("%s  %s" % [StoryBattleRound.SUIT_BY_SKILL[skill], name_text], 116, HORIZONTAL_ALIGNMENT_LEFT)
 		levels[skill] = _column("", 60, HORIZONTAL_ALIGNMENT_CENTER)
 		progress[skill] = _column("", 129, HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -101,7 +102,7 @@ func refresh_health() -> void:
 
 
 func show_clear() -> void:
-	if battle.last_xp > 0:
+	if battle.member_hp(battle.last_cleared_kind) > 0:
 		$PartyStatus.text = "%s hits %s for %d." % [
 				StoryParty.NAMES[battle.last_cleared_kind], opponent_name, battle.last_hit_dealt]
 	else:

@@ -2,6 +2,8 @@ extends "res://game/main.gd"
 
 signal finished(victory: bool)
 
+const Shape := StoryBattleRound.Shape
+
 var party := StoryParty.new()
 var enemy_title := "Fern Slime"
 var enemy_health := 48
@@ -39,7 +41,7 @@ func _layout_board() -> void:
 	matches.get_node("MatchHint").text = "Match 3 or more blocks of one color, joined along their edges."
 	guide.get_node("Cover/Rows/LimitHint").text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
 	matches.get_node("Block").text = "Each block"
-	matches.get_node("SweepHint").text = "Only face blocks earn skill XP."
+	matches.get_node("SweepHint").text = "Suited faces earn XP. Squares earn none."
 	guide.get_node("%Goal").text = "Each critical block doubles its damage. Reduce enemy HP to 0."
 
 
@@ -70,7 +72,12 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 func _refresh_roster() -> void:
 	$Stats.set_round(round_data, enemy_title)
-	guide.get_node("Cover/Matches/Face2").texture = board.block_texture(StoryParty.Character.STOICA)
+	var matches := guide.get_node("Cover/Matches")
+	var yui := StoryParty.Character.YUI
+	matches.get_node("Face1").texture = board.block_texture(StoryBattleRound.shaped_block(yui, Shape.SPADE))
+	matches.get_node("Face2").texture = board.block_texture(StoryParty.Character.STOICA)
+	matches.get_node("Face3").texture = board.block_texture(StoryBattleRound.shaped_block(yui, Shape.HEART))
+	matches.get_node("Face4").texture = board.block_texture(StoryBattleRound.shaped_block(yui, Shape.CLUB))
 	board.queue_redraw()
 	_sync_incoming()
 
@@ -87,6 +94,25 @@ func _after_bump() -> void:
 	$Stats.refresh_health()
 
 
+func _clear_caption(_points: int) -> String:
+	var battle := round_data as StoryBattleRound
+	var caption := "−%d HP" % battle.last_hit_dealt
+	if battle.last_xp > 0:
+		var gains := PackedStringArray()
+		var levels := PackedStringArray()
+		for skill in StorySkills.NAMES:
+			var suit: String = StoryBattleRound.SUIT_BY_SKILL[skill]
+			if battle.last_xp_by_skill.has(skill):
+				gains.append("%s+%d" % [suit, battle.last_xp_by_skill[skill]])
+			if battle.last_new_levels.has(skill):
+				levels.append("%s Lv. %d" % [suit, battle.last_new_levels[skill]])
+		caption += "\n" if gains.size() > 2 else "   "
+		caption += "%s XP" % "  ".join(gains)
+		if battle.last_level_up:
+			caption += "\n%s!" % "  ".join(levels)
+	return caption
+
+
 func _on_clear(points: int, cell: Vector2i) -> void:
 	super._on_clear(points, cell)
 	var battle := round_data as StoryBattleRound
@@ -94,13 +120,7 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 		$ScreenShake.stop()
 		$ScreenShake.play(&"critical_shake")
 	$Stats.show_clear()
-	pop.text = "−%d ♥" % battle.last_hit_dealt
 	if battle.last_xp > 0:
-		var skill := StoryBattleRound.SQUARE_SKILL
-		var details := party.skills_for(battle.last_cleared_kind)
-		pop.text += "   +%d %s XP" % [battle.last_xp, String(skill).capitalize()]
-		if battle.last_level_up:
-			pop.text += " · Lv. %d!" % details.level(skill)
 		$Stats.inspect($Stats.inspected)
 	_sync_controls()
 
@@ -120,8 +140,7 @@ func _sync_controls() -> void:
 			%ModalBody.text = "The party ran out of HP. Kuro leads them to safety to recover."
 		else:
 			%ModalBody.text = "The stack overflowed. Yui and Kuro step back to catch their breath."
-		%ModalBody.text += "\n%s XP earned   +%d" % [
-				String(StoryBattleRound.SQUARE_SKILL).capitalize(), battle.earned_xp]
+		%ModalBody.text += "\nTotal skill XP earned   +%d" % battle.earned_xp
 		%PlayAgain.text = "Return to the forest"
 
 

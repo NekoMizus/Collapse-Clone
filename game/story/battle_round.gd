@@ -4,10 +4,10 @@ extends ClassicRound
 signal party_member_hit(character: int, hp_lost: int)
 
 enum Opening { NEUTRAL, PLAYER_FIRST, AMBUSH }
+enum Shape { SQUARE, SPADE, DIAMOND, CLUB, HEART }
 
-# All current shapes are squares. This mapping selects both the XP recipient
-# skill and the enemy skill used as its multiplier.
-const SQUARE_SKILL := StorySkills.ATTACK
+const SKILL_BY_SHAPE: Array[StringName] = [&"", StorySkills.ATTACK, &"speed", &"defence", &"hp"]
+const SUIT_BY_SKILL := {&"attack": "♠", &"speed": "♦", &"defence": "♣", &"hp": "♥"}
 const BLOCK_CRIT_ODDS := 100
 const ENEMY_CRIT_ODDS := 50
 const SLIME_ODDS := 20
@@ -16,7 +16,11 @@ const SLIME_DURATION := 3
 var party: StoryParty
 var opening: Opening
 var last_xp := 0
-var last_level_up := false
+var last_xp_by_skill: Dictionary[StringName, int] = {}
+var last_new_levels: Dictionary[StringName, int] = {}
+var last_level_up: bool:
+	get:
+		return not last_new_levels.is_empty()
 var earned_xp := 0
 var dropped_item: StringName
 var health: int
@@ -30,10 +34,14 @@ var enemy_critical := false
 var last_escape_failed := false
 # A character is slimed until this successful row number.
 var _slimed_until: Dictionary[int, int] = {}
+var _shape_rng := RandomNumberGenerator.new()
 
 
 func _init(hp: int, encounter: ClassicSettings, random_seed := -1, story_party: StoryParty = null, first_hit := Opening.NEUTRAL) -> void:
 	super(random_seed, encounter)
+	_shape_rng.seed = _rng.state
+	_deal_shapes(cells)
+	_deal_shapes(incoming)
 	party = story_party if story_party else StoryParty.new()
 	max_health = maxi(1, hp)
 	health = max_health
@@ -47,6 +55,21 @@ func _init(hp: int, encounter: ClassicSettings, random_seed := -1, story_party: 
 		_refresh_hint()
 	elif opening == Opening.PLAYER_FIRST:
 		_hit_enemy(1)
+
+
+static func shaped_block(kind: int, shape: Shape) -> int:
+	return (shape << KIND_BITS) | kind
+
+
+static func shape_of(block: int) -> Shape:
+	return (block >> KIND_BITS) as Shape
+
+
+func _deal_shapes(blocks: PackedByteArray) -> void:
+	for i in blocks.size():
+		if blocks[i] != 0:
+			var shape := _shape_rng.randi_range(Shape.SQUARE, Shape.HEART) as Shape
+			blocks[i] = shaped_block(blocks[i], shape)
 
 
 func _hit_enemy(damage: int) -> void:
@@ -78,7 +101,7 @@ func slime_turns(character: int) -> int:
 
 # Both pointer clears and the hint search use the same group eligibility.
 func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
-	if slime_turns(cells[start]) > 0:
+	if slime_turns(block_kind(cells[start])) > 0:
 		seen[start] = 1
 		return PackedInt32Array()
 	return super._group_from(start, seen)
@@ -86,25 +109,33 @@ func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 
 func clear_at(cell: Vector2i) -> int:
 	last_xp = 0
+	last_xp_by_skill.clear()
+	last_new_levels.clear()
 	critical_blocks = 0
 	last_hit_dealt = 0
-	last_level_up = false
 	var points := super.clear_at(cell)
-	if points > 0:
-		for block in last_clear_size:
-			if _roll_one_in(BLOCK_CRIT_ODDS):
-				critical_blocks += 1
-		var weighted_blocks := last_clear_size + critical_blocks
-		var damage := weighted_blocks
+	if points == 0:
+		return 0
+	var has_face := member_hp(last_cleared_kind) > 0
+	for block in last_cleared_blocks:
+		if _roll_one_in(BLOCK_CRIT_ODDS):
+			critical_blocks += 1
+		var skill := SKILL_BY_SHAPE[shape_of(block)]
+		if has_face and skill != &"":
+			last_xp_by_skill[skill] = last_xp_by_skill.get(skill, 0) + enemy_level(skill)
+	var damage := last_clear_size + critical_blocks
+	if has_face:
 		var skills := party.skills_for(last_cleared_kind)
-		if member_hp(last_cleared_kind) > 0:
-			damage = attack_damage(weighted_blocks, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
-			var before := skills.level(SQUARE_SKILL)
-			last_xp = last_clear_size * enemy_level(SQUARE_SKILL)
-			skills.earn(SQUARE_SKILL, last_xp)
-			last_level_up = skills.level(SQUARE_SKILL) > before
-			earned_xp += last_xp
-		_hit_enemy(damage)
+		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
+		for skill: StringName in last_xp_by_skill:
+			var before := skills.level(skill)
+			var amount := last_xp_by_skill[skill]
+			skills.earn(skill, amount)
+			last_xp += amount
+			if skills.level(skill) > before:
+				last_new_levels[skill] = skills.level(skill)
+	earned_xp += last_xp
+	_hit_enemy(damage)
 	return points
 
 
@@ -172,6 +203,7 @@ func bump() -> void:
 		cells = cells.slice(settings.grid_x)
 		cells.append_array(incoming)
 		incoming = _new_row()
+		_deal_shapes(incoming)
 		bumps += 1
 		moved_from.clear()
 		_enemy_attack()

@@ -187,6 +187,10 @@ func _play_block_sound(sound: AudioStream, pitch: float) -> void:
 	block_sound.play()
 
 
+func _clear_caption(points: int) -> String:
+	return ("Sweep!  +" if round_data.last_sweep else "+") + _points(points)
+
+
 func _on_clear(points: int, cell: Vector2i) -> void:
 	var extra_blocks := round_data.last_clear_size - ClassicRound.MIN_GROUP
 	var octaves := minf(extra_blocks / BLOCKS_PER_OCTAVE, MAX_CLEAR_OCTAVES)
@@ -195,10 +199,12 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 	_sync_hint_button()
 	if pop_motion:
 		pop_motion.kill()
-	pop.text = ("Sweep!  +" if round_data.last_sweep else "+") + _points(points)
+	pop.text = _clear_caption(points)
+	pop.reset_size()
 	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
 	var center := board_to_game * (Vector2(cell * TILE) + Vector2(TILE / 2.0, 0))
-	pop.position = Vector2(clampf(center.x - pop.size.x / 2, 30, 456 - pop.size.x), maxf(87, center.y - 28))
+	pop.position.x = clampf(center.x - pop.size.x / 2, 30, 456 - pop.size.x)
+	pop.position.y = maxf(87, center.y - maxf(28, pop.size.y))
 	pop.modulate.a = 1.0
 	pop.show()
 	pop_motion = create_tween().set_parallel()

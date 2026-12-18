@@ -28,7 +28,17 @@ Edit the [map layers](game/story/alderfall.tscn) to paint the forest and the [ac
 
 ### Battle experience
 
-Each character tracks Attack, Speed, Defence and HP independently. Square face blocks currently train Attack. Clear four Yui faces against the Dew Slime (Attack level 2) to earn **8 Attack XP for Yui**. Unrecruited characters’ colors appear as plain tiles. Those tiles match, score, and deal damage as usual and award zero XP.
+Match three or more connected blocks of one color. A group can contain any mix of shapes. Each suited face trains the pictured character and grants XP equal to the enemy’s level in that stat.
+
+| Shape | Stat |
+| --- | --- |
+| ♠ Spade | Attack |
+| ♦ Diamond | Speed |
+| ♣ Club | Defence |
+| ♥ Heart | HP |
+| Square | No XP |
+
+For example, clearing two Yui spades, one Yui diamond and one Yui square against the Dew Slime earns **4 Attack XP and 3 Speed XP for Yui**. All four blocks deal damage. The five shapes have equal draw odds. Unrecruited and fallen characters’ colors use blank versions of every shape. Blank blocks match, score and deal damage, and award zero XP. [Preview the block shapes](art/suit_blocks_preview.png).
 
 A skill starts at level 1. The next level costs **10 × its current level** XP. Excess XP carries forward. XP is awarded on the clear and stays with the party across encounters, retreats and retries for the current Story run. Hover or tap a party portrait to see its levels and progress. Hover or tap the enemy to see its skill levels and XP multipliers. [Preview the battle stat panel](art/story_battle.png).
 

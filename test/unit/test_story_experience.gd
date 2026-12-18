@@ -1,12 +1,13 @@
 extends GutTest
 
 const CHAR := StoryParty.Character
+const Shape := StoryBattleRound.Shape
 
 
-func prepare_clear(battle: StoryBattleRound, kind: int, count: int) -> Vector2i:
+func prepare_clear(battle: StoryBattleRound, kind: int, count: int, shape := Shape.SPADE) -> Vector2i:
 	battle.cells.fill(0)
 	for i in count:
-		battle.cells[battle.cells.size() - 1 - i] = kind
+		battle.cells[-1 - i] = StoryBattleRound.shaped_block(kind, shape)
 	return Vector2i(battle.settings.grid_x - 1, battle.settings.grid_y - 1)
 
 
@@ -37,7 +38,7 @@ func test_face_clear_awards_its_owner_only_and_uses_the_matching_enemy_skill() -
 	var tile := prepare_clear(battle, CHAR.RIKU, 3)
 	assert_eq(battle.clear_at(tile), 1300, "Score includes the sweep")
 	assert_eq(battle.last_xp, 12, "XP is 3 blocks × enemy Attack level 4")
-	assert_true(battle.last_level_up)
+	assert_eq(battle.last_new_levels, {&"attack": 2})
 	var riku := party.skills_for(CHAR.RIKU)
 	assert_eq(riku.level(&"attack"), 2)
 	assert_eq(riku.experience(&"attack"), 2)
@@ -107,3 +108,54 @@ func test_enemy_uses_target_defence_and_an_unconscious_member_cannot_attack() ->
 	assert_eq(battle.last_hit_dealt, 4)
 	assert_eq(battle.last_xp, 0)
 	assert_eq(party.member_hp(CHAR.YUI), 0)
+
+
+func test_mixed_suits_train_four_skills_and_square_faces_still_attack() -> void:
+	var settings := ClassicSettings.new()
+	settings.enemy_stats = {&"attack": 3, &"speed": 4, &"defence": 2, &"hp": 5}
+	var battle := StoryBattleRound.new(50, settings, 123)
+	var tile := prepare_clear(battle, CHAR.YUI, 6)
+	var shapes := [Shape.SQUARE, Shape.HEART, Shape.CLUB, Shape.SPADE, Shape.DIAMOND, Shape.HEART]
+	for i in shapes.size():
+		battle.cells[-1 - i] = StoryBattleRound.shaped_block(CHAR.YUI, shapes[i])
+	battle._refresh_hint()
+	battle.score = 1000
+	assert_true(battle.buy_hint())
+	assert_eq(battle.hinted_cells.size(), 6)
+	assert_eq(battle.clear_at(tile), 1600)
+	assert_eq(battle.last_xp_by_skill, {&"attack": 3, &"speed": 4, &"defence": 2, &"hp": 10})
+	assert_eq(battle.last_xp, 19)
+	assert_eq(battle.last_new_levels, {&"hp": 2})
+	var skills := battle.party.skills_for(CHAR.YUI)
+	assert_eq(skills.level(&"hp"), 2)
+	assert_eq(skills.experience(&"hp"), 0)
+	for skill: StringName in [&"attack", &"speed", &"defence"]:
+		assert_eq(skills.experience(skill), battle.last_xp_by_skill[skill])
+	tile = prepare_clear(battle, CHAR.YUI, 3, Shape.SQUARE)
+	assert_eq(battle.clear_at(tile), 1300)
+	assert_gt(battle.last_hit_dealt, 0)
+	assert_eq(battle.last_xp, 0)
+	assert_true(battle.last_xp_by_skill.is_empty())
+	assert_true(battle.last_new_levels.is_empty())
+	assert_eq(battle.earned_xp, 19)
+
+
+func test_dealt_shapes_reach_the_board_and_follow_their_blocks_when_settling() -> void:
+	var battle := StoryBattleRound.new(50, null, 42)
+	var shapes := {}
+	for block in battle.cells + battle.incoming:
+		if block:
+			shapes[StoryBattleRound.shape_of(block)] = true
+	assert_eq(shapes.size(), Shape.size())
+	var preview := battle.incoming.duplicate()
+	battle.bump()
+	assert_eq(battle.cells.slice(-battle.settings.grid_x), preview)
+	var tile := prepare_clear(battle, CHAR.YUI, 3)
+	var falling := StoryBattleRound.shaped_block(CHAR.RIKU, Shape.DIAMOND)
+	battle.cells[-1 - battle.settings.grid_x] = falling
+	battle.clear_at(tile)
+	assert_eq(battle.cells.count(falling), 1)
+	assert_eq(battle.cells.count(0), battle.cells.size() - 1)
+	@warning_ignore("integer_division")
+	var center := battle.settings.grid_x / 2
+	assert_eq(battle.cells[-battle.settings.grid_x + center], falling)

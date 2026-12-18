@@ -98,8 +98,8 @@ func _draw() -> void:
 		return
 	var remaining := (slide_time / SLIDE_TIME) ** 2
 	for index in round_data.cells.size():
-		var kind := int(round_data.cells[index])
-		if kind == 0:
+		var block := int(round_data.cells[index])
+		if block == 0:
 			continue
 		var pos := _position_for(index)
 		if slide_time > 0:
@@ -107,7 +107,7 @@ func _draw() -> void:
 				pos.y += roundi(TILE * remaining)
 			elif round_data.moved_from.has(index):
 				pos = pos.lerp(_position_for(round_data.moved_from[index]), remaining).round()
-		var sprite := block_texture(kind, hovered.has(index))
+		var sprite := block_texture(block, hovered.has(index))
 		draw_texture(sprite, pos)
 		if round_data.hinted_cells.has(index):
 			var tile := Rect2(pos, Vector2(TILE, TILE))

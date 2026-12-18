@@ -1,6 +1,7 @@
 extends GutTest
 
 const Story := preload("res://game/story/story.tscn")
+const Shape := StoryBattleRound.Shape
 
 var story
 var forest
@@ -310,8 +311,9 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 	battle.board._process(1.0)
 	var round_data: StoryBattleRound = battle.round_data
 	round_data.cells.fill(0)
+	var shapes := [Shape.SQUARE, Shape.SPADE, Shape.DIAMOND, Shape.CLUB, Shape.HEART]
 	for i in 48:
-		round_data.cells[round_data.cells.size() - 1 - i] = 4
+		round_data.cells[-1 - i] = StoryBattleRound.shaped_block(StoryParty.Character.YUI, shapes[i % shapes.size()])
 	var tile: Vector2i = Vector2i(round_data.settings.grid_x - 1, round_data.settings.grid_y - 1)
 	var click := InputEventMouseButton.new()
 	click.position = (Vector2(tile) + Vector2.ONE / 2) * battle.board.TILE
@@ -320,9 +322,13 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 	battle.board._gui_input(click)
 	assert_eq(round_data.health, 0)
 	assert_true(battle.get_node("%Overlay").visible)
-	assert_eq(battle.get_node("Stats").levels[&"attack"].text, "3")
-	assert_eq(battle.get_node("Stats").progress[&"attack"].text, "18 / 30")
-	assert_string_contains(battle.get_node("%ModalBody").text, "+48")
+	assert_eq(battle.get_node("Stats").levels[&"attack"].text, "2")
+	assert_eq(battle.get_node("Stats").progress[&"attack"].text, "0 / 20")
+	assert_eq(battle.get_node("Stats").progress[&"hp"].text, "9 / 10")
+	assert_string_contains(battle.pop.text, "♠+10")
+	assert_string_contains(battle.pop.text, "♥+9")
+	assert_string_contains(battle.pop.text, "♦ Lv. 2")
+	assert_string_contains(battle.get_node("%ModalBody").text, "+38")
 	assert_string_contains(battle.get_node("%ModalBody").text, "Fern Slime dropped Gelatin.")
 	battle.get_node("%PlayAgain").pressed.emit()
 	assert_eq(story.party.item_count(&"gelatin"), 1)
@@ -534,7 +540,7 @@ func test_skill_experience_survives_retry_and_carries_into_another_slime() -> vo
 	var tile := Vector2i(11, 15)
 	first.round_data.cells.fill(0)
 	for i in 16:
-		first.round_data.cells[-1 - i] = StoryParty.Character.YUI
+		first.round_data.cells[-1 - i] = StoryBattleRound.shaped_block(StoryParty.Character.YUI, Shape.SPADE)
 	first.round_data.clear_at(tile)
 	first._raise_row()
 	assert_eq(first.round_data.member_hp(StoryParty.Character.YUI), 9)
@@ -557,7 +563,7 @@ func test_skill_experience_survives_retry_and_carries_into_another_slime() -> vo
 	assert_same(dew.party.skills_for(StoryParty.Character.YUI), yui)
 	dew.cells.fill(0)
 	for i in 3:
-		dew.cells[-1 - i] = StoryParty.Character.YUI
+		dew.cells[-1 - i] = StoryBattleRound.shaped_block(StoryParty.Character.YUI, Shape.SPADE)
 	dew.clear_at(tile)
 	assert_eq(dew.last_xp, 6)
 	assert_eq(yui.experience(&"attack"), xp_after_win + 6)
@@ -604,6 +610,13 @@ func test_portrait_grid_and_enemy_hover_show_stats_and_preview_uses_board_art() 
 		else:
 			assert_eq((normal as AtlasTexture).region, Rect2((kind - 1) * 32, 0, 32, 32))
 			assert_eq((lit as AtlasTexture).region, Rect2((kind - 1) * 32, 32, 32, 32))
+		for shape: Shape in [Shape.SPADE, Shape.DIAMOND, Shape.CLUB, Shape.HEART]:
+			var block := StoryBattleRound.shaped_block(kind, shape)
+			var column := (shape - 1) * 4 + kind - 1
+			for hover: bool in [false, true]:
+				var suited: AtlasTexture = battle.board.block_texture(block, hover)
+				var row := (2 if kind == yui else 0) + int(hover)
+				assert_eq(suited.region, Rect2(column * 32, row * 32, 32, 32))
 	for i in battle.round_data.incoming.size():
 		assert_same(battle.next_faces[i].texture, battle.board.block_texture(battle.round_data.incoming[i]))
 	await get_tree().process_frame
@@ -659,6 +672,8 @@ func test_player_critical_clear_shakes_the_battle_and_settles_at_the_origin() ->
 	clear_three_blocks(battle, 42)
 	assert_eq(battle.round_data.critical_blocks, 0)
 	assert_false(shake.is_playing())
+	assert_string_contains(battle.get_node("Stats/PartyStatus").text, "Yui hits Fern Slime")
+	assert_false(battle.pop.text.contains("XP"))
 	var normal_pop_y: float = battle.pop.position.y
 
 	for hit in 2: # The second crit interrupts the first shake.
@@ -741,6 +756,10 @@ func test_slimed_face_changes_on_board_and_tray_and_shows_duration_on_portrait()
 	var coating: AtlasTexture = battle.board.block_texture(yui)
 	assert_eq(coating.atlas.resource_path, "res://assets/blocks/slimed_faces.png")
 	assert_same(battle.board.block_texture(yui, true), coating)
+	var heart := StoryBattleRound.shaped_block(yui, Shape.HEART)
+	var slimed_heart: AtlasTexture = battle.board.block_texture(heart)
+	assert_eq(slimed_heart.region, Rect2(15 * 32, 4 * 32, 32, 32))
+	assert_same(battle.board.block_texture(heart, true), slimed_heart)
 	var bottom := Vector2i(0, data.settings.grid_y - 1)
 	assert_eq(data.kind_at(bottom), yui)
 	var motion := InputEventMouseMotion.new()

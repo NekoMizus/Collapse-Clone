@@ -10,6 +10,8 @@ const OPENING_ROWS := 3
 const MIN_GROUP := 3
 const BLOCK_POINTS := 100
 const SWEEP_BONUS := 1000
+const KIND_BITS := 4
+const KIND_MASK := (1 << KIND_BITS) - 1
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 enum State { PLAYING, PAUSED, WON, LOST }
@@ -21,7 +23,8 @@ var row_seconds: float:
 		var speed := settings.rise_speed + (bumps / 5) * settings.rise_increase
 		return 60.0 / speed
 
-# Zero marks an empty cell. Index zero is the top-left cell.
+# Zero is empty. The low four bits identify the matching color. Story uses
+# the high bits for the shape, so both travel together when blocks move.
 var cells := PackedByteArray()
 var incoming := PackedByteArray()
 var score := 0
@@ -30,7 +33,10 @@ var elapsed := 0.0
 var state := State.PLAYING
 var last_sweep := false
 var last_cleared_kind := 0
-var last_clear_size := 0
+var last_cleared_blocks := PackedByteArray()
+var last_clear_size: int:
+	get:
+		return last_cleared_blocks.size()
 var hint_price := 0
 var hinted_cells: Dictionary[int, bool] = {}
 var _best_group := PackedInt32Array()
@@ -67,10 +73,14 @@ func _new_row() -> PackedByteArray:
 	return row
 
 
+static func block_kind(block: int) -> int:
+	return block & KIND_MASK
+
+
 func kind_at(cell: Vector2i) -> int:
 	if not Rect2i(0, 0, settings.grid_x, settings.grid_y).has_point(cell):
 		return 0
-	return cells[cell.y * settings.grid_x + cell.x]
+	return block_kind(cells[cell.y * settings.grid_x + cell.x])
 
 
 func group_at(cell: Vector2i) -> PackedInt32Array:
@@ -83,7 +93,7 @@ func group_at(cell: Vector2i) -> PackedInt32Array:
 
 func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 	var group := PackedInt32Array()
-	var kind := cells[start]
+	var kind := block_kind(cells[start])
 	seen[start] = 1
 	group.append(start)
 	var head := 0
@@ -97,7 +107,7 @@ func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 			if not Rect2i(0, 0, settings.grid_x, settings.grid_y).has_point(next):
 				continue
 			var neighbor := next.y * settings.grid_x + next.x
-			if seen[neighbor] == 0 and cells[neighbor] == kind:
+			if seen[neighbor] == 0 and block_kind(cells[neighbor]) == kind:
 				seen[neighbor] = 1
 				group.append(neighbor)
 	if group.size() < MIN_GROUP:
@@ -150,9 +160,10 @@ func clear_at(cell: Vector2i) -> int:
 	var group := group_at(cell)
 	if group.is_empty():
 		return 0
-	last_cleared_kind = cells[group[0]]
-	last_clear_size = group.size()
+	last_cleared_kind = block_kind(cells[group[0]])
+	last_cleared_blocks.clear()
 	for index in group:
+		last_cleared_blocks.append(cells[index])
 		cells[index] = 0
 	_settle()
 	last_sweep = cells.count(0) == cells.size()

@@ -2,16 +2,24 @@ extends "res://game/board.gd"
 
 const EMPTY_SHEET := preload("res://assets/blocks/empty_tiles.png")
 const SLIMED_SHEET := preload("res://assets/blocks/slimed_faces.png")
-var slimed_tiles: Array[AtlasTexture] = []
-var empty_tiles: Array[AtlasTexture] = []
+const SUIT_SHEET := preload("res://assets/blocks/suit_blocks.png")
+
+# Each atlas row describes the same four suits in the same four colors.
+enum Appearance { BLANK, BLANK_HOVER, FACE, FACE_HOVER, SLIMED }
+var tiles: Array[Array] = [[], [], [], [], []]
 
 
 func _ready() -> void:
-	for row in 2:
-		for column in NORMAL.size():
-			empty_tiles.append(_tile(EMPTY_SHEET, column, row))
 	for column in NORMAL.size():
-		slimed_tiles.append(_tile(SLIMED_SHEET, column, 0))
+		tiles[Appearance.BLANK].append(_tile(EMPTY_SHEET, column, 0))
+		tiles[Appearance.BLANK_HOVER].append(_tile(EMPTY_SHEET, column, 1))
+		tiles[Appearance.FACE].append(NORMAL[column])
+		tiles[Appearance.FACE_HOVER].append(HOVER[column])
+		tiles[Appearance.SLIMED].append(_tile(SLIMED_SHEET, column, 0))
+	for row in tiles.size():
+		@warning_ignore("integer_division")
+		for column in SUIT_SHEET.get_width() / TILE:
+			tiles[row].append(_tile(SUIT_SHEET, column, row))
 	super._ready()
 
 
@@ -22,11 +30,13 @@ func _tile(sheet: Texture2D, column: int, row: int) -> AtlasTexture:
 	return tile
 
 
-func block_texture(kind: int, highlighted := false) -> Texture2D:
+func block_texture(block: int, highlighted := false) -> Texture2D:
 	var battle := round_data as StoryBattleRound
+	var kind := StoryBattleRound.block_kind(block)
+	var appearance := Appearance.FACE_HOVER if highlighted else Appearance.FACE
 	if battle.slime_turns(kind) > 0:
-		return slimed_tiles[kind - 1]
-	if battle.member_hp(kind) > 0:
-		return super.block_texture(kind, highlighted)
-	var row_offset := NORMAL.size() if highlighted else 0
-	return empty_tiles[row_offset + kind - 1]
+		appearance = Appearance.SLIMED
+	elif battle.member_hp(kind) == 0:
+		appearance = Appearance.BLANK_HOVER if highlighted else Appearance.BLANK
+	var column := StoryBattleRound.shape_of(block) * NORMAL.size() + kind - 1
+	return tiles[appearance][column]
