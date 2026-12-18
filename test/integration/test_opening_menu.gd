@@ -290,6 +290,15 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	assert_eq(skills.level(&"speed"), 2)
 	assert_eq(skills.experience(&"speed"), 3)
 
+	await click(story.get_node("Bag"))
+	await click(story.get_node("BagMenu").targets[StoryParty.Character.YUI])
+	await relaunch() # Reload from disk while the field bag is still open.
+	await click(menu.choices.get_child(0))
+	await click(slot_card(2))
+	assert_eq(menu.game.party.member_hp(StoryParty.Character.YUI), 9)
+	assert_eq(menu.game.party.item_count(&"gelatin"), 0)
+	assert_eq(menu.game.mode, menu.game.Mode.WALK)
+
 
 func test_deleting_one_story_slot_persists_and_allows_a_new_story() -> void:
 	assert_true(profile.save_story(1, {"line": 1}))

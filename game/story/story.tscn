@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://game/story/story.gd" id="script"]
 [ext_resource type="Script" path="res://game/story/dialogue.gd" id="dialogue"]
 [ext_resource type="PackedScene" path="res://game/story/forest.tscn" id="forest"]
+[ext_resource type="PackedScene" path="res://game/story/items/bag_menu.tscn" id="bag_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/bag.png" id="bag_icon"]
+[ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://assets/audio/spirit_forest.ogg" id="forest_music"]
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
 [ext_resource type="Texture2D" path="res://assets/blocks/yui.png" id="portrait"]
@@ -40,6 +43,8 @@ corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 14.0
+content_margin_right = 14.0
 bg_color = Color(0.1882, 0.3059, 0.2549, 1)
 border_color = Color(0.1882, 0.3059, 0.2549, 1)
 border_width_left = 1
@@ -52,6 +57,8 @@ corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="hover"]
+content_margin_left = 14.0
+content_margin_right = 14.0
 bg_color = Color(0.3020, 0.4118, 0.3333, 1)
 border_color = Color(0.3216, 0.4275, 0.3490, 1)
 border_width_left = 1
@@ -67,6 +74,7 @@ corner_radius_bottom_right = 5
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = ExtResource("theme")
 script = ExtResource("script")
 
 [node name="ForestMusic" type="AudioStreamPlayer" parent="."]
@@ -123,7 +131,7 @@ horizontal_alignment = 0
 [node name="Title" type="Label" parent="."]
 offset_left = 106.0
 offset_top = 36.0
-offset_right = 611.0
+offset_right = 440.0
 offset_bottom = 88.0
 text = "Alderfall Wood"
 theme_override_font_sizes/font_size = 39
@@ -273,11 +281,27 @@ theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
 theme_override_colors/font_color = Color(0.9608, 0.9373, 0.8549, 1)
 
+[node name="Bag" type="Button" parent="."]
+visible = false
+offset_left = 460.0
+offset_top = 38.0
+offset_right = 540.0
+offset_bottom = 76.0
+icon = ExtResource("bag_icon")
+text = "Bag"
+alignment = 0
+tooltip_text = "Open inventory (I)"
+accessibility_name = "Open bag"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
 [node name="SaveExit" type="Button" parent="."]
 visible = false
-offset_left = 462.0
+offset_left = 550.0
 offset_top = 38.0
-offset_right = 588.0
+offset_right = 664.0
 offset_bottom = 76.0
 text = "Save & exit"
 mouse_default_cursor_shape = 2
@@ -286,9 +310,9 @@ theme_override_styles/normal = SubResource("button")
 theme_override_styles/hover = SubResource("hover")
 
 [node name="Help" type="Button" parent="."]
-offset_left = 602.0
+offset_left = 674.0
 offset_top = 38.0
-offset_right = 640.0
+offset_right = 712.0
 offset_bottom = 76.0
 text = "?"
 tooltip_text = "Controls (Esc)"
@@ -299,6 +323,7 @@ theme_override_styles/hover = SubResource("hover")
 
 [node name="Controls" type="ColorRect" parent="."]
 visible = false
+focus_behavior_recursive = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -322,9 +347,9 @@ theme_override_colors/font_color = Color(0.15, 0.24, 0.2, 1)
 [node name="Keys" type="Label" parent="Controls/Card"]
 offset_left = 24.0
 offset_top = 65.0
-text = "Move with WASD or the arrow keys.
-Swipe across the map to take a step.
-Press Enter or Space, or tap the dialogue button,
+text = "Move with WASD, arrow keys, or a swipe.
+Press I or tap Bag to use an item.
+Press Enter, Space, or the dialogue button
 to reveal the line, then advance."
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.2, 0.28, 0.23, 1)
@@ -338,3 +363,5 @@ text = "Close"
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("button")
 theme_override_styles/hover = SubResource("hover")
+
+[node name="BagMenu" parent="." instance=ExtResource("bag_menu")]

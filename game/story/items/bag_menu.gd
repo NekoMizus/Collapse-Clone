@@ -30,8 +30,14 @@ func _ready() -> void:
 
 func open_for(story_party: StoryParty) -> void:
 	party = story_party
-	items = party.held_items()
+	selected = &""
+	%Recovery.text = ""
 	show()
+	_refresh()
+
+
+func _refresh(preferred_target: Button = null) -> void:
+	items = party.held_items()
 	for index in StoryParty.BAG_SLOTS:
 		var slot: Button = %Slots.get_child(index)
 		slot.disabled = index >= items.size()
@@ -59,8 +65,12 @@ func open_for(story_party: StoryParty) -> void:
 		%Targets.hide()
 		%Close.grab_focus()
 	else:
-		_select_slot(0)
-		%Slots.get_child(0).grab_focus()
+		var index := items.find(selected)
+		_select_slot(maxi(0, index))
+		if index >= 0 and preferred_target and not preferred_target.disabled:
+			preferred_target.grab_focus()
+		else:
+			%Slots.get_child(maxi(0, index)).grab_focus()
 
 
 func _select_slot(index: int) -> void:
@@ -93,3 +103,6 @@ func _use_on(character: int) -> void:
 		var healed := party.use_item(selected, character)
 		if healed > 0:
 			item_used.emit(character, healed)
+			if visible:
+				_refresh(targets[character])
+				%Recovery.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]

@@ -24,7 +24,7 @@ At 100%, a conscious character’s portrait catches fire. Click or tap it, or fo
 
 Click **Escape** in battle to try to return to the forest. Each point of Speed gives its side one chance in the draw. All recruited characters contribute their Speed, including fallen allies. If the enemy wins the roll, one random conscious ally loses exactly 1 HP.
 
-The **Bag** beside Hint pauses the battle and opens a 5×5 item grid. The bag starts empty. Each defeated slime drops one Gelatin with a 100% success rate. Select Gelatin and choose a recruit to restore up to 3 HP, including from 0 HP. Unused items carry across encounters. [Preview the bag](art/story_bag.png).
+Open **Bag** or press **I** while exploring to pause the forest and use items. Battles share the same 5×5 bag, accessible beside **Hint**. The bag starts empty. Each defeated slime drops one Gelatin. Select it and choose a recruit to restore up to 3 HP, including from 0 HP. In the forest, each use saves immediately, and the bag stays open until you select **Close** or press **I** or **Esc**. [Preview the bag](art/story_bag.png).
 
 Recruits start with 10 HP. Current HP carries through victories, retreats, board overflows and retries within the Story run. If the whole party falls, Kuro takes them to safety and they recover their starting HP for the next fight. Victory clears a slime from the forest. After a loss or retreat, Yui steps back to a nearby free square.
 

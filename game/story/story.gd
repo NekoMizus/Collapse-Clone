@@ -18,7 +18,7 @@ const KEY_DIRECTIONS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
 	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
-enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE }
+enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
 @onready var dialogue: Dialogue = $Dialogue
@@ -39,8 +39,11 @@ func _ready() -> void:
 	forest.reached_rockfall.connect(_at_rocks)
 	$Dialogue/Next.pressed.connect(_advance)
 	$WalkInput.gui_input.connect(_on_map_input)
-	$Help.pressed.connect(_set_help.bind(true))
-	$Controls/Card/Close.pressed.connect(_set_help.bind(false))
+	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
+	$BagMenu.close_requested.connect(_close_field_menu)
+	$BagMenu.item_used.connect(_save_checkpoint.unbind(2))
+	$Help.pressed.connect(_open_field_menu.bind($Controls))
+	$Controls/Card/Close.pressed.connect(_close_field_menu)
 	forest.facing = Vector2i.RIGHT
 	forest.player.play(&"idle_right")
 	$SaveExit.visible = slot_number > 0
@@ -87,6 +90,7 @@ func _message(cue: Dictionary) -> void:
 	forest.exploring = false
 	forest.held.clear()
 	dialogue.show_line(cue.text, cue.voice)
+	$Bag.hide()
 	$Help.hide()
 
 
@@ -115,6 +119,7 @@ func _explore() -> void:
 	mode = Mode.WALK
 	forest.exploring = true
 	dialogue.hide()
+	$Bag.show()
 	$Help.show()
 	$SaveExit.visible = slot_number > 0
 
@@ -134,22 +139,41 @@ func _on_map_input(event: InputEvent) -> void:
 				forest.walk(Vector2i.DOWN if delta.y > 0 else Vector2i.UP)
 
 
-func _set_help(open: bool) -> void:
-	if mode != Mode.WALK or forest.moving:
+func _open_field_menu(menu: Control) -> void:
+	if mode != Mode.WALK:
 		return
+	mode = Mode.FIELD_MENU
+	forest.exploring = false
+	forest.process_mode = Node.PROCESS_MODE_DISABLED
 	forest.held.clear()
 	swipe_start = Vector2.INF
-	forest.exploring = not open
-	$Controls.visible = open
-	if open:
-		$Controls/Card/Close.grab_focus()
+	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+	if menu == $BagMenu:
+		$BagMenu.open_for(party)
 	else:
-		$Help.release_focus()
+		$Controls.show()
+		$Controls/Card/Close.grab_focus()
+
+
+func _close_field_menu() -> void:
+	var opener: Button = $Bag if $BagMenu.visible else $Help
+	$BagMenu.hide()
+	$Controls.hide()
+	focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
+	forest.process_mode = Node.PROCESS_MODE_INHERIT
+	_explore()
+	opener.grab_focus()
 
 
 func _input(event: InputEvent) -> void:
 	if mode == Mode.ENCOUNTER:
 		get_viewport().set_input_as_handled()
+		return
+	var bag_shortcut: bool = event is InputEventKey and event.keycode == KEY_I and event.pressed and not event.echo
+	if mode == Mode.FIELD_MENU:
+		if event.is_action_pressed(&"ui_cancel") or ($BagMenu.visible and bag_shortcut):
+			_close_field_menu()
+			get_viewport().set_input_as_handled()
 		return
 	if mode == Mode.BATTLE or not event is InputEventKey or event.echo:
 		return
@@ -157,9 +181,9 @@ func _input(event: InputEvent) -> void:
 	if $SaveExit.has_focus() and event.is_action(&"ui_accept"):
 		return
 	if mode == Mode.WALK and event.pressed and code == KEY_ESCAPE:
-		_set_help(not $Controls.visible)
-	elif $Controls.visible:
-		return
+		_open_field_menu($Controls)
+	elif mode == Mode.WALK and bag_shortcut:
+		_open_field_menu($BagMenu)
 	elif mode == Mode.WALK and KEY_DIRECTIONS.has(code):
 		if event.pressed:
 			forest.press(KEY_DIRECTIONS[code])
@@ -190,6 +214,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 		return
 	_save_checkpoint()
 	$SaveExit.hide()
+	$Bag.hide()
 	mode = Mode.ENCOUNTER
 	forest_music.stream_paused = true
 	forest.exploring = false

@@ -901,6 +901,65 @@ func test_bag_pauses_battle_and_heals_only_the_chosen_recruit() -> void:
 	assert_false(bag.get_node("%Targets").visible)
 
 
+func test_forest_bag_pauses_a_step_and_refreshes_after_each_heal() -> void:
+	var button: Button = story.get_node("Bag")
+	var bag = story.get_node("BagMenu")
+	key(KEY_I)
+	assert_false(button.visible)
+	assert_false(bag.visible)
+	open_trail()
+	key(KEY_ESCAPE)
+	key(KEY_I)
+	assert_false(bag.visible)
+	key(KEY_ESCAPE)
+
+	var yui := StoryParty.Character.YUI
+	var riku := StoryParty.Character.RIKU
+	story.party.unlock(riku)
+	story.party.take_damage(riku, 4)
+	story.party.add_item(&"gelatin", 2)
+	key(KEY_RIGHT)
+	assert_true(forest.moving)
+	click_button(button)
+	assert_true(bag.visible)
+	assert_false(forest.exploring)
+	var player_at: Vector2 = forest.player.position
+	var enemy_at: Vector2 = forest.enemies[0].position
+	key(KEY_W)
+	for tick in 15:
+		await get_tree().physics_frame
+	assert_eq(forest.player.position, player_at)
+	assert_eq(forest.enemies[0].position, enemy_at)
+	assert_true(forest.held.is_empty())
+	assert_true(bag.targets[yui].disabled)
+	click_button(bag.targets[yui])
+	assert_eq(story.party.item_count(&"gelatin"), 2)
+
+	click_button(bag.targets[riku])
+	assert_true(bag.visible)
+	assert_eq(story.party.member_hp(riku), 9)
+	assert_eq(bag.get_node("%Recovery").text, "Riku recovered 3 HP.")
+	assert_eq(bag.get_node("%Slots").get_child(0).get_node("Count").text, "×1")
+	assert_true(bag.targets[riku].has_focus())
+	key(KEY_ENTER)
+	assert_eq(story.party.member_hp(riku), 10)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	assert_eq(bag.get_node("%Recovery").text, "Riku recovered 1 HP.")
+	assert_eq(bag.get_node("%Effect").text, "Your bag is empty.")
+	assert_true(bag.get_node("%Close").has_focus())
+	key(KEY_ESCAPE)
+	assert_false(bag.visible)
+	assert_true(button.has_focus())
+	assert_true(forest.exploring)
+	finish_step()
+	assert_eq(forest.player.position, forest._feet(forest.cell))
+	key(KEY_I)
+	assert_true(bag.visible)
+	assert_eq(bag.get_node("%Recovery").text, "")
+	click_button(bag.get_node("%Close"))
+	assert_false(bag.visible)
+
+
 func test_closing_bag_preserves_pause_state_and_inventory() -> void:
 	meet_fern_slime()
 	story.party.add_item(&"gelatin")
