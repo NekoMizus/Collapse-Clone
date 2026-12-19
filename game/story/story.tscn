@@ -246,11 +246,11 @@ theme_override_colors/font_color = Color(0.15, 0.24, 0.2, 1)
 
 [node name="Keys" type="Label" parent="Controls/Card"]
 offset_left = 24.0
-offset_top = 65.0
-text = "Move with WASD, arrow keys, or a swipe.
-Press I or tap Bag to use an item.
-Tap the map or press Enter or Space
-to reveal the line, then advance."
+offset_top = 55.0
+text = "Move with WASD, arrows, D-pad or swipe.
+Inspect with X, gamepad A or a click.
+Press I or tap Bag for items.
+Tap or press Enter to advance dialogue."
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.2, 0.28, 0.23, 1)
 

@@ -1,0 +1,21 @@
+Connect the bedrooms with an upstairs hallway and add manual inspections
+
+Both staircases now lead to a shared carpeted hallway. The bow and moon
+doors open into Yui’s and Stoica’s rooms. The two side passages upstairs
+and the west passage downstairs are visible but closed.
+
+Yui can walk across chairs, stools and the entire bottom row. The smaller
+door mats sit half on wood and half over the void. Step onto one and move
+down to leave a bedroom.
+
+Use X, a map click or the controller’s bottom face button to inspect the
+adjacent object Yui faces. This includes the forest boulder and rockfall.
+Hidden items can also be found underfoot. The D-pad moves Yui.
+
+Added animated shutters throughout the Guild, lights Yui can switch on and
+off, and comments on furniture and personal belongings. Saves remember
+the switches and hidden pickups, even during a shutter animation.
+
+Checked all four rooms in Godot and ran the GUT suite. Tests cover both
+stairways and bedroom doors, the blocked passages, manual inspections,
+hidden items, window animation and saved states.

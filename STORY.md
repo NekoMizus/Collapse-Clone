@@ -143,11 +143,17 @@ Kuro meows beside the bed in [Yui’s room](art/yui_room.png). Yui sits
 up, hops out of bed and tries to remember how they got there. Stoica
 brought them here offscreen. Introductions and recruitment come later.
 
-The red rug leads down to the [Guild Hall](art/guild_hall.png). The
-guest book and mission notices flank the main entrance. Walk into them
-to hear Yui’s comments. The left stairs by the pink bow lead to Yui’s
-room. The right stairs by the blue moon lead to [Stoica’s room](art/stoica_room.png).
-The main door stays closed until the story continues.
+Step onto the small red mat and move down to enter the
+[upstairs hallway](art/upstairs_hall.png). Face the bow door for Yui’s
+room or the moon door for [Stoica’s room](art/stoica_room.png) and
+interact to enter. Both staircases lead down to the [Guild Hall](art/guild_hall.png).
+The passages at each end of the hallway and the west passage downstairs
+stay closed for now.
+
+The guest book and mission notices flank the main entrance. Stand beside
+an object and face it, then click the map, press X or use the bottom face
+button on a controller. Try the [shutters](art/shutters.gif), lanterns,
+candles and fireplace. The Guild remembers how Yui left them.
 
 ## Open writing and design questions
 

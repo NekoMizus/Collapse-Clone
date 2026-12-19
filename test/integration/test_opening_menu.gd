@@ -357,16 +357,28 @@ func test_completed_opening_migrates_and_all_guild_rooms_resume() -> void:
 	assert_eq(guild.cell, Vector2i(3, 3))
 	assert_false(guild.can_enter(Vector2i(2, 3)))
 	assert_false(guild.can_enter(Vector2i(2, 2)))
-	# Walk from bed to the carpet, then through the exit to the left stairs.
+	# Step onto the carpet, walk off it sideways, and try the plain edge.
 	guild_walk("RRRDDDDD")
+	assert_eq(guild.room, guild.YUI)
+	assert_eq(guild.cell, Vector2i(6, 8))
+	guild_walk("LD")
+	assert_eq(guild.cell, Vector2i(5, 8))
+	guild_walk("RD")
+	assert_eq(guild.room, guild.HALLWAY)
+	assert_eq(guild.cell, Vector2i(4, 2))
+	guild_walk("DDLLD")
 	assert_eq(guild.room, guild.HALL)
 	assert_eq(guild.cell, Vector2i(2, 4))
 	guild_walk("RRRRRDDDDLLU")
+	assert_eq(menu.game.mode, menu.game.Mode.WALK)
+	await key(KEY_X)
 	assert_eq(menu.game.mode, menu.game.Mode.MESSAGE)
 	assert_string_contains(menu.game.dialogue.line_label.text, "guest book")
 	await key(KEY_ENTER)
 	await key(KEY_ENTER)
 	guild_walk("RRRRRU")
+	assert_eq(menu.game.mode, menu.game.Mode.WALK)
+	await click(menu.game.get_node("Window"))
 	assert_string_contains(menu.game.dialogue.line_label.text, "lost hen")
 	await key(KEY_ENTER)
 	await key(KEY_ENTER)
@@ -378,6 +390,13 @@ func test_completed_opening_migrates_and_all_guild_rooms_resume() -> void:
 	assert_eq(guild.cell, Vector2i(10, 8))
 	assert_eq(guild.cat_cell, Vector2i(9, 8))
 	guild_walk("LLUUUURRRRRU")
+	assert_eq(guild.room, guild.HALLWAY)
+	assert_eq(guild.cell, Vector2i(13, 4))
+	guild_walk("UULLL")
+	pad(JOY_BUTTON_DPAD_UP)
+	assert_eq(guild.facing, Vector2i.UP)
+	assert_eq(guild.room, guild.HALLWAY)
+	pad(JOY_BUTTON_A)
 	assert_eq(guild.room, guild.STOICA)
 	await relaunch()
 	await click(menu.choices.get_child(0))
@@ -385,13 +404,27 @@ func test_completed_opening_migrates_and_all_guild_rooms_resume() -> void:
 	await click(slot_card(1))
 	guild = menu.game.guild
 	assert_eq(guild.room, guild.STOICA)
-	assert_eq(guild.cell, Vector2i(6, 7))
+	assert_eq(guild.cell, Vector2i(6, 8))
 	guild_walk("D")
+	assert_eq(guild.room, guild.HALLWAY)
+	assert_eq(guild.cell, Vector2i(10, 2))
+	guild_walk("RRRDDD")
 	assert_eq(guild.room, guild.HALL)
 	guild_walk("LLLLLLLLLLLU")
+	assert_eq(guild.room, guild.HALLWAY)
+	guild_walk("RRUU")
+	await key(KEY_X)
 	assert_eq(guild.room, guild.YUI)
-	assert_eq(guild.cell, Vector2i(6, 7))
+	assert_eq(guild.cell, Vector2i(6, 8))
 	assert_false(menu.game.forest.exploring)
+
+
+func pad(button: JoyButton) -> void:
+	for down in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		viewport.push_input(event, true)
 
 
 func guild_walk(route: String) -> void:

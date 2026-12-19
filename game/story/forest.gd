@@ -53,10 +53,10 @@ func _chase_area() -> Rect2:
 	return Rect2(center - half_view, half_view * 2).grow(-SIGHT_MARGIN_TILES * paths.cell_size.x)
 
 
-func _on_blocked(next: Vector2i) -> void:
+func _inspect(next: Vector2i) -> void:
 	if next.y == 4 and next.x >= 12 and next.x <= 15:
 		reached_rockfall.emit()
-	elif not gelatin_found and FIRST_BOULDER.has_point(next):
+	elif not gelatin_found and (FIRST_BOULDER.has_point(next) or FIRST_BOULDER.has_point(cell)):
 		if party.add_item(&"gelatin"):
 			gelatin_found = true
 			found_gelatin.emit()

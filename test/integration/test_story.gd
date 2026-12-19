@@ -292,6 +292,8 @@ func test_overworld_meter_counts_only_successful_exploration_steps() -> void:
 	assert_eq(story.party.special_charge(yui), 0)
 	forest.place_party(Vector2i(14, 5), Vector2i(14, 6))
 	key(KEY_UP)
+	assert_eq(story.mode, story.Mode.WALK)
+	key(KEY_X)
 	assert_eq(story.mode, story.Mode.MESSAGE)
 	assert_eq(story.party.special_charge(yui), 0)
 	story._explore()
@@ -325,6 +327,12 @@ func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
 	assert_eq(story.party.item_count(&"gelatin"), 0)
 	key(KEY_RIGHT)
 	assert_eq(forest.cell, Vector2i(17, 34))
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	forest.facing = Vector2i.UP
+	key(KEY_X)
+	assert_false(forest.gelatin_found)
+	forest.facing = Vector2i.RIGHT
+	key(KEY_X)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.mode, story.Mode.MESSAGE)
 	assert_string_contains(story.dialogue.line_label.text, "I found Gelatin")
@@ -337,7 +345,7 @@ func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
 	forest.restore({})
 	assert_false(forest.gelatin_found)
 	forest.restore(saved)
-	key(KEY_RIGHT)
+	key(KEY_X)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.mode, story.Mode.WALK)
 
@@ -363,6 +371,8 @@ func test_every_slime_is_reachable_and_the_boulders_seal_the_north_pass() -> voi
 	open_trail()
 	forest.place_party(Vector2i(14, 5), Vector2i(14, 6))
 	key(KEY_UP)
+	assert_eq(story.mode, story.Mode.WALK)
+	key(KEY_X)
 	assert_eq(story.mode, story.Mode.MESSAGE)
 	assert_eq(forest.cell, Vector2i(14, 5))
 	key(KEY_ENTER)
@@ -1368,3 +1378,91 @@ func test_member_stats_preserve_opening_dialogue() -> void:
 	assert_eq(story.mode, story.Mode.INTRO)
 	assert_true(story.dialogue.visible)
 	assert_false(forest.exploring)
+
+
+func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(4, 2), "cat": Vector2i(4, 3)})
+	var guild = story.guild
+	var anchor := Vector2i(5, 1)
+	key(KEY_UP)
+	assert_true(guild.swinging.is_empty())
+	key(KEY_X)
+	var swing: Tween = guild.swinging[anchor]
+	key(KEY_X)
+	assert_same(guild.swinging[anchor], swing)
+	for x in [4, 6, 8]:
+		swing.custom_step(0.08)
+		assert_eq(guild.ground.get_cell_source_id(anchor), 2)
+		assert_eq(guild.ground.get_cell_atlas_coords(anchor), Vector2i(x, 0))
+	swing.custom_step(0.08)
+	assert_eq(guild.ground.get_cell_atlas_coords(anchor), guild.CLOSED)
+	key(KEY_RIGHT)
+	guild._physics_process(guild.STEP_TIME)
+	key(KEY_UP)
+	key(KEY_X)
+	swing = guild.swinging[anchor]
+	swing.custom_step(0.04)
+	assert_eq(guild.ground.get_cell_atlas_coords(anchor), Vector2i(8, 0))
+	var saved: Dictionary = guild.snapshot()
+	guild.start(saved)
+	assert_eq(guild.ground.get_cell_atlas_coords(anchor), guild.OPEN)
+	assert_eq(guild.ground.get_cell_atlas_coords(Vector2i(11, 1)), guild.CLOSED)
+	assert_true(guild.swinging.is_empty())
+
+
+func test_lights_have_independent_switches_and_do_not_trigger_on_contact() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(7, 3), "cat": Vector2i(7, 4)})
+	var guild = story.guild
+	key(KEY_UP)
+	assert_true(guild.fixtures.is_empty())
+	key(KEY_X)
+	guild.place_party(Vector2i(6, 2), Vector2i(6, 3))
+	key(KEY_X)
+	guild.place_party(Vector2i(6, 5), Vector2i(7, 5))
+	key(KEY_DOWN)
+	key(KEY_X)
+	guild.start(guild.snapshot())
+	var details: TileMapLayer = guild.layout.get_node("Details")
+	var furniture: TileMapLayer = guild.layout.get_node("Furniture")
+	assert_eq(details.get_cell_tile_data(Vector2i(6, 0)).get_custom_data("name"), "lantern_out")
+	assert_eq(details.get_cell_tile_data(Vector2i(6, 6)).get_custom_data("name"), "cup_out")
+	assert_eq(furniture.get_cell_tile_data(Vector2i(8, 2)).get_custom_data("name"), "hearth_cold")
+	key(KEY_X)
+	assert_eq(details.get_cell_tile_data(Vector2i(6, 6)).get_custom_data("name"), "cup_lit")
+
+
+func test_hidden_item_on_stool_requires_input_from_above_or_facing_it() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(3, 8), "cat": Vector2i(4, 8)})
+	var guild = story.guild
+	assert_true(guild.can_enter(Vector2i(5, 5)))
+	assert_true(guild.can_enter(Vector2i(2, 8)))
+	assert_false(guild.can_enter(Vector2i(2, 7)))
+	key(KEY_X) # Facing away.
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	key(KEY_LEFT)
+	guild._physics_process(guild.STEP_TIME)
+	assert_eq(guild.cell, guild.HIDDEN_STOOL)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	key(KEY_X)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	var saved: Dictionary = guild.snapshot()
+	guild.start(saved)
+	key(KEY_X)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_eq(story.mode, story.Mode.WALK)
+
+
+func test_adjacent_hidden_item_and_blocked_passages_use_manual_inspection() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(2, 9), "cat": Vector2i(3, 9), "facing": Vector2i.UP})
+	var guild = story.guild
+	key(KEY_X)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	for end in [[guild.HALL, 1, 4, KEY_LEFT], [guild.HALLWAY, 1, 3, KEY_LEFT], [guild.HALLWAY, 14, 3, KEY_RIGHT]]:
+		var at := Vector2i(end[1], end[2])
+		guild._arrive(end[0], at, at + Vector2i.DOWN, Vector2i.DOWN)
+		key(end[3])
+		assert_eq(guild.cell, at)
+		assert_eq(story.mode, story.Mode.WALK)
+		key(KEY_X)
+		assert_eq(story.mode, story.Mode.MESSAGE)
+		assert_string_contains(story.dialogue.line_label.text, "corridor")

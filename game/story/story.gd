@@ -23,6 +23,10 @@ const KEY_DIRECTIONS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
 	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
+const PAD_DIRECTIONS := {
+	JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN,
+	JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT,
+}
 enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
@@ -154,9 +158,10 @@ func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL)
 	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var on_card := character != StoryParty.Character.NEUTRAL
+	var on_map := not on_card and Rect2(Vector2.ZERO, $Window.size).has_point(event.position)
 	if not field.exploring and not on_card:
 		# WalkInput also covers the party strip below the map.
-		if event.pressed and mode in [Mode.INTRO, Mode.MESSAGE] and $Window.get_global_rect().has_point(event.global_position):
+		if event.pressed and mode in [Mode.INTRO, Mode.MESSAGE] and on_map:
 			_advance()
 		return
 	if event.pressed:
@@ -167,6 +172,8 @@ func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL)
 		if delta.length() < 16:
 			if on_card and Rect2(Vector2.ZERO, $PartyStrip.cards[character].size).has_point(event.position):
 				_inspect_member(character)
+			elif on_map:
+				field.interact()
 		elif field.exploring and not field.moving:
 			if absf(delta.x) > absf(delta.y):
 				field.walk(Vector2i.RIGHT if delta.x > 0 else Vector2i.LEFT)
@@ -232,6 +239,15 @@ func _input(event: InputEvent) -> void:
 			_close_field_menu()
 			get_viewport().set_input_as_handled()
 		return
+	if event is InputEventJoypadButton and mode in [Mode.WALK, Mode.INTRO, Mode.MESSAGE]:
+		if mode == Mode.WALK and PAD_DIRECTIONS.has(event.button_index):
+			_move_input(PAD_DIRECTIONS[event.button_index], event.pressed)
+		elif event.button_index == JOY_BUTTON_A and event.pressed:
+			_interact_or_advance()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
 	if mode == Mode.BATTLE or not event is InputEventKey or event.echo:
 		return
 	var code: Key = event.keycode
@@ -242,15 +258,28 @@ func _input(event: InputEvent) -> void:
 	elif mode == Mode.WALK and bag_shortcut:
 		_open_field_menu($BagMenu)
 	elif mode == Mode.WALK and KEY_DIRECTIONS.has(code):
-		if event.pressed:
-			field.press(KEY_DIRECTIONS[code])
-		else:
-			field.held.erase(KEY_DIRECTIONS[code])
+		_move_input(KEY_DIRECTIONS[code], event.pressed)
+	elif mode in [Mode.WALK, Mode.INTRO, Mode.MESSAGE] and event.pressed and code == KEY_X:
+		_interact_or_advance()
 	elif mode in [Mode.INTRO, Mode.MESSAGE] and event.pressed and code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_Z]:
 		_advance()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _move_input(direction: Vector2i, pressed: bool) -> void:
+	if pressed:
+		field.press(direction)
+	else:
+		field.held.erase(direction)
+
+
+func _interact_or_advance() -> void:
+	if mode == Mode.WALK:
+		field.interact()
+	else:
+		_advance()
 
 
 func _notification(what: int) -> void:
@@ -377,6 +406,7 @@ func _enter_guild(saved: Dictionary) -> void:
 	$Window/View.add_child(guild)
 	guild.room_changed.connect(_on_room_changed)
 	guild.inspected.connect(_guild_message)
+	guild.changed.connect(_save_checkpoint)
 	guild.woke_up.connect(_on_wake, CONNECT_ONE_SHOT)
 	guild.start(saved)
 	if mode == Mode.WAKE:
@@ -388,7 +418,6 @@ func _show_guild_header() -> void:
 	for mark in [$GreenMark, $BlueMark, $RedMark]:
 		mark.hide()
 	$Encounters.text = "ADVENTURERS’ GUILD"
-	$Controls/Card/Keys.text = "Move with WASD, arrows or a swipe.\nWalk into furniture to inspect it.\nTake the stairs up or the red rug down.\nPress I or tap Bag for items."
 	var crest := AtlasTexture.new()
 	crest.atlas = preload("res://assets/overworld/guild/guild.png")
 	crest.region = Rect2(96, 48, 32, 32)

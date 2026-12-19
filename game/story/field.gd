@@ -100,5 +100,14 @@ func _advance_world(_delta: float, _player_before: Vector2) -> void:
 	pass
 
 
+func interact() -> void:
+	if exploring and not moving:
+		_inspect(cell + facing)
+
+
+func _inspect(_at: Vector2i) -> void:
+	pass
+
+
 func _on_blocked(_at: Vector2i) -> void:
 	pass
