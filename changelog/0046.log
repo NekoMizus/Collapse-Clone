@@ -1,0 +1,10 @@
+All three Arcade tutorials now keep the lesson card and current target
+in color while graying out the rest of the screen. A gold arrow and frame
+show where to tap, even when a bomb falls or a new row rises.
+
+The last step highlights the tray and Raise button together. The overlay
+lets clicks through and turns off for pause, Help and the results screen.
+Regular levels and Story keep their usual colors.
+
+Checked all twelve lesson screens in Godot and added tests for the tray
+highlight, Help, completion and the transition to regular levels.

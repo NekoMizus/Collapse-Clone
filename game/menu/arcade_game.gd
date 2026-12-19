@@ -19,6 +19,7 @@ func _ready() -> void:
 	if level == 1:
 		$Mode.text += "   /   TUTORIAL"
 		%Hint.hide()
+		board.hint_bounds_drawn.connect(_focus_blocks)
 	%Escape.tooltip_text = "Return to level select"
 	%Escape.accessibility_name = %Escape.tooltip_text
 	super._ready()
@@ -77,9 +78,20 @@ func _leave_game() -> void:
 	return_requested.emit()
 
 
+func _focus_blocks(bounds: Rect2) -> void:
+	# Use the drawn tiles so the frame follows a rising row or a falling bomb.
+	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
+	$FocusShade.material.set_shader_parameter("target", board_to_game * bounds)
+
+
 func _sync_lesson() -> void:
 	var step := tutorial.step
-	if step != Step.RAISE:
+	$FocusShade.visible = tutorial.state == ClassicRound.State.PLAYING
+	$Lesson.z_index = 5 if $FocusShade.visible else 0
+	if step == Step.RAISE:
+		var tray: Rect2 = $IncomingFrame.get_rect().merge(%Raise.get_rect())
+		$FocusShade.material.set_shader_parameter("target", tray)
+	else:
 		%Raise.disabled = true
 		%TrayButton.disabled = true
 	$Lesson/Step.text = "TUTORIAL    /    %d OF 4" % (step + 1)
@@ -88,28 +100,28 @@ func _sync_lesson() -> void:
 	var tip := ""
 	match step:
 		Step.MATCH:
-			action = "Tap any green block outlined in yellow. Different shapes and blank faces still match."
+			action = "Tap a green block under the gold arrow. Different shapes and blank faces still match."
 			tip = "Match 3 or more of one color. They must touch along the edges."
 			if style.rise_on_clear:
 				tip = "Take your time. Each clear raises the row you see in the tray."
 			elif style.drop_on_clear:
 				tip = "Watch the top of the board. Every clear drops one new block."
 		Step.COLOR:
-			action = "Tap the outlined blue bomb. It clears every blue block, even the ones far away."
+			action = "Tap the blue bomb under the arrow. It clears every blue block, even the ones far away."
 			tip = "You can tap a bomb on its own. It doesn’t need a group."
 			if style.rise_on_clear:
-				tip = "The bomb came up with the row. Check the tray for the next one."
+				tip = "The bomb came up with the row. Clearing it will raise another row."
 			elif style.drop_on_clear:
 				tip = "A bomb just fell! In regular Panic levels, a random block drops after each clear."
 		Step.AREA:
 			var span := 2 * tutorial.black_bomb_radius + 1
-			action = "Tap the outlined black bomb. It clears a %d×%d square around it, including diagonals." % [span, span]
+			action = "Tap the black bomb under the arrow. It clears a %d×%d square around it, including diagonals." % [span, span]
 			tip = "Keep the stack low. If a row pushes a block past the top, you lose."
 		Step.RAISE:
-			action = "Watch the tray fill. Wait for the row to rise or tap the tray to raise it now."
+			action = "Watch the highlighted tray fill. Wait for the row to rise or tap the tray to raise it now."
 			tip = "In regular levels, the timer runs from the start. Reach the row goal to win."
 			if style.rise_on_clear:
-				action = "Tap the next row or press Space to raise it without clearing a group."
+				action = "Tap the highlighted tray or press Space to raise it without clearing a group."
 				tip = "Use this when you run out of matches. Reach the row goal to win."
 	$Lesson/Action.text = action
 	$Lesson/Tip.text = tip

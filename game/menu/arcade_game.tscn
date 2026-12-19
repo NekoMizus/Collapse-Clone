@@ -6,6 +6,12 @@
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
 [ext_resource type="Texture2D" path="res://assets/ui/bow.png" id="bow"]
 
+[ext_resource type="Shader" path="res://game/menu/tutorial_focus.gdshader" id="focus"]
+
+[sub_resource type="ShaderMaterial" id="shade"]
+resource_local_to_scene = true
+shader = ExtResource("focus")
+
 [sub_resource type="StyleBoxFlat" id="page"]
 bg_color = Color(1.0, 0.9765, 0.9294, 1.0)
 border_color = Color(0.8078, 0.6196, 0.6667, 1.0)
@@ -84,3 +90,12 @@ offset_bottom = 332.0
 theme_override_colors/font_color = Color(0.2588, 0.3725, 0.3294, 1.0)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 2
+
+[node name="FocusShade" type="ColorRect" parent="."]
+visible = false
+z_index = 4
+material = SubResource("shade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

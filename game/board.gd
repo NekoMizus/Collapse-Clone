@@ -2,6 +2,7 @@ extends Control
 
 signal cleared(points: int, cell: Vector2i)
 signal clear_rejected
+signal hint_bounds_drawn(bounds: Rect2)
 const TILE := 32
 const NORMAL: Array[Texture2D] = [
 	preload("res://assets/blocks/patricia.png"), preload("res://assets/blocks/riku.png"),
@@ -149,6 +150,7 @@ func block_texture(block: int, highlighted := false) -> Texture2D:
 func _draw() -> void:
 	if not round_data:
 		return
+	var hint_bounds := Rect2()
 	var dropping := round_data.drop_index >= 0 and not rising
 	var duration := DROP_TIME if dropping else SLIDE_TIME
 	var elapsed := duration - slide_time
@@ -179,11 +181,14 @@ func _draw() -> void:
 			draw_texture(sprite, pos)
 		if round_data.hinted_cells.has(index):
 			var tile := Rect2(pos, Vector2(TILE, TILE))
+			hint_bounds = hint_bounds.merge(tile) if hint_bounds.has_area() else tile
 			draw_rect(tile.grow(-2), HINT_BORDER, false, 3.0)
 			draw_rect(tile.grow(-3), HINT_INNER, false, 2.0)
 
 	if slide_time <= 0:
 		_draw_hordes()
+	if hint_bounds.has_area():
+		hint_bounds_drawn.emit(hint_bounds)
 
 
 @warning_ignore("integer_division")
