@@ -8,6 +8,8 @@ const EMBER := &"RedSlime"
 const GuildScene := preload("res://game/story/guild/guild.tscn")
 const Guild := preload("res://game/story/guild/guild.gd")
 const Field := preload("res://game/story/field.gd")
+const Town := preload("res://game/story/town.gd")
+const ForestScene := preload("res://game/story/forest.tscn")
 const Forest := preload("res://game/story/forest.gd")
 const Dialogue := preload("res://game/story/dialogue.gd")
 const OPENING := [
@@ -27,11 +29,17 @@ const PAD_DIRECTIONS := {
 	JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN,
 	JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT,
 }
+const JOB_LIMIT := 10
+enum Assignment { AVAILABLE, ACTIVE, REPORT, COMPLETE }
 enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
 @onready var dialogue: Dialogue = $Dialogue
 @onready var field: Field = forest
+var assignment := Assignment.AVAILABLE
+var offering_job := false
+var outing := {}
+var town: Town
 var guild: Guild
 var slot_number := 0
 var profile := PlayerProfile
@@ -49,12 +57,9 @@ var swipe_start := Vector2.INF
 
 
 func _ready() -> void:
-	forest.party = party
-	forest.reached_enemy.connect(_start_battle)
-	forest.reached_rockfall.connect(_at_rocks)
-	forest.found_gelatin.connect(_on_found_gelatin)
+	_connect_forest()
 	$Dialogue/Next.pressed.connect(_advance)
-	$Dialogue/Choices/Take.pressed.connect(_take_manga)
+	$Dialogue/Choices/Take.pressed.connect(_accept_choice)
 	$Dialogue/Choices/Leave.pressed.connect(_explore)
 	$WalkInput.gui_input.connect(_on_map_input)
 	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
@@ -71,7 +76,12 @@ func _ready() -> void:
 	var saved := profile.story_slot(slot_number)
 	if not saved.is_empty():
 		party.restore(saved.get("party", {}))
-		forest.restore(saved.get("forest", {}))
+		if not saved.get("rescue_seen", false):
+			forest.restore(saved.get("forest", {}))
+		else:
+			forest.gelatin_found = saved.get("forest", {}).get("gelatin_found", false)
+			assignment = saved.get("assignment", Assignment.AVAILABLE)
+			outing = saved.get("outing", {})
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
 		rescue_seen = saved.get("rescue_seen", false)
 		_sync_marks()
@@ -81,7 +91,12 @@ func _ready() -> void:
 	$MemberStats.gui_input.connect(_on_stats_backdrop)
 	$PartyStrip.setup(party)
 	if rescue_seen:
-		_enter_guild(saved.get("guild", {}))
+		var location: String = saved.get("location", "guild")
+		_enter_guild(saved.get("guild", {}), location != "guild")
+		if location == "town":
+			_enter_town(saved.get("town", {}))
+		elif location == "wood":
+			_enter_wood(true)
 	elif EMBER in forest.defeated:
 		# Also covers older saves that cleared Ember before the rescue existed.
 		_play_rescue()
@@ -96,8 +111,16 @@ func _ready() -> void:
 func _save_checkpoint() -> bool:
 	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE]:
 		return true
+	var location := "guild" if rescue_seen else "opening"
+	if field == town:
+		location = "town"
+	elif field == forest and forest.revisit:
+		location = "wood"
+		outing = forest.snapshot()
 	return profile.save_story(slot_number, {
-		"line": line, "party": party.snapshot(), "forest": forest.snapshot(),
+		"location": location, "assignment": assignment, "outing": outing,
+		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing} if field == town else {},
+		"line": line, "party": party.snapshot(), "forest": {"gelatin_found": forest.gelatin_found} if rescue_seen else forest.snapshot(),
 		"rescue_seen": rescue_seen,
 		"guild": guild.snapshot() if guild and mode != Mode.WAKE else {},
 	})
@@ -120,7 +143,7 @@ func _sync_marks() -> void:
 func _message(cue: Dictionary) -> void:
 	field.exploring = false
 	field.held.clear()
-	dialogue.show_line(cue.text, cue.voice, cue.get("offer_book", false))
+	dialogue.show_line(cue.text, cue.voice, cue.get("has_choice", false))
 	$Bag.hide()
 	$Help.hide()
 
@@ -152,6 +175,7 @@ func _advance() -> void:
 
 
 func _explore() -> void:
+	offering_job = false
 	mode = Mode.WALK
 	field.exploring = true
 	dialogue.hide()
@@ -248,7 +272,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if mode == Mode.MESSAGE and $Dialogue/Choices.visible:
-		_book_input(event)
+		_choice_input(event)
 		return
 	if event is InputEventJoypadButton and mode in [Mode.WALK, Mode.INTRO, Mode.MESSAGE]:
 		if mode == Mode.WALK and PAD_DIRECTIONS.has(event.button_index):
@@ -335,7 +359,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	battle.party = party
 	battle.encounter = enemy.encounter
 	battle.enemy_title = enemy.title
-	battle.ends_opening = enemy.name == EMBER
+	battle.ends_opening = not forest.revisit and enemy.name == EMBER
 	battle.enemy_health = enemy.health
 	battle.opening = opening
 	battle.enemy_frames = enemy.battler
@@ -354,13 +378,22 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 
 func _finish_battle(victory: bool) -> void:
 	var rescue: bool = battle.ends_opening
+	var notice := ""
 	if victory:
 		var dropped_item: StringName = battle.round_data.dropped_item
 		if dropped_item != &"":
 			party.add_item(dropped_item)
 	if victory or rescue:
 		forest.remove_enemy(opponent)
-		_sync_marks()
+		if forest.revisit:
+			if opponent.name == EMBER:
+				assignment = Assignment.REPORT
+				notice = "That’s the last one! Let’s tell the Guild|mas|ter."
+			elif forest.reveal_boss():
+				notice = "Ku|ro, look! A red slime in the south clear|ing!"
+			_update_objective()
+		else:
+			_sync_marks()
 		forest.place_party(forest.cell, forest.cat_cell)
 	else:
 		forest.retreat_from(opponent)
@@ -374,6 +407,8 @@ func _finish_battle(victory: bool) -> void:
 	$Window.show()
 	forest_music.stream_paused = false
 	_explore()
+	if notice:
+		_guild_message(notice)
 	_save_checkpoint()
 
 
@@ -394,7 +429,7 @@ func _end_rescue(scene: Node) -> void:
 	_enter_guild({})
 
 
-func _enter_guild(saved: Dictionary) -> void:
+func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	mode = Mode.WAKE
 	forest.hide()
 	forest.process_mode = Node.PROCESS_MODE_DISABLED
@@ -422,7 +457,13 @@ func _enter_guild(saved: Dictionary) -> void:
 	guild.talked_to_master.connect(_meet_master)
 	guild.changed.connect(_save_checkpoint)
 	guild.woke_up.connect(_on_wake, CONNECT_ONE_SHOT)
+	guild.board_read.connect(_read_board)
+	guild.exited.connect(_enter_town)
+	guild.set_block_signals(outdoors)
 	guild.start(saved)
+	guild.set_block_signals(false)
+	if outdoors:
+		return
 	if mode == Mode.WAKE:
 		$Title.text = guild.room
 		_save_checkpoint()
@@ -442,6 +483,8 @@ func _show_guild_header() -> void:
 
 
 func _on_room_changed(title: String) -> void:
+	if assignment == Assignment.REPORT:
+		$Encounters.text = "REPORT TO GUILDMASTER"
 	$Title.text = title
 	_explore()
 	_save_checkpoint()
@@ -475,20 +518,23 @@ func _next_guild_line() -> void:
 		_:
 			$Dialogue/Portrait.texture = preload("res://assets/blocks/yui.png")
 			cue.voice = cue.get("voice", Dialogue.CURIOUS)
-	dialogue.position.y = 120 if guild.cell.y >= 6 else 511
+	dialogue.position.y = 120 if field == guild and guild.cell.y >= 6 else 511
 	mode = Mode.MESSAGE
 	_message(cue)
 
 
 func _offer_manga() -> void:
+	offering_job = false
+	$Dialogue/Choices/Take.text = "Take one"
+	$Dialogue/Choices/Leave.text = "Leave it"
 	guild_lines.assign([{
 		"text": "My mag|i|cal girl man|ga! Should I take one?",
-		"offer_book": true,
+		"has_choice": true,
 	}])
 	_next_guild_line()
 
 
-func _book_input(event: InputEvent) -> void:
+func _choice_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	var button: int = event.button_index if event is InputEventJoypadButton else -1
@@ -504,13 +550,20 @@ func _book_input(event: InputEvent) -> void:
 		if $Dialogue/Choices/Leave.has_focus():
 			_explore()
 		else:
-			_take_manga()
+			_accept_choice()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
-func _take_manga() -> void:
+func _accept_choice() -> void:
+	if offering_job:
+		offering_job = false
+		assignment = Assignment.ACTIVE
+		outing = {}
+		_save_checkpoint()
+		_guild_message("Job ac|cept|ed! South gate, then straight down the trail.")
+		return
 	if party.add_item(&"magical_girl_manga"):
 		_save_checkpoint()
 		_guild_message("Vol|ume sev|en goes in the bag. I love the part with the cat!")
@@ -530,6 +583,20 @@ func _meet_stoica() -> void:
 
 
 func _meet_master() -> void:
+	if assignment == Assignment.ACTIVE:
+		guild_lines.assign([{"speaker": "GUILDMASTER", "text": "Take the south gate to Al|der|fall. Watch out for the red one!"}])
+		_next_guild_line()
+		return
+	if assignment == Assignment.REPORT:
+		var result := "Make room in your bag for two Gel|a|tin, then come see me."
+		if party.add_item(&"gelatin", 2):
+			assignment = Assignment.COMPLETE
+			$Encounters.text = "ADVENTURERS’ GUILD"
+			result = "Al|der|fall’s clear! Two Gel|a|tin for the Beast Di|vi|sion. Good work!"
+			_save_checkpoint()
+		guild_lines.assign([{"speaker": "GUILDMASTER", "text": result}])
+		_next_guild_line()
+		return
 	if party.skills_for(StoryParty.Character.STOICA):
 		guild_lines.assign([
 			{"speaker": "GUILDMASTER", "text": "Ha! The whole Beast Di|vi|sion! First time I’ve packed two lunch|es for that lot."},
@@ -541,3 +608,117 @@ func _meet_master() -> void:
 			{"speaker": "GUILDMASTER", "text": "I sent one up to Sto|i|ca in her room. She counts cof|fee as break|fast."},
 		])
 	_next_guild_line()
+
+
+func _read_board() -> void:
+	if not party.skills_for(StoryParty.Character.STOICA):
+		_guild_message("A lost hen… and slimes! I’ll get Sto|i|ca from her room up|stairs.")
+		return
+	match assignment:
+		Assignment.AVAILABLE:
+			offering_job = true
+			$Dialogue/Choices/Take.text = "Accept"
+			$Dialogue/Choices/Leave.text = "Later"
+			guild_lines.assign([{
+				"text": "Job 1 of %d • Al|der|fall Wood. Clear the slimes, then beat the red one. Pay: 2 Gel|a|tin." % JOB_LIMIT,
+				"has_choice": true,
+			}])
+			_next_guild_line()
+		Assignment.ACTIVE:
+			_guild_message("Al|der|fall Wood • Take the south gate. Clear the slimes to draw out the red one.")
+		Assignment.REPORT:
+			_guild_message("Al|der|fall’s clear! Let’s re|port to the Guild|mas|ter.")
+		Assignment.COMPLETE:
+			_guild_message("Job 1 of %d • Al|der|fall Wood com|plete! No new jobs to|day." % JOB_LIMIT)
+
+
+func _connect_forest() -> void:
+	forest.party = party
+	forest.reached_enemy.connect(_start_battle)
+	forest.reached_rockfall.connect(_at_rocks)
+	forest.found_gelatin.connect(_on_found_gelatin)
+	forest.returned_to_town.connect(_enter_town)
+
+
+func _switch_field(next: Field) -> void:
+	field.exploring = false
+	field.held.clear()
+	field.hide()
+	field.process_mode = Node.PROCESS_MODE_DISABLED
+	forest.camera.enabled = next == forest
+	if town:
+		town.camera.enabled = next == town
+	$Window/View/Void.visible = next == guild
+	if next == guild:
+		$Window/View.canvas_transform = Transform2D.IDENTITY
+	field = next
+	field.show()
+	field.process_mode = Node.PROCESS_MODE_INHERIT
+	var music := preload("res://assets/audio/lively_city.ogg")
+	if field == forest:
+		music = preload("res://assets/audio/spirit_forest.ogg")
+	if forest_music.stream != music:
+		forest_music.stream = music
+		forest_music.play()
+
+
+func _enter_town(saved := {}) -> void:
+	var from_wood := field == forest
+	if from_wood:
+		outing = forest.snapshot() if assignment == Assignment.ACTIVE else {}
+	if not town:
+		town = Town.new()
+		town.party = party
+		town.entered_guild.connect(_return_to_hall)
+		town.left_kingdom.connect(_enter_wood)
+		town.inspected.connect(_guild_message)
+		$Window/View.add_child(town)
+	_switch_field(town)
+	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else Town.GUILD + Vector2i.DOWN
+	town.facing = saved.get("facing", Vector2i.UP if from_wood else Vector2i.DOWN)
+	town.cat_facing = town.facing
+	town.place_party(saved.get("cell", start), saved.get("cat", start + Vector2i.RIGHT))
+	$Title.text = "Southgate"
+	_update_objective()
+	_explore()
+	_save_checkpoint()
+
+
+func _return_to_hall() -> void:
+	_switch_field(guild)
+	_show_guild_header()
+	guild.return_to_hall()
+
+
+func _enter_wood(resuming := false) -> void:
+	var found := forest.gelatin_found
+	forest.queue_free()
+	forest = ForestScene.instantiate()
+	forest.revisit = true
+	forest.on_assignment = assignment == Assignment.ACTIVE
+	forest.gelatin_found = found
+	_connect_forest()
+	$Window/View.add_child(forest)
+	if not outing.is_empty():
+		forest.restore(outing)
+	if not resuming:
+		forest.arrive_from_town()
+	_switch_field(forest)
+	$Title.text = "Alderfall Wood"
+	_update_objective()
+	_explore()
+	_save_checkpoint()
+
+
+func _update_objective() -> void:
+	if assignment == Assignment.REPORT:
+		$Encounters.text = "REPORT TO GUILDMASTER"
+	elif assignment == Assignment.ACTIVE:
+		if field == town:
+			$Encounters.text = "ALDERFALL  /  SOUTH GATE"
+		elif forest.enemies.size() == 1 and forest.enemies[0].name == EMBER:
+			$Encounters.text = "DEFEAT THE RED SLIME"
+		else:
+			$Encounters.text = "SLIMES LEFT  /  %d" % forest.enemies.size()
+	else:
+		$Encounters.text = "SOUTH GATE  /  ALDERFALL" if field == town else "SLIMES LEFT  /  %d" % forest.enemies.size()

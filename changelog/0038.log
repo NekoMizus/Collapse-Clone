@@ -1,0 +1,14 @@
+Added Southgate and the first of ten planned Guild assignments.
+
+After recruiting Stoica, read the board in the Guild Hall or head straight
+out through the front doors. Cobblestone streets connect the Guild, houses,
+forge, apothecary and wizard’s tower. The north gate is barred and the south
+gate opens into Alderfall Wood. The eastern grassland is open for expansion.
+
+Return visits have six ordinary slimes. Clearing them on assignment brings
+out Ember Slime in the southern clearing. Beat it and report to the
+Guildmaster for two Gelatin. The opening rescue still plays as before.
+
+Story slots remember the current area and assignment progress. Free visits
+repopulate on entry. Added tests for gate travel, declining the job, saving
+a partial clear, restoring the boss and collecting payment only once.

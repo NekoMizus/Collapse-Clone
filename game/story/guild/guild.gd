@@ -7,6 +7,8 @@ signal talked_to_stoica
 signal talked_to_master
 signal woke_up
 signal changed
+signal board_read
+signal exited
 
 const HALL := "Guild Hall"
 const HALLWAY := "Upstairs Hall"
@@ -36,7 +38,6 @@ const WALL_OBJECTS := [
 	"threshold_left", "threshold_right", "passage_left", "passage_right",
 ]
 const DESCRIPTIONS := {
-	"missions": "A lost hen, a miss|ing ring… and a re|ward for find|ing the hen’s own|er?",
 	"reception": "My first en|try in the guild guest book! Ku|ro signed it with a paw print.",
 	"rose_bed": "Ku|ro, how did you take up the whole bed?",
 	"blue_bed": "There’s a book un|der the pil|low. Sleep stu|dy?",
@@ -179,7 +180,9 @@ func _on_blocked(at: Vector2i) -> void:
 	elif key == "stairwell" and facing == Vector2i.DOWN:
 		_arrive(HALL, cell, _cat_at_stairs(at), Vector2i.DOWN)
 	elif facing == Vector2i.DOWN and cell.y == room_size.y - 1 and _is_threshold(cell):
-		if DOORS.has(room):
+		if room == HALL:
+			_leave_hall()
+		elif DOORS.has(room):
 			_cross_door(HALLWAY, DOORS[room], cell - BEDROOM_EXIT, Vector2i.DOWN)
 
 
@@ -241,10 +244,9 @@ func _inspect(at: Vector2i) -> void:
 	elif key.begins_with("passage_"):
 		inspected.emit("An|oth|er cor|ri|dor… Let’s leave that one for lat|er.")
 	elif room == HALL and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
-		if party.skills_for(StoryParty.Character.STOICA):
-			inspected.emit("We should pick a job from the board be|fore we head out.")
-		else:
-			inspected.emit("I prom|ised Sto|i|ca we’d pick our first job to|geth|er.")
+		_leave_hall()
+	elif key == "missions":
+		board_read.emit()
 	elif DESCRIPTIONS.has(key):
 		inspected.emit(DESCRIPTIONS[key])
 
@@ -337,3 +339,13 @@ func snapshot() -> Dictionary:
 		"room": room, "cell": cell, "cat": cat_cell,
 		"facing": facing, "cat_facing": cat_facing,
 	}
+
+func _leave_hall() -> void:
+	if party.skills_for(StoryParty.Character.STOICA):
+		exited.emit()
+	else:
+		inspected.emit("I prom|ised Sto|i|ca we’d pick our first job to|geth|er.")
+
+
+func return_to_hall() -> void:
+	_arrive(HALL, Vector2i(7, 9), Vector2i(8, 9), Vector2i.UP)

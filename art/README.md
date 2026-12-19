@@ -101,3 +101,16 @@ The [Aseprite master](forest_tiles.aseprite) has a named slice for each of the s
 [Watch the guildmaster make his rounds](guildmaster_walk.gif) or see his [conversation portrait](guildmaster.png). The [editable walk frames](guildmaster.json) use a 16 × 16 grid with a foot pivot at (8, 16). Export three columns without padding. The [SpriteFrames resource](../assets/overworld/guildmaster.tres) loops poses 0, 1, 0, 2 at 160 ms each. The [portrait](guildmaster_portrait.json) has its own 32 × 32 grid.
 
 [Stoica’s recruitment](stoica_recruitment.png) uses her existing overworld sprite and character portrait. The [bookshelf choice](yui_bookshelf.png) adds the star-covered volume from [item_icons.json](item_icons.json) to Yui’s bag if she takes it.
+
+## Southgate
+
+[See the town at 2×](southgate.png). Edit the 16 × 16 pixel grids in
+[export_town.py](export_town.py) and run `python3 art/export_town.py`
+with ImageMagick installed to rebuild [the atlas](../assets/overworld/town/town.png)
+and [Godot TileSet](../assets/overworld/town/town.tres). Each tile has three
+ink colors and transparency. The rows contain street and wall pieces, roofs,
+signs and props, then paired roof corners. Flip the corners for right eaves.
+
+[The layout](../game/story/town.gd) uses the project's Alderfall meadow,
+flower and tree tiles under the buildings. Each house uses its door as the
+anchor. The street layer is walkable and building tiles block movement.

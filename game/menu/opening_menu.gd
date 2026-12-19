@@ -125,6 +125,10 @@ func _story_slot_row(slot: int) -> Choice:
 	if saved.get("rescue_seen", false):
 		var guild: Dictionary = saved.get("guild", {})
 		detail = "Adventurers’ Guild  ·  " + guild.get("room", "Yui’s Room")
+		if saved.get("location") == "town":
+			detail = "Southgate"
+		elif saved.get("location") == "wood":
+			detail = "Alderfall Wood"
 	elif not saved.is_empty():
 		var forest: Dictionary = saved.get("forest", {})
 		var cleared: int = forest.get("defeated", []).size()

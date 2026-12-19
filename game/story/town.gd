@@ -1,0 +1,166 @@
+extends "res://game/story/field.gd"
+
+signal entered_guild
+signal left_kingdom
+signal inspected(text: String)
+
+const SIZE := Vector2i(46, 24)
+const GUILD := Vector2i(12, 9)
+const GATE := 16
+const COBBLE := 0
+const BATTLEMENT := 1
+const WALL := 2
+const BARS := 4
+const TIMBER := 5
+const DOOR := 6
+const WINDOW := 7
+const RED := 8
+const BLUE := 10
+const GREEN := 12
+const PURPLE := 14
+const CREST := 16
+const ANVIL := 17
+const FLASK := 18
+const STAR := 19
+const CHIMNEY := 20
+const FORGE := 21
+const SHRUB := 22
+const LAMP := 23
+const CORNER := 24
+const SHOPS := {
+	Vector2i(5, 17): "The black|smith’s forge. I can feel the heat from here!",
+	Vector2i(23, 17): "The a|poth|e|car|y. Smells like mint and hon|ey.",
+	Vector2i(29, 9): "The wiz|ard’s tow|er. How many stairs do you think that is?",
+}
+
+var streets := TileMapLayer.new()
+var buildings := TileMapLayer.new()
+var camera := Camera2D.new()
+
+
+func _ready() -> void:
+	ground = TileMapLayer.new()
+	ground.tile_set = preload("res://assets/overworld/forest/forest.tres")
+	ground.material = preload("res://game/story/forest_ink.tres")
+	add_child(ground)
+	for layer in [streets, buildings]:
+		layer.tile_set = preload("res://assets/overworld/town/town.tres")
+		add_child(layer)
+	for x in SIZE.x:
+		for y in SIZE.y:
+			var at := Vector2i(x, y)
+			var seed_value := absi(hash(at))
+			var grass := 1 + seed_value % 3 if seed_value % 8 == 0 else 0
+			ground.set_cell(at, 0, Vector2i(grass, 0))
+			if x in [GATE, GATE + 1] or (x >= 3 and x <= 31 and y in [10, 11, 18, 19]):
+				_put(at, COBBLE)
+		for y in [0, SIZE.y - 2]:
+			if x in [GATE, GATE + 1] and y > 0:
+				continue
+			_put(Vector2i(x, y), BATTLEMENT)
+			_put(Vector2i(x, y + 1), BARS if x in [GATE, GATE + 1] else WALL)
+	_gardens()
+	for x in [0, 7, 14, 18, 26, 34, 42]:
+		for column in [x, x + 1]:
+			_put(Vector2i(column, 2), WALL)
+			_put(Vector2i(column, 21), BATTLEMENT)
+			_put(Vector2i(column, 22), WALL)
+	for x in [15, 18]:
+		for y in [3, 20]:
+			_put(Vector2i(x, y), LAMP)
+	for x in [3, 8, 20, 25, 30]:
+		for y in [12, 20]:
+			_put(Vector2i(x, y), SHRUB)
+	_house(GUILD, RED, CREST, 3)
+	_house(Vector2i(5, 17), BLUE, ANVIL)
+	_house(Vector2i(23, 17), GREEN, FLASK)
+	_house(Vector2i(29, 9), PURPLE, STAR, 1)
+	_house(Vector2i(4, 9), BLUE)
+	_house(Vector2i(22, 9), RED)
+	_house(Vector2i(12, 17), RED)
+	_house(Vector2i(30, 17), BLUE)
+	cat = _actor(preload("res://assets/overworld/cat.tres"))
+	player = _actor(preload("res://assets/overworld/yui.tres"))
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = SIZE.x * 16
+	camera.limit_bottom = SIZE.y * 16
+	player.add_child(camera)
+
+
+func _gardens() -> void:
+	var garden := TileMapLayer.new()
+	garden.tile_set = ground.tile_set
+	garden.material = ground.material
+	add_child(garden)
+	for tree in [Vector2i(1, 9), Vector2i(4, 4), Vector2i(7, 5), Vector2i(10, 4),
+			Vector2i(20, 4), Vector2i(25, 4), Vector2i(26, 8), Vector2i(32, 7),
+			Vector2i(1, 16), Vector2i(9, 15), Vector2i(19, 16), Vector2i(27, 15)]:
+		garden.set_cell(tree, 2, Vector2i.ZERO)
+		blocked[tree] = true
+		blocked[tree + Vector2i.RIGHT] = true
+	for x in [1, 5, 10, 12, 21, 23, 28]:
+		for y in [12, 20]:
+			garden.set_cell(Vector2i(x, y), 4, Vector2i(1, 0))
+			garden.set_cell(Vector2i(x + 1, y), 4, Vector2i(2, 0))
+
+
+func _actor(frames: SpriteFrames) -> AnimatedSprite2D:
+	var actor := AnimatedSprite2D.new()
+	actor.sprite_frames = frames
+	actor.offset.y = -8
+	add_child(actor)
+	return actor
+
+
+func _put(at: Vector2i, tile: int, flip := false) -> void:
+	var layer := streets if tile == COBBLE else buildings
+	var transform_id := TileSetAtlasSource.TRANSFORM_FLIP_H if flip else 0
+	layer.set_cell(at, 0, Vector2i(tile % 8, tile / 8), transform_id)
+	if layer == buildings:
+		blocked[at] = true
+
+
+func _house(door: Vector2i, roof: int, sign := -1, radius := 2) -> void:
+	var height := 5 if sign == STAR else 2
+	for x in range(-radius, radius + 1):
+		var base := door + Vector2i(x, 0)
+		_put(base, DOOR if x == 0 else (WINDOW if abs(x) == 1 else TIMBER))
+		for y in range(1, height):
+			_put(base + Vector2i.UP * y, WALL if sign == STAR else TIMBER)
+		var top := base + Vector2i.UP * (height + 1)
+		if abs(x) == radius:
+			var corner := CORNER + roof - RED
+			_put(top, corner, x > 0)
+			_put(top + Vector2i.DOWN, corner + 1, x > 0)
+		else:
+			_put(top, roof)
+			_put(top + Vector2i.DOWN, roof)
+	if sign >= 0:
+		_put(door + Vector2i.UP, sign)
+	if sign == ANVIL:
+		_put(door + Vector2i.LEFT, FORGE)
+		_put(door + Vector2i(-1, -4), CHIMNEY)
+	elif sign == STAR or sign == CREST:
+		_put(door + Vector2i.UP * (height + 2), roof + 1)
+		if sign == STAR:
+			_put(door + Vector2i(0, -3), WINDOW)
+		else:
+			for x in [-2, 2]:
+				_put(door + Vector2i(x, -1), WINDOW)
+
+
+func _on_blocked(at: Vector2i) -> void:
+	if at == GUILD:
+		entered_guild.emit()
+	elif at.y == SIZE.y:
+		left_kingdom.emit()
+
+
+func _inspect(at: Vector2i) -> void:
+	if SHOPS.has(at):
+		inspected.emit(SHOPS[at])
+	elif at.y == 1 and at.x in [GATE, GATE + 1]:
+		inspected.emit("The north gate’s locked. Al|der|fall Wood is south of here.")
+	else:
+		_on_blocked(at)

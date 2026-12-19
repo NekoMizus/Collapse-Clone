@@ -22,7 +22,7 @@ var voices: Dictionary[AudioStreamWAV, Array] = {}
 var sounds: Array[AudioStreamWAV] = []
 var syllables := PackedStringArray()
 var next_syllable := 0
-var offer_book := false
+var has_choice := false
 
 
 func _ready() -> void:
@@ -46,9 +46,9 @@ func _slice_voice(recording: AudioStreamWAV, starts: Array) -> Array[AudioStream
 	return clips
 
 
-func show_line(marked_text: String, recording: AudioStream = null, book_choice := false) -> void:
+func show_line(marked_text: String, recording: AudioStream = null, show_choices := false) -> void:
 	_stop_playback()
-	offer_book = book_choice
+	has_choice = show_choices
 	$Choices.hide()
 	$Next.show()
 	# Spaces start new words. A bar marks a syllable break inside a word.
@@ -109,7 +109,7 @@ func finish_line() -> bool:
 
 func _end_line() -> void:
 	$Next.text = "Enter"
-	if offer_book:
+	if has_choice:
 		$Next.hide()
 		$Choices.show()
 		$Choices/Take.grab_focus()

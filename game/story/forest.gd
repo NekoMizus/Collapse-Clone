@@ -1,11 +1,13 @@
 extends "res://game/story/field.gd"
 
 signal reached_enemy(enemy: OverworldMonster, opening: StoryBattleRound.Opening)
+signal returned_to_town
 signal reached_rockfall
 signal found_gelatin
 
 const SIGHT_MARGIN_TILES := 3
 const CONTACT_RADIUS := 7.0
+const EXTRA_SLIMES := [Vector2i(10, 10), Vector2i(21, 14), Vector2i(16, 19), Vector2i(14, 26)]
 const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
 
 @onready var map: Node2D = $Alderfall
@@ -13,6 +15,8 @@ const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
 var enemies: Array[OverworldMonster] = []
 var defeated := PackedStringArray()
 var gelatin_found := false
+var revisit := false
+var on_assignment := false
 var paths := AStarGrid2D.new()
 
 
@@ -20,6 +24,15 @@ func _ready() -> void:
 	ground = $Alderfall/Grass
 	player = $Alderfall/Yui
 	cat = $Alderfall/Kuro
+	if revisit:
+		for x in [12, 14]:
+			$Alderfall/Boulders.erase_cell(Vector2i(x, 4))
+		for i in EXTRA_SLIMES.size():
+			var source := $Alderfall/GreenSlime if i % 2 == 0 else $Alderfall/BlueSlime
+			var slime := source.duplicate() as OverworldMonster
+			slime.name = "Patrol%d" % i
+			slime.position = _feet(EXTRA_SLIMES[i])
+			map.add_child(slime)
 	for layer: TileMapLayer in [map.get_node("Canopy"), map.get_node("Woods"), map.get_node("Boulders")]:
 		for anchor in layer.get_used_cells():
 			var source := layer.tile_set.get_source(layer.get_cell_source_id(anchor)) as TileSetAtlasSource
@@ -38,9 +51,40 @@ func _ready() -> void:
 			paths.set_point_solid(at, false)
 	for child in map.get_children():
 		if child is OverworldMonster:
+			if revisit and child == $Alderfall/RedSlime:
+				child.hide()
+				continue
 			child.spawn(ground.local_to_map(child.position - Vector2(0, 8)), paths)
 			enemies.append(child)
-	place_party(Vector2i(14, 34), Vector2i(14, 35))
+	if revisit:
+		arrive_from_town()
+	else:
+		place_party(Vector2i(14, 34), Vector2i(14, 35))
+
+
+func arrive_from_town() -> void:
+	facing = Vector2i.DOWN
+	cat_facing = facing
+	place_party(Vector2i(14, 2), Vector2i(14, 1))
+
+
+func _on_blocked(at: Vector2i) -> void:
+	if revisit and at.y < 0:
+		returned_to_town.emit()
+
+
+func reveal_boss() -> bool:
+	if not on_assignment or not enemies.is_empty() or "RedSlime" in defeated:
+		return false
+	var boss: OverworldMonster = $Alderfall/RedSlime
+	# The southern clearing is beyond the last bend in the trail.
+	var at := Vector2i(15, 35)
+	if at == cell or at == cat_cell:
+		at = Vector2i(13, 33)
+	boss.spawn(at, paths)
+	boss.show()
+	enemies.append(boss)
+	return true
 
 
 func _chase_area() -> Rect2:
@@ -54,7 +98,9 @@ func _chase_area() -> Rect2:
 
 
 func _inspect(next: Vector2i) -> void:
-	if next.y == 4 and next.x >= 12 and next.x <= 15:
+	if revisit and next.y < 0:
+		returned_to_town.emit()
+	elif not revisit and next.y == 4 and next.x >= 12 and next.x <= 15:
 		reached_rockfall.emit()
 	elif not gelatin_found and (FIRST_BOULDER.has_point(next) or FIRST_BOULDER.has_point(cell)):
 		if party.add_item(&"gelatin"):
@@ -137,6 +183,10 @@ func restore(saved: Dictionary) -> void:
 		else:
 			paths.set_point_solid(enemy.cell, false)
 			paths.set_point_solid(enemy.destination, false)
+	if revisit and "RedSlime" in cleared:
+		defeated.append("RedSlime")
+	elif reveal_boss():
+		paths.set_point_solid(enemies[0].cell, false)
 	for enemy in enemies:
 		# Older saves contain just the tile.
 		var state: Variant = saved.get("enemies", {}).get(enemy.name, enemy.home)

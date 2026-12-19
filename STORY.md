@@ -69,8 +69,9 @@ kissing Yui, especially when she wishes she were in Stoica's place.
 
 The medieval kingdom is sizeable and walled. Place the Guild near the middle,
 slightly toward the outer walls, so members can reach destinations throughout
-the kingdom and a little way beyond the gates in reasonable time. The exact
-map, including which side of the walls Alderfall Wood lies on, is open.
+the kingdom and a little way beyond the gates in reasonable time. The Guild stands in [Southgate](art/southgate.png). The north gate
+is barred. The south road leads through the limestone wall into Alderfall
+Wood. Grassland to the east leaves room for more towns inside the walls.
 
 Guild members live where they work. Everyone pitches in around the building.
 The Beast Division is the branch assigned to monsters and animals. It shares
@@ -154,6 +155,20 @@ The guest book and mission notices flank the main entrance. Stand beside
 an object and face it, then click the map, press X or use the bottom face
 button on a controller. Try the [shutters](art/shutters.gif), lanterns,
 candles and fireplace. The Guild remembers how Yui left them.
+
+### Assignment 1 of 10 • Slimes in Alderfall Wood
+
+Once Stoica joins, read the board to the right of the Guild Hall entrance.
+Accept the job or leave it for later. Walk south through the hall doors,
+follow the cobblestones east to the main road and turn south.
+
+On assignment, defeat all six Fern and Dew Slimes to draw Ember Slime
+into the southern clearing. You can head back north to town at any time.
+Defeated slimes stay gone while the job is active. After beating Ember,
+report to the Guildmaster for two Gelatin.
+
+Without the job, each trip starts with six ordinary slimes. Ember stays
+away. The original encounter that leads to Yui’s rescue is unchanged.
 
 ## Open writing and design questions
 

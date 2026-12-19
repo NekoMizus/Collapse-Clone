@@ -1,0 +1,140 @@
+extends GutTest
+
+const Story := preload("res://game/story/story.tscn")
+const Town := preload("res://game/story/town.gd")
+var story
+var profile
+
+
+func load_story() -> void:
+	story = Story.instantiate()
+	story.profile = profile
+	story.slot_number = 1
+	add_child_autofree(story)
+
+
+func before_each() -> void:
+	profile = preload("res://game/menu/player_profile.gd").new()
+	profile.save_path = "user://gut-assignments.save"
+	add_child_autofree(profile)
+	profile.data.clear()
+	load_story()
+	story.rescue_seen = true
+	story.party.unlock(StoryParty.Character.STOICA)
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(10, 8), "cat": Vector2i(10, 9), "facing": Vector2i.UP})
+
+
+func after_each() -> void:
+	DirAccess.remove_absolute(profile.save_path)
+
+
+func take_job() -> void:
+	story.guild.interact()
+	story.dialogue.finish_line()
+	assert_true(story.get_node("Dialogue/Choices").visible)
+	story.get_node("Dialogue/Choices/Take").pressed.emit()
+	story.dialogue.finish_line()
+	story._advance()
+	assert_eq(story.assignment, story.Assignment.ACTIVE)
+
+
+func test_southgate_round_trip_without_job() -> void:
+	story.guild.place_party(Vector2i(7, 9), Vector2i(8, 9))
+	story.guild.walk(Vector2i.DOWN)
+	var town = story.town
+	assert_same(story.field, town)
+	assert_false(town.can_enter(Vector2i(Town.GATE, 1)))
+	assert_true(town.can_enter(Vector2i(45, 10)))
+	for door in Town.SHOPS:
+		assert_false(town.can_enter(door))
+		assert_true(town.can_enter(door + Vector2i.DOWN))
+	town.place_party(Vector2i(Town.GATE, 23), Vector2i(Town.GATE, 22))
+	town.walk(Vector2i.DOWN)
+	var wood = story.forest
+	assert_same(story.field, wood)
+	assert_true(wood.can_enter(Vector2i(14, 4)))
+	assert_eq(wood.enemies.size(), 6)
+	for slime in wood.enemies.duplicate():
+		assert_ne(slime.name, &"RedSlime")
+		assert_true(wood.can_enter(slime.home))
+		wood.remove_enemy(slime)
+		assert_false(wood.reveal_boss())
+	wood.place_party(Vector2i(14, 0), Vector2i(14, 1))
+	wood.walk(Vector2i.UP)
+	assert_same(story.field, town)
+	town.place_party(Town.GUILD + Vector2i.DOWN, Town.GUILD + Vector2i.ONE)
+	town.walk(Vector2i.UP)
+	assert_same(story.field, story.guild)
+	assert_true(story.guild.exploring)
+
+
+func test_partial_clear_and_boss_survive_travel_and_reload() -> void:
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	for i in 5:
+		story.forest.remove_enemy(story.forest.enemies[0])
+		assert_false(story.forest.reveal_boss())
+	story._enter_town()
+	load_story()
+	assert_same(story.field, story.town)
+	story._enter_wood()
+	var wood = story.forest
+	assert_eq(wood.enemies.size(), 1)
+	wood.remove_enemy(wood.enemies[0])
+	assert_true(wood.reveal_boss())
+	assert_false(wood.reveal_boss())
+	story._save_checkpoint()
+	load_story()
+	assert_same(story.field, story.forest)
+	assert_eq(story.forest.enemies.size(), 1)
+	assert_eq(story.forest.enemies[0].name, &"RedSlime")
+	assert_true(story.forest.enemies[0].visible)
+	assert_true(story.forest.paths.is_point_solid(story.forest.enemies[0].cell))
+
+
+func test_boss_victory_and_one_payment() -> void:
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	var wood = story.forest
+	for i in 5:
+		wood.remove_enemy(wood.enemies[0])
+	story._start_battle(wood.enemies[0])
+	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
+	story.battle.finished.emit(true)
+	assert_eq(wood.enemies.size(), 1)
+	assert_eq(wood.enemies[0].name, &"RedSlime")
+	story.dialogue.finish_line()
+	story._advance()
+	story._start_battle(wood.enemies[0])
+	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
+	assert_false(story.battle.ends_opening)
+	story.battle.finished.emit(true)
+	assert_eq(story.assignment, story.Assignment.REPORT)
+	story._enter_town()
+	story._return_to_hall()
+	var count: int = story.party.item_count(&"gelatin")
+	story._meet_master()
+	assert_eq(story.party.item_count(&"gelatin"), count + 2)
+	assert_eq(story.assignment, story.Assignment.COMPLETE)
+	story._meet_master()
+	assert_eq(story.party.item_count(&"gelatin"), count + 2)
+
+func test_declining_job_and_revisiting_after_a_free_clear() -> void:
+	story.guild.interact()
+	story.dialogue.finish_line()
+	story.get_node("Dialogue/Choices/Leave").pressed.emit()
+	assert_eq(story.assignment, story.Assignment.AVAILABLE)
+	story._enter_town()
+	story._enter_wood()
+	for enemy in story.forest.enemies.duplicate():
+		story.forest.remove_enemy(enemy)
+	story._enter_town()
+	story._return_to_hall()
+	story.guild.place_party(Vector2i(10, 8), Vector2i(10, 9))
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	assert_eq(story.forest.enemies.size(), 6)
+	assert_false(story.forest.reveal_boss())
