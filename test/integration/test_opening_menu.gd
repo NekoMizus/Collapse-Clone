@@ -658,3 +658,25 @@ func test_guild_manga_and_stoica_survive_a_relaunch() -> void:
 	assert_not_null(game.party.skills_for(stoica))
 	assert_false(game.guild.resident.visible)
 	assert_true(game.guild.can_enter(Vector2i(7, 4)))
+
+
+func test_arcade_bomb_hover_and_click_clear_distant_matches() -> void:
+	await open_grid()
+	await click(menu.choices.get_child(0).get_child(0))
+	var arcade = menu.game
+	var data: ClassicRound = arcade.round_data
+	var bomb := 3 | ClassicRound.BOMB_FLAG
+	data.cells.fill(0)
+	data.cells[8 * 12 + 6] = bomb
+	data.cells[-1] = 3
+	data.cells[-5] = 1
+	data._refresh_hint()
+	var sprite: AtlasTexture = arcade.board.block_texture(bomb)
+	assert_eq(sprite.region, Rect2(32, 0, 16, 16))
+	assert_eq(sprite.atlas.get_size(), Vector2(64, 48))
+	move_mouse(arcade.board.get_global_rect().get_center())
+	assert_eq(arcade.board.hovered.size(), 2)
+	await click(arcade.board)
+	assert_eq(data.score, 200)
+	assert_eq(data.cells.count(1), 1)
+	assert_eq(data.bumps, 0)

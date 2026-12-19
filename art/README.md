@@ -19,6 +19,8 @@ Story battles also use four 32 × 32 enamel suits. Each character has a compact 
 
 The suit atlas groups its columns by spade, diamond, club and heart. Each group contains Patricia, Riku, Stoica and Yui in that order. From top to bottom the rows show blank, highlighted blank, face, highlighted face and slimed face. The artwork uses the project’s character designs and block colors. The editable file separates the enamel, stamps, portraits, glints and slime into layers. [Aseprite source](suit_blocks.aseprite) · [Godot atlas](../assets/blocks/suit_blocks.png)
 
+[Color bombs](bombs_preview.png) use the same four character columns, with normal, hover and slimed rows. Render the [editable pixel grids](bombs.json) in Pixel Art Studio with four columns and zero padding to rebuild the [16 × 16 tile atlas](../assets/blocks/bombs.png). The board displays each tile at double size.
+
 ## Playfield layout
 
 | Piece | Native layout | Artwork |

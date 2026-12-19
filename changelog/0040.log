@@ -1,0 +1,11 @@
+Added four color bombs to Classic and Strategy in Arcade and to Story
+battles. Each dealt block has a 1 in 60 chance of being a bomb, about
+one per five full rows on a standard board.
+
+Tap a bomb or match it with its neighbors to clear its entire color.
+Hover shows the blast, and hints point to the bomb when it is the best
+move. The next row is safe. Strategy raises once for the whole blast.
+
+Story applies the usual damage, special charge and suit XP. Slime locks
+bombs along with the rest of their color. Added normal, highlighted and
+slimed pixel art, guide examples and tests for both modes.

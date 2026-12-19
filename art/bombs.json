@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "name": "bombs",
+  "canvas": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "palette": {
+    "k": "#23192b",
+    "s": "#ffebca",
+    "p": "#ff91ac",
+    "v": "#bc9bde",
+    "b": "#79cdea",
+    "g": "#85daa6",
+    "P": "#ffcedd",
+    "V": "#e8d6ff",
+    "B": "#bcf4ff",
+    "G": "#c9ffda",
+    "l": "#80df66"
+  },
+  "frames": [
+    {
+      "name": "pink_normal",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kpppppppk....",
+        "..kppsspppppk...",
+        ".kppsspppppppk..",
+        ".kppsppppppppk..",
+        ".kpppppppppppk..",
+        ".kpppppppppppk..",
+        "..kpppppppppk...",
+        "...kpppppppk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "violet_normal",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kvvvvvvvk....",
+        "..kvvssvvvvvk...",
+        ".kvvssvvvvvvvk..",
+        ".kvvsvvvvvvvvk..",
+        ".kvvvvvvvvvvvk..",
+        ".kvvvvvvvvvvvk..",
+        "..kvvvvvvvvvk...",
+        "...kvvvvvvvk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "blue_normal",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kbbbbbbbk....",
+        "..kbbssbbbbbk...",
+        ".kbbssbbbbbbbk..",
+        ".kbbsbbbbbbbbk..",
+        ".kbbbbbbbbbbbk..",
+        ".kbbbbbbbbbbbk..",
+        "..kbbbbbbbbbk...",
+        "...kbbbbbbbk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "green_normal",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kgggggggk....",
+        "..kggssgggggk...",
+        ".kggssgggggggk..",
+        ".kggsggggggggk..",
+        ".kgggggggggggk..",
+        ".kgggggggggggk..",
+        "..kgggggggggk...",
+        "...kgggggggk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "pink_hover",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kPPPPPPPk....",
+        "..kPPssPPPPPk...",
+        ".kPPssPPPPPPPk..",
+        ".kPPsPPPPPPPPk..",
+        ".kPPPPPPPPPPPk..",
+        ".kPPPPPPPPPPPk..",
+        "..kPPPPPPPPPk...",
+        "...kPPPPPPPk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "violet_hover",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kVVVVVVVk....",
+        "..kVVssVVVVVk...",
+        ".kVVssVVVVVVVk..",
+        ".kVVsVVVVVVVVk..",
+        ".kVVVVVVVVVVVk..",
+        ".kVVVVVVVVVVVk..",
+        "..kVVVVVVVVVk...",
+        "...kVVVVVVVk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "blue_hover",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kBBBBBBBk....",
+        "..kBBssBBBBBk...",
+        ".kBBssBBBBBBBk..",
+        ".kBBsBBBBBBBBk..",
+        ".kBBBBBBBBBBBk..",
+        ".kBBBBBBBBBBBk..",
+        "..kBBBBBBBBBk...",
+        "...kBBBBBBBk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "green_hover",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..ksk.",
+        ".......kskkksssk",
+        "......ksk...ksk.",
+        ".....kkkkk...k..",
+        "....kkssskk.....",
+        "...kGGGGGGGk....",
+        "..kGGssGGGGGk...",
+        ".kGGssGGGGGGGk..",
+        ".kGGsGGGGGGGGk..",
+        ".kGGGGGGGGGGGk..",
+        ".kGGGGGGGGGGGk..",
+        "..kGGGGGGGGGk...",
+        "...kGGGGGGGk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "pink_slime",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..klk.",
+        ".......klkkklllk",
+        "......klk...klk.",
+        ".....kkkkk...k..",
+        "....kklllkk.....",
+        "...klllllllk....",
+        "..klllllllllk...",
+        ".kpllkkllkllpk..",
+        ".kplkppklpkppk..",
+        ".kpkppppkppppk..",
+        ".kpppppppppppk..",
+        "..kpppppppppk...",
+        "...kpppppppk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "violet_slime",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..klk.",
+        ".......klkkklllk",
+        "......klk...klk.",
+        ".....kkkkk...k..",
+        "....kklllkk.....",
+        "...klllllllk....",
+        "..klllllllllk...",
+        ".kvllkkllkllvk..",
+        ".kvlkvvklvkvvk..",
+        ".kvkvvvvkvvvvk..",
+        ".kvvvvvvvvvvvk..",
+        "..kvvvvvvvvvk...",
+        "...kvvvvvvvk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "blue_slime",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..klk.",
+        ".......klkkklllk",
+        "......klk...klk.",
+        ".....kkkkk...k..",
+        "....kklllkk.....",
+        "...klllllllk....",
+        "..klllllllllk...",
+        ".kbllkkllkllbk..",
+        ".kblkbbklbkbbk..",
+        ".kbkbbbbkbbbbk..",
+        ".kbbbbbbbbbbbk..",
+        "..kbbbbbbbbbk...",
+        "...kbbbbbbbk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    },
+    {
+      "name": "green_slime",
+      "duration_ms": 100,
+      "rows": [
+        ".............k..",
+        "........kk..klk.",
+        ".......klkkklllk",
+        "......klk...klk.",
+        ".....kkkkk...k..",
+        "....kklllkk.....",
+        "...klllllllk....",
+        "..klllllllllk...",
+        ".kgllkkllkllgk..",
+        ".kglkggklgkggk..",
+        ".kgkggggkggggk..",
+        ".kgggggggggggk..",
+        "..kgggggggggk...",
+        "...kgggggggk....",
+        "....kkkkkkk.....",
+        "................"
+      ]
+    }
+  ]
+}

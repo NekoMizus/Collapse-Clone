@@ -18,6 +18,7 @@ const HINT_INNER := Color("#fff1a3")
 
 const EMPTY_SHEET := preload("res://assets/blocks/empty_tiles.png")
 const SLIMED_SHEET := preload("res://assets/blocks/slimed_faces.png")
+const BOMB_SHEET := preload("res://assets/blocks/bombs.png")
 const SUIT_SHEET := preload("res://assets/blocks/suit_blocks.png")
 
 # Each atlas row describes the same four suits in the same four colors.
@@ -47,6 +48,10 @@ static func _build_tiles() -> Array[Array]:
 		@warning_ignore("integer_division")
 		for column in SUIT_SHEET.get_width() / TILE:
 			tiles[row].append(_tile(SUIT_SHEET, column, row))
+	for row in tiles.size():
+		var bomb_row := 2 if row == Appearance.SLIMED else row % 2
+		for column in NORMAL.size():
+			tiles[row].append(_tile(BOMB_SHEET, column, bomb_row, 16))
 	return tiles
 
 
@@ -115,10 +120,10 @@ func _position_for(index: int) -> Vector2:
 	return Vector2(index % round_data.settings.grid_x, index / round_data.settings.grid_x) * TILE
 
 
-static func _tile(sheet: Texture2D, column: int, row: int) -> AtlasTexture:
+static func _tile(sheet: Texture2D, column: int, row: int, pixels := TILE) -> AtlasTexture:
 	var tile := AtlasTexture.new()
 	tile.atlas = sheet
-	tile.region = Rect2(column * TILE, row * TILE, TILE, TILE)
+	tile.region = Rect2(column * pixels, row * pixels, pixels, pixels)
 	return tile
 
 
@@ -129,7 +134,8 @@ func _appearance_for(block: int, highlighted: bool) -> Appearance:
 
 
 func block_texture(block: int, highlighted := false) -> Texture2D:
-	var column := ClassicRound.shape_of(block) * NORMAL.size() + ClassicRound.block_kind(block) - 1
+	var shape := ClassicRound.Shape.size() if ClassicRound.is_bomb(block) else ClassicRound.shape_of(block)
+	var column := shape * NORMAL.size() + ClassicRound.block_kind(block) - 1
 	return _tiles[_appearance_for(block, highlighted)][column]
 
 
@@ -151,7 +157,9 @@ func _draw() -> void:
 		var horde := round_data.horde_colors[index] if slide_time <= 0 else 0
 		if horde != 0:
 			draw_rect(Rect2(pos, Vector2.ONE * TILE), HORDE_FILL[horde - 1])
-		if horde != 0 and ClassicRound.shape_of(block) == ClassicRound.Shape.SQUARE:
+		if ClassicRound.is_bomb(block):
+			draw_texture_rect(sprite, Rect2(pos, Vector2.ONE * TILE), false)
+		elif horde != 0 and ClassicRound.shape_of(block) == ClassicRound.Shape.SQUARE:
 			# Leave off the square tile's bevel where squares share a background.
 			var face := Rect2(Vector2.ZERO, Vector2.ONE * TILE).grow(-2)
 			draw_texture_rect_region(sprite, Rect2(pos + face.position, face.size), face)

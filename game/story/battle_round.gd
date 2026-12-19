@@ -90,10 +90,7 @@ func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 func use_special(character: int) -> int:
 	if state != State.PLAYING:
 		return 0
-	var matches := PackedInt32Array()
-	for index in cells.size():
-		if block_kind(cells[index]) == character:
-			matches.append(index)
+	var matches := _all_of_kind(character)
 	if matches.is_empty() or not party.spend_special(character):
 		return 0
 	return _clear_blocks(matches)

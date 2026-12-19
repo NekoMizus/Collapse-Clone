@@ -12,6 +12,12 @@ Choose a save slot to start or continue. While exploring, press **Esc** or tap *
 
 [Preview the forest](art/story_opening.png) · [Preview a battle](art/story_battle.png)
 
+## Color bombs
+
+In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.
+
+A blast counts as one clear. In Story, slime locks bombs of the affected color. Bombs deal damage and charge specials like squares, and cleared suits earn their usual XP.
+
 ## Arcade mode
 
 Choose **Classic** or **Strategy**. Each style has 12 levels with separate unlocks. Raise 20 rows to beat level 1. Each new level adds two rows to the goal.
@@ -21,7 +27,7 @@ Choose **Classic** or **Strategy**. Each style has 12 levels with separate unloc
 
 Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
 
-Arcade deals squares, spades, diamonds, clubs and hearts with equal odds. Each block has a one-in-five chance to appear blank. Clear three or more blocks of one color joined along their edges, in any mix of shapes, blanks and faces. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
+For ordinary blocks, Arcade deals squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Clear three or more blocks of one color joined along their edges, in any mix of shapes, blanks and faces. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
 
 The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/menu/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
 

@@ -98,3 +98,23 @@ func test_locked_groups_are_skipped_in_favor_of_a_smaller_usable_hint() -> void:
 		assert_eq(int(battle.cells[index]), CHAR.STOICA)
 	var fresh := ScriptedBattle.new(48, null, 1, battle.party)
 	assert_eq(fresh.slime_turns(CHAR.YUI), 0)
+
+
+func test_bomb_respects_slime_then_deals_damage_and_awards_suit_xp() -> void:
+	var battle := ScriptedBattle.new(60, null, 31)
+	battle.cells.fill(0)
+	battle.cells[-1] = CHAR.YUI | ClassicRound.BOMB_FLAG
+	battle.cells[-4] = ClassicRound.shaped_block(CHAR.YUI, ClassicRound.Shape.SPADE)
+	battle.cells[-6] = CHAR.RIKU
+	var target := Vector2i(11, 15)
+	battle._slimed_until[CHAR.YUI] = 3
+	battle._refresh_hint()
+	assert_eq(battle.hint_price, 0)
+	assert_eq(battle.clear_at(target), 0)
+	battle._slimed_until.clear()
+	assert_eq(battle.clear_at(target), 200)
+	assert_eq(battle.health, 58)
+	assert_eq(battle.last_xp, 1)
+	assert_eq(battle.last_xp_by_skill[&"attack"], 1)
+	assert_eq(battle.party.special_charge(CHAR.YUI), 2)
+	assert_eq(battle.cells.count(CHAR.RIKU), 1)

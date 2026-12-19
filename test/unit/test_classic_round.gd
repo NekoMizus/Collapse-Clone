@@ -350,3 +350,52 @@ func test_strategy_checks_overflow_after_settling_even_on_last_clear() -> void:
 	assert_eq(game.clear_at(Vector2i(1, 15)), 300)
 	assert_eq(game.state, ClassicRound.State.LOST)
 	assert_eq(game.bumps, game.settings.rows - 1)
+
+
+func test_bomb_targets_disconnected_blocks_once_and_preserves_the_tray() -> void:
+	game.cells.fill(0)
+	put(0, 15, 2 | ClassicRound.BOMB_FLAG)
+	put(3, 15, ClassicRound.shaped_block(2, ClassicRound.Shape.HEART, true))
+	put(4, 15, 3)
+	put(8, 15, 2 | ClassicRound.BOMB_FLAG)
+	put(10, 15, ClassicRound.shaped_block(2, ClassicRound.Shape.CLUB))
+	var tray := game.incoming.duplicate()
+	game._refresh_hint()
+	assert_eq(game.hint_price, 200)
+	game.score = 200
+	assert_true(game.buy_hint())
+	assert_true(game.hinted_cells.has(15 * ClassicRound.COLUMNS))
+	assert_eq(game.group_at(Vector2i(0, 15)).size(), 4)
+	assert_eq(game.clear_at(Vector2i(0, 15)), 400)
+	assert_eq(game.last_cleared_kind, 2)
+	assert_eq(game.cells.count(3), 1)
+	assert_eq(game.cells.count(0), game.cells.size() - 1)
+	assert_eq(game.incoming, tray)
+	assert_eq(game.bumps, 0)
+
+
+func test_strategy_matching_a_bomb_sweeps_then_raises_once() -> void:
+	game.rise_on_clear = true
+	game.cells.fill(0)
+	put(0, 15, 1)
+	put(1, 15, 1)
+	put(2, 15, 1 | ClassicRound.BOMB_FLAG)
+	put(9, 15, 1)
+	var tray := game.incoming.duplicate()
+	assert_eq(game.clear_at(Vector2i(0, 15)), 1400)
+	assert_eq(game.bumps, 1)
+	assert_eq(game.cells.slice(-tray.size()), tray)
+
+
+func test_bombs_are_uncommon_in_both_arcade_and_story_deals() -> void:
+	for deck in [ClassicRound.BlockSet.SUITS, ClassicRound.BlockSet.SUITS_WITH_BLANKS]:
+		var round_data := ClassicRound.new(60, null, deck)
+		var bombs := 0
+		var colors := {}
+		for row in 1000:
+			for block in round_data._new_row():
+				if ClassicRound.is_bomb(block):
+					bombs += 1
+					colors[ClassicRound.block_kind(block)] = true
+		assert_between(bombs, 150, 250)
+		assert_eq(colors.size(), 4)

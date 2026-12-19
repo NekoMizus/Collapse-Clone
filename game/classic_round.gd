@@ -10,8 +10,10 @@ const OPENING_ROWS := 3
 const MIN_GROUP := 3
 const BLOCK_POINTS := 100
 const SWEEP_BONUS := 1000
-const KIND_BITS := 4
-const KIND_MASK := (1 << KIND_BITS) - 1
+const SHAPE_SHIFT := 4
+const BOMB_FLAG := 0x08
+const KIND_MASK := BOMB_FLAG - 1
+const BOMB_ODDS := 60
 const BLANK_FLAG := 0x80
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
@@ -26,7 +28,7 @@ var row_seconds: float:
 		var speed := settings.rise_speed + (bumps / 5) * settings.rise_increase
 		return 60.0 / speed
 
-# Zero is empty. The low four bits hold the color, the next three the shape
+# Zero is empty. The low three bits hold the color, then a bomb flag, three shape bits
 # and the top bit marks a blank. The whole byte travels with the block.
 var cells := PackedByteArray()
 var incoming := PackedByteArray()
@@ -50,6 +52,7 @@ var _best_group := PackedInt32Array()
 var moved_from: Dictionary[int, int] = {}
 var _rng := RandomNumberGenerator.new()
 var _shape_rng: RandomNumberGenerator
+var _bomb_rng: RandomNumberGenerator
 var _block_set: BlockSet
 
 
@@ -72,6 +75,9 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 	if _block_set != BlockSet.SQUARES:
 		_shape_rng = RandomNumberGenerator.new()
 		_shape_rng.seed = _rng.state
+		# Keep bombs independent of color, suit and combat rolls.
+		_bomb_rng = RandomNumberGenerator.new()
+		_bomb_rng.seed = _rng.state ^ 0xB04B
 		_deal_shapes(cells)
 		_deal_shapes(incoming)
 	_refresh_hint()
@@ -95,15 +101,19 @@ func _new_row() -> PackedByteArray:
 
 
 static func shaped_block(kind: int, shape: Shape, blank := false) -> int:
-	return kind | (shape << KIND_BITS) | (BLANK_FLAG if blank else 0)
+	return kind | (shape << SHAPE_SHIFT) | (BLANK_FLAG if blank else 0)
 
 
 static func shape_of(block: int) -> Shape:
-	return ((block & ~BLANK_FLAG) >> KIND_BITS) as Shape
+	return ((block & ~BLANK_FLAG) >> SHAPE_SHIFT) as Shape
 
 
 static func is_blank(block: int) -> bool:
 	return (block & BLANK_FLAG) != 0
+
+
+static func is_bomb(block: int) -> bool:
+	return (block & BOMB_FLAG) != 0
 
 
 func _deal_shapes(blocks: PackedByteArray) -> void:
@@ -111,7 +121,10 @@ func _deal_shapes(blocks: PackedByteArray) -> void:
 		if blocks[i] != 0:
 			var shape := _shape_rng.randi_range(Shape.SQUARE, Shape.HEART) as Shape
 			var blank := _block_set == BlockSet.SUITS_WITH_BLANKS and _shape_rng.randi_range(1, 5) == 1
-			blocks[i] = shaped_block(blocks[i], shape, blank)
+			if _bomb_rng.randi_range(1, BOMB_ODDS) == 1:
+				blocks[i] |= BOMB_FLAG
+			else:
+				blocks[i] = shaped_block(blocks[i], shape, blank)
 
 
 static func block_kind(block: int) -> int:
@@ -129,8 +142,24 @@ func group_at(cell: Vector2i) -> PackedInt32Array:
 		return PackedInt32Array()
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
-	var group := _group_from(cell.y * settings.grid_x + cell.x, seen)
-	return group if group.size() >= MIN_GROUP else PackedInt32Array()
+	var start := cell.y * settings.grid_x + cell.x
+	var group := _group_from(start, seen)
+	if group.is_empty():
+		return group
+	if group.size() < MIN_GROUP and not is_bomb(cells[start]):
+		return PackedInt32Array()
+	for index in group:
+		if is_bomb(cells[index]):
+			return _all_of_kind(block_kind(cells[start]))
+	return group
+
+
+func _all_of_kind(kind: int) -> PackedInt32Array:
+	var matches := PackedInt32Array()
+	for index in cells.size():
+		if block_kind(cells[index]) == kind:
+			matches.append(index)
+	return matches
 
 
 func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
@@ -171,21 +200,31 @@ func _refresh_hint() -> void:
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
 	var best_points := 0
+	var checked_bombs := 0
 	for index in cells.size():
 		if cells[index] == 0 or seen[index] != 0:
 			continue
 		var group := _group_from(index, seen)
-		if group.size() < 2:
-			continue
 		var kind := block_kind(cells[index])
+		var bomb := -1
 		for member in group:
-			horde_colors[member] = kind
-		if group.size() < MIN_GROUP:
+			if group.size() >= 2:
+				horde_colors[member] = kind
+			if is_bomb(cells[member]):
+				bomb = member
+		var count := group.size()
+		if bomb >= 0:
+			# Price the entire blast once per color, but mark the bomb to tap.
+			if checked_bombs & (1 << kind):
+				continue
+			checked_bombs |= 1 << kind
+			count = _all_of_kind(kind).size()
+		elif count < MIN_GROUP:
 			continue
-		var points := _clear_points(group.size(), group.size() == occupied)
+		var points := _clear_points(count, count == occupied)
 		if points > best_points:
 			best_points = points
-			_best_group = group
+			_best_group = PackedInt32Array([bomb]) if bomb >= 0 else group
 	if best_points > 0:
 		hint_price = roundi(best_points * settings.hint_multiplier)
 
