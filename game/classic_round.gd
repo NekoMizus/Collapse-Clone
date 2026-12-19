@@ -14,6 +14,9 @@ const SHAPE_SHIFT := 4
 const BOMB_FLAG := 0x08
 const KIND_MASK := BOMB_FLAG - 1
 const BOMB_ODDS := 60
+const BLACK_KIND := 5
+const BLACK_BOMB := BOMB_FLAG | BLACK_KIND
+const BLACK_BOMB_SETTINGS := preload("res://game/black_bomb.tres")
 const BLANK_FLAG := 0x80
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
@@ -22,6 +25,7 @@ enum Shape { SQUARE, SPADE, DIAMOND, CLUB, HEART }
 enum BlockSet { SQUARES, SUITS, SUITS_WITH_BLANKS }
 
 var settings: ClassicSettings
+var black_bomb_radius: int
 var row_seconds: float:
 	get:
 		@warning_ignore("integer_division")
@@ -80,6 +84,10 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 		_bomb_rng.seed = _rng.state ^ 0xB04B
 		_deal_shapes(cells)
 		_deal_shapes(incoming)
+	var bomb_settings := BLACK_BOMB_SETTINGS
+	black_bomb_radius = clampi(bomb_settings.radius, 1, 31)
+	if bomb_settings.force_opening_bomb:
+		cells[-2 * settings.grid_x + (settings.grid_x >> 1)] = BLACK_BOMB
 	_refresh_hint()
 
 
@@ -121,10 +129,10 @@ func _deal_shapes(blocks: PackedByteArray) -> void:
 		if blocks[i] != 0:
 			var shape := _shape_rng.randi_range(Shape.SQUARE, Shape.HEART) as Shape
 			var blank := _block_set == BlockSet.SUITS_WITH_BLANKS and _shape_rng.randi_range(1, 5) == 1
-			if _bomb_rng.randi_range(1, BOMB_ODDS) == 1:
-				blocks[i] |= BOMB_FLAG
-			else:
-				blocks[i] = shaped_block(blocks[i], shape, blank)
+			match _bomb_rng.randi_range(1, BOMB_ODDS):
+				1: blocks[i] |= BOMB_FLAG
+				2: blocks[i] = BLACK_BOMB
+				_: blocks[i] = shaped_block(blocks[i], shape, blank)
 
 
 static func block_kind(block: int) -> int:
@@ -140,9 +148,11 @@ func kind_at(cell: Vector2i) -> int:
 func group_at(cell: Vector2i) -> PackedInt32Array:
 	if state != State.PLAYING or kind_at(cell) == 0:
 		return PackedInt32Array()
+	var start := cell.y * settings.grid_x + cell.x
+	if cells[start] == BLACK_BOMB:
+		return _blast_at(start)
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
-	var start := cell.y * settings.grid_x + cell.x
 	var group := _group_from(start, seen)
 	if group.is_empty():
 		return group
@@ -152,6 +162,26 @@ func group_at(cell: Vector2i) -> PackedInt32Array:
 		if is_bomb(cells[index]):
 			return _all_of_kind(block_kind(cells[start]))
 	return group
+
+
+func _can_clear_kind(_kind: int) -> bool:
+	return true
+
+
+func _blast_at(start: int) -> PackedInt32Array:
+	# Keep the detonator first so scoring and battle feedback identify the move.
+	var targets := PackedInt32Array([start])
+	var width := settings.grid_x
+	@warning_ignore("integer_division")
+	var center := Vector2i(start % width, start / width)
+	var area := Rect2i(center, Vector2i.ONE).grow(black_bomb_radius)
+	area = area.intersection(Rect2i(0, 0, width, settings.grid_y))
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var index := y * width + x
+			if index != start and cells[index] and _can_clear_kind(block_kind(cells[index])):
+				targets.append(index)
+	return targets
 
 
 func _all_of_kind(kind: int) -> PackedInt32Array:
@@ -166,6 +196,8 @@ func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
 	var group := PackedInt32Array()
 	var kind := block_kind(cells[start])
 	seen[start] = 1
+	if not _can_clear_kind(kind):
+		return group
 	group.append(start)
 	var head := 0
 	while head < group.size():
@@ -203,6 +235,13 @@ func _refresh_hint() -> void:
 	var checked_bombs := 0
 	for index in cells.size():
 		if cells[index] == 0 or seen[index] != 0:
+			continue
+		if cells[index] == BLACK_BOMB:
+			var blast_size := _blast_at(index).size()
+			var blast_points := _clear_points(blast_size, blast_size == occupied)
+			if blast_points > best_points:
+				best_points = blast_points
+				_best_group = PackedInt32Array([index])
 			continue
 		var group := _group_from(index, seen)
 		var kind := block_kind(cells[index])

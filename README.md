@@ -12,11 +12,17 @@ Choose a save slot to start or continue. While exploring, press **Esc** or tap *
 
 [Preview the forest](art/story_opening.png) · [Preview a battle](art/story_battle.png)
 
-## Color bombs
+## Bombs
 
 In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.
 
 A blast counts as one clear. In Story, slime locks bombs of the affected color. Bombs deal damage and charge specials like squares, and cleared suits earn their usual XP.
+
+### Black bombs
+
+Tap a [black bomb](art/black_bomb_preview.png) to clear a square around it, including diagonals. Hover to preview the affected blocks. Black bombs have their own 1 in 60 chance per block in Arcade and Story. The blast stops at board edges, respects slime locks and consumes other bombs in its area without setting them off. A Strategy blast raises one row.
+
+To test different sizes, double-click [game/black_bomb.tres](game/black_bomb.tres) in Godot’s FileSystem dock. Set **Radius** in the Inspector. The default of 1 covers 3×3 cells, 2 covers 5×5, and 3 covers 7×7. Enable **Force Opening Bomb**, save and run the game. Every new round starts with a black bomb in the middle of the opening stack. Turn off the checkbox and save when finished.
 
 ## Arcade mode
 

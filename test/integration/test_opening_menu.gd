@@ -680,3 +680,25 @@ func test_arcade_bomb_hover_and_click_clear_distant_matches() -> void:
 	assert_eq(data.score, 200)
 	assert_eq(data.cells.count(1), 1)
 	assert_eq(data.bumps, 0)
+
+
+func test_strategy_black_bomb_previews_square_and_raises_once() -> void:
+	await open_grid(1)
+	await click(menu.choices.get_child(0).get_child(0))
+	var arcade = menu.game
+	var data: ClassicRound = arcade.round_data
+	data.black_bomb_radius = 2
+	data.cells.fill(0)
+	for y in range(6, 11):
+		for x in range(4, 9):
+			data.cells[y * 12 + x] = 1 + x % 4
+	data.cells[8 * 12 + 6] = ClassicRound.BLACK_BOMB
+	data._refresh_hint()
+	var tray := data.incoming.duplicate()
+	move_mouse(arcade.board.get_global_rect().get_center())
+	assert_eq(arcade.board.hovered.size(), 25)
+	await click(arcade.board)
+	assert_eq(data.score, 3500)
+	assert_eq(data.bumps, 1)
+	assert_eq(data.cells.slice(-12), tray)
+	assert_same(arcade.block_sound.stream, arcade.BLAST_SOUND)

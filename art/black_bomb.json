@@ -1,0 +1,42 @@
+{
+  "version": 1, "name": "black_bomb", "canvas": [16,16], "pivot": [8,8],
+  "palette": {"k":"#100e19","s":"#ffebca","v":"#514862","h":"#9689aa"},
+  "frames": [
+    {"name":"normal","duration_ms":100,"rows":[
+      ".............k..",
+      "........kk..ksk.",
+      ".......kskkksssk",
+      "......ksk...ksk.",
+      ".....kkkkk...k..",
+      "....kkssskk.....",
+      "...kvvvvvvvk....",
+      "..kvvsskkkkvk...",
+      ".kvvsskkkkkkvk..",
+      ".kvvskkkkkkkvk..",
+      ".kvkkkkkkkkkvk..",
+      ".kvkkkkkkkkkvk..",
+      "..kvkkkkkkkvk...",
+      "...kvvvvvvvk....",
+      "....kkkkkkk.....",
+      "................"
+    ]},
+    {"name":"hover","duration_ms":100,"rows":[
+      ".............k..",
+      "........kk..ksk.",
+      ".......kskkksssk",
+      "......ksk...ksk.",
+      ".....kkkkk...k..",
+      "....kkssskk.....",
+      "...ksssssssk....",
+      "..kshsshhhhsk...",
+      ".kshsskkkkkhsk..",
+      ".kshskkkkkkhsk..",
+      ".kshkkkkkkkhsk..",
+      ".kshkkkkkkkhsk..",
+      "..kshhhhhhhsk...",
+      "...ksssssssk....",
+      "....kkkkkkk.....",
+      "................"
+    ]}
+  ]
+}

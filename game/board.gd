@@ -18,12 +18,14 @@ const HINT_INNER := Color("#fff1a3")
 
 const EMPTY_SHEET := preload("res://assets/blocks/empty_tiles.png")
 const SLIMED_SHEET := preload("res://assets/blocks/slimed_faces.png")
+const BLACK_SHEET := preload("res://assets/blocks/black_bomb.png")
 const BOMB_SHEET := preload("res://assets/blocks/bombs.png")
 const SUIT_SHEET := preload("res://assets/blocks/suit_blocks.png")
 
 # Each atlas row describes the same four suits in the same four colors.
 enum Appearance { BLANK, BLANK_HOVER, FACE, FACE_HOVER, SLIMED }
 
+static var _black_tiles := [_tile(BLACK_SHEET, 0, 0, 16), _tile(BLACK_SHEET, 1, 0, 16)]
 static var _tiles: Array[Array] = _build_tiles()
 var round_data: ClassicRound
 var hovered := PackedInt32Array()
@@ -134,6 +136,8 @@ func _appearance_for(block: int, highlighted: bool) -> Appearance:
 
 
 func block_texture(block: int, highlighted := false) -> Texture2D:
+	if block == ClassicRound.BLACK_BOMB:
+		return _black_tiles[int(highlighted)]
 	var shape := ClassicRound.Shape.size() if ClassicRound.is_bomb(block) else ClassicRound.shape_of(block)
 	var column := shape * NORMAL.size() + ClassicRound.block_kind(block) - 1
 	return _tiles[_appearance_for(block, highlighted)][column]

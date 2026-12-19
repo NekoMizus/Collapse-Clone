@@ -8,6 +8,7 @@ const PAUSE_ICON := preload("res://assets/ui/pause.png")
 const PLAY_ICON := preload("res://assets/ui/play.png")
 const BLOCKS_PER_OCTAVE := 6.0
 const MAX_CLEAR_OCTAVES := 2.0
+const BLAST_SOUND := preload("res://assets/audio/ember_blast.wav")
 const MISS_SOUND := preload("res://assets/audio/miss.wav")
 const CLEAR_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/patricia.wav"),
@@ -54,12 +55,13 @@ func _create_round() -> ClassicRound:
 func _show_suit_examples(blank_heart := false) -> void:
 	var matches := guide.get_node("Cover/Matches")
 	var yui := ClassicSettings.Favor.YUI
-	matches.get_node("MatchHint").text = "Match 3+ of one color along edges. Tap a bomb to clear its color everywhere."
+	var diameter := 2 * round_data.black_bomb_radius + 1
+	matches.get_node("MatchHint").text = "Match 3+ along edges by color. Tap bombs to clear their color. Black bombs clear a %d×%d area." % [diameter, diameter]
 	matches.get_node("Block").text = "Each block"
 	matches.get_node("Face1").texture = board.block_texture(ClassicRound.shaped_block(yui, Shape.SPADE))
 	matches.get_node("Face2").texture = board.block_texture(ClassicSettings.Favor.STOICA | ClassicRound.BOMB_FLAG)
 	matches.get_node("Face3").texture = board.block_texture(ClassicRound.shaped_block(yui, Shape.HEART, blank_heart))
-	matches.get_node("Face4").texture = board.block_texture(ClassicRound.shaped_block(yui, Shape.CLUB))
+	matches.get_node("Face4").texture = board.block_texture(ClassicRound.BLACK_BOMB)
 
 
 func _leave_game() -> void:
@@ -207,7 +209,10 @@ func _clear_caption(points: int) -> String:
 func _on_clear(points: int, cell: Vector2i) -> void:
 	var extra_blocks := round_data.last_clear_size - ClassicRound.MIN_GROUP
 	var octaves := minf(extra_blocks / BLOCKS_PER_OCTAVE, MAX_CLEAR_OCTAVES)
-	_play_block_sound(CLEAR_SOUNDS[round_data.last_cleared_kind - 1], 2.0 ** octaves)
+	if round_data.last_cleared_kind == ClassicRound.BLACK_KIND:
+		_play_block_sound(BLAST_SOUND, 1.0)
+	else:
+		_play_block_sound(CLEAR_SOUNDS[round_data.last_cleared_kind - 1], 2.0 ** octaves)
 	if round_data.rise_on_clear:
 		_after_bump()
 	else:

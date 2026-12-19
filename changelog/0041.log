@@ -1,0 +1,14 @@
+Added black bombs to both Arcade styles and Story battles. Each block
+has a 1 in 60 chance of being a black bomb. Color bomb odds are unchanged.
+
+Tap a black bomb to clear a square around it. Hover previews the blast.
+The blast consumes nearby bombs without chaining and stops at the board
+edges. Strategy raises one row. Story protects slimed blocks and credits
+each ally for their own color's damage, special charge and suit XP.
+
+Open game/black_bomb.tres in Godot to adjust Radius for all modes.
+Radius 1 clears 3×3 cells, 2 clears 5×5, and so on. Enable Force Opening
+Bomb to test the setting on every restart without waiting for a lucky draw.
+
+Added pixel art, an in-game size example and tests for Inspector settings,
+edge blasts, hints, spawn rates, Strategy rises and mixed Story rewards.

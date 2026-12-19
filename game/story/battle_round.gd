@@ -79,12 +79,8 @@ func slime_turns(character: int) -> int:
 	return maxi(0, _slimed_until.get(character, 0) - bumps)
 
 
-# Both pointer clears and the hint search use the same group eligibility.
-func _group_from(start: int, seen: PackedByteArray) -> PackedInt32Array:
-	if slime_turns(block_kind(cells[start])) > 0:
-		seen[start] = 1
-		return PackedInt32Array()
-	return super._group_from(start, seen)
+func _can_clear_kind(kind: int) -> bool:
+	return slime_turns(kind) == 0
 
 
 func use_special(character: int) -> int:
@@ -105,28 +101,48 @@ func _clear_blocks(group: PackedInt32Array) -> int:
 	var points := super._clear_blocks(group)
 	if points == 0:
 		return 0
-	party.charge_special(last_cleared_kind, last_clear_size)
-	var has_face := member_hp(last_cleared_kind) > 0
-	for block in last_cleared_blocks:
-		if _roll_one_in(BLOCK_CRIT_ODDS):
-			critical_blocks += 1
-		var skill := SKILL_BY_SHAPE[shape_of(block)]
-		if has_face and skill != &"":
-			last_xp_by_skill[skill] = last_xp_by_skill.get(skill, 0) + enemy_level(skill)
-	var damage := last_clear_size + critical_blocks
-	if has_face:
-		var skills := party.skills_for(last_cleared_kind)
-		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
-		for skill: StringName in last_xp_by_skill:
-			var before := skills.level(skill)
-			var amount := last_xp_by_skill[skill]
-			skills.earn(skill, amount)
-			last_xp += amount
-			if skills.level(skill) > before:
-				last_new_levels[skill] = skills.level(skill)
+	var damage := 0
+	if last_cleared_kind == BLACK_KIND:
+		# Resolve each color with its own stats, then apply one hit.
+		var by_kind: Dictionary[int, PackedByteArray] = {}
+		for block in last_cleared_blocks:
+			var kind := block_kind(block)
+			if not by_kind.has(kind):
+				by_kind[kind] = PackedByteArray()
+			by_kind[kind].append(block)
+		for kind in by_kind:
+			damage += _resolve_blocks(kind, by_kind[kind])
+	else:
+		damage = _resolve_blocks(last_cleared_kind, last_cleared_blocks)
 	earned_xp += last_xp
 	_hit_enemy(damage)
 	return points
+
+
+func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
+	party.charge_special(kind, blocks.size())
+	var has_face := member_hp(kind) > 0
+	var xp: Dictionary[StringName, int] = {}
+	var damage := blocks.size()
+	for block in blocks:
+		if _roll_one_in(BLOCK_CRIT_ODDS):
+			critical_blocks += 1
+			damage += 1
+		var skill := SKILL_BY_SHAPE[shape_of(block)]
+		if has_face and skill != &"":
+			xp[skill] = xp.get(skill, 0) + enemy_level(skill)
+	if not has_face:
+		return damage
+	var skills := party.skills_for(kind)
+	damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
+	for skill in xp:
+		var before := skills.level(skill)
+		skills.earn(skill, xp[skill])
+		last_xp += xp[skill]
+		last_xp_by_skill[skill] = last_xp_by_skill.get(skill, 0) + xp[skill]
+		if skills.level(skill) > before:
+			last_new_levels[skill] = skills.level(skill)
+	return damage
 
 
 func member_hp(character: int) -> int:

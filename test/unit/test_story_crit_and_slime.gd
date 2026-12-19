@@ -118,3 +118,24 @@ func test_bomb_respects_slime_then_deals_damage_and_awards_suit_xp() -> void:
 	assert_eq(battle.last_xp_by_skill[&"attack"], 1)
 	assert_eq(battle.party.special_charge(CHAR.YUI), 2)
 	assert_eq(battle.cells.count(CHAR.RIKU), 1)
+
+
+func test_black_bomb_credits_each_ally_once_and_preserves_locked_blocks() -> void:
+	var battle := ScriptedBattle.new(60, null, 31)
+	battle.party.unlock(CHAR.RIKU)
+	battle.black_bomb_radius = 1
+	battle.cells.fill(0)
+	battle.cells[-2] = ClassicRound.BLACK_BOMB
+	battle.cells[-1] = ClassicRound.shaped_block(CHAR.YUI, ClassicRound.Shape.SPADE)
+	battle.cells[-3] = ClassicRound.shaped_block(CHAR.RIKU, ClassicRound.Shape.SPADE)
+	battle.cells[-13] = CHAR.YUI
+	battle.cells[-14] = CHAR.STOICA
+	battle._slimed_until[CHAR.STOICA] = 2
+	assert_eq(battle.clear_at(Vector2i(10, 15)), 400)
+	assert_eq(battle.health, 56)
+	assert_eq(battle.cells.count(CHAR.STOICA), 1)
+	assert_eq(battle.last_xp_by_skill[&"attack"], 2)
+	assert_eq(battle.party.skills_for(CHAR.YUI).experience(&"attack"), 1)
+	assert_eq(battle.party.skills_for(CHAR.RIKU).experience(&"attack"), 1)
+	assert_eq(battle.party.special_charge(CHAR.YUI), 2)
+	assert_eq(battle.party.special_charge(CHAR.RIKU), 1)

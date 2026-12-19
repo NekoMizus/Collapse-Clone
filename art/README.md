@@ -21,6 +21,8 @@ The suit atlas groups its columns by spade, diamond, club and heart. Each group 
 
 [Color bombs](bombs_preview.png) use the same four character columns, with normal, hover and slimed rows. Render the [editable pixel grids](bombs.json) in Pixel Art Studio with four columns and zero padding to rebuild the [16 × 16 tile atlas](../assets/blocks/bombs.png). The board displays each tile at double size.
 
+The [black bomb](black_bomb_preview.png) uses a dark body and a cream hover ring. Render its [16 × 16 grids](black_bomb.json) with two columns and zero padding for the [normal and hover atlas](../assets/blocks/black_bomb.png).
+
 ## Playfield layout
 
 | Piece | Native layout | Artwork |

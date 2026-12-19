@@ -91,7 +91,9 @@ func refresh_health() -> void:
 
 func show_clear() -> void:
 	_refresh_portraits()
-	if battle.member_hp(battle.last_cleared_kind) > 0:
+	if battle.last_cleared_kind == ClassicRound.BLACK_KIND:
+		$PartyStatus.text = "Black bomb deals %d damage." % battle.last_hit_dealt
+	elif battle.member_hp(battle.last_cleared_kind) > 0:
 		$PartyStatus.text = "%s hits %s for %d." % [
 				StoryParty.NAMES[battle.last_cleared_kind], opponent_name, battle.last_hit_dealt]
 	else:

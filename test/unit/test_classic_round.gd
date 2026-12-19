@@ -262,13 +262,14 @@ func test_arcade_deals_all_shapes_with_blanks_and_faces_and_keeps_the_color_draw
 	var arcade := ClassicRound.new(187, settings, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
 	var seen := {}
 	for i in arcade.cells.size():
-		assert_eq(ClassicRound.block_kind(arcade.cells[i]), plain.cells[i])
+		if arcade.cells[i] != ClassicRound.BLACK_BOMB:
+			assert_eq(ClassicRound.block_kind(arcade.cells[i]), plain.cells[i])
 	for row in 80:
-		var colors := PackedByteArray()
-		for block in arcade.incoming:
-			colors.append(ClassicRound.block_kind(block))
+		for i in arcade.incoming.size():
+			var block := arcade.incoming[i]
+			if block != ClassicRound.BLACK_BOMB:
+				assert_eq(ClassicRound.block_kind(block), plain.incoming[i])
 			seen[block] = true
-		assert_eq(colors, plain.incoming)
 		plain.cells.fill(0)
 		arcade.cells.fill(0)
 		plain.bump()
@@ -391,11 +392,57 @@ func test_bombs_are_uncommon_in_both_arcade_and_story_deals() -> void:
 	for deck in [ClassicRound.BlockSet.SUITS, ClassicRound.BlockSet.SUITS_WITH_BLANKS]:
 		var round_data := ClassicRound.new(60, null, deck)
 		var bombs := 0
+		var black_bombs := 0
 		var colors := {}
 		for row in 1000:
 			for block in round_data._new_row():
-				if ClassicRound.is_bomb(block):
+				if block == ClassicRound.BLACK_BOMB:
+					black_bombs += 1
+				elif ClassicRound.is_bomb(block):
 					bombs += 1
 					colors[ClassicRound.block_kind(block)] = true
 		assert_between(bombs, 150, 250)
+		assert_between(black_bombs, 150, 250)
 		assert_eq(colors.size(), 4)
+
+
+func test_black_bomb_clips_at_edges_ignores_gaps_and_does_not_chain() -> void:
+	game.black_bomb_radius = 2
+	game.cells.fill(0)
+	put(0, 15, ClassicRound.BLACK_BOMB)
+	put(2, 13, 1)
+	put(1, 14, 2 | ClassicRound.BOMB_FLAG)
+	put(2, 15, ClassicRound.BLACK_BOMB)
+	put(3, 15, 2)
+	put(11, 14, 3)
+	game._refresh_hint()
+	assert_eq(game.hint_price, 250)
+	game.score = 250
+	assert_true(game.buy_hint())
+	assert_true(game.hinted_cells.has(15 * ClassicRound.COLUMNS + 2))
+	var target := Vector2i(0, 15)
+	assert_eq(game.group_at(target).size(), 4)
+	game.toggle_pause()
+	assert_eq(game.clear_at(target), 0)
+	game.toggle_pause()
+	assert_eq(game.clear_at(target), 400)
+	assert_eq(game.cells.count(2), 1)
+	assert_eq(game.cells.count(3), 1)
+	assert_eq(game.last_cleared_kind, ClassicRound.BLACK_KIND)
+
+
+func test_black_bomb_inspector_settings_apply_to_new_rounds() -> void:
+	var config := ClassicRound.BLACK_BOMB_SETTINGS
+	var original_radius := config.radius
+	var original_force := config.force_opening_bomb
+	config.force_opening_bomb = true
+	config.radius = 2
+	var arcade := ClassicRound.new(7, null, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
+	config.radius = 1
+	var story := StoryBattleRound.new(60, null, 7)
+	config.radius = original_radius
+	config.force_opening_bomb = original_force
+	assert_eq(arcade.cells[-18], ClassicRound.BLACK_BOMB)
+	assert_eq(story.cells[-18], ClassicRound.BLACK_BOMB)
+	assert_eq(arcade.group_at(Vector2i(6, 14)).size(), 15)
+	assert_eq(story.group_at(Vector2i(6, 14)).size(), 9)
