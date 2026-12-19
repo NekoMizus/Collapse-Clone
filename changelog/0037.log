@@ -1,0 +1,3 @@
+Added a completion sound to the agent instructions so you can hear when a task finishes.
+Agents play the local .ai/notification.wav once at its saved volume before replying.
+The sound stays out of Git and the game.

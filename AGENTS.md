@@ -35,6 +35,9 @@ https://openverse.org/
 # Changes
 After each implementation, write a changelog file with the format 0001.log 0002.log inside a changelog directory. This changelog should be easy to read and understand detailing what was changed, added, removed, along with the why and how. After this git commit the changes with the format of "codex:" and then the implementation message and push it.
 
+# Completion sound
+When you finish the user's task, run `pw-play .ai/notification.wav` once from the repository root just before sending your final reply. The file already has the preferred volume. Leave the system volume unchanged. Skip playback if the local file or `pw-play` is missing.
+
 # Characters
 Yui -> agents/YUI.md
 Stoica -> agents/STOICA.md
