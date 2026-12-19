@@ -319,3 +319,34 @@ func test_single_surviving_column_settles_to_the_center_of_an_odd_board() -> voi
 		assert_eq(game.clear_at(Vector2i(2, 3)), 300)
 		assert_eq(game.kind_at(Vector2i(2, 3)), 2)
 		assert_eq(game.moved_from[17], 15 + outer_column)
+
+
+func test_strategy_only_raises_once_after_a_successful_clear() -> void:
+	game.rise_on_clear = true
+	game.cells.fill(0)
+	put(0, 15, 1)
+	put(1, 15, 1)
+	var preview := game.incoming.duplicate()
+	game.advance(120.0)
+	assert_eq(game.elapsed, 0.0)
+	assert_eq(game.clear_at(Vector2i(0, 15)), 0)
+	assert_eq(game.bumps, 0)
+	for x in range(2, 6):
+		put(x, 15, 1)
+	assert_eq(game.clear_at(Vector2i(0, 15)), 1600)
+	assert_true(game.last_sweep)
+	assert_eq(game.bumps, 1)
+	assert_eq(game.cells.slice(-ClassicRound.COLUMNS), preview)
+
+
+func test_strategy_checks_overflow_after_settling_even_on_last_clear() -> void:
+	game.rise_on_clear = true
+	game.cells.fill(0)
+	for y in ClassicRound.ROWS:
+		put(0, y, 1)
+	for x in range(1, 4):
+		put(x, 15, 2)
+	game.bumps = game.settings.rows - 1
+	assert_eq(game.clear_at(Vector2i(1, 15)), 300)
+	assert_eq(game.state, ClassicRound.State.LOST)
+	assert_eq(game.bumps, game.settings.rows - 1)

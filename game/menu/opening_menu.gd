@@ -63,7 +63,8 @@ func _show_page(next: Page, focus_index := 0) -> void:
 		Page.STYLES:
 			_heading("Arcade mode", "Choose a game style")
 			for series in styles:
-				var detail := "%d levels  ·  %d cleared" % [series.level_count, profile.levels_cleared(series.id)]
+				var pace := "Row per clear" if series.rise_on_clear else "Timed rows"
+				var detail := "%s  ·  %d levels  ·  %d cleared" % [pace, series.level_count, profile.levels_cleared(series.id)]
 				targets.append(_choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series)))
 		Page.LEVELS:
 			var cleared := mini(profile.levels_cleared(style.id), style.level_count)

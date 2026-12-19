@@ -72,10 +72,10 @@ func key(code: Key) -> void:
 	await get_tree().process_frame
 
 
-func open_grid() -> void:
+func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), 1)
-	await click(menu.choices.get_child(0))
+	assert_eq(menu.choices.get_child_count(), 2)
+	await click(menu.choices.get_child(style_index))
 
 
 func slot_card(slot: int) -> Button:
@@ -200,6 +200,32 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	await click(menu.game.get_node("%PlayAgain"))
 	assert_eq(profile.levels_cleared(&"classic"), 1)
 	assert_eq(menu.page, menu.Page.LEVELS)
+
+
+func test_strategy_clear_wins_and_unlocks_only_strategy() -> void:
+	await open_grid(1)
+	await click(menu.choices.get_child(0).get_child(0))
+	var arcade = menu.game
+	var round_data: ClassicRound = arcade.round_data
+	assert_string_contains(arcade.get_node("Mode").text, "STRATEGY")
+	assert_eq(arcade.reveal.size.x, arcade.board.size.x)
+	await click(arcade.get_node("%Help"))
+	assert_string_contains(arcade.guide.get_node("%RaiseHint").text, "Each clear")
+	await click(arcade.close_book)
+	round_data.cells.fill(1)
+	await click(arcade.board)
+	assert_eq(round_data.bumps, 1)
+	assert_eq(arcade.get_node("%Bumps").text, "1 / 20")
+	assert_true(arcade.board.rising)
+	arcade.board._process(1.0)
+	round_data.cells.fill(2)
+	round_data.bumps = round_data.settings.rows - 1
+	await click(arcade.board)
+	assert_eq(round_data.state, ClassicRound.State.WON)
+	assert_true(arcade.overlay.visible)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"strategy"), 1)
+	assert_eq(profile.levels_cleared(&"classic"), 0)
 
 
 func test_arcade_previews_and_clears_mixed_suits_for_points_only() -> void:

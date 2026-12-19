@@ -176,7 +176,8 @@ func _sync_incoming() -> void:
 
 
 func _sync_reveal() -> void:
-	reveal.size.x = floorf(round_data.elapsed * board.size.x / round_data.row_seconds)
+	var fraction := 1.0 if round_data.rise_on_clear else round_data.elapsed / round_data.row_seconds
+	reveal.size.x = floorf(fraction * board.size.x)
 
 
 func _sync_hud() -> void:
@@ -207,8 +208,11 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 	var extra_blocks := round_data.last_clear_size - ClassicRound.MIN_GROUP
 	var octaves := minf(extra_blocks / BLOCKS_PER_OCTAVE, MAX_CLEAR_OCTAVES)
 	_play_block_sound(CLEAR_SOUNDS[round_data.last_cleared_kind - 1], 2.0 ** octaves)
-	_sync_hud()
-	_sync_hint_button()
+	if round_data.rise_on_clear:
+		_after_bump()
+	else:
+		_sync_hud()
+		_sync_hint_button()
 	if pop_motion:
 		pop_motion.kill()
 	pop.text = _clear_caption(points)
@@ -263,7 +267,9 @@ func _set_guide_open(open: bool) -> void:
 	if open:
 		resume_after_guide = round_data.state == ClassicRound.State.PLAYING
 	guide.visible = open
-	if open:
+	if open and round_data.rise_on_clear:
+		guide.get_node("%RaiseHint").text = "Each clear raises one row. Click the tray or press Space to raise a row without clearing."
+	elif open:
 		guide.get_node("%RaiseHint").text = "A row rises every %s seconds. Click the next-row tray or press Space to raise it early." % String.num(round_data.row_seconds, 2)
 	if resume_after_guide:
 		_toggle_pause()

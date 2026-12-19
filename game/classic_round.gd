@@ -33,6 +33,7 @@ var incoming := PackedByteArray()
 var score := 0
 var bumps := 0
 var elapsed := 0.0
+var rise_on_clear := false
 var state := State.PLAYING
 var last_sweep := false
 var last_cleared_kind := 0
@@ -218,7 +219,10 @@ func _clear_blocks(group: PackedInt32Array) -> int:
 	last_sweep = cells.count(0) == cells.size()
 	var points := _clear_points(last_clear_size, last_sweep)
 	score += points
-	_refresh_hint()
+	if rise_on_clear:
+		bump()
+	else:
+		_refresh_hint()
 	return points
 
 
@@ -254,7 +258,7 @@ func _settle() -> void:
 
 
 func advance(seconds: float) -> void:
-	if state != State.PLAYING:
+	if rise_on_clear or state != State.PLAYING:
 		return
 	elapsed += seconds
 	while elapsed >= row_seconds and state == State.PLAYING:

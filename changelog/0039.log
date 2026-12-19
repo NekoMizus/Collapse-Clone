@@ -1,0 +1,11 @@
+Added Strategy as the second Arcade style, with 12 levels and its own
+saved unlocks. Classic and Story keep their existing rules.
+
+Take as long as you like to plan a move. The tray shows the entire next
+row. After a group clears and the blocks settle, that row rises once.
+Misses cost no turns. If there are no matches, use the tray, Raise row
+or Space to bring in another row.
+
+Strategy uses Classic's scoring, row goals and overflow checks. The
+Arcade menu and in-game guide explain when rows rise. Added tests for
+idle time, misses, sweeps, overflow and saving a Strategy win separately.

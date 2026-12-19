@@ -14,7 +14,12 @@ Choose a save slot to start or continue. While exploring, press **Esc** or tap *
 
 ## Arcade mode
 
-Choose **Arcade mode → Classic** to open the level grid. Level 1 starts with the original 20-row goal and an eight-second rise timer. Each of the next 11 levels adds two rows to the goal and one row per minute to the rise speed. Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
+Choose **Classic** or **Strategy**. Each style has 12 levels with separate unlocks. Raise 20 rows to beat level 1. Each new level adds two rows to the goal.
+
+- **Classic** starts with a row every eight seconds. Each level increases the speed by one row per minute.
+- **Strategy** shows the entire next row and waits for your move. Each group you clear raises one row, regardless of group size. If you run out of matches, click the tray or **Raise row**, or press **Space**.
+
+Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
 
 Arcade deals squares, spades, diamonds, clubs and hearts with equal odds. Each block has a one-in-five chance to appear blank. Clear three or more blocks of one color joined along their edges, in any mix of shapes, blanks and faces. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
 
