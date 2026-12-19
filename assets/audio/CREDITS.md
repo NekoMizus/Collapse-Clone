@@ -30,6 +30,12 @@ The cues were adapted from the public high-quality previews. Freesound distribut
 
 Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade and use the [project’s MIT license](../../LICENSE). All three were synthesized from oscillators with moving vowel resonances and individually timed syllables.
 
+## Guild Hall
+
+**Shutters** use a short creak from [door creak 1.wav by soundofsong](https://freesound.org/people/soundofsong/sounds/647646/). The opening cue rises in pitch and the closing cue reverses the motion. Both edits use fades and 32 kHz mono playback. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+**Hearth** uses [Fireplace Fire Crackling by RyanKingArt](https://freesound.org/people/RyanKingArt/sounds/717579/). The game loops a filtered, compressed 38-second mono edit with a two-second crossfade across the seam. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Menu music
 
 **Lively City** by HydroGene plays on the title screen and throughout the opening menus. The game loops the original `02. Lively City.ogg` from *High Quality 16-bit RPG Music*. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

@@ -21,6 +21,8 @@ const BEDROOM_EXIT := Vector2i(6, 8)
 const HIDDEN_STOOL := Vector2i(2, 8)
 const OPEN := Vector2i(4, 0)
 const CLOSED := Vector2i(8, 0)
+const SHUTTER_OPEN := preload("res://assets/audio/shutter_open.wav")
+const SHUTTER_CLOSE := preload("res://assets/audio/shutter_close.wav")
 const LIGHTS := {
 	"hearth_0": [Vector2i(2, 8), Vector2i(0, 8)],
 	"lantern_lit": [Vector2i(8, 2), Vector2i(9, 2)],
@@ -37,6 +39,8 @@ const DESCRIPTIONS := {
 	"blue_bed": "There’s a book un|der the pil|low. Sleep stu|dy?",
 	"barrel": "It smells like ap|ples. Ku|ro, get your head out of there!",
 	"crate": "Some|one stamped “Frag|ile” on the bot|tom. Oops.",
+	"firewood": "One log has a lit|tle heart carved in the end. Let’s save that one.",
+	"irons": "A pok|er, a shov|el… and a brush full of soot.",
 	"fern": "Look, a new leaf! It’s still all curled up.",
 	"banner_posts": "Two swords and no wand? I’ll have to fix that.",
 	"wall_banner": "Crossed swords. I saw that crest on the guest book.",
@@ -70,6 +74,7 @@ func _ready() -> void:
 
 
 func _load_room(title: String) -> void:
+	$Shutter.stop()
 	if layout:
 		layout.free()
 	room = title
@@ -100,6 +105,17 @@ func _load_room(title: String) -> void:
 			ground.set_cell(anchor, 0, OPEN if enabled else CLOSED)
 		elif lights.has(anchor) or objects.get(anchor) == "hearth_0":
 			_set_light(anchor, enabled)
+	_sync_hearth()
+
+
+func _sync_hearth() -> void:
+	var furniture: TileMapLayer = layout.get_node("Furniture")
+	var lit := furniture.get_used_cells_by_id(0, LIGHTS.hearth_0[0])
+	if lit.is_empty():
+		$Fireplace.fade_out()
+	else:
+		# Center the sound between the two cells at the base of the hearth.
+		$Fireplace.fade_in_at(_feet(lit[0]) - Vector2(8, 0), player)
 
 
 # Index the full footprint of each object. TileMap anchors are at the bottom right.
@@ -200,6 +216,8 @@ func _toggle_window(anchor: Vector2i) -> void:
 	if swinging.has(anchor):
 		return
 	var opening := ground.get_cell_atlas_coords(anchor) == CLOSED
+	$Shutter.stream = SHUTTER_OPEN if opening else SHUTTER_CLOSE
+	$Shutter.play()
 	_set_fixture(anchor, opening)
 	var animation := layout.create_tween()
 	swinging[anchor] = animation
@@ -213,6 +231,8 @@ func _toggle_window(anchor: Vector2i) -> void:
 func _toggle_light(anchor: Vector2i) -> void:
 	var enabled: bool = not fixtures.get(room, {}).get(anchor, true)
 	_set_light(anchor, enabled)
+	if objects.get(anchor) == "hearth_0":
+		_sync_hearth()
 	_set_fixture(anchor, enabled)
 
 
@@ -236,6 +256,10 @@ func start(saved: Dictionary) -> void:
 	_load_room(title if title in ROOMS else YUI)
 	var at: Vector2i = saved.get("cell", Vector2i.ZERO)
 	var follower: Vector2i = saved.get("cat", Vector2i.ZERO)
+	# Older saves can place either character under the new hearth accessories.
+	if objects.get(at) in ["firewood", "irons"] or objects.get(follower) in ["firewood", "irons"]:
+		at = Vector2i(7, 4)
+		follower = Vector2i(8, 4)
 	if can_enter(at) and can_enter(follower) and FACING.has(at - follower):
 		if FACING.has(saved.get("facing")):
 			facing = saved.facing

@@ -1384,9 +1384,13 @@ func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> 
 	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(4, 2), "cat": Vector2i(4, 3)})
 	var guild = story.guild
 	var anchor := Vector2i(5, 1)
+	var shutter: AudioStreamPlayer = guild.get_node("Shutter")
 	key(KEY_UP)
 	assert_true(guild.swinging.is_empty())
+	assert_false(shutter.playing)
 	key(KEY_X)
+	assert_true(shutter.playing)
+	assert_eq(shutter.stream.resource_path, "res://assets/audio/shutter_close.wav")
 	var swing: Tween = guild.swinging[anchor]
 	key(KEY_X)
 	assert_same(guild.swinging[anchor], swing)
@@ -1400,14 +1404,61 @@ func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> 
 	guild._physics_process(guild.STEP_TIME)
 	key(KEY_UP)
 	key(KEY_X)
+	assert_true(shutter.playing)
+	assert_eq(shutter.stream.resource_path, "res://assets/audio/shutter_open.wav")
 	swing = guild.swinging[anchor]
 	swing.custom_step(0.04)
 	assert_eq(guild.ground.get_cell_atlas_coords(anchor), Vector2i(8, 0))
 	var saved: Dictionary = guild.snapshot()
 	guild.start(saved)
+	assert_false(shutter.playing)
 	assert_eq(guild.ground.get_cell_atlas_coords(anchor), guild.OPEN)
 	assert_eq(guild.ground.get_cell_atlas_coords(Vector2i(11, 1)), guild.CLOSED)
 	assert_true(guild.swinging.is_empty())
+
+
+func test_hearth_ambience_follows_yui_and_the_saved_fire() -> void:
+	var near := Vector2i(7, 3)
+	story._enter_guild({"room": "Guild Hall", "cell": near, "cat": near + Vector2i.DOWN, "facing": Vector2i.UP})
+	var guild = story.guild
+	var fire = guild.get_node("Fireplace")
+	assert_true(fire.playing)
+	assert_true(fire.stream.loop)
+	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(fire.bus)), &"SFX")
+	assert_false(get_node("/root/MusicDucking").effects.has(fire))
+	fire._process(1.0)
+	var loud: float = fire.volume_db
+	guild.place_party(Vector2i(7, 9), Vector2i(7, 8))
+	fire._process(1.0)
+	assert_lt(fire.volume_db, loud)
+	guild.place_party(near, near + Vector2i.DOWN)
+	key(KEY_X)
+	fire._process(0.05)
+	assert_true(fire.playing)
+	fire._process(1.0)
+	assert_false(fire.playing)
+	guild.start(guild.snapshot())
+	assert_false(fire.playing)
+	key(KEY_X)
+	assert_true(fire.playing)
+	fire._process(1.0)
+	guild._arrive(guild.HALLWAY, Vector2i(2, 4), Vector2i(1, 4), Vector2i.UP)
+	fire._process(1.0)
+	assert_false(fire.playing)
+	guild._arrive(guild.HALL, near, near + Vector2i.DOWN, Vector2i.UP)
+	assert_true(fire.playing)
+
+
+func test_old_hearth_saves_move_to_the_open_aisle() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(6, 3), "cat": Vector2i(7, 3)})
+	var guild = story.guild
+	assert_eq(guild.room, guild.HALL)
+	assert_true(guild.can_enter(guild.cell))
+	assert_true(guild.can_enter(guild.cat_cell))
+	assert_false(guild.can_enter(Vector2i(6, 3)))
+	assert_false(guild.can_enter(Vector2i(9, 3)))
+	for x in range(1, 15):
+		assert_true(guild.can_enter(Vector2i(x, 4)))
 
 
 func test_lights_have_independent_switches_and_do_not_trigger_on_contact() -> void:

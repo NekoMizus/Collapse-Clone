@@ -5,6 +5,8 @@
 [ext_resource type="SpriteFrames" path="res://assets/overworld/cat.tres" id="cat"]
 [ext_resource type="AudioStream" path="res://assets/audio/kuro_meow.ogg" id="meow"]
 [ext_resource type="Texture2D" path="res://assets/overworld/guild/bedroom.png" id="bed"]
+[ext_resource type="AudioStream" path="res://assets/audio/fireplace.ogg" id="fire"]
+[ext_resource type="Script" path="res://game/story/ambience.gd" id="ambience"]
 
 [node name="Guild" type="Node2D"]
 script = ExtResource("guild")
@@ -31,3 +33,12 @@ position = Vector2(32, 42)
 stream = ExtResource("meow")
 volume_db = -10.0
 bus = &"SFX"
+
+[node name="Shutter" type="AudioStreamPlayer" parent="."]
+volume_db = -15.0
+bus = &"SFX"
+
+[node name="Fireplace" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fire")
+bus = &"Ambience"
+script = ExtResource("ambience")

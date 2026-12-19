@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/overworld/guild/guild.png" id="1_g7ubq"]
 [ext_resource type="Texture2D" path="res://assets/overworld/guild/bedroom.png" id="2_oywie"]
 [ext_resource type="Texture2D" path="res://assets/overworld/guild/doors.png" id="3_edunq"]
+[ext_resource type="Texture2D" path="res://assets/overworld/guild/hearth.png" id="4_f0t72"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fkerc"]
 resource_name = "Adventurers' Guild"
@@ -257,9 +258,28 @@ texture = ExtResource("3_edunq")
 11:1/0 = 0
 11:1/0/custom_data_0 = "passage_right"
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dro7c"]
+resource_name = "Hearth and west passage"
+texture = ExtResource("4_f0t72")
+0:0/size_in_atlas = Vector2i(2, 2)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(8, 8)
+0:0/0/custom_data_0 = "chimney"
+2:0/size_in_atlas = Vector2i(4, 1)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(24, 0)
+2:0/0/custom_data_0 = "hearth_stone"
+2:1/0 = 0
+2:1/0/custom_data_0 = "firewood"
+3:1/0 = 0
+3:1/0/custom_data_0 = "irons"
+6:0/0 = 0
+6:0/0/custom_data_0 = "passage_left"
+
 [resource]
 custom_data_layer_0/name = "name"
 custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_fkerc")
 sources/1 = SubResource("TileSetAtlasSource_edunq")
 sources/2 = SubResource("TileSetAtlasSource_f0t72")
+sources/3 = SubResource("TileSetAtlasSource_dro7c")

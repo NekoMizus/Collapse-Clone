@@ -1,0 +1,17 @@
+Give the Guild Hall a stone hearth and sounds for the fire and shutters
+
+The west passage mat now stops at the wall. A single runner leads up from
+the entrance, leaving a clear wooden aisle between the stairs. The square
+rug by the fire is gone. A stone chimney reaches the ceiling, and Yui can
+inspect the logs and fire irons on either side of the new flagstones.
+Older saves that overlap those objects put the party in the open aisle.
+
+Each shutter creaks as it moves. Opening rises in pitch and closing falls.
+The lit fireplace crackles more softly as Yui walks away. The loop fades
+out when she puts out the fire or goes upstairs. A new ambience player
+uses the sound effects volume without turning down the music all the time.
+
+Both recordings are credited in assets/audio/CREDITS.md. Checked the lit
+and cold hearth in Godot, captured the sound effects mix and ran all 122
+GUT tests. Added coverage for the shutter cues, saved fire state, distance
+and room changes, audio routing and older saves near the hearth.
