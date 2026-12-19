@@ -8,6 +8,8 @@ Press **F5** to open the title menu. Choose a mode with the arrow keys and **Ent
 
 Explore Alderfall Wood with Yui and her cat, Kuro. In battle, clear groups of matching blocks to attack and build your party’s skills.
 
+Entering the Guild revives fallen allies and refills the whole party’s HP and special meters.
+
 Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls. Face an adjacent object and press **X**, click the map or use the controller’s bottom face button to inspect it. You can also search the tile underfoot for hidden items.
 
 [Preview the forest](art/story_opening.png) · [Preview a battle](art/story_battle.png)

@@ -138,3 +138,40 @@ func test_declining_job_and_revisiting_after_a_free_clear() -> void:
 	story._enter_wood()
 	assert_eq(story.forest.enemies.size(), 6)
 	assert_false(story.forest.reveal_boss())
+
+
+func test_guild_entry_restores_every_ally_and_saves_their_updated_stats() -> void:
+	var yui := StoryParty.Character.YUI
+	var stoica := StoryParty.Character.STOICA
+	assert_true(story.party.special_ready(yui))
+	story._enter_town()
+	story.party.skills_for(yui).earn(&"hp", 13)
+	story.party.spend_special(yui)
+	story.party.take_damage(yui, 4)
+	story.party.take_damage(stoica, 10)
+	story.party.add_item(&"gelatin")
+	story._save_checkpoint()
+	load_story()
+	assert_same(story.field, story.town)
+	assert_eq(story.party.member_hp(yui), 16)
+	assert_eq(story.party.special_charge(yui), 12)
+	assert_eq(story.party.member_hp(stoica), 0)
+
+	story.town.walk(Vector2i.UP)
+	assert_same(story.field, story.guild)
+	assert_eq(story.party.member_hp(yui), 20)
+	assert_eq(story.party.member_hp(stoica), 10)
+	assert_true(story.party.special_ready(yui))
+	assert_true(story.party.special_ready(stoica))
+	assert_eq(story.get_node("PartyStrip").cards[yui].get_node("Health").text, "20/20")
+	assert_eq(story.get_node("PartyStrip").cards[stoica].get_node("Special").text, "Ready")
+	assert_eq(story.party.skills_for(yui).experience(&"hp"), 3)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_eq(profile.story_slot(1).party, story.party.snapshot())
+
+	story._enter_town()
+	story.party.take_damage(yui, 1)
+	story.party.spend_special(stoica)
+	story.town.walk(Vector2i.UP)
+	assert_eq(story.party.member_hp(yui), 20)
+	assert_true(story.party.special_ready(stoica))

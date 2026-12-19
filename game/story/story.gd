@@ -445,7 +445,9 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	_show_guild_header()
 	forest_music.stream = preload("res://assets/audio/lively_city.ogg")
 	forest_music.play()
-	party.recover_from_defeat()
+	# Outdoor saves also build the Guild, but the party hasn't entered it.
+	if not outdoors:
+		party.rest_at_guild()
 	guild = GuildScene.instantiate()
 	guild.party = party
 	field = guild
@@ -687,6 +689,7 @@ func _enter_town(saved := {}) -> void:
 func _return_to_hall() -> void:
 	_switch_field(guild)
 	_show_guild_header()
+	party.rest_at_guild()
 	guild.return_to_hall()
 
 

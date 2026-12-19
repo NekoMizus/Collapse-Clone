@@ -158,6 +158,16 @@ func is_defeated() -> bool:
 	return true
 
 
+func rest_at_guild() -> void:
+	for character: int in _members:
+		var maximum := member_max_hp(character)
+		if member_hp(character) == maximum and special_charge(character) == SPECIAL_MAX:
+			continue
+		_hp[character] = maximum
+		_special[character] = SPECIAL_MAX
+		status_changed.emit(character)
+
+
 func recover_from_defeat() -> void:
 	if is_defeated():
 		for character: int in _hp:

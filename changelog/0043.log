@@ -1,0 +1,8 @@
+The Guild now restores every recruited ally to full HP and special
+charge on arrival, including allies who fell in battle. Each ally keeps
+their earned levels and XP. No healing items are used.
+
+Recovery happens before the Guild checkpoint so the party display and
+save reflect the restored stats. Loading a town or forest save keeps the
+party’s current condition. Added a test for repeated visits, revival,
+the party display and saved stats.
