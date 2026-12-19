@@ -189,7 +189,7 @@ func _level_tile(grid: GridContainer, level: int, cleared: int) -> Button:
 	tile.disabled = locked
 	if locked:
 		tile.focus_mode = Control.FOCUS_NONE
-	tile.accessibility_name = "Level %d. %s" % [level, status]
+	tile.accessibility_name = "Level 1 tutorial. %s" % status if level == 1 else "Level %d. %s" % [level, status]
 	tile.mouse_default_cursor_shape = Control.CURSOR_ARROW if locked else Control.CURSOR_POINTING_HAND
 	tile.add_theme_stylebox_override("disabled", Choice.paper(Color("#eee8e6"), Color("#d7cbcd")))
 	tile.add_theme_stylebox_override("normal", Choice.paper(Choice.FILLS[1], Choice.BORDERS[1]))
@@ -207,7 +207,7 @@ func _level_tile(grid: GridContainer, level: int, cleared: int) -> Button:
 	number.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	number.offset_top = 8
 	var caption := Label.new()
-	caption.text = status
+	caption.text = ("Tutorial ✓" if cleared else "Tutorial") if level == 1 else status
 	caption.add_theme_font_size_override("font_size", 14)
 	caption.add_theme_color_override("font_color", Color("#776775") if locked else Color("#466354"))
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -3,6 +3,11 @@ extends "res://game/main.gd"
 signal return_requested
 signal level_cleared
 
+const Tutorial := preload("res://game/menu/tutorial_round.gd")
+const Step := Tutorial.Step
+const TITLES := ["Match colors", "Color bomb", "Black bomb", "Raise a row"]
+
+var tutorial: Tutorial
 var style: ArcadeStyle
 var level := 1
 
@@ -10,6 +15,10 @@ var level := 1
 func _ready() -> void:
 	encounter = style.rules_for(level)
 	$Mode.text = "%s   /   LEVEL %02d" % [style.title.to_upper(), level]
+	$Lesson.visible = level == 1
+	if level == 1:
+		$Mode.text += "   /   TUTORIAL"
+		%Hint.hide()
 	%Escape.tooltip_text = "Return to level select"
 	%Escape.accessibility_name = %Escape.tooltip_text
 	super._ready()
@@ -18,10 +27,25 @@ func _ready() -> void:
 
 
 func _create_round() -> ClassicRound:
+	if level == 1:
+		tutorial = Tutorial.new(style, encounter)
+		return tutorial
 	var game := ClassicRound.new(-1, encounter, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
 	game.rise_on_clear = style.rise_on_clear
 	game.drop_on_clear = style.drop_on_clear
 	return game
+
+
+func _raise_row() -> void:
+	if tutorial and tutorial.step != Step.RAISE:
+		return
+	super._raise_row()
+
+
+func _on_clear(points: int, cell: Vector2i) -> void:
+	super._on_clear(points, cell)
+	if tutorial and not style.rise_on_clear:
+		_sync_controls()
 
 
 func _after_bump() -> void:
@@ -32,8 +56,12 @@ func _after_bump() -> void:
 
 func _sync_controls() -> void:
 	super._sync_controls()
+	if tutorial:
+		_sync_lesson()
 	if round_data.state == ClassicRound.State.WON:
 		%PlayAgain.text = "Return to levels"
+		if tutorial:
+			%ModalTitle.text = "Tutorial clear!"
 	elif round_data.state == ClassicRound.State.LOST:
 		%PlayAgain.text = "Retry level"
 
@@ -47,3 +75,41 @@ func _play_again() -> void:
 
 func _leave_game() -> void:
 	return_requested.emit()
+
+
+func _sync_lesson() -> void:
+	var step := tutorial.step
+	if step != Step.RAISE:
+		%Raise.disabled = true
+		%TrayButton.disabled = true
+	$Lesson/Step.text = "TUTORIAL    /    %d OF 4" % (step + 1)
+	$Lesson/Title.text = TITLES[step]
+	var action := ""
+	var tip := ""
+	match step:
+		Step.MATCH:
+			action = "Tap any green block outlined in yellow. Different shapes and blank faces still match."
+			tip = "Match 3 or more of one color. They must touch along the edges."
+			if style.rise_on_clear:
+				tip = "Take your time. Each clear raises the row you see in the tray."
+			elif style.drop_on_clear:
+				tip = "Watch the top of the board. Every clear drops one new block."
+		Step.COLOR:
+			action = "Tap the outlined blue bomb. It clears every blue block, even the ones far away."
+			tip = "You can tap a bomb on its own. It doesn’t need a group."
+			if style.rise_on_clear:
+				tip = "The bomb came up with the row. Check the tray for the next one."
+			elif style.drop_on_clear:
+				tip = "A bomb just fell! In regular Panic levels, a random block drops after each clear."
+		Step.AREA:
+			var span := 2 * tutorial.black_bomb_radius + 1
+			action = "Tap the outlined black bomb. It clears a %d×%d square around it, including diagonals." % [span, span]
+			tip = "Keep the stack low. If a row pushes a block past the top, you lose."
+		Step.RAISE:
+			action = "Watch the tray fill. Wait for the row to rise or tap the tray to raise it now."
+			tip = "In regular levels, the timer runs from the start. Reach the row goal to win."
+			if style.rise_on_clear:
+				action = "Tap the next row or press Space to raise it without clearing a group."
+				tip = "Use this when you run out of matches. Reach the row goal to win."
+	$Lesson/Action.text = action
+	$Lesson/Tip.text = tip

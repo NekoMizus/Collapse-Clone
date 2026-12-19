@@ -1,0 +1,93 @@
+extends ClassicRound
+
+enum Step { MATCH, COLOR, AREA, RAISE }
+const BLUE_BOMB := ClassicSettings.Favor.STOICA | BOMB_FLAG
+# Digits give the twelve colors across each row, from left to right.
+const OPENING := ["123444231213", "231212312321", "312323123112"]
+const ROWS_TO_RAISE := ["123231213212", "321212321231", "231312123123", "312312312312"]
+var step := Step.MATCH
+
+
+func _init(style: ArcadeStyle, rules: ClassicSettings) -> void:
+	rise_on_clear = style.rise_on_clear
+	drop_on_clear = style.drop_on_clear
+	super(0, rules, BlockSet.SUITS_WITH_BLANKS)
+	_mark_target()
+
+
+func _deal_opening() -> void:
+	cells.resize((settings.grid_y - OPENING.size()) * settings.grid_x)
+	for pattern in OPENING:
+		cells.append_array(_row(pattern))
+	if not rise_on_clear and not drop_on_clear:
+		cells[-settings.grid_x + 1] = BLUE_BOMB
+		cells[-settings.grid_x + 8] = BLACK_BOMB
+	incoming = _new_row()
+
+
+func _row(pattern: String) -> PackedByteArray:
+	var row := PackedByteArray()
+	for x in pattern.length():
+		var shape := (x % Shape.size()) as Shape
+		row.append(shaped_block(int(pattern[x]), shape, x == 4))
+	return row
+
+
+func _new_row() -> PackedByteArray:
+	var row := _row(ROWS_TO_RAISE[bumps])
+	if rise_on_clear:
+		if bumps == 0:
+			row[2] = BLUE_BOMB
+		elif bumps == 1:
+			row[8] = BLACK_BOMB
+	return row
+
+
+func _drop_block() -> void:
+	match step:
+		Step.COLOR: _land_block(2, BLUE_BOMB)
+		Step.AREA: _land_block(8, BLACK_BOMB)
+		Step.RAISE: _land_block(5, shaped_block(ClassicSettings.Favor.YUI, Shape.HEART))
+
+
+func _mark_target() -> void:
+	hinted_cells.clear()
+	match step:
+		Step.MATCH:
+			for index in super.group_at(Vector2i(3, settings.grid_y - 3)):
+				hinted_cells[index] = true
+		Step.COLOR:
+			hinted_cells[cells.find(BLUE_BOMB)] = true
+		Step.AREA:
+			hinted_cells[drop_index if drop_on_clear else cells.rfind(BLACK_BOMB)] = true
+
+
+func group_at(cell: Vector2i) -> PackedInt32Array:
+	if not hinted_cells.has(cell.y * settings.grid_x + cell.x):
+		return PackedInt32Array()
+	return super.group_at(cell)
+
+
+func clear_at(cell: Vector2i) -> int:
+	var group := group_at(cell)
+	if group.is_empty():
+		return 0
+	step = (step + 1) as Step
+	var points := _clear_blocks(group)
+	_mark_target()
+	return points
+
+
+func bump() -> void:
+	# Strategy raises automatically inside a successful clear.
+	if step == Step.RAISE or (rise_on_clear and bumps < step):
+		super.bump()
+
+
+func advance(seconds: float) -> void:
+	if step == Step.RAISE:
+		super.advance(seconds)
+
+
+func can_buy_hint() -> bool:
+	return false

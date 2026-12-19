@@ -161,9 +161,10 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	assert_same(sound.stream, menu.SELECT_CHIME)
 	assert_false(menu.get_node("MenuMusic").playing)
 	var rules: ClassicSettings = menu.game.round_data.settings
-	assert_eq(rules.rows, ClassicSettings.DEFAULT_ROWS)
+	assert_eq(rules.rows, 1)
 	assert_eq(rules.rise_speed, ClassicSettings.DEFAULT_RISE_SPEED)
 
+	await finish_tutorial_clears()
 	menu.game.round_data.cells[0] = 1
 	await click(menu.game.get_node("%Raise"))
 	assert_eq(menu.game.round_data.state, ClassicRound.State.LOST)
@@ -172,7 +173,7 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	assert_eq(menu.game.round_data.state, ClassicRound.State.PLAYING)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
 
-	menu.game.round_data.bumps = rules.rows - 1
+	await finish_tutorial_clears()
 	await click(menu.game.get_node("%Raise"))
 	assert_eq(menu.game.round_data.state, ClassicRound.State.WON)
 	var file := FileAccess.open(save_path, FileAccess.READ)
@@ -195,7 +196,7 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 	assert_true(menu.get_node("MenuMusic").playing)
 	assert_same(menu.get_node("NavigationSound").stream, menu.BACK_CHIME)
 	await click(menu.choices.get_child(0).get_child(0))
-	menu.game.round_data.bumps = rules.rows - 1
+	await finish_tutorial_clears()
 	await click(menu.game.get_node("%Raise"))
 	await click(menu.game.get_node("%PlayAgain"))
 	assert_eq(profile.levels_cleared(&"classic"), 1)
@@ -203,8 +204,9 @@ func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> v
 
 
 func test_strategy_clear_wins_and_unlocks_only_strategy() -> void:
+	profile.record_clear(&"strategy", 1)
 	await open_grid(1)
-	await click(menu.choices.get_child(0).get_child(0))
+	await click(menu.choices.get_child(0).get_child(1))
 	var arcade = menu.game
 	var round_data: ClassicRound = arcade.round_data
 	assert_string_contains(arcade.get_node("Mode").text, "STRATEGY")
@@ -215,7 +217,7 @@ func test_strategy_clear_wins_and_unlocks_only_strategy() -> void:
 	round_data.cells.fill(1)
 	await click(arcade.board)
 	assert_eq(round_data.bumps, 1)
-	assert_eq(arcade.get_node("%Bumps").text, "1 / 20")
+	assert_eq(arcade.get_node("%Bumps").text, "1 / 22")
 	assert_true(arcade.board.rising)
 	arcade.board._process(1.0)
 	round_data.cells.fill(2)
@@ -224,13 +226,14 @@ func test_strategy_clear_wins_and_unlocks_only_strategy() -> void:
 	assert_eq(round_data.state, ClassicRound.State.WON)
 	assert_true(arcade.overlay.visible)
 	await relaunch()
-	assert_eq(profile.levels_cleared(&"strategy"), 1)
+	assert_eq(profile.levels_cleared(&"strategy"), 2)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
 
 
 func test_arcade_previews_and_clears_mixed_suits_for_points_only() -> void:
+	profile.record_clear(&"classic", 1)
 	await open_grid()
-	await click(menu.choices.get_child(0).get_child(0))
+	await click(menu.choices.get_child(0).get_child(1))
 	var arcade = menu.game
 	var round_data: ClassicRound = arcade.round_data
 	assert_eq(round_data._block_set, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
@@ -666,8 +669,9 @@ func test_guild_manga_and_stoica_survive_a_relaunch() -> void:
 
 
 func test_arcade_bomb_hover_and_click_clear_distant_matches() -> void:
+	profile.record_clear(&"classic", 1)
 	await open_grid()
-	await click(menu.choices.get_child(0).get_child(0))
+	await click(menu.choices.get_child(0).get_child(1))
 	var arcade = menu.game
 	var data: ClassicRound = arcade.round_data
 	var bomb := 3 | ClassicRound.BOMB_FLAG
@@ -688,8 +692,9 @@ func test_arcade_bomb_hover_and_click_clear_distant_matches() -> void:
 
 
 func test_strategy_black_bomb_previews_square_and_raises_once() -> void:
+	profile.record_clear(&"strategy", 1)
 	await open_grid(1)
-	await click(menu.choices.get_child(0).get_child(0))
+	await click(menu.choices.get_child(0).get_child(1))
 	var arcade = menu.game
 	var data: ClassicRound = arcade.round_data
 	data.black_bomb_radius = 2
@@ -710,8 +715,9 @@ func test_strategy_black_bomb_previews_square_and_raises_once() -> void:
 
 
 func test_panic_drops_one_block_keeps_timed_rows_and_saves_its_own_unlock() -> void:
+	profile.record_clear(&"panic", 1)
 	await open_grid(2)
-	await click(menu.choices.get_child(0).get_child(0))
+	await click(menu.choices.get_child(0).get_child(1))
 	var arcade = menu.game
 	assert_string_contains(arcade.get_node("Mode").text, "PANIC")
 	await click(arcade.get_node("%Help"))
@@ -737,6 +743,76 @@ func test_panic_drops_one_block_keeps_timed_rows_and_saves_its_own_unlock() -> v
 	data.bumps = data.settings.rows - 1
 	await click(arcade.get_node("%Raise"))
 	await relaunch()
-	assert_eq(profile.levels_cleared(&"panic"), 1)
+	assert_eq(profile.levels_cleared(&"panic"), 2)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
 	assert_eq(profile.levels_cleared(&"strategy"), 0)
+
+
+func finish_tutorial_clears() -> void:
+	var arcade = menu.game
+	var data: ClassicRound = arcade.round_data
+	for step in 3:
+		assert_eq(arcade.tutorial.step, step)
+		assert_eq(data.hinted_cells.size(), 3 if step == 0 else 1)
+		if data.hinted_cells.is_empty():
+			return
+		var index: int = data.hinted_cells.keys()[0]
+		if step == 1:
+			assert_eq(data.cells[index], arcade.Tutorial.BLUE_BOMB)
+		elif step == 2:
+			assert_eq(data.cells[index], ClassicRound.BLACK_BOMB)
+		if data.drop_on_clear and step > 0:
+			assert_eq(index, data.drop_index)
+		var point: Vector2 = arcade.board.global_position + arcade.board._position_for(index) + Vector2(16, 16)
+		move_mouse(point)
+		for down in [true, false]:
+			var press := InputEventMouseButton.new()
+			press.button_index = MOUSE_BUTTON_LEFT
+			press.position = point
+			press.pressed = down
+			viewport.push_input(press, true)
+		arcade.board._process(1.0)
+		assert_eq(data.bumps, step + 1 if data.rise_on_clear else 0)
+		await get_tree().process_frame
+	assert_eq(arcade.tutorial.step, 3)
+	assert_false(arcade.get_node("%Raise").disabled)
+
+
+func test_tutorials_are_repeatable_guided_and_unlock_regular_levels() -> void:
+	for index in 3:
+		await open_grid(index)
+		var grid = menu.choices.get_child(0)
+		assert_string_contains(grid.get_child(0).accessibility_name, "tutorial")
+		assert_true(grid.get_child(1).disabled)
+		await click(grid.get_child(0))
+		var arcade = menu.game
+		var style: ArcadeStyle = arcade.style
+		var start: PackedByteArray = arcade.round_data.cells.duplicate()
+		var tray: PackedByteArray = arcade.round_data.incoming.duplicate()
+		assert_true(arcade.get_node("Lesson").visible)
+		assert_true(arcade.get_node("%Raise").disabled)
+		arcade._process(100.0)
+		await key(KEY_SPACE)
+		assert_eq(arcade.round_data.bumps, 0)
+		assert_eq(arcade.round_data.clear_at(Vector2i(1, 15)), 0)
+		assert_eq(arcade.round_data.cells, start)
+		await finish_tutorial_clears()
+		var after: PackedByteArray = arcade.round_data.cells.duplicate()
+		await click(arcade.get_node("%Restart"))
+		assert_eq(arcade.round_data.cells, start)
+		assert_eq(arcade.round_data.incoming, tray)
+		assert_eq(arcade.round_data.score, 0)
+		await finish_tutorial_clears()
+		assert_eq(arcade.round_data.cells, after)
+		if style.rise_on_clear:
+			await key(KEY_SPACE)
+		else:
+			arcade._process(arcade.round_data.row_seconds)
+		assert_eq(arcade.round_data.state, ClassicRound.State.WON)
+		assert_eq(profile.levels_cleared(style.id), 1)
+		await click(arcade.get_node("%PlayAgain"))
+		await click(menu.choices.get_child(0).get_child(1))
+		assert_null(menu.game.tutorial)
+		assert_false(menu.game.get_node("Lesson").visible)
+		assert_eq(menu.game.round_data.settings.rows, 22)
+		await relaunch()

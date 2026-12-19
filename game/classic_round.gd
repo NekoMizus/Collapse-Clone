@@ -67,6 +67,15 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 	_block_set = block_set
 	if random_seed >= 0:
 		_rng.seed = random_seed
+	_deal_opening()
+	var bomb_settings := BLACK_BOMB_SETTINGS
+	black_bomb_radius = clampi(bomb_settings.radius, 1, 31)
+	if bomb_settings.force_opening_bomb:
+		cells[-2 * settings.grid_x + (settings.grid_x >> 1)] = BLACK_BOMB
+	_refresh_hint()
+
+
+func _deal_opening() -> void:
 	cells.resize(settings.grid_x * settings.grid_y)
 	for y in range(settings.grid_y - OPENING_ROWS, settings.grid_y):
 		var row := _color_row()
@@ -86,11 +95,6 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 		_bomb_rng.seed = _rng.state ^ 0xB04B
 		_deal_shapes(cells)
 		_deal_shapes(incoming)
-	var bomb_settings := BLACK_BOMB_SETTINGS
-	black_bomb_radius = clampi(bomb_settings.radius, 1, 31)
-	if bomb_settings.force_opening_bomb:
-		cells[-2 * settings.grid_x + (settings.grid_x >> 1)] = BLACK_BOMB
-	_refresh_hint()
 
 
 func _draw_color() -> int:
@@ -319,13 +323,18 @@ func _drop_block() -> void:
 	for x in settings.grid_x:
 		if cells[x] == 0:
 			columns.append(x)
-	drop_index = columns[_rng.randi_range(0, columns.size() - 1)]
-	while drop_index + settings.grid_x < cells.size() and cells[drop_index + settings.grid_x] == 0:
-		drop_index += settings.grid_x
+	var column := columns[_rng.randi_range(0, columns.size() - 1)]
 	var block := PackedByteArray([_draw_color()])
 	if _shape_rng:
 		_deal_shapes(block)
-	cells[drop_index] = block[0]
+	_land_block(column, block[0])
+
+
+func _land_block(column: int, block: int) -> void:
+	drop_index = column
+	while drop_index + settings.grid_x < cells.size() and cells[drop_index + settings.grid_x] == 0:
+		drop_index += settings.grid_x
+	cells[drop_index] = block
 
 
 func _settle() -> void:

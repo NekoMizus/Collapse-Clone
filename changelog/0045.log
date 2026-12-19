@@ -1,0 +1,12 @@
+Level 1 in Classic, Strategy and Panic is now a replayable tutorial.
+Yellow outlines and a lesson card guide the player through matching
+colors, tapping a color bomb, using a black bomb and raising a row.
+
+The opening board, upcoming rows and drops repeat on every restart.
+Classic starts with both bombs on the board. Strategy brings them up
+with each clear. Panic drops them from above. In timed styles the clock
+waits until the last step so players have time to read and practice.
+
+Finishing unlocks level 2 for that style. Existing progress and levels
+2 through 12 are unchanged. Added tests for all three lessons, including
+off-target taps, early raises, restarts, completion and regular play.

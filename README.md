@@ -30,9 +30,11 @@ To test different sizes, double-click [game/black_bomb.tres](game/black_bomb.tre
 
 ## Arcade mode
 
-Choose **Classic**, **Strategy** or **Panic**. Each style has 12 levels with separate unlocks. Raise 20 rows to beat level 1. Each new level adds two rows to the goal.
+Choose **Classic**, **Strategy** or **Panic**. Each style has 12 levels with separate unlocks. Level 1 is a replayable, four-step tutorial. Follow the yellow outlines to make a match and try both bombs, then raise a row. The layout, incoming rows and Panic drops repeat on every restart. The timer waits until the last step in Classic and Panic.
 
-- **Classic** starts with a row every eight seconds. Each level increases the speed by one row per minute.
+Regular play starts at level 2 with a 22-row goal. Each new level adds two rows to the goal.
+
+- **Classic** raises rows on a timer. The tutorial gives you eight seconds for the final row. Each level increases the speed by one row per minute.
 - **Strategy** shows the entire next row and waits for your move. Each group you clear raises one row, regardless of group size. If you run out of matches, click the tray or **Raise row**, or press **Space**.
 - **Panic** keeps Classic’s timed rows. Each successful clear, including a bomb blast, drops one random block into a column with room. It can be a color bomb or a black bomb. Clearing the whole board still earns the sweep bonus before the new block lands.
 
