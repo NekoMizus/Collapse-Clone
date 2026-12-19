@@ -1,0 +1,14 @@
+Slowed early Speed gains on the overworld. Level 2 now adds 5% and
+level 3 adds about 9%. The bonus reaches 25% at level 10 and approaches
+50% over time. The slowest recruit still sets the pace. Pursuing monsters
+use the same curve. Holding a direction carries leftover time into the
+next tile so small speed gains show up during longer walks.
+
+Stoica follows Kuro once recruited. Patricia joins the back of the line
+when available. Riku travels as Kuro, keeping the full party at four.
+Companions follow turns and step aside on reversals when space allows.
+The Guildmaster avoids the whole line.
+
+Guild, town and forest saves remember follower tiles. Older saves place
+companions on nearby walkable tiles. Added tests for walking speed,
+recruitment, turning, reversing, map travel and reloading the party.

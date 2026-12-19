@@ -268,7 +268,7 @@ func test_opening_locks_movement_then_cat_tracks_the_previous_tile_around_turns(
 func test_walk_pace_tracks_the_slowest_recruit_as_the_party_changes() -> void:
 	open_trail()
 	story.party.skills_for(StoryParty.Character.YUI).earn(&"speed", 30) # Speed 3.
-	assert_walk_timing(KEY_RIGHT, 0.17 / 1.5)
+	assert_walk_timing(KEY_RIGHT, 0.17 / (1.0 + 1.0 / 11.0))
 
 	var riku := StoryParty.Character.RIKU
 	story.party.unlock(riku)
@@ -276,7 +276,7 @@ func test_walk_pace_tracks_the_slowest_recruit_as_the_party_changes() -> void:
 	assert_walk_timing(KEY_DOWN, 0.17)
 
 	story.party.skills_for(riku).earn(&"speed", 10) # Speed 2.
-	assert_walk_timing(KEY_LEFT, 0.17 / 1.25)
+	assert_walk_timing(KEY_LEFT, 0.17 / 1.05)
 
 
 func test_overworld_meter_counts_only_successful_exploration_steps() -> void:
@@ -569,7 +569,7 @@ func test_speed_stat_changes_how_far_a_slime_chases_in_the_same_time() -> void:
 	dew.advance(0.15, dew.cell + Vector2i.DOWN, forest.paths, true)
 	var tile_size: float = forest.paths.cell_size.x
 	assert_almost_eq(fern.position.distance_to(forest._feet(fern.home)), tile_size * 0.5, 0.001)
-	assert_almost_eq(dew.position.distance_to(forest._feet(dew.home)), tile_size * 0.75, 0.001)
+	assert_almost_eq(dew.position.distance_to(forest._feet(dew.home)), tile_size * 0.5 * (1.0 + 1.0 / 11.0), 0.001)
 
 
 func test_dew_chases_and_hits_a_stationary_party_from_behind() -> void:

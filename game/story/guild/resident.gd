@@ -20,7 +20,7 @@ var rest := 0.0
 func spawn(field: Field, guildmaster: bool) -> void:
 	sprite_frames = MASTER if guildmaster else STOICA
 	for at: Vector2i in (PATROL if guildmaster else BY_DESK):
-		if at != field.cell and at != field.cat_cell and field.can_enter(at):
+		if not field.party_occupies(at) and field.can_enter(at):
 			cell = at
 			destination = at
 			position = field._feet(at)
@@ -51,9 +51,7 @@ func advance(delta: float, field: Field) -> void:
 		if rest > 0.0:
 			return
 		var next: Vector2i = PATROL[wrapi(PATROL.find(cell) + direction, 0, PATROL.size())]
-		# Kuro still occupies his previous tile while he follows a step.
-		var tail := field.moving and next == field.previous_cat_cell
-		if next in [field.cell, field.cat_cell] or tail or not field.can_enter(next):
+		if field.party_occupies(next) or not field.can_enter(next):
 			direction *= -1
 			rest = 0.6
 			play(&"idle_down")

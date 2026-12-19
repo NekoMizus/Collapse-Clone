@@ -303,7 +303,7 @@ func start(saved: Dictionary) -> void:
 		if FACING.has(saved.get("facing")):
 			facing = saved.facing
 		cat_facing = saved.cat_facing if FACING.has(saved.get("cat_facing")) else at - follower
-		place_party(at, follower)
+		place_party(at, follower, saved.get("followers", []))
 		_populate_room()
 		return
 	if room != YUI:
@@ -337,7 +337,7 @@ func snapshot() -> Dictionary:
 	return {
 		"fixtures": fixtures.duplicate(true), "stool_searched": stool_searched,
 		"room": room, "cell": cell, "cat": cat_cell,
-		"facing": facing, "cat_facing": cat_facing,
+		"facing": facing, "cat_facing": cat_facing, "followers": follower_cells(),
 	}
 
 func _leave_hall() -> void:

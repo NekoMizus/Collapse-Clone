@@ -8,6 +8,8 @@ Press **F5** to open the title menu. Choose a mode with the arrow keys and **Ent
 
 Explore Alderfall Wood with Yui and her cat, Kuro. In battle, clear groups of matching blocks to attack and build your party’s skills.
 
+Yui leads the party, followed by Kuro, Stoica and Patricia as they join. Riku travels as Kuro. The slowest recruit sets the walking pace. Speed adds 5% at level 2, about 9% at level 3 and 25% at level 10. The bonus approaches 50% at high levels. Pursuing monsters use the same curve.
+
 Entering the Guild revives fallen allies and refills the whole party’s HP and special meters.
 
 Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls. Face an adjacent object and press **X**, click the map or use the controller’s bottom face button to inspect it. You can also search the tile underfoot for hidden items.

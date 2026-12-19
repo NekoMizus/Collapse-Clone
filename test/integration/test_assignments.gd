@@ -175,3 +175,72 @@ func test_guild_entry_restores_every_ally_and_saves_their_updated_stats() -> voi
 	story.town.walk(Vector2i.UP)
 	assert_eq(story.party.member_hp(yui), 20)
 	assert_true(story.party.special_ready(stoica))
+
+
+func test_full_party_traces_turns_and_keeps_formation_across_maps_and_saves() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	story.party.unlock(StoryParty.Character.RIKU)
+	assert_eq(story.guild.followers.size(), 2)
+	story._enter_town()
+	var town = story.town
+	assert_eq(town.followers.size(), 2)
+	var stoica = town.followers[0]
+	var patricia = town.followers[1]
+	assert_same(stoica.sprite_frames, preload("res://assets/overworld/stoica.tres"))
+	assert_same(patricia.sprite_frames, preload("res://assets/overworld/patricia.tres"))
+	town.place_party(Vector2i(16, 10), Vector2i(15, 10))
+	assert_eq(town.follower_cells(), [Vector2i(14, 10), Vector2i(13, 10)])
+	town.walk(Vector2i.DOWN)
+	town._physics_process(town.STEP_TIME * 0.5)
+	assert_eq(stoica.position, town._feet(Vector2i(14, 10)) + Vector2(8, 0))
+	assert_eq(patricia.animation, &"walk_right")
+	town._physics_process(town.STEP_TIME * 0.5)
+	town.walk(Vector2i.DOWN)
+	town._physics_process(town.STEP_TIME)
+	assert_eq(stoica.animation, &"idle_right")
+	assert_eq(patricia.animation, &"idle_right")
+	assert_eq(town.follower_cells(), [Vector2i(16, 10), Vector2i(15, 10)])
+	story._save_checkpoint()
+	load_story()
+	assert_eq(story.town.follower_cells(), town.follower_cells())
+	story.town.walk(Vector2i.DOWN)
+	assert_eq(story.town.followers[0].animation, &"walk_down")
+	assert_eq(story.town.followers[1].animation, &"walk_right")
+	story.town._physics_process(town.STEP_TIME)
+	story._enter_wood()
+	var wood = story.forest
+	assert_eq(wood.followers.size(), 2)
+	wood.walk(Vector2i.DOWN)
+	wood._physics_process(wood.STEP_TIME)
+	assert_eq(wood.follower_cells(), [Vector2i(14, 1), Vector2i(14, 0)])
+	story._save_checkpoint()
+	load_story()
+	assert_eq(story.forest.follower_cells(), wood.follower_cells())
+
+
+func test_party_can_double_back_without_covering_yui_on_an_open_road() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	story._enter_town()
+	var town = story.town
+	town.place_party(Vector2i(16, 10), Vector2i(15, 10))
+	town.walk(Vector2i.LEFT)
+	town._physics_process(town.STEP_TIME)
+	var seen := {}
+	for at in [town.cell, town.cat_cell] + town.follower_cells():
+		assert_false(seen.has(at))
+		seen[at] = true
+		assert_true(town.can_enter(at))
+
+
+func test_held_walk_carries_fractional_steps_at_low_speed_levels() -> void:
+	story._enter_town()
+	var town = story.town
+	town.place_party(Vector2i(36, 10), Vector2i(35, 10))
+	for character in [StoryParty.Character.YUI, StoryParty.Character.STOICA]:
+		story.party.skills_for(character).earn(&"speed", 10)
+	var start: Vector2 = town.player.position
+	town.press(Vector2i.RIGHT)
+	for tick in 60:
+		town._physics_process(1.0 / 60.0)
+	assert_almost_eq(town.player.position.x - start.x, 16.0 * 1.05 / town.STEP_TIME, 0.001)
+	assert_eq(town.followers[0].position, town.player.position - Vector2(32, 0))

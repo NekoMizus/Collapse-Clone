@@ -119,7 +119,7 @@ func _save_checkpoint() -> bool:
 		outing = forest.snapshot()
 	return profile.save_story(slot_number, {
 		"location": location, "assignment": assignment, "outing": outing,
-		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing} if field == town else {},
+		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing, "followers": town.follower_cells()} if field == town else {},
 		"line": line, "party": party.snapshot(), "forest": {"gelatin_found": forest.gelatin_found} if rescue_seen else forest.snapshot(),
 		"rescue_seen": rescue_seen,
 		"guild": guild.snapshot() if guild and mode != Mode.WAKE else {},
@@ -394,7 +394,7 @@ func _finish_battle(victory: bool) -> void:
 			_update_objective()
 		else:
 			_sync_marks()
-		forest.place_party(forest.cell, forest.cat_cell)
+		forest.place_party(forest.cell, forest.cat_cell, forest.follower_cells())
 	else:
 		forest.retreat_from(opponent)
 	battle.queue_free()
@@ -679,7 +679,7 @@ func _enter_town(saved := {}) -> void:
 	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else Town.GUILD + Vector2i.DOWN
 	town.facing = saved.get("facing", Vector2i.UP if from_wood else Vector2i.DOWN)
 	town.cat_facing = town.facing
-	town.place_party(saved.get("cell", start), saved.get("cat", start + Vector2i.RIGHT))
+	town.place_party(saved.get("cell", start), saved.get("cat", start + Vector2i.RIGHT), saved.get("followers", []))
 	$Title.text = "Southgate"
 	_update_objective()
 	_explore()

@@ -79,7 +79,7 @@ func reveal_boss() -> bool:
 	var boss: OverworldMonster = $Alderfall/RedSlime
 	# The southern clearing is beyond the last bend in the trail.
 	var at := Vector2i(15, 35)
-	if at == cell or at == cat_cell:
+	if party_occupies(at):
 		at = Vector2i(13, 33)
 	boss.spawn(at, paths)
 	boss.show()
@@ -168,7 +168,7 @@ func snapshot() -> Dictionary:
 		}
 	return {
 		"cell": cell, "cat": cat_cell, "previous_cat": previous_cat_cell,
-		"facing": facing, "cat_facing": cat_facing,
+		"facing": facing, "cat_facing": cat_facing, "followers": follower_cells(),
 		"enemies": positions, "defeated": defeated.duplicate(),
 		"gelatin_found": gelatin_found,
 	}
@@ -206,5 +206,5 @@ func restore(saved: Dictionary) -> void:
 	if can_enter(at) and can_enter(follower) and FACING.has(at - follower):
 		facing = saved.get("facing", facing)
 		cat_facing = saved.get("cat_facing", cat_facing)
-		place_party(at, follower)
+		place_party(at, follower, saved.get("followers", []))
 		previous_cat_cell = saved.get("previous_cat", follower)

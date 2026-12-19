@@ -6,14 +6,16 @@ signal hp_leveled_up
 const ATTACK := &"attack"
 const NAMES: Array[StringName] = [ATTACK, &"speed", &"defence", &"hp"]
 const XP_PER_LEVEL := 10
-const OVERWORLD_BONUS_PER_SPEED_LEVEL := 0.25
+const MAX_OVERWORLD_BONUS := 0.5
+const LEVELS_TO_HALF_BONUS := 9.0
 
 var _levels: Dictionary[StringName, int] = {}
 var _experience: Dictionary[StringName, int] = {}
 
 
 static func overworld_speed_multiplier(speed_level: int) -> float:
-	return 1.0 + (speed_level - 1) * OVERWORLD_BONUS_PER_SPEED_LEVEL
+	var gained := maxi(0, speed_level - 1)
+	return 1.0 + MAX_OVERWORLD_BONUS * gained / (gained + LEVELS_TO_HALF_BONUS)
 
 
 func level(skill: StringName) -> int:

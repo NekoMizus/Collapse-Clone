@@ -175,3 +175,10 @@ func test_dealt_shapes_reach_the_board_and_follow_their_blocks_when_settling() -
 	@warning_ignore("integer_division")
 	var center := battle.settings.grid_x / 2
 	assert_eq(battle.cells[-battle.settings.grid_x + center], falling)
+
+
+func test_overworld_speed_has_small_early_gains_and_a_ceiling() -> void:
+	assert_eq(StorySkills.overworld_speed_multiplier(1), 1.0)
+	assert_almost_eq(StorySkills.overworld_speed_multiplier(2), 1.05, 0.0001)
+	assert_eq(StorySkills.overworld_speed_multiplier(10), 1.25)
+	assert_between(StorySkills.overworld_speed_multiplier(1000), 1.49, 1.5)

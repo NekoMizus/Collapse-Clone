@@ -648,6 +648,10 @@ func test_guild_manga_and_stoica_survive_a_relaunch() -> void:
 	assert_string_contains(game.dialogue.line_label.text, "Stoica joined")
 	assert_not_null(game.party.skills_for(stoica))
 	assert_true(game.get_node("PartyStrip").cards.has(stoica))
+	assert_eq(game.guild.followers.size(), 1)
+	assert_same(game.guild.followers[0].sprite_frames, preload("res://assets/overworld/stoica.tres"))
+	var stoica_cell: Vector2i = game.guild.followers[0].cell
+	assert_eq(stoica_cell.distance_squared_to(game.guild.cat_cell), 1)
 	assert_false(game.guild.resident.visible)
 	await relaunch()
 	await click(menu.choices.get_child(0))
@@ -658,6 +662,7 @@ func test_guild_manga_and_stoica_survive_a_relaunch() -> void:
 	assert_not_null(game.party.skills_for(stoica))
 	assert_false(game.guild.resident.visible)
 	assert_true(game.guild.can_enter(Vector2i(7, 4)))
+	assert_eq(game.guild.followers[0].cell, stoica_cell)
 
 
 func test_arcade_bomb_hover_and_click_clear_distant_matches() -> void:
