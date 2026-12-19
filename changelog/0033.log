@@ -1,0 +1,18 @@
+Continue the story at the Adventurers’ Guild
+
+After Stoica’s rescue, Kuro wakes Yui in her room. Completed demo
+saves start there too. An interrupted rescue still resumes without
+another fight or a duplicate item drop.
+
+Imported the 16-pixel guild tiles and added bedroom furniture and signs.
+The hall and both bedrooms are editable Godot tile maps. The guest book
+and mission board sit on either side of the entrance carpet. Walk into
+them to inspect them. Follow the bow stairs to Yui’s room or the moon
+stairs to Stoica’s room. Both rooms lead back down via the red rug.
+
+The forest and guild share movement, swipes and Kuro’s following logic.
+Saves remember the room and both characters’ positions. Updated the
+slot descriptions and added room previews to the story notes.
+
+Checked the rooms in Godot 4.8. All 116 GUT tests passed, including the
+rescue checkpoint, completed demo migration and round trip between rooms.

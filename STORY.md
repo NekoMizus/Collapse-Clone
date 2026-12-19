@@ -134,14 +134,20 @@ The screen fades to black on Kuro’s thought, “(About time you showed up.)”
 
 The game saves earned skill experience and any drop before the scene.
 Continuing an interrupted rescue or loading an older save that already
-cleared Ember plays the scene without another fight. Completed slots
-offer a replay until the next scene is playable.
+cleared Ember plays the scene without another fight. Saves that finished
+the rescue in the earlier demo continue with Yui waking up.
 
-### Planned Guild scene
+### At the Guild
 
-Stoica takes Yui and Kuro to the Guild offscreen. Fade in on Yui waking
-up in a bed with Kuro nearby. Introductions and recruitment come later.
-When this scene is playable, completed opening saves should resume here.
+Kuro meows beside the bed in [Yui’s room](art/yui_room.png). Yui sits
+up, hops out of bed and tries to remember how they got there. Stoica
+brought them here offscreen. Introductions and recruitment come later.
+
+The red rug leads down to the [Guild Hall](art/guild_hall.png). The
+guest book and mission notices flank the main entrance. Walk into them
+to hear Yui’s comments. The left stairs by the pink bow lead to Yui’s
+room. The right stairs by the blue moon lead to [Stoica’s room](art/stoica_room.png).
+The main door stays closed until the story continues.
 
 ## Open writing and design questions
 
@@ -150,7 +156,7 @@ When this scene is playable, completed opening saves should resume here.
 - What does Yui learn from Stoica when she wakes up, and what makes her want to join?
 - How does Patricia enter the party? Which assignment introduces the first
   recurring antagonist?
-- Which shared spaces are explorable? Ideas include reception, a common
+- Which other spaces should open up? Ideas include a common
   room, a dining hall, dormitories, a shop, storage, and training grounds.
 - How much time should players spend on commerce, furnishing, or hiring
   help between jobs? Prices, contract lengths, and bonuses are undecided.

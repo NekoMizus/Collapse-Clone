@@ -300,7 +300,7 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	assert_eq(menu.game.mode, menu.game.Mode.WALK)
 
 
-func test_ember_checkpoint_survives_interruption_and_replay_without_another_drop() -> void:
+func test_ember_checkpoint_survives_interruption_and_wake_up_without_another_drop() -> void:
 	await click(menu.choices.get_child(0))
 	await click(slot_card(1))
 	var story = menu.game
@@ -322,15 +322,91 @@ func test_ember_checkpoint_survives_interruption_and_replay_without_another_drop
 	await key(KEY_ENTER)
 	assert_false(profile.story_slot(1).rescue_seen)
 	await key(KEY_ENTER)
-	assert_null(menu.game)
 	assert_true(profile.story_slot(1).rescue_seen)
-	assert_string_contains(slot_card(1).accessibility_name, "Replay rescue")
+	assert_eq(menu.game.mode, menu.game.Mode.WAKE)
+	assert_true(menu.game.guild.get_node("Quilt").visible)
+	await relaunch()
+	await click(menu.choices.get_child(0))
+	assert_string_contains(slot_card(1).accessibility_name, "Yui’s Room")
 	await click(slot_card(1))
+	assert_eq(menu.game.mode, menu.game.Mode.WAKE)
 	assert_eq(menu.game.party.item_count(&"gelatin"), 1)
-	menu.game.get_node("Rescue").timeline.custom_step(10.0)
-	await click(menu.game.get_node("Rescue"))
-	await click(menu.game.get_node("Rescue/Dialogue/Next"))
+	menu.game.guild.wake.custom_step(3.0)
+	assert_eq(menu.game.mode, menu.game.Mode.MESSAGE)
+	assert_false(menu.game.guild.get_node("Quilt").visible)
+	await key(KEY_ENTER)
+	await key(KEY_ENTER)
+	assert_eq(menu.game.mode, menu.game.Mode.WALK)
+	await click(menu.game.get_node("SaveExit"))
 	assert_null(menu.game)
+	await click(slot_card(1))
+	assert_eq(menu.game.mode, menu.game.Mode.WALK)
+	assert_eq(menu.game.party.item_count(&"gelatin"), 1)
+
+
+func test_completed_opening_migrates_and_all_guild_rooms_resume() -> void:
+	assert_true(profile.save_story(1, {"rescue_seen": true, "forest": {"defeated": PackedStringArray(["RedSlime"])}}))
+	await click(menu.choices.get_child(0))
+	await click(slot_card(1))
+	assert_eq(menu.game.mode, menu.game.Mode.WAKE)
+	menu.game.guild.wake.custom_step(3.0)
+	await key(KEY_ENTER)
+	await key(KEY_ENTER)
+	var guild = menu.game.guild
+	assert_eq(guild.room, guild.YUI)
+	assert_eq(guild.cell, Vector2i(3, 3))
+	assert_false(guild.can_enter(Vector2i(2, 3)))
+	assert_false(guild.can_enter(Vector2i(2, 2)))
+	# Walk from bed to the carpet, then through the exit to the left stairs.
+	guild_walk("RRRDDDDD")
+	assert_eq(guild.room, guild.HALL)
+	assert_eq(guild.cell, Vector2i(2, 4))
+	guild_walk("RRRRRDDDDLLU")
+	assert_eq(menu.game.mode, menu.game.Mode.MESSAGE)
+	assert_string_contains(menu.game.dialogue.line_label.text, "guest book")
+	await key(KEY_ENTER)
+	await key(KEY_ENTER)
+	guild_walk("RRRRRU")
+	assert_string_contains(menu.game.dialogue.line_label.text, "lost hen")
+	await key(KEY_ENTER)
+	await key(KEY_ENTER)
+	await click(menu.game.get_node("SaveExit"))
+	assert_string_contains(slot_card(1).accessibility_name, "Guild Hall")
+	await click(slot_card(1))
+	guild = menu.game.guild
+	assert_eq(guild.room, guild.HALL)
+	assert_eq(guild.cell, Vector2i(10, 8))
+	assert_eq(guild.cat_cell, Vector2i(9, 8))
+	guild_walk("LLUUUURRRRRU")
+	assert_eq(guild.room, guild.STOICA)
+	await relaunch()
+	await click(menu.choices.get_child(0))
+	assert_string_contains(slot_card(1).accessibility_name, "Stoica’s Room")
+	await click(slot_card(1))
+	guild = menu.game.guild
+	assert_eq(guild.room, guild.STOICA)
+	assert_eq(guild.cell, Vector2i(6, 7))
+	guild_walk("D")
+	assert_eq(guild.room, guild.HALL)
+	guild_walk("LLLLLLLLLLLU")
+	assert_eq(guild.room, guild.YUI)
+	assert_eq(guild.cell, Vector2i(6, 7))
+	assert_false(menu.game.forest.exploring)
+
+
+func guild_walk(route: String) -> void:
+	var guild = menu.game.guild
+	var keys := {"U": KEY_UP, "D": KEY_DOWN, "L": KEY_LEFT, "R": KEY_RIGHT}
+	for step in route:
+		var event := InputEventKey.new()
+		event.keycode = keys[step]
+		event.pressed = true
+		viewport.push_input(event, true)
+		event.pressed = false
+		viewport.push_input(event, true)
+		guild._physics_process(guild.STEP_TIME)
+		assert_true(guild.can_enter(guild.cell))
+		assert_eq(guild.cell.distance_squared_to(guild.cat_cell), 1)
 
 
 func test_deleting_one_story_slot_persists_and_allows_a_new_story() -> void:

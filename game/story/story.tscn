@@ -154,6 +154,13 @@ handle_input_locally = false
 snap_2d_transforms_to_pixel = true
 render_target_update_mode = 2
 
+[node name="Void" type="ColorRect" parent="Window/View"]
+visible = false
+offset_right = 280.0
+offset_bottom = 172.0
+color = Color(0, 0, 0, 1)
+mouse_filter = 2
+
 [node name="Forest" parent="Window/View" instance=ExtResource("forest")]
 
 [node name="WalkInput" type="Control" parent="."]

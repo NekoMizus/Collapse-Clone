@@ -5,6 +5,9 @@ signal return_requested
 const Battle := preload("res://game/story/battle.tscn")
 const Rescue := preload("res://game/story/ember_rescue.tscn")
 const EMBER := &"RedSlime"
+const GuildScene := preload("res://game/story/guild/guild.tscn")
+const Guild := preload("res://game/story/guild/guild.gd")
+const Field := preload("res://game/story/field.gd")
 const Forest := preload("res://game/story/forest.gd")
 const Dialogue := preload("res://game/story/dialogue.gd")
 const OPENING := [
@@ -20,10 +23,12 @@ const KEY_DIRECTIONS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
 	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
-enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE }
+enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
 @onready var dialogue: Dialogue = $Dialogue
+@onready var field: Field = forest
+var guild: Guild
 var slot_number := 0
 var profile := PlayerProfile
 var party := StoryParty.new()
@@ -68,7 +73,9 @@ func _ready() -> void:
 	$MemberStats/Close.pressed.connect(_close_field_menu)
 	$MemberStats.gui_input.connect(_on_stats_backdrop)
 	$PartyStrip.setup(party)
-	if EMBER in forest.defeated:
+	if rescue_seen:
+		_enter_guild(saved.get("guild", {}))
+	elif EMBER in forest.defeated:
 		# Also covers older saves that cleared Ember before the rescue existed.
 		_play_rescue()
 	elif line == OPENING.size():
@@ -85,6 +92,7 @@ func _save_checkpoint() -> bool:
 	return profile.save_story(slot_number, {
 		"line": line, "party": party.snapshot(), "forest": forest.snapshot(),
 		"rescue_seen": rescue_seen,
+		"guild": guild.snapshot() if guild and mode != Mode.WAKE else {},
 	})
 
 
@@ -103,15 +111,15 @@ func _sync_marks() -> void:
 
 
 func _message(cue: Dictionary) -> void:
-	forest.exploring = false
-	forest.held.clear()
+	field.exploring = false
+	field.held.clear()
 	dialogue.show_line(cue.text, cue.voice)
 	$Bag.hide()
 	$Help.hide()
 
 
 func _advance() -> void:
-	if dialogue.finish_line() or forest.moving:
+	if dialogue.finish_line() or field.moving:
 		return
 	match mode:
 		Mode.INTRO:
@@ -120,11 +128,11 @@ func _advance() -> void:
 				_explore()
 			else:
 				if line == 1:
-					forest.facing = Vector2i.DOWN
-					forest.player.play(&"idle_down")
-					forest.cat.play(&"idle_up")
+					field.facing = Vector2i.DOWN
+					field.player.play(&"idle_down")
+					field.cat.play(&"idle_up")
 				if line == 2:
-					forest.walk(Vector2i.UP)
+					field.walk(Vector2i.UP)
 				_message(OPENING[line])
 			_save_checkpoint()
 		Mode.MESSAGE:
@@ -133,7 +141,7 @@ func _advance() -> void:
 
 func _explore() -> void:
 	mode = Mode.WALK
-	forest.exploring = true
+	field.exploring = true
 	dialogue.hide()
 	$PartyStrip.refresh()
 	$PartyStrip.show()
@@ -146,7 +154,7 @@ func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL)
 	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var on_card := character != StoryParty.Character.NEUTRAL
-	if not forest.exploring and not on_card:
+	if not field.exploring and not on_card:
 		# WalkInput also covers the party strip below the map.
 		if event.pressed and mode in [Mode.INTRO, Mode.MESSAGE] and $Window.get_global_rect().has_point(event.global_position):
 			_advance()
@@ -159,11 +167,11 @@ func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL)
 		if delta.length() < 16:
 			if on_card and Rect2(Vector2.ZERO, $PartyStrip.cards[character].size).has_point(event.position):
 				_inspect_member(character)
-		elif forest.exploring and not forest.moving:
+		elif field.exploring and not field.moving:
 			if absf(delta.x) > absf(delta.y):
-				forest.walk(Vector2i.RIGHT if delta.x > 0 else Vector2i.LEFT)
+				field.walk(Vector2i.RIGHT if delta.x > 0 else Vector2i.LEFT)
 			else:
-				forest.walk(Vector2i.DOWN if delta.y > 0 else Vector2i.UP)
+				field.walk(Vector2i.DOWN if delta.y > 0 else Vector2i.UP)
 
 
 func _inspect_member(character: int) -> void:
@@ -184,9 +192,9 @@ func _open_field_menu(menu: Control) -> void:
 	previous_mode = mode
 	menu_opener = get_viewport().gui_get_focus_owner() as Button
 	mode = Mode.FIELD_MENU
-	forest.exploring = false
-	forest.process_mode = Node.PROCESS_MODE_DISABLED
-	forest.held.clear()
+	field.exploring = false
+	field.process_mode = Node.PROCESS_MODE_DISABLED
+	field.held.clear()
 	swipe_start = Vector2.INF
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	if menu == $BagMenu:
@@ -206,7 +214,7 @@ func _close_field_menu() -> void:
 	$Controls.hide()
 	$MemberStats.hide()
 	focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
-	forest.process_mode = Node.PROCESS_MODE_INHERIT
+	field.process_mode = Node.PROCESS_MODE_INHERIT
 	mode = previous_mode
 	if mode == Mode.WALK:
 		_explore()
@@ -215,7 +223,7 @@ func _close_field_menu() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if mode == Mode.ENCOUNTER:
+	if mode in [Mode.ENCOUNTER, Mode.WAKE]:
 		get_viewport().set_input_as_handled()
 		return
 	var bag_shortcut: bool = event is InputEventKey and event.keycode == KEY_I and event.pressed and not event.echo
@@ -235,9 +243,9 @@ func _input(event: InputEvent) -> void:
 		_open_field_menu($BagMenu)
 	elif mode == Mode.WALK and KEY_DIRECTIONS.has(code):
 		if event.pressed:
-			forest.press(KEY_DIRECTIONS[code])
+			field.press(KEY_DIRECTIONS[code])
 		else:
-			forest.held.erase(KEY_DIRECTIONS[code])
+			field.held.erase(KEY_DIRECTIONS[code])
 	elif mode in [Mode.INTRO, Mode.MESSAGE] and event.pressed and code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_Z]:
 		_advance()
 	else:
@@ -248,8 +256,8 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready():
 		_save_checkpoint()
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_instance_valid(forest):
-		forest.held.clear()
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_instance_valid(field):
+		field.held.clear()
 		swipe_start = Vector2.INF
 
 
@@ -336,10 +344,74 @@ func _play_rescue() -> void:
 	$SaveExit.hide()
 	$PartyStrip.hide()
 	var scene := Rescue.instantiate()
-	scene.finished.connect(_end_rescue)
+	scene.finished.connect(_end_rescue.bind(scene), CONNECT_ONE_SHOT)
 	add_child(scene)
 
 
-func _end_rescue() -> void:
+func _end_rescue(scene: Node) -> void:
+	scene.queue_free()
 	rescue_seen = true
-	_save_and_exit()
+	_enter_guild({})
+
+
+func _enter_guild(saved: Dictionary) -> void:
+	mode = Mode.WAKE
+	forest.hide()
+	forest.process_mode = Node.PROCESS_MODE_DISABLED
+	forest.camera.enabled = false
+	$Window/View.canvas_transform = Transform2D.IDENTITY
+	$Window/View/Void.show()
+	$Window.show()
+	$PartyStrip.hide()
+	$SaveExit.hide()
+	$Help.hide()
+	$Bag.hide()
+	dialogue.hide()
+	_show_guild_header()
+	forest_music.stream = preload("res://assets/audio/lively_city.ogg")
+	forest_music.play()
+	party.recover_from_defeat()
+	guild = GuildScene.instantiate()
+	guild.party = party
+	field = guild
+	$Window/View.add_child(guild)
+	guild.room_changed.connect(_on_room_changed)
+	guild.inspected.connect(_guild_message)
+	guild.woke_up.connect(_on_wake, CONNECT_ONE_SHOT)
+	guild.start(saved)
+	if mode == Mode.WAKE:
+		$Title.text = guild.room
+		_save_checkpoint()
+
+
+func _show_guild_header() -> void:
+	for mark in [$GreenMark, $BlueMark, $RedMark]:
+		mark.hide()
+	$Encounters.text = "ADVENTURERS’ GUILD"
+	$Controls/Card/Keys.text = "Move with WASD, arrows or a swipe.\nWalk into furniture to inspect it.\nTake the stairs up or the red rug down.\nPress I or tap Bag for items."
+	var crest := AtlasTexture.new()
+	crest.atlas = preload("res://assets/overworld/guild/guild.png")
+	crest.region = Rect2(96, 48, 32, 32)
+	$Woodcut/Fir.texture = crest
+	$Woodcut/Fir.position = Vector2(3, 5)
+	$Woodcut/Fir.size = Vector2(56, 56)
+	$Title.add_theme_font_size_override("font_size", 36)
+
+
+func _on_room_changed(title: String) -> void:
+	$Title.text = title
+	_explore()
+	_save_checkpoint()
+
+
+func _on_wake() -> void:
+	$PartyStrip.show()
+	$SaveExit.visible = slot_number > 0
+	_guild_message("Ku|ro? Where are we? Last thing I re|mem|ber, we were in the woods…")
+	_save_checkpoint()
+
+
+func _guild_message(text: String) -> void:
+	dialogue.position.y = 120 if guild.cell.y >= 6 else 511
+	mode = Mode.MESSAGE
+	_message({"text": text, "voice": Dialogue.CURIOUS})
