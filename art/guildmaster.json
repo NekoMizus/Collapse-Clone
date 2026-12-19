@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "name": "Guildmaster",
+  "canvas": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    16
+  ],
+  "palette": {
+    "k": "#000001",
+    "s": "#F89850",
+    "a": "#9EBADA"
+  },
+  "frames": [
+    {
+      "name": "down_0",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kakkksskkkak..",
+        "..kassksskssak..",
+        "..kssssssssssk..",
+        "...kkaassaakk...",
+        "..kkaaaaaaaakk..",
+        ".kaakkassakkaak.",
+        "kaaakkkaakkkkaak",
+        "kakaaakkkkaaakak",
+        ".kkkaaaaaaaakkk.",
+        ".kskkkksskkkksk.",
+        ".kkkaakkkkaakkk.",
+        "...kssk..kssk...",
+        "...kkkk..kkkk..."
+      ]
+    },
+    {
+      "name": "down_1",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kakkksskkkak..",
+        "..kassksskssak..",
+        "..kssssssssssk..",
+        "...kkaassaakk...",
+        "..kkaaaaaaaakk..",
+        ".kaakkassakkkk..",
+        "kaaakkkaakkkaak.",
+        "kakaaakkkkaaaaak",
+        ".kkskaaaaaakaakk",
+        ".kskkkksskkkksk.",
+        ".kkkaakkkkaakk..",
+        "...kssk..kkkk...",
+        "..kkkkk........."
+      ]
+    },
+    {
+      "name": "down_2",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kakkksskkkak..",
+        "..kassksskssak..",
+        "..kssssssssssk..",
+        "...kkaassaakk...",
+        "..kkaaaaaaaakk..",
+        "..kkkkassakkaak.",
+        ".kaakkkaakkkaaak",
+        "kaaaaakkkkaaakak",
+        "kkaakaaaaaakskk.",
+        ".kskkkksskkkksk.",
+        "..kkaakkkkaakkk.",
+        "...kkkk..kssk...",
+        ".........kkkkk.."
+      ]
+    },
+    {
+      "name": "up_0",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kassssssssak..",
+        "..kaassssssaak..",
+        "..kaaaaaaaaaak..",
+        "...kaaaaaaaak...",
+        "..kkkkkkkkkkkk..",
+        ".kaakaaaaaakaak.",
+        "kaaakkkkkkkkaaak",
+        "kakaakaakaaakkak",
+        ".kkkaakaaakaakk.",
+        ".kskkkksskkkksk.",
+        ".kkkaakkkkaakkk.",
+        "...kssk..kssk...",
+        "...kkkk..kkkk..."
+      ]
+    },
+    {
+      "name": "up_1",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kassssssssak..",
+        "..kaassssssaak..",
+        "..kaaaaaaaaaak..",
+        "...kaaaaaaaak...",
+        "..kkkkkkkkkkkk..",
+        ".kaakaaaaaakkk..",
+        "kaaakkkkkkkkaak.",
+        "kakaakaakaakaaak",
+        ".kksaakaaakaaakk",
+        ".kskkkksskkkksk.",
+        ".kkkaakkkkaakk..",
+        "...kssk..kkkk...",
+        "..kkkkk........."
+      ]
+    },
+    {
+      "name": "up_2",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kassssssssak..",
+        "..kaassssssaak..",
+        "..kaaaaaaaaaak..",
+        "...kaaaaaaaak...",
+        "..kkkkkkkkkkkk..",
+        "..kkkaaaaaakaak.",
+        ".kaakkkkkkkkaaak",
+        "kaaakaakaakaakak",
+        "kkaaakaaakaaskk.",
+        ".kskkkksskkkksk.",
+        "..kkaakkkkaakkk.",
+        "...kkkk..kssk...",
+        ".........kkkkk.."
+      ]
+    },
+    {
+      "name": "left_0",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "...kkksskaaakk..",
+        "...ksksskaaaak..",
+        "..kssssksskaak..",
+        "..kssaaakkkaak..",
+        "..kaaaaakkkkk...",
+        "...kakkkkaaak...",
+        "...kkkaaaaaakk..",
+        "...kaakakaaakk..",
+        "...kaakkkaakk...",
+        "...kkkksskkkk...",
+        "....kakkkaaak...",
+        "....ksskkskk....",
+        "...kkkkkkkkk...."
+      ]
+    },
+    {
+      "name": "left_1",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "...kkksskaaakk..",
+        "...ksksskaaaak..",
+        "..kssssksskaak..",
+        "..kssaaakkkaak..",
+        "..kaaaaakkkkk...",
+        "...kakkkkaaaak..",
+        "...kkkkaaaaaaak.",
+        "...kaakkakaaakk.",
+        "...kaakkkkaakk..",
+        "..kskkkkakssk...",
+        "..kkkaakkkkkk...",
+        "...ksskk..kskk..",
+        "..kkkkk...kkk..."
+      ]
+    },
+    {
+      "name": "left_2",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "...kkksskaaakk..",
+        "...ksksskaaaak..",
+        "..kssssksskaak..",
+        "..kssaaakkkaak..",
+        "..kaaaaakkkkk...",
+        "...kakkkaaakk...",
+        "...kkaaaaaakk...",
+        "..kakakaaaakk...",
+        "..kkkkkaaakkk...",
+        "...ksskkkkksk...",
+        "...kkkkaakkkk...",
+        "...kssk..ksskk..",
+        "..kkkkk..kkkk..."
+      ]
+    },
+    {
+      "name": "right_0",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kkaaaksskkk...",
+        "..kaaaakssksk...",
+        "..kaaksskssssk..",
+        "..kaakkkaaassk..",
+        "...kkkkkaaaaak..",
+        "...kaaakkkkak...",
+        "..kkaaaaaakkk...",
+        "..kkaaakakaak...",
+        "...kkaakkkaak...",
+        "...kkkksskkkk...",
+        "...kaaakkkak....",
+        "....kkskkssk....",
+        "....kkkkkkkkk..."
+      ]
+    },
+    {
+      "name": "right_1",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kkaaaksskkk...",
+        "..kaaaakssksk...",
+        "..kaaksskssssk..",
+        "..kaakkkaaassk..",
+        "...kkkkkaaaaak..",
+        "..kaaaakkkkak...",
+        ".kaaaaaaakkkk...",
+        ".kkaaakakkaak...",
+        "..kkaakkkkaak...",
+        "...ksskakkkksk..",
+        "...kkkkkkaakkk..",
+        "..kksk..kkssk...",
+        "...kkk...kkkkk.."
+      ]
+    },
+    {
+      "name": "right_2",
+      "duration_ms": 160,
+      "rows": [
+        ".....kkkkkk.....",
+        "....kssssssk....",
+        "...kssssssssk...",
+        "..kkaaaksskkk...",
+        "..kaaaakssksk...",
+        "..kaaksskssssk..",
+        "..kaakkkaaassk..",
+        "...kkkkkaaaaak..",
+        "...kkaaakkkak...",
+        "...kkaaaaaakk...",
+        "...kkaaaakakak..",
+        "...kkkaaakkkkk..",
+        "...kskkkkkssk...",
+        "...kkkkaakkkk...",
+        "..kkssk..kssk...",
+        "...kkkk..kkkkk.."
+      ]
+    }
+  ]
+}

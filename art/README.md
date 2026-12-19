@@ -95,3 +95,9 @@ The **Alders and undergrowth** source includes a single alder, a staggered two-t
 | Upper wall | (3, 0), (4, 0), (5, 0) | Repeat the middle between the end posts for an extra story. A window panel can replace a middle bay. |
 
 The [Aseprite master](forest_tiles.aseprite) has a named slice for each of the seven atlas textures. Each exported sheet reserves one index each for transparency, ink `#000001`, warm light `#F89850`, and one accent from the overworld reference. The authoring grid is 16 × 16 with no gutters. After editing the slices, run `python3 art/export_forest.py` with Aseprite and ImageMagick on the path to rebuild the 2-bit PNGs.
+
+## Guild residents
+
+[Watch the guildmaster make his rounds](guildmaster_walk.gif) or see his [conversation portrait](guildmaster.png). The [editable walk frames](guildmaster.json) use a 16 × 16 grid with a foot pivot at (8, 16). Export three columns without padding. The [SpriteFrames resource](../assets/overworld/guildmaster.tres) loops poses 0, 1, 0, 2 at 160 ms each. The [portrait](guildmaster_portrait.json) has its own 32 × 32 grid.
+
+[Stoica’s recruitment](stoica_recruitment.png) uses her existing overworld sprite and character portrait. The [bookshelf choice](yui_bookshelf.png) adds the star-covered volume from [item_icons.json](item_icons.json) to Yui’s bag if she takes it.

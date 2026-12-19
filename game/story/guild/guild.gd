@@ -2,6 +2,9 @@ extends "res://game/story/field.gd"
 
 signal room_changed(title: String)
 signal inspected(text: String)
+signal manga_offered
+signal talked_to_stoica
+signal talked_to_master
 signal woke_up
 signal changed
 
@@ -34,7 +37,7 @@ const WALL_OBJECTS := [
 ]
 const DESCRIPTIONS := {
 	"missions": "A lost hen, a miss|ing ring… and a re|ward for find|ing the hen’s own|er?",
-	"reception": "The guest book says “Yu|i and Ku|ro.” Who drew the lit|tle paw print?",
+	"reception": "My first en|try in the guild guest book! Ku|ro signed it with a paw print.",
 	"rose_bed": "Ku|ro, how did you take up the whole bed?",
 	"blue_bed": "There’s a book un|der the pil|low. Sleep stu|dy?",
 	"barrel": "It smells like ap|ples. Ku|ro, get your head out of there!",
@@ -54,6 +57,8 @@ const DESCRIPTIONS := {
 	"ink": "There’s a tiny paw print in the ink.",
 	"stool": "My feet don’t quite reach the floor.",
 }
+const Resident := preload("res://game/story/guild/resident.gd")
+@onready var resident: Resident = $Resident
 var room: String
 var layout: Node2D
 var room_size: Vector2i
@@ -74,6 +79,7 @@ func _ready() -> void:
 
 
 func _load_room(title: String) -> void:
+	resident.hide()
 	$Shutter.stop()
 	if layout:
 		layout.free()
@@ -137,7 +143,25 @@ func _index_layer(layer: TileMapLayer, solid: bool) -> void:
 
 func can_enter(at: Vector2i) -> bool:
 	var floor_area := Rect2i(Vector2i(1, 2), room_size - Vector2i(2, 2))
-	return floor_area.has_point(at) and super.can_enter(at)
+	return floor_area.has_point(at) and super.can_enter(at) and not resident.occupies(at)
+
+
+func _advance_world(delta: float, _player_before: Vector2) -> void:
+	resident.advance(delta, self)
+
+
+func _populate_room() -> void:
+	if room == HALL:
+		resident.spawn(self, true)
+	elif room == STOICA and not party.skills_for(StoryParty.Character.STOICA):
+		resident.spawn(self, false)
+	room_changed.emit(room)
+
+
+func recruit_stoica() -> void:
+	resident.hide()
+	party.unlock(StoryParty.Character.STOICA)
+	changed.emit()
 
 
 func _arrive(title: String, at: Vector2i, follower: Vector2i, direction: Vector2i) -> void:
@@ -145,7 +169,7 @@ func _arrive(title: String, at: Vector2i, follower: Vector2i, direction: Vector2
 	facing = direction
 	cat_facing = at - follower
 	place_party(at, follower)
-	room_changed.emit(title)
+	_populate_room()
 
 
 func _on_blocked(at: Vector2i) -> void:
@@ -173,6 +197,13 @@ func _is_threshold(at: Vector2i) -> bool:
 
 
 func _inspect(at: Vector2i) -> void:
+	if resident.occupies(at):
+		resident.face_party(at, self)
+		if room == STOICA:
+			talked_to_stoica.emit()
+		else:
+			talked_to_master.emit()
+		return
 	if room == HALL and not stool_searched and (cell == HIDDEN_STOOL or at == HIDDEN_STOOL):
 		if party.add_item(&"gelatin"):
 			stool_searched = true
@@ -193,7 +224,10 @@ func _inspect(at: Vector2i) -> void:
 		_toggle_light(anchors[at])
 	elif key == "books":
 		if room == YUI:
-			inspected.emit("A whole shelf of mag|i|cal girl man|ga!")
+			if party.item_count(&"magical_girl_manga") == 0:
+				manga_offered.emit()
+			else:
+				inspected.emit("My mag|i|cal girl man|ga. Vol|ume sev|en’s in my bag!")
 		else:
 			inspected.emit("These books are in al|pha|bet|i|cal or|der. By spell.")
 	elif key == "table":
@@ -207,7 +241,10 @@ func _inspect(at: Vector2i) -> void:
 	elif key.begins_with("passage_"):
 		inspected.emit("An|oth|er cor|ri|dor… Let’s leave that one for lat|er.")
 	elif room == HALL and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
-		inspected.emit("I should thank who|ev|er brought us here be|fore we go.")
+		if party.skills_for(StoryParty.Character.STOICA):
+			inspected.emit("We should pick a job from the board be|fore we head out.")
+		else:
+			inspected.emit("I prom|ised Sto|i|ca we’d pick our first job to|geth|er.")
 	elif DESCRIPTIONS.has(key):
 		inspected.emit(DESCRIPTIONS[key])
 
@@ -265,7 +302,7 @@ func start(saved: Dictionary) -> void:
 			facing = saved.facing
 		cat_facing = saved.cat_facing if FACING.has(saved.get("cat_facing")) else at - follower
 		place_party(at, follower)
-		room_changed.emit(room)
+		_populate_room()
 		return
 	if room != YUI:
 		_load_room(YUI)

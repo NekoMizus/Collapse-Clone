@@ -12,6 +12,7 @@ const STEPS_PER_SPECIAL_POINT := 50
 const BAG_SLOTS := 25
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"gelatin": preload("res://game/story/items/gelatin.tres"),
+	&"magical_girl_manga": preload("res://game/story/items/magical_girl_manga.tres"),
 }
 const Character := ClassicSettings.Favor
 const ROSTER: Array[int] = [Character.YUI, Character.PATRICIA, Character.RIKU, Character.STOICA]

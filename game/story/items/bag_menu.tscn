@@ -160,6 +160,7 @@ offset_left = 316.0
 offset_top = 116.0
 offset_right = 540.0
 offset_bottom = 143.0
+autowrap_mode = 2
 
 [node name="UseOn" type="Label" parent="Card"]
 unique_name_in_owner = true

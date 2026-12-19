@@ -40,6 +40,7 @@ var mode := Mode.INTRO
 var previous_mode := Mode.INTRO
 var menu_opener: Button
 var line := 0
+var guild_lines: Array[Dictionary] = []
 var rescue_seen := false
 var battle: Control
 var transition: AnimationPlayer
@@ -53,6 +54,8 @@ func _ready() -> void:
 	forest.reached_rockfall.connect(_at_rocks)
 	forest.found_gelatin.connect(_on_found_gelatin)
 	$Dialogue/Next.pressed.connect(_advance)
+	$Dialogue/Choices/Take.pressed.connect(_take_manga)
+	$Dialogue/Choices/Leave.pressed.connect(_explore)
 	$WalkInput.gui_input.connect(_on_map_input)
 	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
 	$BagMenu.close_requested.connect(_close_field_menu)
@@ -117,7 +120,7 @@ func _sync_marks() -> void:
 func _message(cue: Dictionary) -> void:
 	field.exploring = false
 	field.held.clear()
-	dialogue.show_line(cue.text, cue.voice)
+	dialogue.show_line(cue.text, cue.voice, cue.get("offer_book", false))
 	$Bag.hide()
 	$Help.hide()
 
@@ -140,7 +143,12 @@ func _advance() -> void:
 				_message(OPENING[line])
 			_save_checkpoint()
 		Mode.MESSAGE:
-			_explore()
+			if $Dialogue/Choices.visible:
+				return
+			if guild_lines.is_empty():
+				_explore()
+			else:
+				_next_guild_line()
 
 
 func _explore() -> void:
@@ -238,6 +246,9 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"ui_cancel") or ($BagMenu.visible and bag_shortcut):
 			_close_field_menu()
 			get_viewport().set_input_as_handled()
+		return
+	if mode == Mode.MESSAGE and $Dialogue/Choices.visible:
+		_book_input(event)
 		return
 	if event is InputEventJoypadButton and mode in [Mode.WALK, Mode.INTRO, Mode.MESSAGE]:
 		if mode == Mode.WALK and PAD_DIRECTIONS.has(event.button_index):
@@ -406,6 +417,9 @@ func _enter_guild(saved: Dictionary) -> void:
 	$Window/View.add_child(guild)
 	guild.room_changed.connect(_on_room_changed)
 	guild.inspected.connect(_guild_message)
+	guild.manga_offered.connect(_offer_manga)
+	guild.talked_to_stoica.connect(_meet_stoica)
+	guild.talked_to_master.connect(_meet_master)
 	guild.changed.connect(_save_checkpoint)
 	guild.woke_up.connect(_on_wake, CONNECT_ONE_SHOT)
 	guild.start(saved)
@@ -436,11 +450,94 @@ func _on_room_changed(title: String) -> void:
 func _on_wake() -> void:
 	$PartyStrip.show()
 	$SaveExit.visible = slot_number > 0
-	_guild_message("Ku|ro? Where are we? Last thing I re|mem|ber, we were in the woods…")
+	_guild_message("Up, Ku|ro! We’re in the Beast Di|vi|sion now! Let’s go get Sto|i|ca.")
 	_save_checkpoint()
 
 
 func _guild_message(text: String) -> void:
+	guild_lines.assign([{"text": text}])
+	_next_guild_line()
+
+
+func _next_guild_line() -> void:
+	var cue: Dictionary = guild_lines.pop_front()
+	var speaker: String = cue.get("speaker", "YUI")
+	if cue.get("recruit", false):
+		guild.recruit_stoica()
+	$Dialogue/Speaker.text = speaker
+	match speaker:
+		"STOICA", "PARTY":
+			$Dialogue/Portrait.texture = preload("res://assets/blocks/stoica.png")
+			cue.voice = Dialogue.STOICA if speaker == "STOICA" else null
+		"GUILDMASTER":
+			$Dialogue/Portrait.texture = preload("res://assets/overworld/guild/guildmaster_portrait.png")
+			cue.voice = Dialogue.MASTER
+		_:
+			$Dialogue/Portrait.texture = preload("res://assets/blocks/yui.png")
+			cue.voice = cue.get("voice", Dialogue.CURIOUS)
 	dialogue.position.y = 120 if guild.cell.y >= 6 else 511
 	mode = Mode.MESSAGE
-	_message({"text": text, "voice": Dialogue.CURIOUS})
+	_message(cue)
+
+
+func _offer_manga() -> void:
+	guild_lines.assign([{
+		"text": "My mag|i|cal girl man|ga! Should I take one?",
+		"offer_book": true,
+	}])
+	_next_guild_line()
+
+
+func _book_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	var button: int = event.button_index if event is InputEventJoypadButton else -1
+	var code: Key = event.keycode if event is InputEventKey else KEY_NONE
+	if event.is_action(&"ui_cancel") or button == JOY_BUTTON_B:
+		_explore()
+	elif code in [KEY_W, KEY_S, KEY_UP, KEY_DOWN] or button in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
+		if $Dialogue/Choices/Take.has_focus():
+			$Dialogue/Choices/Leave.grab_focus()
+		else:
+			$Dialogue/Choices/Take.grab_focus()
+	elif event.is_action(&"ui_accept") or button == JOY_BUTTON_A or code in [KEY_X, KEY_Z]:
+		if $Dialogue/Choices/Leave.has_focus():
+			_explore()
+		else:
+			_take_manga()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _take_manga() -> void:
+	if party.add_item(&"magical_girl_manga"):
+		_save_checkpoint()
+		_guild_message("Vol|ume sev|en goes in the bag. I love the part with the cat!")
+	else:
+		_guild_message("My bag’s full. I’ll come back for it.")
+
+
+func _meet_stoica() -> void:
+	guild_lines.assign([
+		{"text": "Sto|i|ca! Ready for our first job as a team?", "voice": Dialogue.BRIGHT},
+		{"speaker": "STOICA", "text": "I had to change the form. It on|ly had room for one name."},
+		{"text": "You made room for me?"},
+		{"speaker": "STOICA", "text": "I made room for three. Your cat signed in ink."},
+		{"speaker": "PARTY", "text": "Sto|i|ca joined the par|ty.", "recruit": true},
+	])
+	_next_guild_line()
+
+
+func _meet_master() -> void:
+	if party.skills_for(StoryParty.Character.STOICA):
+		guild_lines.assign([
+			{"speaker": "GUILDMASTER", "text": "Ha! The whole Beast Di|vi|sion! First time I’ve packed two lunch|es for that lot."},
+			{"speaker": "GUILDMASTER", "text": "If ei|ther of you gets hurt, come straight home. I’ll fetch the blast|ed hen my|self!"},
+		])
+	else:
+		guild_lines.assign([
+			{"speaker": "GUILDMASTER", "text": "Morn|ing, Yu|i! A hot roll for our new|est mem|ber! Ku|ro’s had two."},
+			{"speaker": "GUILDMASTER", "text": "I sent one up to Sto|i|ca in her room. She counts cof|fee as break|fast."},
+		])
+	_next_guild_line()

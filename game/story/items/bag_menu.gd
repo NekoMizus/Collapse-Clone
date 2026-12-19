@@ -80,6 +80,16 @@ func _select_slot(index: int) -> void:
 		%Slots.get_child(i).set_pressed_no_signal(i == index)
 	%ItemIcon.texture = item.icon
 	%ItemName.text = item.display_name
+	var font: Font = %ItemName.get_theme_font("font")
+	if font.get_string_size(item.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x > 182:
+		%ItemName.add_theme_font_size_override("font_size", 16)
+	else:
+		%ItemName.add_theme_font_size_override("font_size", 22)
+	if item.heal_hp == 0:
+		%Effect.text = item.description
+		%UseOn.hide()
+		%Targets.hide()
+		return
 	%Effect.text = "Restores %d HP." % item.heal_hp
 	var can_use := false
 	for character in StoryParty.ROSTER:

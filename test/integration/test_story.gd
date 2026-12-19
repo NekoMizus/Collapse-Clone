@@ -1517,3 +1517,54 @@ func test_adjacent_hidden_item_and_blocked_passages_use_manual_inspection() -> v
 		key(KEY_X)
 		assert_eq(story.mode, story.Mode.MESSAGE)
 		assert_string_contains(story.dialogue.line_label.text, "corridor")
+
+
+func test_manga_is_a_keepsake_even_when_someone_is_hurt() -> void:
+	open_trail()
+	var item := &"magical_girl_manga"
+	var yui := StoryParty.Character.YUI
+	story.party.take_damage(yui, 5)
+	story.party.add_item(item)
+	story.party.add_item(&"gelatin")
+	key(KEY_I)
+	var bag = story.get_node("BagMenu")
+	assert_eq(bag.get_node("%ItemName").text, "Magical Girl Manga")
+	assert_string_contains(bag.get_node("%Effect").text, "black cat")
+	assert_false(bag.get_node("%Targets").visible)
+	assert_eq(story.party.use_item(item, yui), 0)
+	assert_eq(story.party.item_count(item), 1)
+	bag._select_slot(1)
+	assert_true(bag.get_node("%Targets").visible)
+	assert_eq(story.party.use_item(&"gelatin", yui), 3)
+
+
+func test_guildmaster_patrol_yields_to_party_and_pauses_for_conversation() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(9, 5), "cat": Vector2i(8, 5)})
+	var guild = story.guild
+	var master = guild.resident
+	assert_true(master.visible)
+	key(KEY_RIGHT)
+	assert_eq(guild.cell, Vector2i(9, 5))
+	assert_eq(story.mode, story.Mode.WALK)
+	key(KEY_X)
+	assert_eq(story.get_node("Dialogue/Speaker").text, "GUILDMASTER")
+	assert_eq(master.animation, &"idle_left")
+	guild._physics_process(3.0)
+	assert_eq(master.cell, Vector2i(10, 5))
+	for i in 4:
+		key(KEY_X)
+	assert_eq(story.mode, story.Mode.WALK)
+	var visited := {}
+	var clear := true
+	for i in 400:
+		guild._physics_process(0.05)
+		visited[master.cell] = true
+		if master.occupies(guild.cell) or master.occupies(guild.cat_cell):
+			clear = false
+	assert_true(clear)
+	assert_true(visited.has(Vector2i(6, 5)))
+	assert_true(visited.has(Vector2i(11, 4)))
+	story.party.unlock(StoryParty.Character.STOICA)
+	guild._arrive(guild.HALL, Vector2i(9, 5), Vector2i(8, 5), Vector2i.RIGHT)
+	key(KEY_X)
+	assert_string_contains(story.dialogue.line_label.text, "whole Beast Division")

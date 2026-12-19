@@ -7,9 +7,15 @@
 [ext_resource type="Texture2D" path="res://assets/overworld/guild/bedroom.png" id="bed"]
 [ext_resource type="AudioStream" path="res://assets/audio/fireplace.ogg" id="fire"]
 [ext_resource type="Script" path="res://game/story/ambience.gd" id="ambience"]
+[ext_resource type="Script" path="res://game/story/guild/resident.gd" id="resident"]
 
 [node name="Guild" type="Node2D"]
 script = ExtResource("guild")
+
+[node name="Resident" type="AnimatedSprite2D" parent="."]
+visible = false
+offset = Vector2(0, -8)
+script = ExtResource("resident")
 
 [node name="Kuro" type="AnimatedSprite2D" parent="."]
 offset = Vector2(0, -8)

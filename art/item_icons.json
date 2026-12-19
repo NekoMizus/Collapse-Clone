@@ -6,11 +6,12 @@
   "palette": {
     "i": "#563c56", "s": "#985e65", "b": "#c77d6d", "p": "#efa888", "h": "#ffd2a5",
     "y": "#ffd477", "w": "#fffbe9", "o": "#315946", "d": "#428957", "g": "#6db957",
-    "l": "#a4db63", "t": "#d9f78c"
+    "l": "#a4db63", "t": "#d9f78c",
+    "r": "#be487c", "f": "#f781a6", "u": "#813867"
   },
   "frames": [
     {
-      "name": "bag", "rows": [
+      "name": "bag", "duration_ms": 100, "rows": [
         "................",
         "......iiii......",
         ".....ibppsi.....",
@@ -30,7 +31,7 @@
       ]
     },
     {
-      "name": "gelatin", "rows": [
+      "name": "gelatin", "duration_ms": 100, "rows": [
         "................",
         "................",
         ".........ooo....",
@@ -46,6 +47,26 @@
         ".odgggllgggggddo",
         "..oodggggddddoo.",
         "....ooooooooo...",
+        "................"
+      ]
+    },
+    {
+      "name": "magical_girl_manga", "duration_ms": 100, "rows": [
+        "................",
+        "...iiiiiiiiii...",
+        "..ifffffffffri..",
+        ".iwrwwffwffwri..",
+        ".iwryffyffffri..",
+        ".iprffyyyfffri..",
+        ".iprfyywyyffri..",
+        ".iprffyyyfwfri..",
+        ".iprwfyfyfffri..",
+        ".iprfffffrffri..",
+        ".isrfrrfrffwri..",
+        ".isrrrrrrrrrui..",
+        ".iiwwwwwwwwwui..",
+        "..ipppppppppui..",
+        "...iiiiiiiiii...",
         "................"
       ]
     }

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/magical_girl_manga.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+display_name = "Magical Girl Manga"
+icon = ExtResource("icon")
+heal_hp = 0
+description = "Volume 7 of Yui’s favorite series. A folded corner marks a panel where a black cat has an empty speech bubble."

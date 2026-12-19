@@ -1,0 +1,20 @@
+Start Yui’s first guild job with Stoica
+
+Yui wakes up as a member of the Beast Division. Her morning line points
+her toward Stoica, and the guild desk and exit reflect her membership.
+
+Inspect Yui’s shelf to take a volume of her magical girl manga or leave
+it for later. The book has a new icon and a small clue in its description.
+It stays in the bag, cannot be used for healing and has no quest effect.
+
+Talk to Stoica in her room to recruit her. Her lines use a dry monotone.
+She appears in the party strip and leaves her spot by the desk when she
+joins. Both her membership and the book use the existing save system.
+
+The armored guildmaster walks between the board, fireplace and desk.
+He turns to face Yui when addressed and has different advice once Stoica
+joins. Added original walk frames, a portrait and two dialogue voices.
+
+Checked the scenes in Godot 4.8 and ran all 125 GUT tests. New tests
+cover declining and taking the book, keeping it after a reload, recruiting
+Stoica, and talking to the guildmaster without walking through him.

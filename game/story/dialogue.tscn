@@ -81,3 +81,31 @@ theme_override_styles/normal = ExtResource("button")
 theme_override_styles/hover = ExtResource("hover")
 theme_override_styles/pressed = ExtResource("hover")
 theme_override_colors/font_color = Color(0.9608, 0.9373, 0.8549, 1)
+
+[node name="Choices" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 661.0
+offset_top = 10.0
+offset_right = 808.0
+offset_bottom = 93.0
+theme_override_constants/separation = 7
+
+[node name="Take" type="Button" parent="Choices"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
+theme_override_styles/pressed = ExtResource("hover")
+theme_override_colors/font_color = Color(0.9608, 0.9373, 0.8549, 1)
+text = "Take one"
+
+[node name="Leave" type="Button" parent="Choices"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
+theme_override_styles/pressed = ExtResource("hover")
+theme_override_colors/font_color = Color(0.9608, 0.9373, 0.8549, 1)
+text = "Leave it"

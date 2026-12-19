@@ -30,6 +30,8 @@ The cues were adapted from the public high-quality previews. Freesound distribut
 
 Yui’s curious, bright, and thoughtful babbles are original to Pocket Parade and use the [project’s MIT license](../../LICENSE). All three were synthesized from oscillators with moving vowel resonances and individually timed syllables.
 
+Stoica’s voice uses three steady vowel sounds on one pitch. The Guildmaster’s lower voice rises and falls across four syllables. Both are original synthesized Pocket Parade effects under the [project’s MIT license](../../LICENSE).
+
 ## Guild Hall
 
 **Shutters** use a short creak from [door creak 1.wav by soundofsong](https://freesound.org/people/soundofsong/sounds/647646/). The opening cue rises in pitch and the closing cue reverses the motion. Both edits use fades and 32 kHz mono playback. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

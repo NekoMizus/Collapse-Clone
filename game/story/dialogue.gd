@@ -1,11 +1,15 @@
 extends Panel
 
+const STOICA := preload("res://assets/audio/stoica_babble.wav")
+const MASTER := preload("res://assets/audio/guildmaster_babble.wav")
 const CURIOUS := preload("res://assets/audio/yui_babble_curious.wav")
 const BRIGHT := preload("res://assets/audio/yui_babble_bright.wav")
 const THOUGHTFUL := preload("res://assets/audio/yui_babble_thoughtful.wav")
 const MEOW := preload("res://assets/audio/kuro_meow.ogg")
 # Onsets in the original 16-bit mono recordings. Each slice includes its quiet tail.
 const ONSETS_MS := {
+	STOICA: [0, 92, 184],
+	MASTER: [0, 106, 194, 284],
 	CURIOUS: [0, 87, 247, 319, 416],
 	BRIGHT: [0, 68, 162, 301, 377],
 	THOUGHTFUL: [0, 119, 234, 346, 409],
@@ -18,6 +22,7 @@ var voices: Dictionary[AudioStreamWAV, Array] = {}
 var sounds: Array[AudioStreamWAV] = []
 var syllables := PackedStringArray()
 var next_syllable := 0
+var offer_book := false
 
 
 func _ready() -> void:
@@ -41,8 +46,11 @@ func _slice_voice(recording: AudioStreamWAV, starts: Array) -> Array[AudioStream
 	return clips
 
 
-func show_line(marked_text: String, recording: AudioStream = null) -> void:
+func show_line(marked_text: String, recording: AudioStream = null, book_choice := false) -> void:
 	_stop_playback()
+	offer_book = book_choice
+	$Choices.hide()
+	$Next.show()
 	# Spaces start new words. A bar marks a syllable break inside a word.
 	syllables = marked_text.replace(" ", "| ").split("|", false)
 	line_label.text = "".join(syllables)
@@ -61,7 +69,7 @@ func show_line(marked_text: String, recording: AudioStream = null) -> void:
 	next_syllable = 0
 	show()
 	if syllables.is_empty():
-		$Next.text = "Enter"
+		_end_line()
 	else:
 		$Next.text = "Show line"
 		_reveal_syllable()
@@ -77,7 +85,7 @@ func _reveal_syllable() -> void:
 		duration = voice.stream.get_length()
 	next_syllable += 1
 	if next_syllable == syllables.size():
-		$Next.text = "Enter"
+		_end_line()
 		return
 	var gap := 0.022
 	if syllable.ends_with("…"):
@@ -95,8 +103,16 @@ func finish_line() -> bool:
 	_stop_playback()
 	next_syllable = syllables.size()
 	line_label.visible_characters = -1
-	$Next.text = "Enter"
+	_end_line()
 	return true
+
+
+func _end_line() -> void:
+	$Next.text = "Enter"
+	if offer_book:
+		$Next.hide()
+		$Choices.show()
+		$Choices/Take.grab_focus()
 
 
 func _stop_playback() -> void:

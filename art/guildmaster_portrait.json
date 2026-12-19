@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "Guildmaster portrait",
+  "canvas": [
+    32,
+    32
+  ],
+  "pivot": [
+    16,
+    16
+  ],
+  "palette": {
+    "k": "#4D4156",
+    "h": "#FFE7C6",
+    "s": "#F9BA85",
+    "d": "#CD7960",
+    "a": "#767E9C",
+    "m": "#BBC5D4",
+    "w": "#FFFBE9",
+    "y": "#FFD477",
+    "l": "#FFEBA8",
+    "t": "#DC984A",
+    "b": "#926353",
+    "r": "#C04F52"
+  },
+  "frames": [
+    {
+      "name": "guildmaster",
+      "duration_ms": 100,
+      "rows": [
+        "..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..",
+        ".bwwwwwwwwwwwwwwwwwwwwwwwwwwwwb.",
+        "bwllllllllllllllllllllllllllllwb",
+        "bwlyyyyyyyyykkkkkkkkyyyyyyyyylwb",
+        "bwlyyyyyyykkdssssssdkkyyyyyyylwb",
+        "bwlyyyyyykdshhhhsssssdkyyyyyylwb",
+        "bwlyyyykkdshhhhsssssssdkkyyyylwb",
+        "bwlyyykmdsshhssssssssssdmkyyylwb",
+        "bwlyykwmdssssssssssssssdmwkyylwb",
+        "bwlyykamkkksssssssssskkkmakyylwb",
+        "bwlykwmkwmmkksssssskkmmwkmwkylwb",
+        "bwlykwmawwwmmkkddkkmmwwwamwkylwb",
+        "bwlykmaaakmmmmkaakmmmmkaaamkylwb",
+        "bwlykmamsdkkkddddddkkkdsmamkylwb",
+        "bwlykkamskssskssssksssksmakkylwb",
+        "bwlykskmsrssssdssdssssrsmkskylwb",
+        "bwlykdkmddsmakshsskamsddmkdkylwb",
+        "bwlykdkmmmkwwwkddkwwwkmmmkdkylwb",
+        "bwlyykamakkwwwwkkwwwwkkamakyylwb",
+        "bwlyykammwwwwwmmmmwwwwwmmakyylwb",
+        "bwlyykmmwwwaamkkkkmaawwwmmkyylwb",
+        "bwlykammakmmkwwwwwwkmmkammakylwb",
+        "bwlykmmmakkkrrrrrrrrkkkammmkylwb",
+        "bwlyykmmmmmakrrrrrrkammmmmkyylwb",
+        "bwlyykammmammkkkkkkmmammmakyylwb",
+        "bwlyyykkammaaammmmaaammakkyyylwb",
+        "bwlyyyykmmammmwwwwmmmammkyyyylwb",
+        "bwlyyyyykkmmammaammammkkyyyyylwb",
+        "bwlyyyyyyykkmammmmamkkyyyyyyylwb",
+        "blltttttttttkkmmmmkktttttttttllb",
+        ".bttttttttttttkkkkttttttttttttb.",
+        "..bbbbbbbbbbbbbbbbbbbbbbbbbbbb.."
+      ]
+    }
+  ]
+}

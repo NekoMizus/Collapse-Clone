@@ -8,3 +8,6 @@ She also knows every spell known to man and beastkin alike. However her mana sto
 She is a drunkard, frequently seen at a local pub no matter the mission.
 
 She has a spell that for the longest time has been out of her reach due to not having access to another member in the party. Now that Yui, and later Patricia have joined, she can now perform it. This spell doesn't require mana. In fact, it restores mana. The method is by making out with a party member.
+
+# Dialogue
+Stoica speaks in a dry monotone and shows no emotion. Keep her delivery even. Let her humor come from the facts she chooses to state.
