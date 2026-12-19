@@ -1,0 +1,11 @@
+Added Panic as the third Arcade style. It has 12 levels, Classic’s timed
+rows and its own saved unlocks.
+
+Every successful clear, including a bomb blast, sends one random block
+falling from the top. It lands in a random column with space after the
+other blocks settle. Drops use the same colors, shapes, blanks and bomb
+odds as incoming rows. A miss costs nothing.
+
+Sweeps score before the new block lands. The drop leaves the row timer
+and tray alone, and hints include the new block. Added tests for full
+columns, both bomb types, scoring, timed rows and separate progress.

@@ -446,3 +446,49 @@ func test_black_bomb_inspector_settings_apply_to_new_rounds() -> void:
 	assert_eq(story.cells[-18], ClassicRound.BLACK_BOMB)
 	assert_eq(arcade.group_at(Vector2i(6, 14)).size(), 15)
 	assert_eq(story.group_at(Vector2i(6, 14)).size(), 9)
+
+
+func test_panic_drops_only_after_a_clear_and_uses_the_only_open_column() -> void:
+	game = ClassicRound.new(17, null, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
+	game.drop_on_clear = true
+	game.cells.fill(2)
+	for y in 3:
+		put(4, y, 1)
+	put(7, 0, 3)
+	game.advance(2.0)
+	var tray := game.incoming.duplicate()
+	assert_eq(game.clear_at(Vector2i(7, 0)), 0)
+	assert_eq(game.drop_index, -1)
+	assert_eq(game.clear_at(Vector2i(4, 1)), 300)
+	assert_eq(game.drop_index, 2 * ClassicRound.COLUMNS + 4)
+	assert_ne(game.cells[game.drop_index], 0)
+	assert_eq(game.cells.count(0), 2)
+	assert_eq(game.cells[7], 3)
+	assert_eq(game.incoming, tray)
+	assert_eq(game.elapsed, 2.0)
+	assert_eq(game.bumps, 0)
+
+
+func test_panic_blast_can_drop_both_bomb_types_and_preserves_sweeps() -> void:
+	game = ClassicRound.new(81, null, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
+	game.drop_on_clear = true
+	var black := 0
+	var colored := 0
+	var columns := {}
+	for i in 600:
+		game.cells.fill(0)
+		put(0, 15, ClassicRound.BLACK_BOMB)
+		game.clear_at(Vector2i(0, 15))
+		var dropped := game.cells[game.drop_index]
+		columns[game.drop_index] = true
+		if dropped == ClassicRound.BLACK_BOMB:
+			black += 1
+		elif ClassicRound.is_bomb(dropped):
+			colored += 1
+	assert_gt(black, 0)
+	assert_gt(colored, 0)
+	assert_eq(columns.size(), ClassicRound.COLUMNS)
+	for index in columns:
+		assert_gte(index, game.cells.size() - ClassicRound.COLUMNS)
+	assert_eq(game.score, 600 * 1100)
+	assert_eq(game.cells.count(0), game.cells.size() - 1)

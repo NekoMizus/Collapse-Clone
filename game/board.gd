@@ -10,6 +10,7 @@ const HOVER: Array[Texture2D] = [
 	preload("res://assets/blocks/patricia_hover.png"), preload("res://assets/blocks/riku_hover.png"),
 	preload("res://assets/blocks/stoica_hover.png"), preload("res://assets/blocks/yui_hover.png")]
 const SLIDE_TIME := 0.16
+const DROP_TIME := 0.32
 # Same character order as the block textures.
 const HORDE_FILL := [Color("#ffd2df"), Color("#e3d5fa"), Color("#cef2fb"), Color("#cef4df")]
 const HORDE_BORDER := [Color("#a13d61"), Color("#624682"), Color("#346c91"), Color("#327565")]
@@ -96,6 +97,8 @@ func _gui_input(event: InputEvent) -> void:
 func start_slide(is_bump: bool) -> void:
 	rising = is_bump
 	slide_time = SLIDE_TIME if is_bump or not round_data.moved_from.is_empty() else 0.0
+	if round_data.drop_index >= 0 and not is_bump:
+		slide_time = DROP_TIME
 	refresh_hover()
 	queue_redraw()
 
@@ -146,7 +149,10 @@ func block_texture(block: int, highlighted := false) -> Texture2D:
 func _draw() -> void:
 	if not round_data:
 		return
-	var remaining := (slide_time / SLIDE_TIME) ** 2
+	var dropping := round_data.drop_index >= 0 and not rising
+	var duration := DROP_TIME if dropping else SLIDE_TIME
+	var elapsed := duration - slide_time
+	var remaining := maxf(0.0, 1.0 - elapsed / SLIDE_TIME) ** 2
 	for index in round_data.cells.size():
 		var block := int(round_data.cells[index])
 		if block == 0:
@@ -155,6 +161,8 @@ func _draw() -> void:
 		if slide_time > 0:
 			if rising:
 				pos.y += roundi(TILE * remaining)
+			elif index == round_data.drop_index:
+				pos.y = roundf(lerpf(-float(TILE), pos.y, (elapsed / DROP_TIME) ** 2))
 			elif round_data.moved_from.has(index):
 				pos = pos.lerp(_position_for(round_data.moved_from[index]), remaining).round()
 		var sprite := block_texture(block, hovered.has(index))

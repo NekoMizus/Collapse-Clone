@@ -274,6 +274,8 @@ func _set_guide_open(open: bool) -> void:
 	guide.visible = open
 	if open and round_data.rise_on_clear:
 		guide.get_node("%RaiseHint").text = "Each clear raises one row. Click the tray or press Space to raise a row without clearing."
+	elif open and round_data.drop_on_clear:
+		guide.get_node("%RaiseHint").text = "Rows rise every %s s. Each clear drops one block from above. It may be a bomb!" % String.num(round_data.row_seconds, 2)
 	elif open:
 		guide.get_node("%RaiseHint").text = "A row rises every %s seconds. Click the next-row tray or press Space to raise it early." % String.num(round_data.row_seconds, 2)
 	if resume_after_guide:

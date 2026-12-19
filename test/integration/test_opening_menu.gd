@@ -74,7 +74,7 @@ func key(code: Key) -> void:
 
 func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), 2)
+	assert_eq(menu.choices.get_child_count(), 3)
 	await click(menu.choices.get_child(style_index))
 
 
@@ -702,3 +702,36 @@ func test_strategy_black_bomb_previews_square_and_raises_once() -> void:
 	assert_eq(data.bumps, 1)
 	assert_eq(data.cells.slice(-12), tray)
 	assert_same(arcade.block_sound.stream, arcade.BLAST_SOUND)
+
+
+func test_panic_drops_one_block_keeps_timed_rows_and_saves_its_own_unlock() -> void:
+	await open_grid(2)
+	await click(menu.choices.get_child(0).get_child(0))
+	var arcade = menu.game
+	assert_string_contains(arcade.get_node("Mode").text, "PANIC")
+	await click(arcade.get_node("%Help"))
+	assert_string_contains(arcade.guide.get_node("%RaiseHint").text, "drops one block")
+	await click(arcade.close_book)
+	var data: ClassicRound = arcade.round_data
+	data.cells.fill(0)
+	for x in range(4, 9):
+		data.cells[8 * 12 + x] = 1
+	var tray := data.incoming.duplicate()
+	await click(arcade.board)
+	assert_eq(data.score, 1500)
+	assert_eq(data.bumps, 0)
+	assert_eq(data.cells.count(0), data.cells.size() - 1)
+	assert_gte(data.drop_index, data.cells.size() - 12)
+	assert_gt(arcade.board.slide_time, 0.0)
+	assert_false(arcade.board.rising)
+	arcade.board._process(1.0)
+	arcade._process(data.row_seconds)
+	assert_eq(data.bumps, 1)
+	assert_eq(data.drop_index, -1)
+	assert_eq(data.cells.slice(-12), tray)
+	data.bumps = data.settings.rows - 1
+	await click(arcade.get_node("%Raise"))
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"panic"), 1)
+	assert_eq(profile.levels_cleared(&"classic"), 0)
+	assert_eq(profile.levels_cleared(&"strategy"), 0)

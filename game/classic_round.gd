@@ -40,6 +40,8 @@ var score := 0
 var bumps := 0
 var elapsed := 0.0
 var rise_on_clear := false
+var drop_on_clear := false
+var drop_index := -1
 var state := State.PLAYING
 var last_sweep := false
 var last_cleared_kind := 0
@@ -91,13 +93,17 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 	_refresh_hint()
 
 
-func _color_row() -> PackedByteArray:
-	var row := PackedByteArray()
+func _draw_color() -> int:
 	# The fifth ticket belongs to the favored character.
 	var tickets := 4 if settings.favor == ClassicSettings.Favor.NEUTRAL else 5
+	var draw := _rng.randi_range(1, tickets)
+	return settings.favor if draw == 5 else draw
+
+
+func _color_row() -> PackedByteArray:
+	var row := PackedByteArray()
 	for x in settings.grid_x:
-		var draw := _rng.randi_range(1, tickets)
-		row.append(settings.favor if draw == 5 else draw)
+		row.append(_draw_color())
 	return row
 
 
@@ -297,11 +303,29 @@ func _clear_blocks(group: PackedInt32Array) -> int:
 	last_sweep = cells.count(0) == cells.size()
 	var points := _clear_points(last_clear_size, last_sweep)
 	score += points
+	# Award a sweep before the replacement lands, then include it in the hint search.
+	if drop_on_clear:
+		_drop_block()
 	if rise_on_clear:
 		bump()
 	else:
 		_refresh_hint()
 	return points
+
+
+func _drop_block() -> void:
+	# After settling, every non-full column has a clear path from the top.
+	var columns := PackedInt32Array()
+	for x in settings.grid_x:
+		if cells[x] == 0:
+			columns.append(x)
+	drop_index = columns[_rng.randi_range(0, columns.size() - 1)]
+	while drop_index + settings.grid_x < cells.size() and cells[drop_index + settings.grid_x] == 0:
+		drop_index += settings.grid_x
+	var block := PackedByteArray([_draw_color()])
+	if _shape_rng:
+		_deal_shapes(block)
+	cells[drop_index] = block[0]
 
 
 func _settle() -> void:
@@ -364,6 +388,7 @@ func bump() -> void:
 	cells = cells.slice(settings.grid_x)
 	cells.append_array(incoming)
 	bumps += 1
+	drop_index = -1
 	moved_from.clear()
 	if bumps == settings.rows:
 		state = State.WON

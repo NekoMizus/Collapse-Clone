@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://game/menu/arcade_style.gd" id="series"]
 [ext_resource type="Resource" path="res://game/menu/classic.tres" id="classic"]
 [ext_resource type="Resource" path="res://game/menu/strategy.tres" id="strategy"]
+[ext_resource type="Resource" path="res://game/menu/panic.tres" id="panic"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/lively_city.ogg" id="music"]
 [ext_resource type="AudioStream" path="res://assets/audio/yui.wav" id="effect"]
@@ -19,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("menu")
-styles = Array[ExtResource("series")]([ExtResource("classic"), ExtResource("strategy")])
+styles = Array[ExtResource("series")]([ExtResource("classic"), ExtResource("strategy"), ExtResource("panic")])
 
 [node name="Paper" type="TextureRect" parent="."]
 anchor_right = 1.0

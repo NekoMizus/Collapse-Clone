@@ -20,6 +20,7 @@ func _ready() -> void:
 func _create_round() -> ClassicRound:
 	var game := ClassicRound.new(-1, encounter, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
 	game.rise_on_clear = style.rise_on_clear
+	game.drop_on_clear = style.drop_on_clear
 	return game
 
 

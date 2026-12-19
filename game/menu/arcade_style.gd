@@ -6,6 +6,7 @@ extends Resource
 @export var scene: PackedScene
 @export var base_rules: ClassicSettings
 @export var rise_on_clear := false
+@export var drop_on_clear := false
 @export_range(1, 999) var level_count := 12
 @export var extra_rows_per_level := 2
 @export var extra_speed_per_level := 1.0
