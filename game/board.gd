@@ -31,6 +31,8 @@ static var _black_tiles := [_tile(BLACK_SHEET, 0, 0, 16), _tile(BLACK_SHEET, 1, 
 static var _tiles: Array[Array] = _build_tiles()
 var round_data: ClassicRound
 var hovered := PackedInt32Array()
+# Tutorial previews track the same animated positions as the sprites.
+var preview_tiles: Dictionary[int, Rect2] = {}
 var pointer_cell := Vector2i(-1, -1)
 var slide_time := 0.0
 var rising := false
@@ -179,6 +181,8 @@ func _draw() -> void:
 			draw_texture_rect_region(sprite, Rect2(pos + face.position, face.size), face)
 		else:
 			draw_texture(sprite, pos)
+		if preview_tiles.has(index):
+			preview_tiles[index] = Rect2(pos, Vector2.ONE * TILE)
 		if round_data.hinted_cells.has(index):
 			var tile := Rect2(pos, Vector2(TILE, TILE))
 			hint_bounds = hint_bounds.merge(tile) if hint_bounds.has_area() else tile

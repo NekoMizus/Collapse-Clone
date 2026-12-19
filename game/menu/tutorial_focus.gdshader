@@ -3,6 +3,7 @@ render_mode unshaded;
 
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_nearest;
 uniform vec4 target; // Local position and size in the same units as the lesson.
+uniform float arrow_y;
 varying vec2 point;
 
 void vertex() {
@@ -20,14 +21,15 @@ void fragment() {
 	vec3 ink = vec3(0.32, 0.20, 0.28);
 	vec3 gold = vec3(1.0, 0.87, 0.35);
 
-	if (distance_to_box == 0.0) {
+	if (distance_to_box == 0.0 || COLOR.r == 0.0) {
 		color = source;
-	} else if (distance_to_box <= 6.0) {
+	}
+	if (distance_to_box > 0.0 && distance_to_box <= 5.0) {
 		color = distance_to_box > 1.0 && distance_to_box <= 4.0 ? gold : ink;
 	}
 
 	// Downward pointer centered above the highlighted move.
-	float height = -offset.y - half_size.y - 10.0;
+	float height = arrow_y - point.y - 10.0;
 	float triangle = max(abs(offset.x) - height * 0.85, height - 16.0);
 	if (triangle <= 2.0) {
 		color = triangle <= -0.5 ? gold : ink;

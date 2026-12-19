@@ -6,6 +6,7 @@ const BLUE_BOMB := ClassicSettings.Favor.STOICA | BOMB_FLAG
 const OPENING := ["123444231213", "231212312321", "312323123112"]
 const ROWS_TO_RAISE := ["123231213212", "321212321231", "231312123123", "312312312312"]
 var step := Step.MATCH
+var blast_preview := PackedInt32Array()
 
 
 func _init(style: ArcadeStyle, rules: ClassicSettings) -> void:
@@ -52,14 +53,19 @@ func _drop_block() -> void:
 
 func _mark_target() -> void:
 	hinted_cells.clear()
+	blast_preview.clear()
 	match step:
 		Step.MATCH:
 			for index in super.group_at(Vector2i(3, settings.grid_y - 3)):
 				hinted_cells[index] = true
-		Step.COLOR:
-			hinted_cells[cells.find(BLUE_BOMB)] = true
-		Step.AREA:
-			hinted_cells[drop_index if drop_on_clear else cells.rfind(BLACK_BOMB)] = true
+		Step.COLOR, Step.AREA:
+			var bomb := cells.find(BLUE_BOMB) if step == Step.COLOR else cells.rfind(BLACK_BOMB)
+			if drop_on_clear:
+				bomb = drop_index
+			# Only the bomb accepts input. Show the entire move before the player taps.
+			hinted_cells[bomb] = true
+			@warning_ignore("integer_division")
+			blast_preview = super.group_at(Vector2i(bomb % settings.grid_x, bomb / settings.grid_x))
 
 
 func group_at(cell: Vector2i) -> PackedInt32Array:

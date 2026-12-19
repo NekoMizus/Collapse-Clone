@@ -1,0 +1,11 @@
+The Arcade tutorials now show every block a bomb will clear in full
+color before the player taps. The preview uses the same targets as the
+actual move, including distant color matches and the configured black
+bomb radius. The gold frame marks the bomb itself, and the arrow stays
+above the affected blocks.
+
+The Strategy introduction also shows the next row in color. The last
+step highlights row progress alongside the tray and Raise button.
+
+Checked both bomb lessons in all three styles and added tests comparing
+the preview with the actual clear and checking which tiles accept taps.

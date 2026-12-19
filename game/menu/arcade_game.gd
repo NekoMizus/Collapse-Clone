@@ -20,6 +20,7 @@ func _ready() -> void:
 		$Mode.text += "   /   TUTORIAL"
 		%Hint.hide()
 		board.hint_bounds_drawn.connect(_focus_blocks)
+		$FocusShade.draw.connect(_draw_lesson_context)
 	%Escape.tooltip_text = "Return to level select"
 	%Escape.accessibility_name = %Escape.tooltip_text
 	super._ready()
@@ -82,10 +83,36 @@ func _focus_blocks(bounds: Rect2) -> void:
 	# Use the drawn tiles so the frame follows a rising row or a falling bomb.
 	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
 	$FocusShade.material.set_shader_parameter("target", board_to_game * bounds)
+	$FocusShade.queue_redraw()
+
+
+func _draw_lesson_context() -> void:
+	# Black draw commands tell the shade shader to restore the original pixels.
+	var shade: ColorRect = $FocusShade
+	if tutorial.step == Step.RAISE:
+		var progress: Rect2 = $Ticket/BumpsTitle.get_rect().merge(%Pips.get_rect())
+		shade.draw_rect($Ticket.get_transform() * progress.grow(4), Color.BLACK)
+	elif style.rise_on_clear and tutorial.step == Step.MATCH:
+		shade.draw_rect($IncomingFrame.get_rect(), Color.BLACK)
+	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
+	var target: Rect2 = shade.material.get_shader_parameter("target")
+	var arrow_y := target.position.y
+	for tile in board.preview_tiles.values():
+		var rect: Rect2 = board_to_game * tile.intersection(Rect2(Vector2.ZERO, board.size))
+		if rect.has_area():
+			shade.draw_rect(rect, Color.BLACK)
+			if rect.position.x <= target.get_center().x and rect.end.x > target.get_center().x:
+				arrow_y = minf(arrow_y, rect.position.y)
+	shade.material.set_shader_parameter("arrow_y", arrow_y)
 
 
 func _sync_lesson() -> void:
 	var step := tutorial.step
+	board.preview_tiles.clear()
+	for index in tutorial.blast_preview:
+		board.preview_tiles[index] = Rect2()
+	board.queue_redraw()
+	$FocusShade.queue_redraw()
 	$FocusShade.visible = tutorial.state == ClassicRound.State.PLAYING
 	$Lesson.z_index = 5 if $FocusShade.visible else 0
 	if step == Step.RAISE:
@@ -107,7 +134,7 @@ func _sync_lesson() -> void:
 			elif style.drop_on_clear:
 				tip = "Watch the top of the board. Every clear drops one new block."
 		Step.COLOR:
-			action = "Tap the blue bomb under the arrow. It clears every blue block, even the ones far away."
+			action = "Tap the blue bomb in the gold frame. It clears all blue blocks on the board, even distant ones."
 			tip = "You can tap a bomb on its own. It doesn’t need a group."
 			if style.rise_on_clear:
 				tip = "The bomb came up with the row. Clearing it will raise another row."
@@ -115,7 +142,7 @@ func _sync_lesson() -> void:
 				tip = "A bomb just fell! In regular Panic levels, a random block drops after each clear."
 		Step.AREA:
 			var span := 2 * tutorial.black_bomb_radius + 1
-			action = "Tap the black bomb under the arrow. It clears a %d×%d square around it, including diagonals." % [span, span]
+			action = "Tap the black bomb in the gold frame. The colored blocks show its %d×%d blast area." % [span, span]
 			tip = "Keep the stack low. If a row pushes a block past the top, you lose."
 		Step.RAISE:
 			action = "Watch the highlighted tray fill. Wait for the row to rise or tap the tray to raise it now."

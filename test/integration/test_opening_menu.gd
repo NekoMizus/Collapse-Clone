@@ -763,6 +763,19 @@ func finish_tutorial_clears() -> void:
 			assert_eq(data.cells[index], ClassicRound.BLACK_BOMB)
 		if data.drop_on_clear and step > 0:
 			assert_eq(index, data.drop_index)
+		var preview: PackedInt32Array = arcade.tutorial.blast_preview
+		if step == 0:
+			assert_true(preview.is_empty())
+		else:
+			var cell := Vector2i(index % 12, floori(index / 12.0))
+			assert_eq(preview, data.group_at(cell))
+			assert_gt(preview.size(), 1)
+			assert_eq(arcade.board.preview_tiles.size(), preview.size())
+			for affected in preview:
+				assert_true(arcade.board.preview_tiles.has(affected))
+				if affected != index:
+					assert_true(data.group_at(Vector2i(affected % 12, floori(affected / 12.0))).is_empty())
+		var expected_count := preview.size()
 		var point: Vector2 = arcade.board.global_position + arcade.board._position_for(index) + Vector2(16, 16)
 		move_mouse(point)
 		for down in [true, false]:
@@ -772,9 +785,12 @@ func finish_tutorial_clears() -> void:
 			press.pressed = down
 			viewport.push_input(press, true)
 		arcade.board._process(1.0)
+		if step > 0:
+			assert_eq(data.last_clear_size, expected_count)
 		assert_eq(data.bumps, step + 1 if data.rise_on_clear else 0)
 		await get_tree().process_frame
 	assert_eq(arcade.tutorial.step, 3)
+	assert_true(arcade.board.preview_tiles.is_empty())
 	assert_false(arcade.get_node("%Raise").disabled)
 
 
