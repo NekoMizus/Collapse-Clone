@@ -29,11 +29,15 @@ func _ready() -> void:
 	if encounter.panic_bleed:
 		$Enemy.scale = Vector2.ONE * 3
 		$Title.text = "Mountain encounter"
+	elif encounter.strategy_flee:
+		$Enemy.scale = Vector2.ONE * 5
 	$EnemyInspect.accessibility_name = "Inspect %s" % enemy_title
 	$Stats.connect_inspector($EnemyInspect, $Stats.ENEMY)
 	$Stats.special_requested.connect(_use_special)
 	party.roster_changed.connect(_refresh_roster)
 	super._ready()
+	if encounter.strategy_flee:
+		set_process(false)
 
 
 func _create_round() -> ClassicRound:
@@ -54,6 +58,8 @@ func _layout_board() -> void:
 	if encounter.panic_bleed:
 		limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
 		limit.add_theme_font_size_override("font_size", 14)
+	elif encounter.strategy_flee:
+		limit.text = "Each rise, the rabbit hits an ally or flees (1 in 5)."
 	matches.get_node("SweepHint").text = "Suited faces and purple suits earn XP."
 	guide.get_node("%Goal").text = "Reduce enemy HP to 0.\nCrits deal double damage."
 
@@ -99,6 +105,8 @@ func _refresh_roster() -> void:
 	$Mode.text = "STORY   /   RIKU" if party.kuro_transformed else "STORY   /   YUI"
 	if encounter.panic_bleed:
 		$Mode.text += "   /   PANIC"
+	elif encounter.strategy_flee:
+		$Mode.text += "   /   STRATEGY"
 	$Stats.set_round(round_data, enemy_title)
 	_show_suit_examples()
 	board.queue_redraw()
@@ -286,7 +294,7 @@ func _return_to_forest() -> void:
 
 func _leave_game() -> void:
 	var battle := round_data as StoryBattleRound
-	if battle.state in [ClassicRound.State.WON, ClassicRound.State.LOST] or battle.try_escape():
+	if battle.is_finished() or battle.try_escape():
 		_play_again()
 		return
 	$Stats.refresh_health()

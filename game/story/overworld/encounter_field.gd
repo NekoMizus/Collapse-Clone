@@ -36,8 +36,16 @@ func setup_encounters() -> void:
 			enemies.append(child)
 
 
+func target_count() -> int:
+	var count := 0
+	for enemy in enemies:
+		if enemy.assignment_target:
+			count += 1
+	return count
+
+
 func reveal_boss() -> bool:
-	if not on_assignment or not is_instance_valid(boss) or not enemies.is_empty() or boss.name in defeated:
+	if not on_assignment or not is_instance_valid(boss) or target_count() > 0 or boss.name in defeated:
 		return false
 	boss.spawn(alternate_spawn if party_occupies(boss_spawn) else boss_spawn, paths)
 	boss.show()
@@ -131,13 +139,21 @@ func restore(saved: Dictionary) -> void:
 	if boss and boss.name in cleared:
 		defeated.append(boss.name)
 	elif reveal_boss():
-		paths.set_point_solid(enemies[0].cell, false)
+		paths.set_point_solid(boss.cell, false)
+	var positions: Dictionary = saved.get("enemies", {})
 	for enemy in enemies:
 		# Older saves contain just the tile.
-		var state: Variant = saved.get("enemies", {}).get(enemy.name, enemy.home)
+		var state: Variant = positions.get(enemy.name, enemy.home)
 		if state is Vector2i:
 			state = {"cell": state}
 		var at: Vector2i = state.get("cell", enemy.home)
+		# A save from before rabbits existed may already use their spawn tiles.
+		if not enemy.assignment_target and not positions.has(enemy.name):
+			for offset: Vector2i in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+				var candidate := enemy.home + offset
+				if can_enter(candidate) and not paths.is_point_solid(candidate) and candidate != saved.get("cell", cell):
+					at = candidate
+					break
 		var direction: Vector2i = state.get("facing", enemy.facing)
 		if direction in FACING:
 			enemy.facing = direction

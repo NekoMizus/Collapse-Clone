@@ -291,7 +291,7 @@ func _set_guide_open(open: bool) -> void:
 func _sync_controls() -> void:
 	var state := round_data.state
 	var paused := state == ClassicRound.State.PAUSED
-	overlay.visible = state == ClassicRound.State.WON or state == ClassicRound.State.LOST
+	overlay.visible = round_data.is_finished()
 	%Help.disabled = guide.visible
 	%Restart.disabled = guide.visible
 	%Escape.disabled = guide.visible

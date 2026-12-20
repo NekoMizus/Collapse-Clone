@@ -12,6 +12,8 @@ const STEPS_PER_SPECIAL_POINT := 50
 const BAG_SLOTS := 25
 const HiddenItems := preload("res://game/story/items/hidden_items.gd")
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
+	&"raw_rabbit_meat": preload("res://game/story/items/definitions/raw_rabbit_meat.tres"),
+	&"rabbit_hide": preload("res://game/story/items/definitions/rabbit_hide.tres"),
 	&"white_wolf_pelt": preload("res://game/story/items/definitions/white_wolf_pelt.tres"),
 	&"frostfang": preload("res://game/story/items/definitions/frostfang.tres"),
 	&"alphafang": preload("res://game/story/items/definitions/alphafang.tres"),

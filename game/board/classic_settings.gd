@@ -40,6 +40,8 @@ const DEFAULT_RISE_SPEED := 7.5
 @export var enemy_stats: Dictionary[StringName, int] = {}
 ## Panic encounters drop a block after each clear and bleed its matching ally.
 @export var panic_bleed := false
+## Strategy encounters raise a row per clear. The enemy may flee instead of attacking.
+@export var strategy_flee := false
 ## Extra rolls are independent of the primary drop. Quantities default to one.
 @export var extra_drop_percent: Dictionary[StringName, int] = {}
 @export var max_drop_quantity: Dictionary[StringName, int] = {}

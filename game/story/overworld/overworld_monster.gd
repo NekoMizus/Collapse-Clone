@@ -7,6 +7,7 @@ const MAX_DETECTION_TILES := 6
 const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: "down", Vector2i.LEFT: "left"}
 
 @export var title: String
+@export var assignment_target := true
 @export var battler: SpriteFrames
 @export_range(1, 999) var health := 48
 @export var encounter: ClassicSettings = preload("res://game/story/battle/encounters/slime_encounter.tres")

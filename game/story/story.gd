@@ -410,7 +410,7 @@ func _finish_battle(victory: bool) -> void:
 	if victory:
 		for item: StringName in battle.round_data.drops:
 			party.add_item(item, battle.round_data.drops[item])
-	if victory or rescue:
+	if victory or rescue or battle.round_data.state == ClassicRound.State.FLED:
 		area.remove_enemy(opponent)
 		if forest.revisit:
 			if opponent == area.boss:
@@ -1000,9 +1000,9 @@ func _update_objective() -> void:
 			$Encounters.text = "WHITE WOLF MT.  /  EAST"
 		elif field == town:
 			$Encounters.text = "ALDERFALL  /  SOUTH GATE"
-		elif forest.enemies.size() == 1 and forest.enemies[0].name == EMBER:
+		elif forest.boss in forest.enemies:
 			$Encounters.text = "DEFEAT THE RED SLIME"
 		else:
-			$Encounters.text = "SLIMES LEFT  /  %d" % forest.enemies.size()
+			$Encounters.text = "SLIMES LEFT  /  %d" % forest.target_count()
 	else:
-		$Encounters.text = "SOUTH GATE  /  ALDERFALL" if field == town else "SLIMES LEFT  /  %d" % forest.enemies.size()
+		$Encounters.text = "SOUTH GATE  /  ALDERFALL" if field == town else "SLIMES LEFT  /  %d" % forest.target_count()

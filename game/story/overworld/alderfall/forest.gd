@@ -6,6 +6,8 @@ signal returned_to_town
 signal reached_rockfall
 signal found_gelatin
 
+const RABBITS := [Vector2i(19, 31), Vector2i(12, 22), Vector2i(18, 13)]
+const Rabbit := preload("res://game/story/overworld/alderfall/rabbit.tscn")
 const EXTRA_SLIMES := [Vector2i(10, 10), Vector2i(21, 14), Vector2i(16, 19), Vector2i(14, 26)]
 const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
 
@@ -14,6 +16,7 @@ var gelatin_found: bool:
 	get:
 		return not party.hidden_item_ready(last_gelatin_day, party.replenish.forest_boulder)
 var revisit := false
+var _initial_slimes: int
 
 
 func _ready() -> void:
@@ -35,6 +38,11 @@ func _ready() -> void:
 			slime.name = "Patrol%d" % i
 			slime.position = _feet(EXTRA_SLIMES[i])
 			map.add_child(slime)
+	for i in RABBITS.size():
+		var rabbit := Rabbit.instantiate() as OverworldMonster
+		rabbit.name = "Rabbit%d" % i
+		rabbit.position = _feet(RABBITS[i])
+		map.add_child(rabbit)
 	for layer: TileMapLayer in [map.get_node("Canopy"), map.get_node("Woods"), map.get_node("Boulders")]:
 		for anchor in layer.get_used_cells():
 			var source := layer.tile_set.get_source(layer.get_cell_source_id(anchor)) as TileSetAtlasSource
@@ -42,6 +50,7 @@ func _ready() -> void:
 			for x in width:
 				blocked[anchor + Vector2i(x, 0)] = true
 	setup_encounters()
+	_initial_slimes = target_count()
 	if revisit:
 		arrive_from_town()
 	else:
@@ -96,6 +105,9 @@ func _inspect(next: Vector2i) -> void:
 func snapshot() -> Dictionary:
 	var saved := super()
 	saved.last_gelatin_day = last_gelatin_day
+	if not revisit:
+		saved.total_slimes = _initial_slimes
+		saved.cleared_slimes = _initial_slimes - target_count()
 	return saved
 
 

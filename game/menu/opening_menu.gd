@@ -136,8 +136,8 @@ func _story_slot_row(slot: int) -> Choice:
 			detail = "Alderfall Wood"
 	elif not saved.is_empty():
 		var forest: Dictionary = saved.get("forest", {})
-		var cleared: int = forest.get("defeated", []).size()
-		var total: int = cleared + forest.get("enemies", {}).size()
+		var cleared: int = forest.get("cleared_slimes", forest.get("defeated", []).size())
+		var total: int = forest.get("total_slimes", cleared + forest.get("enemies", {}).size())
 		detail = "Alderfall Wood  ·  %d/%d cleared" % [cleared, total]
 	var button := _choice(row, heading, detail, Choice.Motif.SLOT, slot - 1, _start_story.bind(slot))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

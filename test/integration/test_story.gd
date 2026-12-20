@@ -360,7 +360,7 @@ func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
 
 func test_every_slime_is_reachable_and_the_boulders_seal_the_north_pass() -> void:
 	assert_eq(forest.ground.get_used_rect(), Rect2i(0, 0, 30, 40))
-	assert_eq(forest.enemies.size(), 3)
+	assert_eq(forest.target_count(), 3)
 	var reachable := {Vector2i(forest.cell): true}
 	var todo: Array[Vector2i] = [forest.cell]
 	while not todo.is_empty():
@@ -434,7 +434,7 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 	assert_false(battle.get_node("BattleMusic").playing)
 	assert_true(story.forest_music.playing)
 	assert_false(story.forest_music.stream_paused)
-	assert_eq(forest.enemies.size(), 2)
+	assert_eq(forest.target_count(), 2)
 	assert_eq(story.party.member_hp(StoryParty.Character.YUI), 9)
 	assert_false(forest.paths.is_point_solid(forest.cell))
 	assert_eq(story.mode, story.Mode.WALK)
@@ -712,7 +712,7 @@ func test_turning_into_an_approaching_monster_can_win_on_contact() -> void:
 	assert_false(battle.get_node("%Skills").visible)
 	key(KEY_ENTER)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
-	assert_eq(forest.enemies.size(), 2)
+	assert_eq(forest.target_count(), 2)
 	assert_false(forest.paths.is_point_solid(forest.cell))
 	assert_false(forest.paths.is_point_solid(forest.cat_cell))
 
@@ -865,6 +865,8 @@ func test_each_forest_slime_adds_one_guaranteed_gelatin_to_the_bag() -> void:
 	open_trail()
 	var victories := 0
 	for slime: OverworldMonster in forest.enemies.duplicate():
+		if not slime.assignment_target:
+			continue
 		story._start_battle(slime)
 		finish_transition()
 		var round_data: StoryBattleRound = story.battle.round_data
@@ -915,7 +917,7 @@ func test_loss_and_retreat_restore_a_safe_tile_and_allow_a_fresh_encounter() -> 
 	assert_eq(story.mode, story.Mode.WALK)
 	assert_eq(story.party.member_hp(yui), 9)
 	assert_eq(forest.cell, safe)
-	assert_eq(forest.enemies.size(), 3)
+	assert_eq(forest.target_count(), 3)
 	assert_eq(story.party.item_count(&"gelatin"), 0)
 
 
@@ -1766,3 +1768,47 @@ func test_aim_button_preserves_manual_pause_and_previews_the_blast() -> void:
 	assert_false(bag.visible)
 	assert_eq(data.state, ClassicRound.State.PAUSED)
 	assert_eq(story.party.item_count(&"black_bomb"), 0)
+
+
+func test_wood_rabbits_leave_the_slime_quest_alone_and_drop_materials_only_on_victory() -> void:
+	open_trail()
+	assert_eq(forest.enemies.size(), 6)
+	for i in 2:
+		var rabbit: OverworldMonster = forest.map.get_node("Rabbit%d" % i)
+		assert_lt(rabbit.health, forest.map.get_node("GreenSlime").health)
+		assert_false(rabbit.pursues)
+		story._start_battle(rabbit)
+		finish_transition()
+		var battle = story.battle
+		var data: StoryBattleRound = battle.round_data
+		assert_true(data.rise_on_clear)
+		if i == 0:
+			data.cells.fill(StoryParty.Character.PATRICIA)
+			battle._on_clear(data.clear_at(Vector2i.ZERO), Vector2i.ZERO)
+			var labels := result_labels(battle.get_node("%Items"))
+			assert_has(labels, "Raw Rabbit Meat")
+			assert_has(labels, "Rabbit Hide")
+		else:
+			data._rng.seed = 3 # First rise triggers the rabbit’s flee roll.
+			battle.get_node("%Raise").pressed.emit()
+			assert_eq(data.state, ClassicRound.State.FLED)
+			assert_eq(battle.get_node("%ModalTitle").text, "Rabbit fled!")
+		assert_true(battle.overlay.visible)
+		battle.get_node("%PlayAgain").pressed.emit()
+		assert_false(rabbit in forest.enemies)
+		assert_eq(forest.target_count(), 3)
+		assert_eq(story.party.item_count(&"raw_rabbit_meat"), 1)
+		assert_eq(story.party.item_count(&"rabbit_hide"), 1)
+		await get_tree().process_frame
+
+
+func test_older_saves_keep_rabbits_clear_of_existing_encounters() -> void:
+	var saved: Dictionary = forest.snapshot()
+	for i in 3:
+		saved.enemies.erase("Rabbit%d" % i)
+	var rabbit: OverworldMonster = forest.map.get_node("Rabbit0")
+	saved.enemies.GreenSlime.cell = rabbit.home
+	forest.restore(saved)
+	assert_ne(rabbit.cell, rabbit.home)
+	assert_true(forest.paths.is_point_solid(rabbit.home))
+	assert_true(forest.paths.is_point_solid(rabbit.cell))

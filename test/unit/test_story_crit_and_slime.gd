@@ -139,3 +139,32 @@ func test_black_bomb_credits_each_ally_once_and_preserves_locked_blocks() -> voi
 	assert_eq(battle.party.skills_for(CHAR.RIKU).experience(&"attack"), 1)
 	assert_eq(battle.party.special_charge(CHAR.YUI), 2)
 	assert_eq(battle.party.special_charge(CHAR.RIKU), 1)
+
+
+func test_rabbit_raises_only_on_actions_and_can_flee_instead_of_hitting() -> void:
+	var battle := ScriptedBattle.new(24, preload("res://game/story/battle/encounters/rabbit_encounter.tres"), 31)
+	var hp := battle.member_hp(CHAR.YUI)
+	battle.advance(120.0)
+	assert_eq(battle.bumps, 0)
+	assert_eq(battle.clear_at(Vector2i.ZERO), 0)
+	assert_eq(battle.rolls, [])
+	battle.clear_at(set_bottom_group(battle, CHAR.YUI))
+	assert_eq(battle.bumps, 1)
+	assert_eq(battle.rolls, [100, 100, 100, 100, 5, 50])
+	assert_eq(battle.member_hp(CHAR.YUI), hp - 1)
+	battle.successes.append(7)
+	battle.bump()
+	assert_eq(battle.rolls.back(), 5)
+	assert_eq(battle.state, ClassicRound.State.FLED)
+	assert_eq(battle.member_hp(CHAR.YUI), hp - 1)
+	assert_true(battle.drops.is_empty())
+	assert_eq(battle.earned_xp, 4)
+
+
+func test_lethal_clear_beats_rabbit_escape_and_grants_both_drops() -> void:
+	var battle := ScriptedBattle.new(4, preload("res://game/story/battle/encounters/rabbit_encounter.tres"), 31)
+	battle.successes.append(5)
+	battle.clear_at(set_bottom_group(battle, CHAR.YUI))
+	assert_eq(battle.state, ClassicRound.State.WON)
+	assert_eq(battle.rolls, [100, 100, 100, 100])
+	assert_eq(battle.drops, {&"raw_rabbit_meat": 1, &"rabbit_hide": 1})

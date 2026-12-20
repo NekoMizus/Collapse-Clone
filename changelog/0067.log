@@ -1,0 +1,18 @@
+Wood Rabbits in Alderfall Wood
+
+Three Wood Rabbits hop around the forest on the first visit and on return
+trips. They stay near their clearings and do not chase the party. Only slimes
+count toward the guild job, the red slime encounter and save-slot progress.
+
+Rabbits have 24 HP, half as much as a Fern Slime. Their Strategy battles
+raise a row after a clear or a manual raise. Each successful rise gives the
+rabbit a 1 in 5 chance to flee instead of hitting an ally. A finishing hit
+lands before the rabbit gets a turn. A rabbit that escapes leaves the field
+and drops nothing. The party keeps XP earned from clearing blocks.
+
+Defeating a rabbit gives one Raw Rabbit Meat and one Rabbit Hide. Both are
+materials that can be sold at the guild bench for 3 and 4 coins respectively.
+Added original 16-pixel rabbit animations and icons for both drops.
+
+GUT coverage includes escape rolls, finishing hits, loot, quest progress,
+boss appearance, reachable spawn tiles and loading older forest saves.

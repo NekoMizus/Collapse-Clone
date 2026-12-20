@@ -62,7 +62,7 @@ func test_southgate_round_trip_without_job() -> void:
 	assert_same(story.field, wood)
 	assert_same(music.stream, preload("res://assets/audio/music/spirit_forest.ogg"))
 	assert_true(wood.can_enter(Vector2i(14, 4)))
-	assert_eq(wood.enemies.size(), 6)
+	assert_eq(wood.target_count(), 6)
 	for slime in wood.enemies.duplicate():
 		assert_ne(slime.name, &"RedSlime")
 		assert_true(wood.can_enter(slime.home))
@@ -94,17 +94,17 @@ func test_partial_clear_and_boss_survive_travel_and_reload() -> void:
 	assert_same(story.forest_music.stream, preload("res://assets/audio/music/peaceful_village.ogg"))
 	story._enter_wood()
 	var wood = story.forest
-	assert_eq(wood.enemies.size(), 1)
+	assert_eq(wood.target_count(), 1)
 	wood.remove_enemy(wood.enemies[0])
 	assert_true(wood.reveal_boss())
 	assert_false(wood.reveal_boss())
 	story._save_checkpoint()
 	load_story()
 	assert_same(story.field, story.forest)
-	assert_eq(story.forest.enemies.size(), 1)
-	assert_eq(story.forest.enemies[0].name, &"RedSlime")
-	assert_true(story.forest.enemies[0].visible)
-	assert_true(story.forest.paths.is_point_solid(story.forest.enemies[0].cell))
+	assert_eq(story.forest.target_count(), 1)
+	assert_has(story.forest.enemies, story.forest.boss)
+	assert_true(story.forest.boss.visible)
+	assert_true(story.forest.paths.is_point_solid(story.forest.boss.cell))
 
 
 func test_hidden_gelatin_spots_replenish_independently_across_travel_and_saves() -> void:
@@ -170,11 +170,12 @@ func test_boss_victory_and_one_payment() -> void:
 	story._start_battle(wood.enemies[0])
 	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
 	story.battle.finished.emit(true)
-	assert_eq(wood.enemies.size(), 1)
-	assert_eq(wood.enemies[0].name, &"RedSlime")
+	assert_eq(wood.target_count(), 1)
+	assert_has(wood.enemies, wood.boss)
+	assert_eq(wood.enemies.size(), 4)
 	story.dialogue.finish_line()
 	story._advance()
-	story._start_battle(wood.enemies[0])
+	story._start_battle(wood.boss)
 	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
 	assert_false(story.battle.ends_opening)
 	story.battle.finished.emit(true)
@@ -203,7 +204,7 @@ func test_declining_job_and_revisiting_after_a_free_clear() -> void:
 	take_job()
 	story._enter_town()
 	story._enter_wood()
-	assert_eq(story.forest.enemies.size(), 6)
+	assert_eq(story.forest.target_count(), 6)
 	assert_false(story.forest.reveal_boss())
 
 
@@ -445,7 +446,7 @@ func test_market_overnight_sale_and_next_assignment() -> void:
 	story._enter_town()
 	story._enter_wood()
 	assert_true(story.forest.on_assignment)
-	assert_eq(story.forest.enemies.size(), 6)
+	assert_eq(story.forest.target_count(), 6)
 
 
 func test_companions_wait_in_rooms_until_invited_back() -> void:

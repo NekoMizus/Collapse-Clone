@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/rabbit.tres" id="rabbit"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/rabbit_encounter.tres" id="rules"]
+
+[node name="Rabbit" type="AnimatedSprite2D"]
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("rabbit")
+animation = &"idle_down"
+autoplay = "idle_down"
+script = ExtResource("enemy")
+title = "Wood Rabbit"
+assignment_target = false
+battler = ExtResource("rabbit")
+health = 24
+encounter = ExtResource("rules")
+pursues = false
+roam_radius = 2

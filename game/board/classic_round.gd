@@ -20,7 +20,7 @@ const BLACK_BOMB_SETTINGS := preload("res://game/board/black_bomb_settings.tres"
 const BLANK_FLAG := 0x80
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
-enum State { PLAYING, PAUSED, WON, LOST }
+enum State { PLAYING, PAUSED, WON, LOST, FLED }
 enum Shape { SQUARE, SPADE, DIAMOND, CLUB, HEART }
 enum BlockSet { SQUARES, SUITS, SUITS_WITH_BLANKS }
 
@@ -233,13 +233,17 @@ func _clear_points(blocks: int, sweep: bool) -> int:
 	return blocks * BLOCK_POINTS + (SWEEP_BONUS if sweep else 0)
 
 
+func is_finished() -> bool:
+	return state in [State.WON, State.LOST, State.FLED]
+
+
 func _refresh_hint() -> void:
 	hinted_cells.clear()
 	_best_group.clear()
 	horde_colors.resize(cells.size())
 	horde_colors.fill(0)
 	hint_price = 0
-	if state == State.WON or state == State.LOST:
+	if is_finished():
 		return
 	var occupied := cells.size() - cells.count(0)
 	var seen := PackedByteArray()
@@ -313,11 +317,15 @@ func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 	# Award a sweep before the replacement lands, then include it in the hint search.
 	if drop_on_clear:
 		_drop_block()
+	_finish_clear()
+	return points
+
+
+func _finish_clear() -> void:
 	if rise_on_clear:
 		bump()
 	else:
 		_refresh_hint()
-	return points
 
 
 func _drop_block() -> void:

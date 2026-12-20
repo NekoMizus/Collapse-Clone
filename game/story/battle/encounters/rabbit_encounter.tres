@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClassicSettings" format=3]
+
+[ext_resource type="Script" path="res://game/board/classic_settings.gd" id="settings"]
+
+[resource]
+script = ExtResource("settings")
+favor = 4
+enemy_stats = Dictionary[StringName, int]({&"attack": 1, &"defence": 1, &"hp": 1, &"speed": 1})
+strategy_flee = true
+drop_item = &"raw_rabbit_meat"
+drop_chance_percent = 100
+extra_drop_percent = Dictionary[StringName, int]({&"rabbit_hide": 100})

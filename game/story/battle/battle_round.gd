@@ -10,6 +10,7 @@ const SKILL_BY_SHAPE: Array[StringName] = [&"", StorySkills.ATTACK, &"speed", &"
 const SUIT_BY_SKILL := {&"attack": "♠", &"speed": "♦", &"defence": "♣", &"hp": "♥"}
 const BLOCK_CRIT_ODDS := 100
 const ENEMY_CRIT_ODDS := 50
+const FLEE_ODDS := 5
 const SLIME_ODDS := 20
 const SLIME_DURATION := 3
 
@@ -51,6 +52,7 @@ func _init(hp: int, encounter: ClassicSettings, random_seed := -1,
 		story_party: StoryParty = null, first_hit := Opening.NEUTRAL, allow_rescue := false) -> void:
 	super(random_seed, encounter, BlockSet.SUITS)
 	drop_on_clear = settings.panic_bleed
+	rise_on_clear = settings.strategy_flee
 	party = story_party if story_party else StoryParty.new()
 	max_health = maxi(1, hp)
 	health = max_health
@@ -230,9 +232,11 @@ func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 	last_new_levels.clear()
 	critical_blocks = 0
 	last_hit_dealt = 0
-	var points := super._clear_blocks(group, source_kind)
-	if points == 0:
-		return 0
+	return super._clear_blocks(group, source_kind)
+
+
+func _finish_clear() -> void:
+	# Resolve the player's hit before a Strategy rise can trigger a counterattack.
 	var damage := 0
 	if last_cleared_kind == BLACK_KIND:
 		# Resolve each color with its own stats, then apply one hit.
@@ -248,7 +252,8 @@ func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 		damage = _resolve_blocks(last_cleared_kind, last_cleared_blocks)
 	earned_xp += last_xp
 	_hit_enemy(damage)
-	return points
+	if state == State.PLAYING:
+		super._finish_clear()
 
 
 func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
@@ -321,6 +326,10 @@ func _damage_target(damage: int, bleeding := false) -> void:
 
 func _enemy_attack() -> void:
 	last_escape_failed = false
+	if settings.strategy_flee and _roll_one_in(FLEE_ODDS):
+		state = State.FLED
+		last_target = StoryParty.Character.NEUTRAL
+		return
 	last_target = _random_living_target()
 	var defence := party.skills_for(last_target).level(&"defence")
 	var damage := attack_damage(1, enemy_level(&"attack"), defence)
@@ -328,7 +337,7 @@ func _enemy_attack() -> void:
 	if enemy_critical:
 		damage *= 2
 	_damage_target(damage)
-	var apply_slime := not settings.panic_bleed and _roll_one_in(SLIME_ODDS)
+	var apply_slime := not settings.panic_bleed and not settings.strategy_flee and _roll_one_in(SLIME_ODDS)
 	if apply_slime and member_hp(last_target) > 0:
 		_slimed_until[last_target] = bumps + SLIME_DURATION
 
