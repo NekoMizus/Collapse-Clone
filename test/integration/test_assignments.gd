@@ -511,10 +511,38 @@ func test_sparring_teams_jog_in_place_and_leave_the_street_open() -> void:
 	assert_eq(runners.size(), 10)
 	for x in range(32, Town.SIZE.x):
 		assert_true(town.can_enter(Vector2i(x, 10)))
-	town.place_party(Vector2i(38, 8), Vector2i(37, 8))
+	town.place_party(Vector2i(38, 9), Vector2i(37, 9))
 	assert_true(town.can_enter(town.cell))
 	assert_true(town.can_enter(town.cat_cell))
 	await wait_seconds(0.25)
 	for actor in runners:
 		assert_eq(actor.position, runners[actor])
 		assert_true(actor.is_playing())
+
+
+func test_every_adventurer_can_be_reached_and_has_unique_dialogue() -> void:
+	story._enter_town()
+	var town: Town = story.town
+	var speakers := {}
+	var lines := {}
+	for at: Vector2i in Town.DRILL:
+		var participant: Dictionary = Town.DRILL[at]
+		if participant.pose.ends_with("flag"):
+			continue
+		for direction: Vector2i in town.FACING:
+			var approach := at - direction
+			if not town.can_enter(approach) or not town.can_enter(approach - direction):
+				continue
+			town.facing = direction
+			town.place_party(approach, approach - direction)
+			town.interact()
+			assert_eq(story.mode, story.Mode.MESSAGE)
+			story.dialogue.finish_line()
+			speakers[story.get_node("Dialogue/Speaker").text] = true
+			lines[story.dialogue.line_label.text] = true
+			assert_same(story.get_node("Dialogue/Portrait").texture, Town.SPARRING.get_frame_texture(participant.pose, 0))
+			story._advance()
+			assert_true(town.exploring)
+			break
+	assert_eq(speakers.size(), 10)
+	assert_eq(lines.size(), 10)

@@ -543,7 +543,7 @@ func _next_guild_line() -> void:
 		"GUILDMASTER":
 			$Dialogue/Portrait.texture = preload("res://assets/overworld/guild/guildmaster_portrait.png")
 			cue.voice = Dialogue.MASTER
-		"SCOUT", "KNIGHT", "TRADER", "BAKER", "HOLT", "BRAM":
+		_ when cue.has("portrait"):
 			$Dialogue/Portrait.texture = cue.portrait
 			cue.voice = null
 		_:
@@ -844,6 +844,7 @@ func _enter_town(saved := {}) -> void:
 		town.left_kingdom.connect(_enter_wood)
 		town.inspected.connect(_guild_message)
 		town.talked_to_bram.connect(_meet_bram)
+		town.adventurer_met.connect(_meet_visitor)
 		$Window/View.add_child(town)
 	var door := Town.GUILD
 	if field == guild and guild.room in Guild.TOWN_ROOMS:

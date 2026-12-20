@@ -1,0 +1,13 @@
+Rivals on the sparring grounds
+
+The ten adventurers now have names, matching sprite portraits and
+individual lines. Talk to both sides of a midfield scuffle to hear
+why Otis thinks Bryn’s tag shouldn’t count.
+
+Four pairs jog nose to nose, with a little gold spark when fists meet.
+Two mages slip around the defenders toward the opposing flags. The
+street through the middle stays open.
+
+The new integration test approaches all ten runners and checks that
+each conversation opens with the correct portrait, has a distinct
+speaker and line, and returns control to the player.

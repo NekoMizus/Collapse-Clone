@@ -1,6 +1,7 @@
 extends "res://game/story/field.gd"
 
 signal talked_to_bram
+signal adventurer_met(speaker: String, text: String, portrait: Texture2D)
 signal entered_guild
 signal entered_holt_house
 signal entered_bakery
@@ -15,19 +16,23 @@ const GATE := 16
 const BRAM_HOME := Vector2i(17, 11)
 const BRAM_RADIUS := 3
 const BRAM_STEP := 0.32
+const SPARRING := preload("res://assets/overworld/town/sparring.tres")
 const DRILL := {
-	Vector2i(34, 11): "red_flag",
-	Vector2i(37, 7): "red_mage",
-	Vector2i(38, 8): "red_knight",
-	Vector2i(37, 9): "red_scout",
-	Vector2i(37, 12): "red_scout",
-	Vector2i(36, 13): "red_knight",
-	Vector2i(44, 11): "blue_flag",
-	Vector2i(41, 7): "blue_scout",
-	Vector2i(42, 8): "blue_knight",
-	Vector2i(40, 12): "blue_knight",
-	Vector2i(41, 13): "blue_mage",
-	Vector2i(42, 12): "blue_scout",
+	# Red flag
+	Vector2i(34, 9): {"pose": "red_flag"},
+	Vector2i(35, 9): {"pose": "red_knight", "name": "PIP", "line": "I can hold off one of you! Wait, where’s your mage?"},
+	Vector2i(36, 9): {"pose": "blue_scout", "name": "KIT", "line": "Keep your eyes on me, Pip. That’s it…"},
+	Vector2i(35, 8): {"pose": "blue_mage", "name": "NELL", "line": "Shh! One more step and that red flag’s mine."},
+	# Midfield
+	Vector2i(38, 9): {"pose": "red_knight", "name": "BRYN", "line": "Ha! Got you right on the el|bow!"},
+	Vector2i(39, 9): {"pose": "blue_knight", "name": "OTIS", "line": "That was my sleeve! Cloth doesn’t count!"},
+	Vector2i(39, 11): {"pose": "red_scout", "name": "TESS", "line": "Bet I can slip past you on the left."},
+	Vector2i(40, 11): {"pose": "blue_scout", "name": "FINN", "line": "My left or your— Hey! Get back here!"},
+	# Blue flag
+	Vector2i(44, 11): {"pose": "blue_flag"},
+	Vector2i(43, 11): {"pose": "blue_knight", "name": "GUS", "line": "Two on one? Good thing I brought both fists!"},
+	Vector2i(42, 11): {"pose": "red_scout", "name": "ROOK", "line": "I’ll keep him bus|y! Go, Bea, go!"},
+	Vector2i(43, 12): {"pose": "red_mage", "name": "BEA", "line": "I could just float the flag o|ver here… Is that cheat|ing?"},
 }
 const COBBLE := 0
 const BATTLEMENT := 1
@@ -189,8 +194,8 @@ func _sparring_grounds() -> void:
 	)
 	add_child(chalk)
 	for at: Vector2i in DRILL:
-		var pose: String = DRILL[at]
-		var sprite := _actor(preload("res://assets/overworld/town/sparring.tres"))
+		var pose: String = DRILL[at].pose
+		var sprite := _actor(SPARRING)
 		sprite.position = _feet(at)
 		sprite.flip_h = pose.begins_with("blue")
 		blocked[at] = true
@@ -199,6 +204,19 @@ func _sparring_grounds() -> void:
 		else:
 			sprite.play(pose, 0.9 + 0.05 * (at.x % 5))
 			sprite.frame = (at.x + at.y) % 4
+			# The first stride extends a fist toward the opposing runner.
+			if not sprite.flip_h and DRILL.get(at + Vector2i.RIGHT, {}).get("pose", "").begins_with("blue"):
+				sprite.draw.connect(_draw_clash.bind(sprite))
+
+
+func _draw_clash(runner: AnimatedSprite2D) -> void:
+	if runner.frame != 0:
+		return
+	var gold := Color("ffbd46")
+	runner.draw_rect(Rect2(7, -9, 2, 7), gold)
+	runner.draw_rect(Rect2(5, -7, 6, 3), gold)
+	runner.draw_rect(Rect2(7, -8, 2, 5), Color("fffacd"))
+	runner.draw_rect(Rect2(6, -6, 4, 1), Color("fffacd"))
 
 
 func _gardens() -> void:
@@ -279,7 +297,12 @@ func _inspect(at: Vector2i) -> void:
 		_stop_bram(at, -facing)
 		talked_to_bram.emit()
 	elif DRILL.has(at):
-		inspected.emit("Cap|ture the flag! The ad|ven|tur|ers are prac|tic|ing in teams.")
+		var participant: Dictionary = DRILL[at]
+		if participant.has("line"):
+			var portrait := SPARRING.get_frame_texture(participant.pose, 0)
+			adventurer_met.emit(participant.name, participant.line, portrait)
+		else:
+			inspected.emit("Cap|ture the flag! The ad|ven|tur|ers are prac|tic|ing in teams.")
 	elif SHOPS.has(at):
 		inspected.emit(SHOPS[at])
 	elif at.y == 1 and at.x in [GATE, GATE + 1]:
