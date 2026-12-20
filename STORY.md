@@ -179,8 +179,8 @@ after Stoica’s first introduction.
 After clearing Alderfall, visit the [Guild Hall](art/previews/southgate/guild_market.png). Meet
 the scout and knight by the table and the
 merchants near the east stairs. Face the wooden bench beside the hearth
-to display Gelatin for 5 coins apiece. Take items back any time before bed.
-Yui keeps her manga.
+to see prices and put any regular item up for sale. Take items back any
+time before bed. Key items like Yui’s Magical Girl Manga stay in the bag.
 
 Face the pink bed in Yui’s room and choose **Sleep**. In the morning,
 the merchants pay for the goods on display. A completed Alderfall job is

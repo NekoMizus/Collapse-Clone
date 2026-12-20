@@ -46,7 +46,7 @@ func open_for(story_party: StoryParty, selling := false) -> void:
 	$Card/Sale.hide()
 	party = story_party
 	selected = &""
-	%Recovery.text = "%d coins" % party.coins if party.coins else ""
+	%Recovery.text = StoryParty.coin_text(party.coins) if party.coins else ""
 	show()
 	_refresh()
 
@@ -58,7 +58,7 @@ func _refresh(preferred_target: Button = null) -> void:
 		for item in party.display:
 			if item not in items:
 				items.append(item)
-		%Recovery.text = "%d coins    •    Tonight +%d" % [party.coins, party.display_value()]
+		%Recovery.text = "%s    •    Tonight +%d" % [StoryParty.coin_text(party.coins), party.display_value()]
 	for index in StoryParty.BAG_SLOTS:
 		var slot: Button = %Slots.get_child(index)
 		slot.disabled = index >= items.size()
@@ -113,9 +113,9 @@ func _select_slot(index: int) -> void:
 		$Card/Sale.show()
 		var count := party.item_count(selected)
 		var listed: int = party.display.get(selected, 0)
-		%Effect.text = "%d coins each" % item.sale_price if item.sale_price else "Keepsake • Not for sale"
+		%Effect.text = "Key item • Not for sale" if item.key_item else "%s each" % StoryParty.coin_text(item.sale_price)
 		$Card/Sale/Stock.text = "Bag  %d     •     On display  %d" % [count, listed]
-		$Card/Sale/List.disabled = count == 0 or not item.sale_price
+		$Card/Sale/List.disabled = count == 0 or item.key_item
 		$Card/Sale/Reclaim.disabled = listed == 0
 		return
 	var bandage := selected == &"bandage" and board != null

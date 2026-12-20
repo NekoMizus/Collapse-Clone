@@ -1,0 +1,13 @@
+Guild bench sales and item prices
+
+The Guild bench now accepts Bandages, all five bombs and every wolf
+drop alongside Gelatin. Each item defaults to 5 coins, matching Gelatin.
+
+Open an item in game/story/items/definitions and expand Guild Bench
+in Godot’s Inspector. Set Sale Price to change the coins paid per copy.
+Check Key Item to keep an item off the bench regardless of price.
+Only the Magical Girl Manga is marked as a key item.
+
+Loading a save returns any newly marked key items from the bench to
+the bag. Added tests for the full inventory, a custom price, the manga
+and overnight payments across saves.

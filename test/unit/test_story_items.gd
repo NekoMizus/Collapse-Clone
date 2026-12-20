@@ -46,18 +46,47 @@ func test_healing_and_save_data_respect_each_recruits_hp_level() -> void:
 	assert_eq(party.member_hp(riku), 30)
 
 
+func test_guild_bench_accepts_every_item_except_the_manga() -> void:
+	var party := StoryParty.new()
+	var total := 0
+	for item in StoryParty.ITEM_DATABASE:
+		assert_true(party.add_item(item))
+		if item == &"magical_girl_manga":
+			assert_false(party.move_to_display(item))
+			continue
+		var price := StoryParty.ITEM_DATABASE[item].sale_price
+		assert_gt(price, 0, item)
+		assert_true(party.move_to_display(item), item)
+		assert_eq(party.item_count(item), 0, item)
+		total += price
+	party.restore(party.snapshot())
+	assert_eq(party.display_value(), total)
+	assert_eq(party.sleep(), total)
+	assert_eq(party.coins, total)
+	assert_eq(party.item_count(&"magical_girl_manga"), 1)
+
+
+func test_loading_returns_a_previously_listed_key_item_to_the_bag() -> void:
+	var party := StoryParty.new()
+	party.restore({"display": {&"magical_girl_manga": 1}})
+	assert_true(party.display.is_empty())
+	assert_eq(party.sleep(), 0)
+	assert_eq(party.item_count(&"magical_girl_manga"), 1)
+
+
 func test_stock_sells_once_even_across_saves() -> void:
 	var party := StoryParty.new()
+	var total := 2 * StoryParty.ITEM_DATABASE[&"gelatin"].sale_price
 	party.add_item(&"gelatin", 2)
 	assert_true(party.move_to_display(&"gelatin"))
 	assert_true(party.move_to_display(&"gelatin"))
 	assert_false(party.move_to_display(&"gelatin"))
 	party.restore(party.snapshot())
-	assert_eq(party.sleep(), 10)
+	assert_eq(party.sleep(), total)
 	party.restore(party.snapshot())
 	assert_false(party.reclaim(&"gelatin"))
 	assert_eq(party.sleep(), 0)
-	assert_eq(party.coins, 10)
+	assert_eq(party.coins, total)
 	assert_eq(party.day, 3)
 
 

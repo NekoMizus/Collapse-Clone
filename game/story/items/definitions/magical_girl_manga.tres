@@ -9,3 +9,4 @@ display_name = "Magical Girl Manga"
 icon = ExtResource("icon")
 heal_hp = 0
 description = "Volume 7 of Yui’s favorite series. A folded corner marks a panel where a black cat has an empty speech bubble."
+key_item = true

@@ -371,7 +371,29 @@ func sleep_until_morning() -> void:
 	assert_true(await wait_until(func(): return story.mode == story.Mode.MESSAGE, 4.0))
 
 
+func test_bench_uses_the_bomb_price_and_disables_listing_for_the_manga() -> void:
+	var bomb := StoryParty.ITEM_DATABASE[&"black_bomb"]
+	var original_price := bomb.sale_price
+	bomb.sale_price = 1
+	story.party.add_item(&"black_bomb")
+	story.party.add_item(&"magical_girl_manga")
+	story.guild.place_party(Vector2i(10, 4), Vector2i(10, 5))
+	story.guild.interact()
+	var bag = story.get_node("BagMenu")
+	var list_button := bag.get_node("Card/Sale/List") as Button
+	assert_eq(bag.get_node("%Effect").text, "1 coin each")
+	assert_false(list_button.disabled)
+	list_button.pressed.emit()
+	assert_string_contains(bag.get_node("%Recovery").text, "Tonight +1")
+	bag._select_slot(bag.items.find(&"magical_girl_manga"))
+	assert_string_contains(bag.get_node("%Effect").text, "Not for sale")
+	assert_true(list_button.disabled)
+	assert_eq(story.party.sleep(), 1)
+	bomb.sale_price = original_price
+
+
 func test_market_overnight_sale_and_next_assignment() -> void:
+	var price := StoryParty.ITEM_DATABASE[&"gelatin"].sale_price
 	story.assignment = story.Assignment.REPORT
 	story._enter_town()
 	story._return_to_hall()
@@ -401,7 +423,7 @@ func test_market_overnight_sale_and_next_assignment() -> void:
 	load_story()
 	assert_eq(story.guild.visitors.size(), 4)
 	assert_true(story.guild.goods.visible)
-	assert_eq(story.party.display_value(), 5)
+	assert_eq(story.party.display_value(), price)
 	assert_eq(story.party.coins, 0)
 	story.guild._arrive(guild.YUI, Vector2i(3, 3), Vector2i(3, 4), Vector2i.LEFT)
 	story.guild.interact()
@@ -409,10 +431,10 @@ func test_market_overnight_sale_and_next_assignment() -> void:
 	assert_eq(story.party.day, 1)
 	assert_eq(story.assignment, story.Assignment.COMPLETE)
 	await sleep_until_morning()
-	assert_string_contains(story.dialogue.line_label.text, "5 coins")
+	assert_string_contains(story.dialogue.line_label.text, StoryParty.coin_text(price))
 	load_story()
 	assert_eq(story.party.day, 2)
-	assert_eq(story.party.coins, 5)
+	assert_eq(story.party.coins, price)
 	assert_true(story.party.display.is_empty())
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.assignment, story.Assignment.AVAILABLE)
@@ -852,8 +874,9 @@ func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	assert_true(story.mountain.enemies.is_empty())
 	for item in battle.drops:
 		assert_eq(story.party.item_count(item), battle.drops[item])
-		assert_false(story.party.move_to_display(item))
 		assert_eq(story.party.use_item(item, yui), 0)
+		assert_true(story.party.move_to_display(item))
+		assert_true(story.party.reclaim(item))
 	story._return_from_mountain()
 	story._enter_town()
 	story._return_to_hall()

@@ -213,7 +213,7 @@ func _remove_item(item: StringName) -> void:
 
 
 func move_to_display(item: StringName) -> bool:
-	if item_count(item) == 0 or ITEM_DATABASE[item].sale_price == 0:
+	if item_count(item) == 0 or ITEM_DATABASE[item].key_item:
 		return false
 	_remove_item(item)
 	display[item] = display.get(item, 0) + 1
@@ -234,6 +234,10 @@ func display_value() -> int:
 	for item in display:
 		total += display[item] * ITEM_DATABASE[item].sale_price
 	return total
+
+
+static func coin_text(amount: int) -> String:
+	return "1 coin" if amount == 1 else "%d coins" % amount
 
 
 func order_jelly(dye: StringName) -> bool:
@@ -400,7 +404,11 @@ func restore(saved: Dictionary) -> void:
 			_special[character] = clampi(member.get("special", 0), 0, SPECIAL_MAX)
 	for item: StringName in ITEM_DATABASE:
 		var quantity: int = saved.get("display", {}).get(item, 0)
-		if quantity > 0 and ITEM_DATABASE[item].sale_price > 0:
-			display[item] = quantity
 		add_item(item, saved.get("items", {}).get(item, 0))
+		if quantity > 0:
+			if ITEM_DATABASE[item].key_item:
+				# An item may have become a key item since it was listed.
+				add_item(item, quantity)
+			else:
+				display[item] = quantity
 	roster_changed.emit()

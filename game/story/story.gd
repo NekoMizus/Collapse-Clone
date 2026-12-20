@@ -532,7 +532,7 @@ func _on_room_changed(title: String) -> void:
 	elif assignment == Assignment.COMPLETE:
 		$Encounters.text = "SLEEP IN YUI’S BED"
 	else:
-		$Encounters.text = "DAY %d  /  %d COINS" % [party.day, party.coins]
+		$Encounters.text = "DAY %d  /  %s" % [party.day, StoryParty.coin_text(party.coins).to_upper()]
 	$Title.text = title
 	_explore()
 	_save_checkpoint()
@@ -671,7 +671,7 @@ func _invite(character: int) -> void:
 func _offer_sleep() -> void:
 	var text := "Sleep un|til morn|ing?"
 	if not party.display.is_empty():
-		text += " The goods on the bench will sell for %d coins." % party.display_value()
+		text += " The goods on the bench will sell for %s." % StoryParty.coin_text(party.display_value())
 	_offer(text, "Sleep", _sleep)
 
 
@@ -697,7 +697,7 @@ func _morning() -> void:
 	_on_room_changed(guild.room)
 	var text := "Day %d • " % party.day
 	if earnings:
-		text += "We sold our goods for %d coins! " % earnings
+		text += "We sold our goods for %s! " % StoryParty.coin_text(earnings)
 	match assignment:
 		Assignment.AVAILABLE:
 			text += "Let’s ask Sto|i|ca in her room, then check the board."
