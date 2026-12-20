@@ -41,12 +41,15 @@ func take_job() -> void:
 func test_southgate_round_trip_without_job() -> void:
 	var music := story.get_node("ForestMusic") as AudioStreamPlayer
 	var village := preload("res://assets/audio/peaceful_village.ogg")
+	assert_same(music.stream, village)
+	var playback := music.get_stream_playback()
 	story.guild.place_party(Vector2i(7, 9), Vector2i(8, 9))
 	story.guild.walk(Vector2i.DOWN)
 	var town = story.town
 	assert_same(story.field, town)
 	assert_same(music.stream, village)
 	assert_true(village.loop)
+	assert_same(music.get_stream_playback(), playback)
 	assert_true(music.playing)
 	assert_false(town.can_enter(Vector2i(Town.GATE, 1)))
 	assert_true(town.can_enter(Vector2i(45, 10)))
@@ -69,10 +72,12 @@ func test_southgate_round_trip_without_job() -> void:
 	wood.walk(Vector2i.UP)
 	assert_same(story.field, town)
 	assert_same(music.stream, village)
+	playback = music.get_stream_playback()
 	town.place_party(Town.GUILD + Vector2i.DOWN, Town.GUILD + Vector2i.ONE)
 	town.walk(Vector2i.UP)
 	assert_same(story.field, story.guild)
-	assert_same(music.stream, preload("res://assets/audio/lively_city.ogg"))
+	assert_same(music.stream, village)
+	assert_same(music.get_stream_playback(), playback)
 	assert_true(story.guild.exploring)
 
 

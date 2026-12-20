@@ -443,14 +443,14 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	$Bag.hide()
 	dialogue.hide()
 	_show_guild_header()
-	forest_music.stream = preload("res://assets/audio/lively_city.ogg")
-	forest_music.play()
 	# Outdoor saves also build the Guild, but the party hasn't entered it.
 	if not outdoors:
 		party.rest_at_guild()
 	guild = GuildScene.instantiate()
 	guild.party = party
 	field = guild
+	if not outdoors:
+		_play_field_music()
 	$Window/View.add_child(guild)
 	guild.room_changed.connect(_on_room_changed)
 	guild.inspected.connect(_guild_message)
@@ -656,12 +656,14 @@ func _switch_field(next: Field) -> void:
 	field = next
 	field.show()
 	field.process_mode = Node.PROCESS_MODE_INHERIT
-	var music := preload("res://assets/audio/lively_city.ogg")
+	_play_field_music()
+
+
+func _play_field_music() -> void:
+	var music := preload("res://assets/audio/peaceful_village.ogg")
 	if field == forest:
 		music = preload("res://assets/audio/spirit_forest.ogg")
-	elif field == town:
-		music = preload("res://assets/audio/peaceful_village.ogg")
-	if forest_music.stream != music:
+	if forest_music.stream != music or not forest_music.playing:
 		forest_music.stream = music
 		forest_music.play()
 

@@ -1,0 +1,7 @@
+“Peaceful Village” now plays throughout Southgate, including every room
+of the Adventurers’ Guild. Starting inside and walking in from town use
+the same music selection. Crossing the Guild doorway in either direction
+keeps the current playback going so the melody continues uninterrupted.
+
+Added checks for continuous playback in both directions. Alderfall Wood
+and the opening menus keep their own themes.

@@ -50,7 +50,7 @@ Stoica’s voice uses three steady vowel sounds on one pitch. The Guildmaster’
 
 ## Southgate music
 
-**Peaceful Village** by HydroGene plays outdoors in Southgate. The game loops the original `04. Peaceful Village.ogg` from *High Quality 16-bit RPG Music*. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+**Peaceful Village** by HydroGene plays throughout Southgate, including the Adventurers’ Guild. The game loops the original `04. Peaceful Village.ogg` from *High Quality 16-bit RPG Music*. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 ## Forest music
 
