@@ -183,7 +183,7 @@ func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 
 func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 	party.charge_special(kind, blocks.size())
-	var has_face := member_hp(kind) > 0
+	var skills := party.skills_for_clear(kind)
 	var xp: Dictionary[StringName, int] = {}
 	var damage := blocks.size()
 	for block in blocks:
@@ -191,12 +191,10 @@ func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 			critical_blocks += 1
 			damage += 1
 		var skill := SKILL_BY_SHAPE[shape_of(block)]
-		if has_face and skill != &"":
+		if skills and skill != &"":
 			xp[skill] = xp.get(skill, 0) + enemy_level(skill)
-	if not has_face:
-		return damage
-	var skills := party.skills_for(kind)
-	damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
+	if member_hp(kind) > 0:
+		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
 	for skill in xp:
 		var before := skills.level(skill)
 		skills.earn(skill, xp[skill])

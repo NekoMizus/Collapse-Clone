@@ -47,7 +47,7 @@ func _layout_board() -> void:
 	%Pips.target = enemy_health
 	var matches := guide.get_node("Cover/Matches")
 	guide.get_node("Cover/Rows/LimitHint").text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
-	matches.get_node("SweepHint").text = "Suited faces earn XP. Squares earn none."
+	matches.get_node("SweepHint").text = "Suited faces and purple suits earn XP."
 	guide.get_node("%Goal").text = "Each critical block doubles its damage. Reduce enemy HP to 0."
 
 

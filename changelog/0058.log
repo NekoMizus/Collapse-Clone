@@ -1,0 +1,12 @@
+Kuro learns from purple blocks
+
+Kuro travels with Yui from the start, so clearing purple suits now earns
+him skill XP even in cat form. Matches and bombs use the same suit and
+enemy level rules as the rest of the party. Squares still grant no XP.
+
+The battle guide now explains which blocks earn XP. Kuro’s training
+carries through saves and into Riku’s next rescue. While Kuro is a cat,
+purple blocks keep their plain damage and his special meter stays empty.
+
+New tests cover matches, both kinds of bomb clears, and a transformation
+after saving and reloading with higher Attack and HP.

@@ -116,6 +116,13 @@ func skills_for(character: int) -> StorySkills:
 	return _members.get(character)
 
 
+func skills_for_clear(character: int) -> StorySkills:
+	# Kuro travels with the party even when Riku has no battle portrait.
+	if character == Character.RIKU and not _members.has(character):
+		return _kuro_skills
+	return skills_for(character) if is_active(character) and member_hp(character) > 0 else null
+
+
 func total_speed() -> int:
 	var speed := 0
 	for character: int in _members:

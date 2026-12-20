@@ -182,3 +182,45 @@ func test_overworld_speed_has_small_early_gains_and_a_ceiling() -> void:
 	assert_almost_eq(StorySkills.overworld_speed_multiplier(2), 1.05, 0.0001)
 	assert_eq(StorySkills.overworld_speed_multiplier(10), 1.25)
 	assert_between(StorySkills.overworld_speed_multiplier(1000), 1.49, 1.5)
+
+
+func test_kuro_trains_before_the_intro_ends_without_fighting_and_keeps_xp_on_reload() -> void:
+	var battle := StoryBattleRound.new(60, preload("res://game/story/ember_encounter.tres"), 3)
+	battle.clear_at(prepare_clear(battle, CHAR.RIKU, 4))
+	assert_eq(battle.last_hit_dealt, 4, "Plain purple blocks ignore enemy Defence")
+	assert_eq(battle.last_xp, 12)
+	assert_eq(battle.last_new_levels, {&"attack": 2})
+	battle.clear_at(prepare_clear(battle, CHAR.RIKU, 4, Shape.HEART))
+	assert_eq(battle.earned_xp, 24)
+	assert_eq(battle.party.member_hp(CHAR.RIKU), 0)
+	assert_eq(battle.party.special_charge(CHAR.RIKU), 0)
+	assert_false(battle.party.is_active(CHAR.RIKU))
+	assert_null(battle.party.skills_for(CHAR.RIKU))
+
+	var party := StoryParty.new()
+	party.restore(battle.party.snapshot())
+	party.take_damage(CHAR.YUI, 10)
+	party.transform_kuro()
+	assert_eq(party.member_hp(CHAR.RIKU), 20)
+	var riku := party.skills_for(CHAR.RIKU)
+	assert_eq(riku.level(&"attack"), 2)
+	assert_eq(riku.experience(&"attack"), 2)
+	assert_eq(riku.experience(&"hp"), 2)
+
+
+func test_bombs_train_kuro_only_for_his_destroyed_suits() -> void:
+	var battle := StoryBattleRound.new(60, null, 42)
+	var tile := prepare_clear(battle, CHAR.RIKU, 3, Shape.DIAMOND)
+	battle.cells[-2] = CHAR.RIKU
+	battle.party.add_item(&"purple_bomb")
+	battle.use_bomb(&"purple_bomb", tile)
+	assert_eq(battle.last_xp_by_skill, {&"speed": 2})
+	battle.cells[-1] = ClassicRound.BLACK_BOMB
+	battle.cells[-2] = StoryBattleRound.shaped_block(CHAR.RIKU, Shape.CLUB)
+	battle.cells[-1 - battle.settings.grid_x] = StoryBattleRound.shaped_block(CHAR.YUI, Shape.SPADE)
+	battle.clear_at(tile)
+	assert_eq(battle.last_xp_by_skill, {&"defence": 1, &"attack": 1})
+	var kuro := battle.party.skills_for_clear(CHAR.RIKU)
+	assert_eq(kuro.experience(&"speed"), 2)
+	assert_eq(kuro.experience(&"defence"), 1)
+	assert_eq(kuro.experience(&"attack"), 0)
