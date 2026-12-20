@@ -81,6 +81,32 @@ Play `idle_down` on the [green](../assets/battlers/slime_green.tres), [blue](../
 
 The opponent’s slash plays once over the struck party portrait. Its five 32 × 32 cells share a center pivot at (16, 16) and run for 285 ms. The portrait animation controls the shake and damage number separately. [In-game preview](previews/battle/portrait_hit.gif) · [Editable Aseprite source](source/battle/slash.aseprite) · [Godot sprite sheet](../assets/effects/slash.png)
 
+## Succubus nurse
+
+[Watch both animations](previews/battle/succubus_nurse.gif). Her heart badge, swept horns and cherry hair carry across both sizes. The 2-bit sheets use ink `#000001`, peach `#FFD7AA`, cherry red `#E81F3E` and transparency. Peach doubles as the light color for the uniform and glass barrel.
+
+| Use | Aseprite source | PNG sheet | Godot SpriteFrames |
+| --- | --- | --- | --- |
+| Overworld | [Four directions](source/overworld/succubus_nurse.aseprite) | [3 × 4 cells of 16 × 16](../assets/overworld/monsters/succubus_nurse.png) | [Idle and walk](../assets/overworld/monsters/succubus_nurse.tres) |
+| Battle | [Syringe rider](source/battle/succubus_nurse.aseprite) | [4 cells of 56 × 56](../assets/battlers/succubus_nurse.png) | [Hover and wink](../assets/battlers/succubus_nurse.tres) |
+
+Export both sheets without trimming or padding. The overworld rows face down, up, left and right, with the same foot pivot (8, 16) and 160 ms steps as the party. The battle sheet stores the center, low, high and winking poses. The `idle_down` animation uses a center pivot (28, 28) and plays two rises and falls with one wink every 2.56 seconds.
+
+<details>
+<summary>Pose studies and prompts</summary>
+
+Built-in ImageGen supplied the two design studies. The game sprites were redrawn on the native pixel grids in Aseprite.
+
+**Battle**
+
+> Design a single original retro JRPG battle sprite of an adult red-haired succubus nurse riding a gigantic flying syringe sidesaddle like a witch rides a broom. Charming mischievous smile, head turned three quarters toward viewer, black swept horns framing a folded nurse's cap with a red heart badge, full scarlet hair with windswept curls, pointed ear, black bat wings, tailored light nurse's dress with short puff sleeves, high collar, red piping, flared hem, little dark boots. One hand braced on the barrel, the other raised in a friendly wave. Clear seated pose, knees together, boots swinging forward. Needle points to the left and slightly up, thick glass barrel with red potion and measurement ticks, plunger sticking out at right. Strong iconic silhouette. Authentic chunky 8-bit JRPG pixel art as if a 56x56 sprite enlarged with nearest neighbor. Strictly THREE flat colors total, black ink, pale peach for skin, uniform and glass, and cherry red. Hand-placed bold black pixel outline one logical pixel thick, graphic pixel clusters. Transparent background. Center the whole sprite including the tip and plunger with clear padding. No shadow, scenery, separate decorations, letters or text.
+
+**Overworld**
+
+> Make one separate, very tiny, front-facing RPG overworld sprite of the same adult fantasy nurse on foot. Design a 16 by 16 pixel sprite shown at a large integer zoom. Authentic NES pixel art. Extremely simple chunky black pixel outline. The sprite is as wide as it is tall, head half of height, two dot eyes. In the 16x16 grid suggest the two black horns, heart badge on a nurse cap, cherry red locks, a light buttoned nurse's dress, dark shoes, tiny black bat wings. Use THREE flat colors only, black, peach and cherry red. Standing still with hands lowered, looking straight at us. No syringe, scenery, text, decoration, shading, frames or shadows. Transparent background.
+
+</details>
+
 ## Forest tileset
 
 [View the clearing with the party at overworld scale](previews/overworld/forest_preview.png). Open [the sample scene](../game/story/overworld/alderfall/forest_clearing.tscn) and press **F6** to inspect it in Godot. Assign [forest.tres](../assets/overworld/alderfall/forest.tres) to a TileMapLayer to paint another map.

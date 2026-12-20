@@ -1,0 +1,13 @@
+Succubus nurse sprites
+
+Added a red-haired nurse with black horns, bat wings and a heart on her
+cap. Her 16 × 16 overworld sprite stands and walks in all four directions.
+She rides a giant syringe in battle, flapping her wings and winking as
+she hovers. The 56 × 56 poses fit the existing opponent panel.
+
+Both Godot SpriteFrames resources use three colors and transparency.
+The layered Aseprite files and animated preview are linked in art/README.md.
+The sprites are ready to use without adding an encounter or changing a map.
+
+Checked the imported textures in the forest and battle scenes in Godot
+4.8. All 203 GUT tests passed.
