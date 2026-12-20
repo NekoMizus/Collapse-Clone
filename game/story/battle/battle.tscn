@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/story/battle/battle.gd" id="main"]
+[ext_resource type="Script" path="res://game/story/battle/battle_results.gd" id="results"]
 [ext_resource type="Script" path="res://game/story/battle/battle_board.gd" id="board"]
 [ext_resource type="Script" path="res://game/board/progress_pips.gd" id="pips"]
 [ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
@@ -27,6 +28,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/battle_theme_iii.ogg" id="battle_music"]
 
 [sub_resource type="StyleBoxFlat" id="score"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
 bg_color = Color(0.87059, 0.93725, 0.89804, 1.0)
 border_color = Color(0.64314, 0.77255, 0.7098, 1.0)
 border_width_left = 2
@@ -42,6 +47,10 @@ shadow_offset = Vector2(0, 3)
 shadow_color = Color(0.51373, 0.59608, 0.5451, 0.21176)
 
 [sub_resource type="StyleBoxFlat" id="modal"]
+content_margin_left = 24.0
+content_margin_top = 30.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
 bg_color = Color(1.0, 0.97647, 0.92941, 1.0)
 border_color = Color(0.80392, 0.60784, 0.66275, 1.0)
 border_width_left = 2
@@ -57,6 +66,10 @@ shadow_offset = Vector2(0, 3)
 shadow_color = Color(0.45882, 0.32157, 0.40392, 0.22353)
 
 [sub_resource type="StyleBoxFlat" id="level"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
 bg_color = Color(0.95686, 0.87843, 0.87843, 1.0)
 border_color = Color(0.91765, 0.78431, 0.80784, 1.0)
 border_width_left = 2
@@ -457,68 +470,139 @@ theme_override_constants/outline_size = 5
 
 [node name="Overlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 896.0
-offset_bottom = 720.0
 visible = false
-z_index = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+z_index = 4
+focus_behavior_recursive = 2
 color = Color(0.27843, 0.21176, 0.29412, 0.6)
+script = ExtResource("results")
 
-[node name="Note" type="Panel" parent="Overlay"]
-offset_left = 256.0
-offset_top = 197.0
-offset_right = 640.0
-offset_bottom = 520.0
-mouse_filter = 2
+[node name="ContinueAnywhere" type="Button" parent="Overlay"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+self_modulate = Color(1, 1, 1, 0)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+accessibility_name = "Continue"
+
+[node name="Note" type="PanelContainer" parent="Overlay"]
+custom_minimum_size = Vector2(472, 0)
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_behavior_recursive = 1
 theme_override_styles/panel = SubResource("modal")
 
-[node name="Bow" type="TextureRect" parent="Overlay/Note"]
-offset_left = 158.0
-offset_top = -18.0
-offset_right = 226.0
-offset_bottom = 24.0
-mouse_filter = 2
-expand_mode = 1
-texture = ExtResource("bow")
+[node name="Summary" type="VBoxContainer" parent="Overlay/Note"]
+theme_override_constants/separation = 16
 
-[node name="ModalTitle" type="Label" parent="Overlay/Note"]
+[node name="ModalTitle" type="Label" parent="Overlay/Note/Summary"]
 unique_name_in_owner = true
-offset_left = 18.0
-offset_top = 42.0
-offset_right = 366.0
-offset_bottom = 98.0
-mouse_filter = 2
-text = "Level clear!"
+text = "Victory!"
 theme_override_font_sizes/font_size = 35
 theme_override_colors/font_color = Color(0.35294, 0.25098, 0.35686, 1.0)
 theme_override_fonts/font = ExtResource("serif")
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="ModalBody" type="Label" parent="Overlay/Note"]
+[node name="Bow" type="TextureRect" parent="Overlay/Note/Summary/ModalTitle"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -34.0
+offset_top = -48.0
+offset_right = 34.0
+offset_bottom = -6.0
+expand_mode = 1
+texture = ExtResource("bow")
+
+[node name="ModalBody" type="Label" parent="Overlay/Note/Summary"]
 unique_name_in_owner = true
-offset_left = 25.0
-offset_top = 110.0
-offset_right = 359.0
-offset_bottom = 168.0
-mouse_filter = 2
-text = ""
+visible = false
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.47451, 0.37255, 0.45098, 1.0)
 horizontal_alignment = 1
-vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="PlayAgain" type="Button" parent="Overlay/Note"]
+[node name="Experience" type="PanelContainer" parent="Overlay/Note/Summary"]
+theme_override_styles/panel = SubResource("score")
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/Note/Summary/Experience"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Overlay/Note/Summary/Experience/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Star" type="TextureRect" parent="Overlay/Note/Summary/Experience/Rows/Header"]
+custom_minimum_size = Vector2(28, 28)
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("parade_star")
+
+[node name="Title" type="Label" parent="Overlay/Note/Summary/Experience/Rows/Header"]
+size_flags_horizontal = 3
+text = "Experience"
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.29, 0.39, 0.34, 1)
+
+[node name="TotalXP" type="Label" parent="Overlay/Note/Summary/Experience/Rows/Header"]
 unique_name_in_owner = true
-offset_left = 50.0
-offset_top = 193.0
-offset_right = 334.0
-offset_bottom = 240.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.19, 0.39, 0.31, 1)
+
+[node name="Skills" type="GridContainer" parent="Overlay/Note/Summary/Experience/Rows"]
+unique_name_in_owner = true
+columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+
+[node name="Loot" type="PanelContainer" parent="Overlay/Note/Summary"]
+theme_override_styles/panel = SubResource("level")
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/Note/Summary/Loot"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Overlay/Note/Summary/Loot/Rows"]
+theme_override_constants/separation = 10
+
+[node name="BagIcon" type="TextureRect" parent="Overlay/Note/Summary/Loot/Rows/Header"]
+custom_minimum_size = Vector2(28, 28)
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("bag")
+
+[node name="Title" type="Label" parent="Overlay/Note/Summary/Loot/Rows/Header"]
+text = "Items gained"
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.40, 0.26, 0.34, 1)
+
+[node name="NoItems" type="Label" parent="Overlay/Note/Summary/Loot/Rows/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "None"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.40, 0.26, 0.34, 1)
+
+[node name="Items" type="GridContainer" parent="Overlay/Note/Summary/Loot/Rows"]
+unique_name_in_owner = true
+columns = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+
+[node name="PlayAgain" type="Button" parent="Overlay/Note/Summary"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(242, 46)
+size_flags_horizontal = 4
+mouse_behavior_recursive = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"RaiseButton"
-text = "Play again"
+text = "Click to continue"
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.31373, 0.22353, 0.3098, 1.0)
 theme_override_colors/font_hover_color = Color(0.31373, 0.22353, 0.3098, 1.0)

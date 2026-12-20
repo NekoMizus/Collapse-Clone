@@ -1,0 +1,15 @@
+Review rewards after a story battle
+
+Wins and losses now show the party’s total XP and how much each member
+earned in Attack, Speed, Defence and HP. The totals include every clear,
+even when a skill leveled up. Each drop has an icon, name and quantity.
+The card also shows when the party earned no XP or found no items.
+
+Click anywhere on the overlay or press Enter or Space to continue.
+The battle controls stay out of the way until then. The opening Ember
+fight now waits for this click before Stoica’s rescue. Successful escapes
+still leave the battle immediately.
+
+Added tests for the winning click, skill totals, multiple wolf drops,
+defeat and the rescue checkpoint. Items still enter the bag once when
+the player continues.

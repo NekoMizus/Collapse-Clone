@@ -61,6 +61,14 @@ func meet_fern_slime() -> void:
 	finish_transition()
 
 
+func result_labels(grid: GridContainer) -> Array[String]:
+	var captions: Array[String] = []
+	for child in grid.get_children():
+		if child is Label:
+			captions.append(child.text)
+	return captions
+
+
 func test_music_holds_through_overlapping_effects_and_recovers_after_the_last_one() -> void:
 	var mix := get_node("/root/MusicDucking")
 	var music_bus := AudioServer.get_bus_index(&"Music")
@@ -397,12 +405,8 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 	var shapes := [Shape.SQUARE, Shape.SPADE, Shape.DIAMOND, Shape.CLUB, Shape.HEART]
 	for i in 48:
 		round_data.cells[-1 - i] = StoryBattleRound.shaped_block(StoryParty.Character.YUI, shapes[i % shapes.size()])
-	var tile: Vector2i = Vector2i(round_data.settings.grid_x - 1, round_data.settings.grid_y - 1)
-	var click := InputEventMouseButton.new()
-	click.position = (Vector2(tile) + Vector2.ONE / 2) * battle.board.TILE
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	battle.board._gui_input(click)
+	await get_tree().process_frame
+	click_at(battle.board.get_global_rect().end - Vector2(16, 16))
 	assert_eq(round_data.health, 0)
 	assert_true(battle.get_node("%Overlay").visible)
 	assert_eq(battle.get_node("Stats/Sheet").levels[&"attack"].text, "2")
@@ -411,9 +415,20 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 	assert_string_contains(battle.pop.text, "♠+10")
 	assert_string_contains(battle.pop.text, "♥+9")
 	assert_string_contains(battle.pop.text, "♦ Lv. 2")
-	assert_string_contains(battle.get_node("%ModalBody").text, "+38")
-	assert_string_contains(battle.get_node("%ModalBody").text, "Fern Slime dropped Gelatin.")
-	battle.get_node("%PlayAgain").pressed.emit()
+	assert_eq(battle.get_node("%TotalXP").text, "+38 XP")
+	assert_eq(result_labels(battle.get_node("%Skills")), [
+		"Member", "♠ Attack", "♦ Speed", "♣ Defence", "♥ HP",
+		"Yui", "+10", "+10", "+9", "+9",
+	])
+	assert_eq(result_labels(battle.get_node("%Items")), ["Gelatin", "×1"])
+	assert_true(battle.get_node("%PlayAgain").has_focus())
+	assert_eq(battle.get_node("%PlayAgain").text, "Click to continue")
+	assert_false(battle.get_node("Toolbar").visible)
+	assert_eq(story.mode, story.Mode.BATTLE)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	assert_false(forest.exploring)
+	await get_tree().process_frame
+	click_at(Vector2(30, 30))
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_true(forest.exploring)
 	assert_false(battle.get_node("BattleMusic").playing)
@@ -423,6 +438,58 @@ func test_overlap_launches_the_matching_battle_and_victory_removes_only_that_sli
 	assert_eq(story.party.member_hp(StoryParty.Character.YUI), 9)
 	assert_false(forest.paths.is_point_solid(forest.cell))
 	assert_eq(story.mode, story.Mode.WALK)
+
+
+func test_results_show_all_wolf_drops_and_wait_for_a_click_on_the_card() -> void:
+	open_trail()
+	var enemy: OverworldMonster = forest.map.get_node("GreenSlime")
+	enemy.encounter = preload("res://game/story/battle/encounters/alpha_encounter.tres")
+	story._start_battle(enemy)
+	finish_transition()
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	for item in battle.settings.extra_drop_percent:
+		battle.settings.extra_drop_percent[item] = 100
+	battle._rng.seed = 42
+	battle._hit_enemy(battle.health)
+	scene._sync_controls()
+	await get_tree().process_frame
+	var items: GridContainer = scene.get_node("%Items")
+	var whiskers := battle.drops[&"silver_whisker"]
+	assert_gt(whiskers, 1)
+	assert_eq(result_labels(items), ["White Wolf Pelt", "×1", "Frostfang", "×1",
+			"Silver Whisker", "×%d" % whiskers, "Alphafang", "×1"])
+	assert_true(scene.overlay.get_global_rect().encloses(scene.get_node("Overlay/Note").get_global_rect()))
+	assert_false(items.get_global_rect().intersects(scene.get_node("%PlayAgain").get_global_rect()))
+	click_at(items.get_global_rect().get_center())
+	assert_eq(story.mode, story.Mode.WALK)
+	for item in battle.drops:
+		assert_eq(story.party.item_count(item), battle.drops[item])
+
+
+func test_defeat_keeps_skill_gains_across_clears_without_awarding_items() -> void:
+	meet_fern_slime()
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	var tile := Vector2i(battle.settings.grid_x - 1, battle.settings.grid_y - 1)
+	for member in [StoryParty.Character.YUI, StoryParty.Character.RIKU, StoryParty.Character.YUI]:
+		battle.cells.fill(0)
+		for i in 3:
+			battle.cells[-1 - i] = StoryBattleRound.shaped_block(member, Shape.SPADE)
+		battle.clear_at(tile)
+	battle.cells[0] = StoryParty.Character.YUI
+	scene._raise_row()
+	assert_eq(scene.get_node("%TotalXP").text, "+9 XP")
+	assert_eq(result_labels(scene.get_node("%Skills")).slice(5), [
+		"Yui", "+6", "–", "–", "–",
+		"Kuro", "+3", "–", "–", "–",
+	])
+	assert_true(scene.get_node("%NoItems").is_visible_in_tree())
+	assert_false(scene.get_node("%Items").visible)
+	key(KEY_ENTER)
+	assert_eq(story.mode, story.Mode.WALK)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	assert_eq(story.party.skills_for(StoryParty.Character.YUI).experience(&"attack"), 6)
 
 
 func test_distant_slimes_roam_and_hold_their_position_during_dialogue_and_help() -> void:
@@ -641,7 +708,9 @@ func test_turning_into_an_approaching_monster_can_win_on_contact() -> void:
 	assert_eq(battle.round_data.state, ClassicRound.State.WON)
 	assert_eq(battle.round_data.health, 0)
 	assert_eq(battle.round_data.earned_xp, 0)
-	battle.get_node("%PlayAgain").pressed.emit()
+	assert_eq(battle.get_node("%TotalXP").text, "+0 XP")
+	assert_false(battle.get_node("%Skills").visible)
+	key(KEY_ENTER)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(forest.enemies.size(), 2)
 	assert_false(forest.paths.is_point_solid(forest.cell))
@@ -681,8 +750,12 @@ func test_ember_victory_preserves_rewards_and_plays_the_rescue_in_order() -> voi
 	round_data.cells.fill(StoryBattleRound.shaped_block(StoryParty.Character.YUI, Shape.SPADE))
 	battle._on_clear(round_data.clear_at(Vector2i.ZERO), Vector2i.ZERO)
 	assert_eq(round_data.state, ClassicRound.State.WON)
-	assert_false(battle.get_node("Overlay/Note").visible)
-	battle.rescue_delay.custom_step(1.0)
+	assert_true(battle.get_node("Overlay/Note").is_visible_in_tree())
+	assert_eq(battle.get_node("%TotalXP").text, "+%d XP" % round_data.earned_xp)
+	assert_eq(result_labels(battle.get_node("%Items")), ["Gelatin", "×1"])
+	assert_eq(story.mode, story.Mode.BATTLE)
+	await get_tree().process_frame
+	click_button(battle.get_node("%PlayAgain"))
 	assert_eq(story.mode, story.Mode.RESCUE)
 	assert_false(forest.exploring)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
@@ -757,7 +830,9 @@ func test_ember_overflow_skips_the_retreat() -> void:
 	battle._raise_row()
 	assert_eq(battle.round_data.state, ClassicRound.State.LOST)
 	assert_false(battle.round_data.party_defeated)
-	battle.rescue_delay.custom_step(1.0)
+	assert_false(battle.get_node("%ModalBody").visible)
+	assert_true(battle.get_node("%NoItems").is_visible_in_tree())
+	key(KEY_SPACE)
 	assert_eq(story.mode, story.Mode.RESCUE)
 	assert_eq(story.party.item_count(&"gelatin"), 0)
 
@@ -768,7 +843,8 @@ func test_ember_lethal_ambush_also_triggers_the_rescue() -> void:
 	story._start_battle(forest.map.get_node("RedSlime"), StoryBattleRound.Opening.AMBUSH)
 	finish_transition()
 	assert_true(story.battle.round_data.party_defeated)
-	story.battle.rescue_delay.custom_step(1.0)
+	assert_true(story.battle.overlay.visible)
+	key(KEY_ENTER)
 	assert_eq(story.mode, story.Mode.RESCUE)
 	assert_eq(story.party.item_count(&"gelatin"), 0)
 
@@ -778,7 +854,7 @@ func test_ember_escape_only_triggers_the_rescue_when_the_fight_ends() -> void:
 	story.battle.round_data._rng.seed = 0
 	story.battle._leave_game()
 	assert_eq(story.mode, story.Mode.BATTLE)
-	assert_null(story.battle.rescue_delay)
+	assert_false(story.battle.overlay.visible)
 	story.battle.round_data._rng.seed = 2
 	story.battle._leave_game()
 	assert_eq(story.mode, story.Mode.RESCUE)
@@ -896,7 +972,10 @@ func test_last_hp_lost_while_escaping_opens_the_defeat_screen() -> void:
 	var damage: Label = battle.get_node("Stats").portraits[yui].get_node("Center/Hit/Damage")
 	assert_true(damage.is_visible_in_tree())
 	assert_eq(damage.text, "−1")
-	battle.get_node("%PlayAgain").pressed.emit()
+	click_at(Vector2(30, 30))
+	assert_eq(story.mode, story.Mode.BATTLE, "Ignore clicks before the defeat card fades in.")
+	battle.defeat_fade.custom_step(1.0)
+	click_at(Vector2(30, 30))
 	assert_eq(story.mode, story.Mode.WALK)
 	assert_eq(story.party.member_hp(yui), 10)
 

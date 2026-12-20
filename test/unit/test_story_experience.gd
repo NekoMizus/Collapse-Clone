@@ -220,6 +220,10 @@ func test_bombs_train_kuro_only_for_his_destroyed_suits() -> void:
 	battle.cells[-1 - battle.settings.grid_x] = StoryBattleRound.shaped_block(CHAR.YUI, Shape.SPADE)
 	battle.clear_at(tile)
 	assert_eq(battle.last_xp_by_skill, {&"defence": 1, &"attack": 1})
+	assert_eq(battle.earned_xp_by_member, {
+		CHAR.RIKU: {&"speed": 2, &"defence": 1},
+		CHAR.YUI: {&"attack": 1},
+	})
 	var kuro := battle.party.skills_for_clear(CHAR.RIKU)
 	assert_eq(kuro.experience(&"speed"), 2)
 	assert_eq(kuro.experience(&"defence"), 1)

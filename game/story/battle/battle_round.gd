@@ -29,6 +29,7 @@ var last_level_up: bool:
 	get:
 		return not last_new_levels.is_empty()
 var earned_xp := 0
+var earned_xp_by_member: Dictionary[int, Dictionary] = {}
 var drops: Dictionary[StringName, int] = {}
 var health: int
 var max_health: int
@@ -264,9 +265,13 @@ func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 			xp[skill] = xp.get(skill, 0) + enemy_level(skill)
 	if member_hp(kind) > 0:
 		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
+	if xp.is_empty():
+		return damage
+	var earned: Dictionary = earned_xp_by_member.get_or_add(kind, {})
 	for skill in xp:
 		var before := skills.level(skill)
 		skills.earn(skill, xp[skill])
+		earned[skill] = earned.get(skill, 0) + xp[skill]
 		last_xp += xp[skill]
 		last_xp_by_skill[skill] = last_xp_by_skill.get(skill, 0) + xp[skill]
 		if skills.level(skill) > before:

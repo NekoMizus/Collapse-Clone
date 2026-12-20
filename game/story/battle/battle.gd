@@ -14,10 +14,10 @@ var enemy_frames := preload("res://assets/battlers/slime_green.tres")
 var resume_after_bag := false
 var defeat_fade: Tween
 var ends_opening := false
-var rescue_delay: Tween
 
 
 func _ready() -> void:
+	$Overlay/ContinueAnywhere.pressed.connect(_play_again)
 	%Bag.pressed.connect(_open_bag)
 	$BagMenu.close_requested.connect(_close_bag)
 	$BagMenu.board = board
@@ -186,39 +186,10 @@ func _sync_controls() -> void:
 	if (round_data as StoryBattleRound).rescue_pending and not transformation:
 		_transform(false, _join_battle)
 	%Bag.disabled = overlay.visible or guide.visible or $BagMenu.visible
-	if overlay.visible and ends_opening:
-		# Let the final hit land, without offering a restart or narrating a retreat.
-		$Toolbar.hide()
-		$Overlay/Note.hide()
-		overlay.color = Color.TRANSPARENT
-		focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
-		if not rescue_delay:
-			rescue_delay = create_tween()
-			rescue_delay.tween_interval(0.75)
-			rescue_delay.tween_callback(_play_again)
-		return
+	$Toolbar.visible = not overlay.visible
 	if overlay.visible:
-		var battle := round_data as StoryBattleRound
-		var won := battle.state == ClassicRound.State.WON
-		%ModalTitle.text = "Victory!" if won else "Overwhelmed!"
-		if not battle.drops.is_empty():
-			var rewards := PackedStringArray()
-			for item in battle.drops:
-				var label := StoryParty.ITEM_DATABASE[item].display_name
-				if battle.drops[item] > 1:
-					label += " ×%d" % battle.drops[item]
-				rewards.append(label)
-			%ModalBody.text = ", ".join(rewards) if rewards.size() > 1 else "%s dropped %s." % [enemy_title, rewards[0]]
-		elif won:
-			%ModalBody.text = "%s slipped into the undergrowth." % enemy_title
-		elif party.kuro_transformed:
-			%ModalBody.text = "Riku fell too. The party needs to recover." if battle.party_defeated else "The stack overflowed. Riku retreats."
-		elif battle.party_defeated:
-			%ModalBody.text = "The party ran out of HP. Kuro leads them to safety to recover."
-		else:
-			%ModalBody.text = "The stack overflowed. Yui and Kuro step back to catch their breath."
-		%ModalBody.text += "\nTotal skill XP earned   +%d" % battle.earned_xp
-		%PlayAgain.text = "Return to the mountain" if encounter.panic_bleed else "Return to the forest"
+		focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+		$Overlay.show_results(round_data, ends_opening)
 
 
 func _open_bag() -> void:
@@ -284,8 +255,10 @@ func _on_item_used(character: int, healed: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if transformation:
+	if transformation or (defeat_fade and defeat_fade.is_running()):
 		get_viewport().set_input_as_handled()
+		return
+	if overlay.visible:
 		return
 	if $BagMenu.visible:
 		if event.is_action_pressed(&"ui_cancel"):
