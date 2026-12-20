@@ -1,0 +1,8 @@
+Keep Southgate’s windowsills steady as the shutters move
+
+The three frames between open and closed showed the wall trim where
+the sill should be. All five frames now share the same 20 × 4 pixel
+sill, so it stays in place as the shutters swing in either direction.
+
+Updated the animated preview and extended the shutter test to compare
+the sill pixels in every frame. All 220 GUT tests passed in Godot 4.8.

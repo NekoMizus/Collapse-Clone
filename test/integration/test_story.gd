@@ -1461,10 +1461,18 @@ func test_member_stats_preserve_opening_dialogue() -> void:
 	assert_false(forest.exploring)
 
 
+func window_sill(layer: TileMapLayer, anchor: Vector2i) -> PackedByteArray:
+	var atlas := layer.tile_set.get_source(layer.get_cell_source_id(anchor)) as TileSetAtlasSource
+	var tile := atlas.get_tile_texture_region(layer.get_cell_atlas_coords(anchor))
+	var sill := Rect2i(tile.position + Vector2i(6, 23), Vector2i(20, 4))
+	return atlas.texture.get_image().get_region(sill).get_data()
+
+
 func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> void:
 	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(4, 2), "cat": Vector2i(4, 3)})
 	var guild = story.guild
 	var anchor := Vector2i(5, 1)
+	var sill := window_sill(guild.ground, anchor)
 	var shutter: AudioStreamPlayer = guild.get_node("Shutter")
 	key(KEY_UP)
 	assert_true(guild.swinging.is_empty())
@@ -1479,8 +1487,10 @@ func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> 
 		swing.custom_step(0.08)
 		assert_eq(guild.ground.get_cell_source_id(anchor), 2)
 		assert_eq(guild.ground.get_cell_atlas_coords(anchor), Vector2i(x, 0))
+		assert_true(window_sill(guild.ground, anchor) == sill, "Sill moved at shutter column %d" % x)
 	swing.custom_step(0.08)
 	assert_eq(guild.ground.get_cell_atlas_coords(anchor), guild.CLOSED)
+	assert_true(window_sill(guild.ground, anchor) == sill, "Sill moved when the shutters closed")
 	key(KEY_RIGHT)
 	guild._physics_process(guild.STEP_TIME)
 	key(KEY_UP)
