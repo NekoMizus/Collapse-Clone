@@ -178,7 +178,7 @@ func test_guild_entry_restores_every_ally_and_saves_their_updated_stats() -> voi
 	assert_true(story.party.special_ready(yui))
 	assert_true(story.party.special_ready(stoica))
 	assert_eq(story.get_node("PartyStrip").cards[yui].get_node("Health").text, "20/20")
-	assert_eq(story.get_node("PartyStrip").cards[stoica].get_node("Special").text, "Ready")
+	assert_false(story.get_node("PartyStrip").cards.has(stoica))
 	assert_eq(story.party.skills_for(yui).experience(&"hp"), 3)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(profile.story_slot(1).party, story.party.snapshot())
@@ -258,3 +258,117 @@ func test_held_walk_carries_fractional_steps_at_low_speed_levels() -> void:
 		town._physics_process(1.0 / 60.0)
 	assert_almost_eq(town.player.position.x - start.x, 16.0 * 1.05 / town.STEP_TIME, 0.001)
 	assert_eq(town.followers[0].position, town.player.position - Vector2(32, 0))
+
+
+func choose(button := "Take") -> void:
+	story.dialogue.finish_line()
+	assert_true(story.get_node("Dialogue/Choices").visible)
+	story.get_node("Dialogue/Choices/" + button).pressed.emit()
+
+
+func sleep_until_morning() -> void:
+	var guild = story.guild
+	guild._arrive(guild.YUI, Vector2i(3, 3), Vector2i(3, 4), Vector2i.LEFT)
+	guild.interact()
+	choose()
+	assert_eq(story.mode, story.Mode.SLEEP)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.MESSAGE, 4.0))
+
+
+func test_market_overnight_sale_and_next_assignment() -> void:
+	story.assignment = story.Assignment.REPORT
+	story._enter_town()
+	story._return_to_hall()
+	var guild = story.guild
+	assert_eq(guild.visitors.size(), 4)
+	for at in guild.visitors:
+		assert_false(guild.can_enter(at))
+		assert_false(guild.resident.occupies(at))
+	guild.place_party(Vector2i(12, 4), Vector2i(12, 5))
+	guild.interact()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "TRADER")
+	story._explore()
+	story._meet_master()
+	story._explore()
+	guild.place_party(Vector2i(10, 4), Vector2i(10, 5))
+	guild.interact()
+	var bag = story.get_node("BagMenu")
+	assert_true(bag.visible)
+	assert_true(bag.at_bench)
+	bag.get_node("Card/Sale/List").pressed.emit()
+	bag.get_node("Card/Sale/List").pressed.emit()
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	assert_true(guild.goods.visible)
+	bag.get_node("Card/Sale/Reclaim").pressed.emit()
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	story._close_field_menu()
+	load_story()
+	assert_eq(story.guild.visitors.size(), 4)
+	assert_true(story.guild.goods.visible)
+	assert_eq(story.party.display_value(), 5)
+	assert_eq(story.party.coins, 0)
+	story.guild._arrive(guild.YUI, Vector2i(3, 3), Vector2i(3, 4), Vector2i.LEFT)
+	story.guild.interact()
+	choose("Leave")
+	assert_eq(story.party.day, 1)
+	assert_eq(story.assignment, story.Assignment.COMPLETE)
+	await sleep_until_morning()
+	assert_string_contains(story.dialogue.line_label.text, "5 coins")
+	load_story()
+	assert_eq(story.party.day, 2)
+	assert_eq(story.party.coins, 5)
+	assert_true(story.party.display.is_empty())
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_eq(story.assignment, story.Assignment.AVAILABLE)
+	story.guild._arrive(guild.HALL, Vector2i(10, 8), Vector2i(10, 9), Vector2i.UP)
+	assert_false(story.guild.goods.visible)
+	assert_true(story.guild.visitors.is_empty())
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	assert_true(story.forest.on_assignment)
+	assert_eq(story.forest.enemies.size(), 6)
+
+
+func test_companions_wait_in_rooms_until_invited_back() -> void:
+	var stoica := StoryParty.Character.STOICA
+	var patricia := StoryParty.Character.PATRICIA
+	story.party.unlock(patricia)
+	story.party.skills_for(stoica).earn(&"speed", 13)
+	story._enter_town()
+	story._return_to_hall()
+	load_story()
+	var guild = story.guild
+	assert_true(guild.followers.is_empty())
+	assert_eq(story.get_node("PartyStrip").cards.size(), 1)
+	assert_eq(story.party.total_speed(), 1)
+	guild._arrive(guild.STOICA, Vector2i(7, 5), Vector2i(7, 6), Vector2i.UP)
+	guild.interact()
+	choose("Leave")
+	assert_false(story.party.is_active(stoica))
+	guild.interact()
+	choose()
+	assert_eq(story.party.skills_for(stoica).experience(&"speed"), 3)
+	assert_eq(guild.followers.size(), 1)
+	guild._arrive(guild.HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.RIGHT)
+	guild.interact()
+	assert_eq(guild.room, guild.PATRICIA)
+	assert_same(guild.resident.sprite_frames, preload("res://assets/overworld/patricia.tres"))
+	guild.place_party(Vector2i(7, 5), Vector2i(7, 6))
+	guild.interact()
+	choose()
+	load_story()
+	assert_true(story.party.is_active(stoica))
+	assert_true(story.party.is_active(patricia))
+	assert_eq(story.guild.followers.size(), 2)
+	assert_false(story.guild.resident.visible)
+
+
+func test_sleep_preserves_unclaimed_reward_and_protects_keepsakes() -> void:
+	story.assignment = story.Assignment.REPORT
+	story.party.add_item(&"magical_girl_manga")
+	assert_false(story.party.move_to_display(&"magical_girl_manga"))
+	await sleep_until_morning()
+	assert_eq(story.assignment, story.Assignment.REPORT)
+	assert_eq(story.party.coins, 0)
+	assert_eq(story.party.item_count(&"magical_girl_manga"), 1)

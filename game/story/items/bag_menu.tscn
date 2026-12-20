@@ -177,3 +177,30 @@ offset_left = 316.0
 offset_top = 178.0
 offset_right = 540.0
 theme_override_constants/separation = 4
+
+[node name="Sale" type="VBoxContainer" parent="Card"]
+visible = false
+offset_left = 316.0
+offset_top = 156.0
+offset_right = 540.0
+theme_override_constants/separation = 8
+
+[node name="Stock" type="Label" parent="Card/Sale"]
+theme_override_font_sizes/font_size = 15
+
+[node name="List" type="Button" parent="Card/Sale"]
+custom_minimum_size = Vector2(0, 40)
+theme_type_variation = &"ItemSlot"
+text = "Display one"
+mouse_default_cursor_shape = 2
+
+[node name="Reclaim" type="Button" parent="Card/Sale"]
+custom_minimum_size = Vector2(0, 40)
+theme_type_variation = &"ItemSlot"
+text = "Take one back"
+mouse_default_cursor_shape = 2
+
+[node name="Hint" type="Label" parent="Card/Sale"]
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+text = "Merchants buy everything on display while you sleep."

@@ -4,6 +4,10 @@ signal room_changed(title: String)
 signal inspected(text: String)
 signal manga_offered
 signal talked_to_stoica
+signal invite_requested(character: int)
+signal bed_used
+signal bench_used
+signal visitor_met(role: String, text: String, portrait: Texture2D)
 signal talked_to_master
 signal woke_up
 signal changed
@@ -14,7 +18,20 @@ const HALL := "Guild Hall"
 const HALLWAY := "Upstairs Hall"
 const YUI := "Yui’s Room"
 const STOICA := "Stoica’s Room"
+const PATRICIA := "Patricia’s Room"
+const BENCH := Vector2i(10, 3)
+const VISITORS := {
+	Vector2i(1, 5): ["SCOUT", preload("res://assets/overworld/guild/scout.png"),
+		"I found a hen’s nest in my pack. I’ve been car|ry|ing her eggs all day!"],
+	Vector2i(3, 5): ["KNIGHT", preload("res://assets/overworld/guild/knight.png"),
+		"My first slime ate my boot. The sec|ond one gave it back."],
+	Vector2i(12, 3): ["TRADER", preload("res://assets/overworld/guild/trader.png"),
+		"Put goods on the bench be|side me. I’ll leave your coins while you sleep."],
+	Vector2i(13, 5): ["BAKER", preload("res://assets/overworld/guild/baker.png"),
+		"I buy Gel|a|tin for my ber|ry tarts. Leave some on the bench by the win|dow!"],
+}
 const ROOMS := {
+	PATRICIA: preload("res://game/story/guild/stoica_room.tscn"),
 	HALLWAY: preload("res://game/story/guild/hallway.tscn"),
 	YUI: preload("res://game/story/guild/yui_room.tscn"),
 	STOICA: preload("res://game/story/guild/stoica_room.tscn"),
@@ -39,7 +56,6 @@ const WALL_OBJECTS := [
 ]
 const DESCRIPTIONS := {
 	"reception": "My first en|try in the guild guest book! Ku|ro signed it with a paw print.",
-	"rose_bed": "Ku|ro, how did you take up the whole bed?",
 	"blue_bed": "There’s a book un|der the pil|low. Sleep stu|dy?",
 	"barrel": "It smells like ap|ples. Ku|ro, get your head out of there!",
 	"crate": "Some|one stamped “Frag|ile” on the bot|tom. Oops.",
@@ -60,6 +76,9 @@ const DESCRIPTIONS := {
 }
 const Resident := preload("res://game/story/guild/resident.gd")
 @onready var resident: Resident = $Resident
+var market_open := false
+var visitors: Dictionary[Vector2i, Sprite2D] = {}
+var goods: Sprite2D
 var room: String
 var layout: Node2D
 var room_size: Vector2i
@@ -81,6 +100,7 @@ func _ready() -> void:
 
 func _load_room(title: String) -> void:
 	resident.hide()
+	visitors.clear()
 	$Shutter.stop()
 	if layout:
 		layout.free()
@@ -112,7 +132,42 @@ func _load_room(title: String) -> void:
 			ground.set_cell(anchor, 0, OPEN if enabled else CLOSED)
 		elif lights.has(anchor) or objects.get(anchor) == "hearth_0":
 			_set_light(anchor, enabled)
+	if room == HALL:
+		_set_up_bench()
 	_sync_hearth()
+
+
+func _set_up_bench() -> void:
+	var bench := Sprite2D.new()
+	bench.texture = preload("res://assets/overworld/guild/display_bench.png")
+	bench.position = _feet(BENCH) + Vector2(8, -8)
+	layout.add_child(bench)
+	for at in [BENCH, BENCH + Vector2i.RIGHT]:
+		blocked[at] = true
+		objects[at] = "display_bench"
+	goods = Sprite2D.new()
+	goods.position = Vector2(-4, -5)
+	bench.add_child(goods)
+	refresh_bench()
+
+
+func refresh_bench() -> void:
+	goods.visible = not party.display.is_empty()
+	if goods.visible:
+		goods.texture = party.ITEM_DATABASE[party.display.keys()[0]].icon
+		goods.scale = Vector2.ONE * (12.0 / goods.texture.get_width())
+
+
+func _welcome_visitors() -> void:
+	for at: Vector2i in VISITORS:
+		if party_occupies(at) or not can_enter(at):
+			continue
+		var guest := Sprite2D.new()
+		guest.texture = VISITORS[at][1]
+		guest.position = _feet(at) - Vector2(0, 8)
+		layout.add_child(guest)
+		visitors[at] = guest
+		blocked[at] = true
 
 
 func _sync_hearth() -> void:
@@ -153,15 +208,19 @@ func _advance_world(delta: float, _player_before: Vector2) -> void:
 
 func _populate_room() -> void:
 	if room == HALL:
-		resident.spawn(self, true)
-	elif room == STOICA and not party.skills_for(StoryParty.Character.STOICA):
-		resident.spawn(self, false)
+		if market_open:
+			_welcome_visitors()
+		resident.spawn(self, Resident.MASTER)
+	elif room == STOICA and not party.is_active(StoryParty.Character.STOICA):
+		resident.spawn(self, COMPANIONS[StoryParty.Character.STOICA])
+	elif room == PATRICIA and not party.is_active(StoryParty.Character.PATRICIA):
+		resident.spawn(self, COMPANIONS[StoryParty.Character.PATRICIA])
 	room_changed.emit(room)
 
 
-func recruit_stoica() -> void:
+func invite(character: int) -> void:
 	resident.hide()
-	party.unlock(StoryParty.Character.STOICA)
+	party.invite(character)
 	changed.emit()
 
 
@@ -182,6 +241,8 @@ func _on_blocked(at: Vector2i) -> void:
 	elif facing == Vector2i.DOWN and cell.y == room_size.y - 1 and _is_threshold(cell):
 		if room == HALL:
 			_leave_hall()
+		elif room == PATRICIA:
+			_arrive(HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.LEFT)
 		elif DOORS.has(room):
 			_cross_door(HALLWAY, DOORS[room], cell - BEDROOM_EXIT, Vector2i.DOWN)
 
@@ -200,10 +261,19 @@ func _is_threshold(at: Vector2i) -> bool:
 
 
 func _inspect(at: Vector2i) -> void:
+	if visitors.has(at):
+		var guest: Array = VISITORS[at]
+		visitor_met.emit(guest[0], guest[2], guest[1])
+		return
 	if resident.occupies(at):
 		resident.face_party(at, self)
-		if room == STOICA:
-			talked_to_stoica.emit()
+		if room == PATRICIA:
+			invite_requested.emit(StoryParty.Character.PATRICIA)
+		elif room == STOICA:
+			if party.skills_for(StoryParty.Character.STOICA):
+				invite_requested.emit(StoryParty.Character.STOICA)
+			else:
+				talked_to_stoica.emit()
 		else:
 			talked_to_master.emit()
 		return
@@ -241,6 +311,14 @@ func _inspect(at: Vector2i) -> void:
 		var prop := layout.get_node("Details").get_cell_tile_data(top) as TileData
 		var name_on_table: String = prop.get_custom_data("name") if prop else "table"
 		inspected.emit(DESCRIPTIONS.get(name_on_table, DESCRIPTIONS.table))
+	elif key == "blue_bed" and room == PATRICIA:
+		inspected.emit("There’s a whole row of rib|bons tucked un|der the pil|low!")
+	elif key == "rose_bed" and room == YUI:
+		bed_used.emit()
+	elif key == "display_bench":
+		bench_used.emit()
+	elif room == HALLWAY and at == Vector2i(15, 3) and party.skills_for(StoryParty.Character.PATRICIA):
+		_arrive(PATRICIA, BEDROOM_EXIT, BEDROOM_EXIT + Vector2i.RIGHT, Vector2i.UP)
 	elif key.begins_with("passage_"):
 		inspected.emit("An|oth|er cor|ri|dor… Let’s leave that one for lat|er.")
 	elif room == HALL and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
@@ -295,8 +373,8 @@ func start(saved: Dictionary) -> void:
 	_load_room(title if title in ROOMS else YUI)
 	var at: Vector2i = saved.get("cell", Vector2i.ZERO)
 	var follower: Vector2i = saved.get("cat", Vector2i.ZERO)
-	# Older saves can place either character under the new hearth accessories.
-	if objects.get(at) in ["firewood", "irons"] or objects.get(follower) in ["firewood", "irons"]:
+	# Older saves may put Yui or Kuro under the bench or hearth accessories.
+	if room == HALL and (blocked.has(at) or blocked.has(follower)):
 		at = Vector2i(7, 4)
 		follower = Vector2i(8, 4)
 	if can_enter(at) and can_enter(follower) and FACING.has(at - follower):
@@ -311,8 +389,17 @@ func start(saved: Dictionary) -> void:
 	_wake_up()
 
 
+func sleep() -> void:
+	exploring = false
+	var dusk := create_tween()
+	dusk.tween_property(self, "modulate", Color.BLACK, 0.5)
+	dusk.tween_callback(_wake_up)
+
+
 func _wake_up() -> void:
 	# Keep the checkpoint at the start of the scene until Yui lands beside the bed.
+	facing = Vector2i.RIGHT
+	cat_facing = Vector2i.UP
 	place_party(Vector2i(3, 3), Vector2i(3, 4))
 	player.position = _feet(Vector2i(2, 2)) + Vector2(0, 2)
 	cat.play(&"idle_left")

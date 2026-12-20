@@ -1,0 +1,20 @@
+Guild evenings and overnight sales
+
+After the Alderfall mission, a scout, knight, baker and trader gather in
+the hall. Talk to them or visit the new wooden bench beside the hearth.
+The bench shows the price, stock and expected payment. Display Gelatin
+for five coins each or take it back before bed. Yui keeps her manga.
+
+Use Yui’s pink bed to sleep. Kuro wakes her in the morning and the
+merchants pay for the goods on display. The board offers the Alderfall
+commission again after a completed job. Sleeping keeps unfinished jobs
+and unclaimed rewards. Saves remember the day, coins and unsold stock.
+
+Returning to the Guild sends companions upstairs. Invite Stoica through
+the moon door and, once unlocked, Patricia through the east passage.
+Their skills are preserved. Only active members follow Yui and Kuro,
+fight, affect movement speed or appear as healing targets.
+
+Added original pixel art and a Guild Hall preview. Checked the evening
+and morning in Godot and ran all 155 GUT tests, including save reloads,
+repeat assignments, sales, invitations and combat without resting allies.

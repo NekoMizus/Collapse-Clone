@@ -70,7 +70,7 @@ func _sync_followers(trail: Array = []) -> void:
 	var direction := cell - cat_cell
 	var count := 0
 	for character: int in COMPANIONS:
-		if not party.skills_for(character):
+		if not party.is_active(character):
 			continue
 		if count == followers.size():
 			var sprite := Follower.new()

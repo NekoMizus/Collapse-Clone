@@ -20,7 +20,7 @@ func setup(data: StoryParty) -> void:
 func refresh() -> void:
 	var index := 0
 	for character in StoryParty.ROSTER:
-		if not party.skills_for(character):
+		if not party.is_active(character):
 			if cards.has(character):
 				cards[character].free()
 				cards.erase(character)
@@ -43,6 +43,8 @@ func refresh() -> void:
 
 
 func _update_card(character: int) -> void:
+	if not cards.has(character):
+		return
 	var card := cards[character]
 	var hp := party.member_hp(character)
 	var maximum := party.member_max_hp(character)

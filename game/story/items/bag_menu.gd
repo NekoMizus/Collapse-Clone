@@ -1,11 +1,13 @@
 extends ColorRect
 
+signal display_changed
 signal close_requested
 signal item_used(character: int, healed: int)
 
 const Slot := preload("res://game/story/items/bag_slot.tscn")
 const BoardView := preload("res://game/board.gd")
 
+var at_bench := false
 var party: StoryParty
 var items: Array[StringName] = []
 var selected: StringName
@@ -13,6 +15,8 @@ var targets: Dictionary[int, Button] = {}
 
 
 func _ready() -> void:
+	$Card/Sale/List.pressed.connect(_transfer.bind(true))
+	$Card/Sale/Reclaim.pressed.connect(_transfer.bind(false))
 	%Close.pressed.connect(close_requested.emit)
 	for index in StoryParty.BAG_SLOTS:
 		var slot: Button = Slot.instantiate()
@@ -28,16 +32,24 @@ func _ready() -> void:
 		targets[character] = button
 
 
-func open_for(story_party: StoryParty) -> void:
+func open_for(story_party: StoryParty, selling := false) -> void:
+	at_bench = selling
+	$Card/Title.text = "Bench" if at_bench else "Bag"
+	$Card/Sale.hide()
 	party = story_party
 	selected = &""
-	%Recovery.text = ""
+	%Recovery.text = "%d coins" % party.coins if party.coins else ""
 	show()
 	_refresh()
 
 
 func _refresh(preferred_target: Button = null) -> void:
 	items = party.held_items()
+	if at_bench:
+		for item in party.display:
+			if item not in items:
+				items.append(item)
+		%Recovery.text = "%d coins    •    Tonight +%d" % [party.coins, party.display_value()]
 	for index in StoryParty.BAG_SLOTS:
 		var slot: Button = %Slots.get_child(index)
 		slot.disabled = index >= items.size()
@@ -85,6 +97,17 @@ func _select_slot(index: int) -> void:
 		%ItemName.add_theme_font_size_override("font_size", 16)
 	else:
 		%ItemName.add_theme_font_size_override("font_size", 22)
+	if at_bench:
+		%UseOn.hide()
+		%Targets.hide()
+		$Card/Sale.show()
+		var count := party.item_count(selected)
+		var listed: int = party.display.get(selected, 0)
+		%Effect.text = "%d coins each" % item.sale_price if item.sale_price else "Keepsake • Not for sale"
+		$Card/Sale/Stock.text = "Bag  %d     •     On display  %d" % [count, listed]
+		$Card/Sale/List.disabled = count == 0 or not item.sale_price
+		$Card/Sale/Reclaim.disabled = listed == 0
+		return
 	if item.heal_hp == 0:
 		%Effect.text = item.description
 		%UseOn.hide()
@@ -94,7 +117,7 @@ func _select_slot(index: int) -> void:
 	var can_use := false
 	for character in StoryParty.ROSTER:
 		var button := targets[character]
-		button.visible = party.skills_for(character) != null
+		button.visible = party.is_active(character)
 		if button.visible:
 			var hp := party.member_hp(character)
 			button.text = "%s   ♥ %d" % [StoryParty.NAMES[character], hp]
@@ -116,3 +139,12 @@ func _use_on(character: int) -> void:
 			if visible:
 				_refresh(targets[character])
 				%Recovery.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]
+
+
+func _transfer(listing: bool) -> void:
+	if not at_bench or not visible:
+		return
+	var moved := party.move_to_display(selected) if listing else party.reclaim(selected)
+	if moved:
+		display_changed.emit()
+		_refresh($Card/Sale/List if listing else $Card/Sale/Reclaim)

@@ -15,6 +15,7 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"magical_girl_manga": preload("res://game/story/items/magical_girl_manga.tres"),
 }
 const Character := ClassicSettings.Favor
+const COMPANIONS := [Character.STOICA, Character.PATRICIA]
 const ROSTER: Array[int] = [Character.YUI, Character.PATRICIA, Character.RIKU, Character.STOICA]
 const NAMES := {
 	Character.YUI: "Yui", Character.PATRICIA: "Patricia",
@@ -25,6 +26,10 @@ var _hp: Dictionary[int, int] = {}
 var _special: Dictionary[int, int] = {}
 var _walk_steps := 0
 var _members: Dictionary[int, StorySkills] = {}
+var _resting: Array[int] = []
+var display: Dictionary[StringName, int] = {}
+var coins := 0
+var day := 1
 var _items: Dictionary[StringName, int] = {}
 
 
@@ -38,6 +43,26 @@ func unlock(character: int) -> void:
 		_hp[character] = member_max_hp(character)
 		_special[character] = 0
 		roster_changed.emit()
+
+
+func is_active(character: int) -> bool:
+	return _members.has(character) and character not in _resting
+
+
+func dismiss_companions() -> void:
+	# Kuro is Riku’s field form and stays with Yui.
+	for character in COMPANIONS:
+		if is_active(character):
+			_resting.append(character)
+	roster_changed.emit()
+
+
+func invite(character: int) -> void:
+	if character in _resting:
+		_resting.erase(character)
+		roster_changed.emit()
+	else:
+		unlock(character)
 
 
 func _create_skills(character: int) -> void:
@@ -57,15 +82,17 @@ func skills_for(character: int) -> StorySkills:
 
 func total_speed() -> int:
 	var speed := 0
-	for skills: StorySkills in _members.values():
-		speed += skills.level(&"speed")
+	for character: int in _members:
+		if is_active(character):
+			speed += _members[character].level(&"speed")
 	return speed
 
 
 func lowest_speed() -> int:
 	var lowest := _members[Character.YUI].level(&"speed")
 	for character: int in _members:
-		lowest = mini(lowest, _members[character].level(&"speed"))
+		if is_active(character):
+			lowest = mini(lowest, _members[character].level(&"speed"))
 	return lowest
 
 
@@ -83,7 +110,7 @@ func special_charge(character: int) -> int:
 
 
 func charge_special(character: int, amount: int) -> void:
-	if _special.has(character) and amount > 0 and _special[character] < SPECIAL_MAX:
+	if is_active(character) and amount > 0 and _special[character] < SPECIAL_MAX:
 		_special[character] = mini(SPECIAL_MAX, _special[character] + amount)
 		status_changed.emit(character)
 
@@ -93,7 +120,7 @@ func special_ready(character: int) -> bool:
 
 
 func spend_special(character: int) -> bool:
-	if not special_ready(character):
+	if not is_active(character) or not special_ready(character):
 		return false
 	_special[character] = 0
 	status_changed.emit(character)
@@ -125,8 +152,47 @@ func add_item(item: StringName, quantity := 1) -> bool:
 	return true
 
 
+func _remove_item(item: StringName) -> void:
+	_items[item] -= 1
+	if _items[item] == 0:
+		_items.erase(item)
+
+
+func move_to_display(item: StringName) -> bool:
+	if item_count(item) == 0 or ITEM_DATABASE[item].sale_price == 0:
+		return false
+	_remove_item(item)
+	display[item] = display.get(item, 0) + 1
+	return true
+
+
+func reclaim(item: StringName) -> bool:
+	if not display.has(item) or not add_item(item):
+		return false
+	display[item] -= 1
+	if display[item] == 0:
+		display.erase(item)
+	return true
+
+
+func display_value() -> int:
+	var total := 0
+	for item in display:
+		total += display[item] * ITEM_DATABASE[item].sale_price
+	return total
+
+
+func sleep() -> int:
+	var earnings := display_value()
+	coins += earnings
+	display.clear()
+	day += 1
+	rest_at_guild()
+	return earnings
+
+
 func item_healing(item: StringName, character: int) -> int:
-	if item_count(item) == 0 or not _members.has(character):
+	if item_count(item) == 0 or not is_active(character):
 		return 0
 	return mini(ITEM_DATABASE[item].heal_hp, member_max_hp(character) - member_hp(character))
 
@@ -136,13 +202,13 @@ func use_item(item: StringName, character: int) -> int:
 	if healed > 0:
 		_hp[character] += healed
 		status_changed.emit(character)
-		_items[item] -= 1
-		if _items[item] == 0:
-			_items.erase(item)
+		_remove_item(item)
 	return healed
 
 
 func take_damage(character: int, amount: int) -> int:
+	if not is_active(character):
+		return 0
 	var lost := clampi(amount, 0, member_hp(character))
 	if lost > 0:
 		_hp[character] -= lost
@@ -152,8 +218,8 @@ func take_damage(character: int, amount: int) -> int:
 
 
 func is_defeated() -> bool:
-	for hp: int in _hp.values():
-		if hp > 0:
+	for character: int in _members:
+		if is_active(character) and member_hp(character) > 0:
 			return false
 	return true
 
@@ -180,15 +246,22 @@ func snapshot() -> Dictionary:
 	for character: int in _members:
 		members[character] = {
 			"hp": member_hp(character), "skills": _members[character].snapshot(),
-			"special": special_charge(character),
+			"special": special_charge(character), "active": is_active(character),
 		}
-	return {"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps}
+	return {
+		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
+		"display": display.duplicate(), "coins": coins, "day": day,
+	}
 
 
 func restore(saved: Dictionary) -> void:
 	for character: int in _members:
 		_members[character].hp_leveled_up.disconnect(_on_hp_leveled_up.bind(character))
 	_members.clear()
+	_resting.clear()
+	display.clear()
+	day = maxi(1, saved.get("day", 1))
+	coins = maxi(0, saved.get("coins", 0))
 	_hp.clear()
 	_special.clear()
 	_walk_steps = clampi(saved.get("walk_steps", 0), 0, STEPS_PER_SPECIAL_POINT - 1)
@@ -197,11 +270,16 @@ func restore(saved: Dictionary) -> void:
 	for character in ROSTER:
 		if character == Character.YUI or members.has(character):
 			var member: Dictionary = members.get(character, {})
+			if character in COMPANIONS and not member.get("active", true):
+				_resting.append(character)
 			_create_skills(character)
 			_members[character].restore(member.get("skills", {}))
 			var max_hp := member_max_hp(character)
 			_hp[character] = clampi(member.get("hp", max_hp), 0, max_hp)
 			_special[character] = clampi(member.get("special", 0), 0, SPECIAL_MAX)
 	for item: StringName in ITEM_DATABASE:
+		var quantity: int = saved.get("display", {}).get(item, 0)
+		if quantity > 0 and ITEM_DATABASE[item].sale_price > 0:
+			display[item] = quantity
 		add_item(item, saved.get("items", {}).get(item, 0))
 	roster_changed.emit()

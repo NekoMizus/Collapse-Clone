@@ -146,7 +146,7 @@ func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 
 
 func member_hp(character: int) -> int:
-	return party.member_hp(character)
+	return party.member_hp(character) if party.is_active(character) else 0
 
 
 func try_escape() -> bool:

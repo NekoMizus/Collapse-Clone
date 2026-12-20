@@ -8,3 +8,4 @@ script = ExtResource("item")
 display_name = "Gelatin"
 icon = ExtResource("icon")
 heal_hp = 3
+sale_price = 5

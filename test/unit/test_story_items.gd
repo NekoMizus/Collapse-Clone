@@ -44,3 +44,18 @@ func test_healing_and_save_data_respect_each_recruits_hp_level() -> void:
 	party.recover_from_defeat()
 	assert_eq(party.member_hp(yui), 10)
 	assert_eq(party.member_hp(riku), 30)
+
+
+func test_stock_sells_once_even_across_saves() -> void:
+	var party := StoryParty.new()
+	party.add_item(&"gelatin", 2)
+	assert_true(party.move_to_display(&"gelatin"))
+	assert_true(party.move_to_display(&"gelatin"))
+	assert_false(party.move_to_display(&"gelatin"))
+	party.restore(party.snapshot())
+	assert_eq(party.sleep(), 10)
+	party.restore(party.snapshot())
+	assert_false(party.reclaim(&"gelatin"))
+	assert_eq(party.sleep(), 0)
+	assert_eq(party.coins, 10)
+	assert_eq(party.day, 3)

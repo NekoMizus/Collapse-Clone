@@ -1,0 +1,167 @@
+{
+  "scout": {
+    "canvas": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      16
+    ],
+    "palette": {
+      "k": "000001",
+      "s": "F89850",
+      "a": "83CA86"
+    },
+    "rows": [
+      "..........kkk...",
+      ".....kkkkkask...",
+      "....kaaaaksak...",
+      "...kaaaaaksk....",
+      "..kaaaaaaakak...",
+      ".kkkkkkkkkkkkk..",
+      "..kakssssksak...",
+      "..ksksssskssk...",
+      "..ksssssssssk...",
+      "...kkasssakk....",
+      "..kaakaaakaak...",
+      "..kskakkakksk...",
+      "..kskaaskaask...",
+      "...kkkkkkkkk....",
+      "....kak..kak....",
+      "...kkkk..kkkk..."
+    ]
+  },
+  "knight": {
+    "canvas": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      16
+    ],
+    "palette": {
+      "k": "000001",
+      "s": "F89850",
+      "a": "BAADF1"
+    },
+    "rows": [
+      "......kkkkk.....",
+      ".....kakkkak....",
+      ".....kk...kk....",
+      "....kkkkkkkk....",
+      "...kaaaskaaak...",
+      "..kaaaaaskaaak..",
+      "..kkkkkkkkkkkk..",
+      "..kksksssskskk..",
+      "..kaksssssskak..",
+      "...kkkaaaakkk...",
+      ".kkakkkkkkkkakk.",
+      ".kaakaakaakaaak.",
+      "..kskkkkkkkksk..",
+      "..kkkaaaaaakkk..",
+      "....kak..kak....",
+      "...kkkk..kkkk..."
+    ]
+  },
+  "baker": {
+    "canvas": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      16
+    ],
+    "palette": {
+      "k": "000001",
+      "s": "F89850",
+      "a": "FFE6A7"
+    },
+    "rows": [
+      "...kkk.kkk......",
+      "..kaaakaaakk....",
+      "..kaaaaaaaaak...",
+      "...kaaaaaaaak...",
+      "...kkkkkkkkk....",
+      "..kaassssaaak...",
+      "..kasksssksak...",
+      "..kasksssksak...",
+      "..kasssssssak...",
+      ".kaakkssskkaak..",
+      ".kakkakskaakkak.",
+      "..kskaakaaaksk..",
+      "..kskaaaaaaksk..",
+      "...kkkkkkkkkk...",
+      "....ksk..ksk....",
+      "...kkkk..kkkk..."
+    ]
+  },
+  "trader": {
+    "canvas": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      16
+    ],
+    "palette": {
+      "k": "000001",
+      "s": "F89850",
+      "a": "EA7A79"
+    },
+    "rows": [
+      ".....kkkkkk.....",
+      "...kkaaaaaakk...",
+      "..kaaaaaaasaak..",
+      "..kaaaaaasssak..",
+      ".kkkkkkkkkkkkkk.",
+      "...kassssssak...",
+      "..kaskssssksak..",
+      "..kaskssssksak..",
+      "..kssskkkksssk..",
+      "...kkkksskkkk...",
+      "..kaaskkkksaak..",
+      "..kskassssaksk..",
+      "..kskaakkaaksk..",
+      "...kkkksskkkk...",
+      "....ksk..ksk....",
+      "...kkkk..kkkk..."
+    ]
+  },
+  "display_bench": {
+    "canvas": [
+      32,
+      16
+    ],
+    "pivot": [
+      16,
+      16
+    ],
+    "palette": {
+      "k": "000001",
+      "s": "F89850",
+      "a": "A7553F"
+    },
+    "rows": [
+      "..........................kkkk..",
+      ".........................kssssk.",
+      ".........................kskksk.",
+      ".........................kssssk.",
+      "..........................kakk..",
+      ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+      "kssssssssssssssssssssssssssssssk",
+      "ksaaaaassaaaaaaaaaaassaaaaaaaask",
+      "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
+      "kssssssssssssssssssssssssssssssk",
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      ".kaaskaaaaaaaaaaaaaaaaaaaaksaak.",
+      ".kaakksssssssssssssssssssskkaak.",
+      ".kaakkkkkkkkkkkkkkkkkkkkkkkkaak.",
+      ".kaak......................kaak.",
+      ".kkkk......................kkkk."
+    ]
+  }
+}

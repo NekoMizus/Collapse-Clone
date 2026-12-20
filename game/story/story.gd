@@ -29,15 +29,14 @@ const PAD_DIRECTIONS := {
 	JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN,
 	JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT,
 }
-const JOB_LIMIT := 10
 enum Assignment { AVAILABLE, ACTIVE, REPORT, COMPLETE }
-enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE }
+enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE, SLEEP }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
 @onready var dialogue: Dialogue = $Dialogue
 @onready var field: Field = forest
 var assignment := Assignment.AVAILABLE
-var offering_job := false
+var choice_action: Callable
 var outing := {}
 var town: Town
 var guild: Guild
@@ -109,7 +108,7 @@ func _ready() -> void:
 
 
 func _save_checkpoint() -> bool:
-	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE]:
+	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE, Mode.SLEEP]:
 		return true
 	var location := "guild" if rescue_seen else "opening"
 	if field == town:
@@ -175,7 +174,7 @@ func _advance() -> void:
 
 
 func _explore() -> void:
-	offering_job = false
+	choice_action = Callable()
 	mode = Mode.WALK
 	field.exploring = true
 	dialogue.hide()
@@ -225,7 +224,7 @@ func _on_stats_backdrop(event: InputEvent) -> void:
 		_close_field_menu()
 
 
-func _open_field_menu(menu: Control) -> void:
+func _open_field_menu(menu: Control, selling := false) -> void:
 	if mode != Mode.WALK and menu != $MemberStats:
 		return
 	previous_mode = mode
@@ -238,7 +237,7 @@ func _open_field_menu(menu: Control) -> void:
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	if menu == $BagMenu:
 		menu_opener = $Bag
-		$BagMenu.open_for(party)
+		$BagMenu.open_for(party, selling)
 	elif menu == $Controls:
 		menu_opener = $Help
 		$Controls.show()
@@ -262,7 +261,7 @@ func _close_field_menu() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if mode in [Mode.ENCOUNTER, Mode.WAKE]:
+	if mode in [Mode.ENCOUNTER, Mode.WAKE, Mode.SLEEP]:
 		get_viewport().set_input_as_handled()
 		return
 	var bag_shortcut: bool = event is InputEventKey and event.keycode == KEY_I and event.pressed and not event.echo
@@ -448,6 +447,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 		party.rest_at_guild()
 	guild = GuildScene.instantiate()
 	guild.party = party
+	guild.market_open = assignment in [Assignment.REPORT, Assignment.COMPLETE]
 	field = guild
 	if not outdoors:
 		_play_field_music()
@@ -458,7 +458,12 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	guild.talked_to_stoica.connect(_meet_stoica)
 	guild.talked_to_master.connect(_meet_master)
 	guild.changed.connect(_save_checkpoint)
-	guild.woke_up.connect(_on_wake, CONNECT_ONE_SHOT)
+	guild.invite_requested.connect(_offer_invitation)
+	guild.bench_used.connect(_open_field_menu.bind($BagMenu, true))
+	$BagMenu.display_changed.connect(guild.refresh_bench)
+	$BagMenu.display_changed.connect(_save_checkpoint)
+	guild.bed_used.connect(_offer_sleep)
+	guild.visitor_met.connect(_meet_visitor)
 	guild.board_read.connect(_read_board)
 	guild.exited.connect(_enter_town)
 	guild.set_block_signals(outdoors)
@@ -467,6 +472,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	if outdoors:
 		return
 	if mode == Mode.WAKE:
+		guild.woke_up.connect(_on_wake, CONNECT_ONE_SHOT)
 		$Title.text = guild.room
 		_save_checkpoint()
 
@@ -487,6 +493,10 @@ func _show_guild_header() -> void:
 func _on_room_changed(title: String) -> void:
 	if assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
+	elif assignment == Assignment.COMPLETE:
+		$Encounters.text = "SLEEP IN YUI’S BED"
+	else:
+		$Encounters.text = "DAY %d  /  %d COINS" % [party.day, party.coins]
 	$Title.text = title
 	_explore()
 	_save_checkpoint()
@@ -508,7 +518,7 @@ func _next_guild_line() -> void:
 	var cue: Dictionary = guild_lines.pop_front()
 	var speaker: String = cue.get("speaker", "YUI")
 	if cue.get("recruit", false):
-		guild.recruit_stoica()
+		guild.invite(StoryParty.Character.STOICA)
 	$Dialogue/Speaker.text = speaker
 	match speaker:
 		"STOICA", "PARTY":
@@ -517,6 +527,9 @@ func _next_guild_line() -> void:
 		"GUILDMASTER":
 			$Dialogue/Portrait.texture = preload("res://assets/overworld/guild/guildmaster_portrait.png")
 			cue.voice = Dialogue.MASTER
+		"SCOUT", "KNIGHT", "TRADER", "BAKER":
+			$Dialogue/Portrait.texture = cue.portrait
+			cue.voice = null
 		_:
 			$Dialogue/Portrait.texture = preload("res://assets/blocks/yui.png")
 			cue.voice = cue.get("voice", Dialogue.CURIOUS)
@@ -525,15 +538,68 @@ func _next_guild_line() -> void:
 	_message(cue)
 
 
-func _offer_manga() -> void:
-	offering_job = false
-	$Dialogue/Choices/Take.text = "Take one"
-	$Dialogue/Choices/Leave.text = "Leave it"
-	guild_lines.assign([{
-		"text": "My mag|i|cal girl man|ga! Should I take one?",
-		"has_choice": true,
-	}])
+func _offer(text: String, accept: String, action: Callable, decline := "Later") -> void:
+	choice_action = action
+	$Dialogue/Choices/Take.text = accept
+	$Dialogue/Choices/Leave.text = decline
+	guild_lines.assign([{"text": text, "has_choice": true}])
 	_next_guild_line()
+
+
+func _offer_manga() -> void:
+	_offer("My mag|i|cal girl man|ga! Should I take one?", "Take one", _take_manga, "Leave it")
+
+
+func _meet_visitor(role: String, text: String, portrait: Texture2D) -> void:
+	guild_lines.assign([{"speaker": role, "text": text, "portrait": portrait}])
+	_next_guild_line()
+
+
+func _offer_invitation(character: int) -> void:
+	_offer("Ask %s to join the par|ty?" % StoryParty.NAMES[character], "Invite", _invite.bind(character))
+
+
+func _invite(character: int) -> void:
+	guild.invite(character)
+	_guild_message("%s joined the par|ty!" % StoryParty.NAMES[character])
+
+
+func _offer_sleep() -> void:
+	var text := "Sleep un|til morn|ing?"
+	if not party.display.is_empty():
+		text += " The goods on the bench will sell for %d coins." % party.display_value()
+	_offer(text, "Sleep", _sleep)
+
+
+func _sleep() -> void:
+	_save_checkpoint()
+	mode = Mode.SLEEP
+	dialogue.hide()
+	$SaveExit.hide()
+	$PartyStrip.hide()
+	party.dismiss_companions()
+	guild.woke_up.connect(_morning, CONNECT_ONE_SHOT)
+	guild.sleep()
+
+
+func _morning() -> void:
+	var earnings := party.sleep()
+	if assignment == Assignment.COMPLETE:
+		assignment = Assignment.AVAILABLE
+		outing = {}
+		guild.market_open = false
+	_on_room_changed(guild.room)
+	var text := "Day %d • " % party.day
+	if earnings:
+		text += "We sold our goods for %d coins! " % earnings
+	match assignment:
+		Assignment.AVAILABLE:
+			text += "Let’s ask Sto|i|ca in her room, then check the board."
+		Assignment.ACTIVE:
+			text += "Back to Al|der|fall Wood!"
+		Assignment.REPORT:
+			text += "We still need to see the Guild|mas|ter."
+	_guild_message(text)
 
 
 func _choice_input(event: InputEvent) -> void:
@@ -559,13 +625,23 @@ func _choice_input(event: InputEvent) -> void:
 
 
 func _accept_choice() -> void:
-	if offering_job:
-		offering_job = false
-		assignment = Assignment.ACTIVE
-		outing = {}
-		_save_checkpoint()
+	if choice_action.is_valid():
+		var action := choice_action
+		choice_action = Callable()
+		action.call()
+
+
+func _accept_job() -> void:
+	assignment = Assignment.ACTIVE
+	outing = {}
+	_save_checkpoint()
+	if party.is_active(StoryParty.Character.STOICA):
 		_guild_message("Job ac|cept|ed! South gate, then straight down the trail.")
-		return
+	else:
+		_guild_message("Job ac|cept|ed! I can ask Sto|i|ca in her room or head south with Ku|ro.")
+
+
+func _take_manga() -> void:
 	if party.add_item(&"magical_girl_manga"):
 		_save_checkpoint()
 		_guild_message("Vol|ume sev|en goes in the bag. I love the part with the cat!")
@@ -593,13 +669,15 @@ func _meet_master() -> void:
 		var result := "Make room in your bag for two Gel|a|tin, then come see me."
 		if party.add_item(&"gelatin", 2):
 			assignment = Assignment.COMPLETE
-			$Encounters.text = "ADVENTURERS’ GUILD"
-			result = "Al|der|fall’s clear! Two Gel|a|tin for the Beast Di|vi|sion. Good work!"
+			$Encounters.text = "SLEEP IN YUI’S BED"
+			result = "Two Gel|a|tin! Sell them on the bench by the win|dow, or keep them. Sleep for a new job."
 			_save_checkpoint()
 		guild_lines.assign([{"speaker": "GUILDMASTER", "text": result}])
 		_next_guild_line()
 		return
-	if party.skills_for(StoryParty.Character.STOICA):
+	if assignment == Assignment.COMPLETE:
+		guild_lines.assign([{"speaker": "GUILDMASTER", "text": "Your friends are up|stairs. Ask them in their rooms when you’re ready to head out."}])
+	elif party.is_active(StoryParty.Character.STOICA):
 		guild_lines.assign([
 			{"speaker": "GUILDMASTER", "text": "Ha! The whole Beast Di|vi|sion! First time I’ve packed two lunch|es for that lot."},
 			{"speaker": "GUILDMASTER", "text": "If ei|ther of you gets hurt, come straight home. I’ll fetch the blast|ed hen my|self!"},
@@ -618,20 +696,14 @@ func _read_board() -> void:
 		return
 	match assignment:
 		Assignment.AVAILABLE:
-			offering_job = true
-			$Dialogue/Choices/Take.text = "Accept"
-			$Dialogue/Choices/Leave.text = "Later"
-			guild_lines.assign([{
-				"text": "Job 1 of %d • Al|der|fall Wood. Clear the slimes, then beat the red one. Pay: 2 Gel|a|tin." % JOB_LIMIT,
-				"has_choice": true,
-			}])
-			_next_guild_line()
+			_offer("Al|der|fall Wood • Clear the slimes, then beat the red one. Pay: 2 Gel|a|tin.",
+					"Accept", _accept_job)
 		Assignment.ACTIVE:
 			_guild_message("Al|der|fall Wood • Take the south gate. Clear the slimes to draw out the red one.")
 		Assignment.REPORT:
 			_guild_message("Al|der|fall’s clear! Let’s re|port to the Guild|mas|ter.")
 		Assignment.COMPLETE:
-			_guild_message("Job 1 of %d • Al|der|fall Wood com|plete! No new jobs to|day." % JOB_LIMIT)
+			_guild_message("Al|der|fall’s clear! Sleep in your bed up|stairs for to|mor|row’s job.")
 
 
 func _connect_forest() -> void:
@@ -694,6 +766,8 @@ func _return_to_hall() -> void:
 	_switch_field(guild)
 	_show_guild_header()
 	party.rest_at_guild()
+	party.dismiss_companions()
+	guild.market_open = assignment in [Assignment.REPORT, Assignment.COMPLETE]
 	guild.return_to_hall()
 
 

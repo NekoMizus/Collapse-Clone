@@ -45,7 +45,7 @@ func reset_hit_effects() -> void:
 
 func _refresh_portraits() -> void:
 	for character in StoryParty.ROSTER:
-		if not battle.party.skills_for(character):
+		if not battle.party.is_active(character):
 			continue
 		if not portraits.has(character):
 			_add_portrait(character)

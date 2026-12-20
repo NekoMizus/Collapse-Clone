@@ -148,8 +148,8 @@ Step onto the small red mat and move down to enter the
 [upstairs hallway](art/upstairs_hall.png). Face the bow door for Yui’s
 room or the moon door for [Stoica’s room](art/stoica_room.png) and
 interact to enter. Both staircases lead down to the [Guild Hall](art/guild_hall.png).
-The passages at each end of the hallway and the west passage downstairs
-stay closed for now.
+The east passage upstairs leads to Patricia’s room once she’s unlocked.
+The west passages stay closed for now.
 
 The guest book and mission notices flank the main entrance. Stand beside
 an object and face it, then click the map, press X or use the bottom face
@@ -169,6 +169,23 @@ report to the Guildmaster for two Gelatin.
 
 Without the job, each trip starts with six ordinary slimes. Ember stays
 away. The original encounter that leads to Yui’s rescue is unchanged.
+
+### Evenings at the Guild
+
+When the party returns from town, Stoica and Patricia go upstairs. Visit
+their rooms to invite them back. Yui and Kuro can also head out together
+after Stoica’s first introduction.
+
+After clearing Alderfall, visit the [Guild Hall](art/guild_market.png). Meet
+the scout and knight by the table and the
+merchants near the east stairs. Face the wooden bench beside the hearth
+to display Gelatin for 5 coins apiece. Take items back any time before bed.
+Yui keeps her manga.
+
+Face the pink bed in Yui’s room and choose **Sleep**. In the morning,
+the merchants pay for the goods on display. A completed Alderfall job is
+available again on the board. Unfinished jobs and unclaimed rewards carry
+over to the next day.
 
 ## Open writing and design questions
 

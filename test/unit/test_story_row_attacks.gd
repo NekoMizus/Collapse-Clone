@@ -52,3 +52,20 @@ func test_only_completed_rises_attack_including_each_elapsed_timer_interval() ->
 	assert_false(battle.party_defeated)
 	assert_eq(battle.member_hp(CHAR.YUI), 7)
 	assert_signal_emit_count(battle, "party_member_hit", 3)
+
+
+func test_resting_companions_cannot_fight_or_prevent_defeat() -> void:
+	var party := StoryParty.new()
+	party.unlock(CHAR.STOICA)
+	party.rest_at_guild()
+	party.dismiss_companions()
+	var battle := StoryBattleRound.new(48, ClassicSettings.new(), 501, party, StoryBattleRound.Opening.AMBUSH)
+	assert_eq(battle.member_hp(CHAR.STOICA), 0)
+	assert_false(party.spend_special(CHAR.STOICA))
+	assert_eq(party.member_hp(CHAR.STOICA), 10)
+	for i in 9:
+		battle.cells.fill(0)
+		battle.bump()
+		assert_eq(battle.last_target, CHAR.YUI)
+	assert_true(battle.party_defeated)
+	assert_eq(party.member_hp(CHAR.STOICA), 10)

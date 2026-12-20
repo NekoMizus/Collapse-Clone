@@ -9,7 +9,6 @@ const PATROL := [
 ]
 const BY_DESK := [Vector2i(7, 4), Vector2i(6, 4), Vector2i(7, 3)]
 const MASTER := preload("res://assets/overworld/guildmaster.tres")
-const STOICA := preload("res://assets/overworld/stoica.tres")
 
 var cell: Vector2i
 var destination: Vector2i
@@ -17,9 +16,9 @@ var direction := 1
 var rest := 0.0
 
 
-func spawn(field: Field, guildmaster: bool) -> void:
-	sprite_frames = MASTER if guildmaster else STOICA
-	for at: Vector2i in (PATROL if guildmaster else BY_DESK):
+func spawn(field: Field, frames: SpriteFrames) -> void:
+	sprite_frames = frames
+	for at: Vector2i in (PATROL if frames == MASTER else BY_DESK):
 		if not field.party_occupies(at) and field.can_enter(at):
 			cell = at
 			destination = at
