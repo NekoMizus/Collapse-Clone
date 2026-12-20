@@ -89,7 +89,7 @@ func _ready() -> void:
 		if not saved.get("rescue_seen", false):
 			forest.restore(saved.get("forest", {}))
 		else:
-			forest.gelatin_found = saved.get("forest", {}).get("gelatin_found", false)
+			forest.last_gelatin_day = party.pickup_day(saved.get("forest", {}), "last_gelatin_day", "gelatin_found")
 			assignment = saved.get("assignment", Assignment.AVAILABLE)
 			outing = saved.get("outing", {})
 			wolf_job = saved.get("wolf_job", false)
@@ -142,7 +142,8 @@ func _save_checkpoint() -> bool:
 		"location": location, "assignment": assignment, "outing": outing,
 		"wolf_job": wolf_job, "mountain_outing": mountain_outing,
 		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing, "followers": town.follower_cells()} if field == town else {},
-		"line": line, "party": party.snapshot(), "forest": {"gelatin_found": forest.gelatin_found} if rescue_seen else forest.snapshot(),
+		"line": line, "party": party.snapshot(),
+		"forest": {"last_gelatin_day": forest.last_gelatin_day} if rescue_seen else forest.snapshot(),
 		"rescue_seen": rescue_seen,
 		"guild": guild.snapshot() if guild and mode != Mode.WAKE else {},
 	})
@@ -922,18 +923,19 @@ func _return_to_hall() -> void:
 
 
 func _enter_wood(resuming := false) -> void:
-	var found := forest.gelatin_found
+	var last_gelatin_day := forest.last_gelatin_day
 	forest.queue_free()
 	forest = ForestScene.instantiate()
 	forest.revisit = true
 	forest.on_assignment = assignment == Assignment.ACTIVE and not wolf_job
-	forest.gelatin_found = found
 	_connect_forest()
 	$Window/View.add_child(forest)
 	if not outing.is_empty():
 		forest.restore(outing)
 		if not resuming:
 			forest.arrive_from_town()
+	# An older assignment snapshot may predate the latest pickup or its save migration.
+	forest.last_gelatin_day = last_gelatin_day
 	_show_wood()
 	if not resuming:
 		_save_checkpoint()

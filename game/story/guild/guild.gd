@@ -97,7 +97,7 @@ var swinging: Dictionary[Vector2i, Tween] = {}
 # Store the selected state per room and tile, independent of animation frames.
 var fixtures: Dictionary = {}
 var lights: Dictionary[Vector2i, String] = {}
-var stool_searched := false
+var last_stool_day := 0
 var wake: Tween
 
 
@@ -294,16 +294,20 @@ func _inspect(at: Vector2i) -> void:
 		else:
 			talked_to_master.emit()
 		return
-	if room == HALL and not stool_searched and (cell == HIDDEN_STOOL or at == HIDDEN_STOOL):
+	if room == HALL and (cell == HIDDEN_STOOL or at == HIDDEN_STOOL) \
+			and party.hidden_item_ready(last_stool_day, party.replenish.guild_stool):
 		if party.add_item(&"gelatin"):
-			stool_searched = true
+			last_stool_day = party.day
 			changed.emit()
 			inspected.emit("Ku|ro! There’s a pack|et of Gel|a|tin un|der this stool!")
 		return
 	var key: String = objects.get(at, "")
 	if room == HALL and key == "crate" and at == BOMB_CRATE:
 		if party.crate_empty:
-			inspected.emit("Just straw. Let’s check a|gain to|mor|row!")
+			if party.replenish.guild_crate == 1:
+				inspected.emit("Just straw. Let’s check a|gain to|mor|row!")
+			else:
+				inspected.emit("Just straw. Noth|ing else in here.")
 		elif party.collect_crate_bomb():
 			changed.emit()
 			inspected.emit("Ku|ro, look! A %s! In|to the bag it goes." % StoryParty.ITEM_DATABASE[party.crate_bomb].display_name)
@@ -403,7 +407,7 @@ func _set_fixture(anchor: Vector2i, enabled: bool) -> void:
 
 func start(saved: Dictionary) -> void:
 	fixtures = saved.get("fixtures", {}).duplicate(true)
-	stool_searched = saved.get("stool_searched", false)
+	last_stool_day = party.pickup_day(saved, "last_stool_day", "stool_searched")
 	var title: String = saved.get("room", YUI)
 	_load_room(title if title in ROOMS else YUI)
 	var at: Vector2i = saved.get("cell", Vector2i.ZERO)
@@ -457,7 +461,7 @@ func _wake_up() -> void:
 
 func snapshot() -> Dictionary:
 	return {
-		"fixtures": fixtures.duplicate(true), "stool_searched": stool_searched,
+		"fixtures": fixtures.duplicate(true), "last_stool_day": last_stool_day,
 		"room": room, "cell": cell, "cat": cat_cell,
 		"facing": facing, "cat_facing": cat_facing, "followers": follower_cells(),
 	}

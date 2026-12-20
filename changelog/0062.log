@@ -1,0 +1,17 @@
+Configurable hidden item refills
+
+Open game/story/hidden_items.tres in Godot and expand Replenish in the
+Inspector. Each spot has its own wait in in-game days. Set it to 0 for
+a one-time find, 1 for the next morning or 3 for three nights later.
+
+The forest boulder and guild stool still give Gelatin once by default.
+The guild bomb crate and mountain Bandage still refill daily. The crate
+rolls a different bomb when it refills and only suggests checking back
+tomorrow when set to one day.
+
+Saves record the day Yui took each item so using it, changing maps or
+reloading keeps the same schedule. For older saves that only recorded
+whether Yui took an item, the wait starts on the day in the save.
+
+Added tests for separate Gelatin schedules, one-time Bandages, delayed
+bomb refills and older saves.

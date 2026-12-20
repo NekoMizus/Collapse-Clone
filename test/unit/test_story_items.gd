@@ -61,6 +61,22 @@ func test_stock_sells_once_even_across_saves() -> void:
 	assert_eq(party.day, 3)
 
 
+func test_crate_waits_for_its_replenish_interval_before_rolling_a_different_bomb() -> void:
+	var party := StoryParty.new()
+	party.replenish.guild_crate = 2
+	var first := party.crate_bomb
+	assert_true(party.collect_crate_bomb())
+	party.sleep()
+	party.restore(party.snapshot())
+	assert_false(party.collect_crate_bomb())
+	assert_eq(party.crate_bomb, first)
+	party.sleep()
+	assert_ne(party.crate_bomb, first)
+	assert_true(party.collect_crate_bomb())
+	party.sleep()
+	assert_false(party.collect_crate_bomb())
+
+
 func test_jelly_orders_require_one_gelatin_and_keep_the_selected_color() -> void:
 	var customer := StoryParty.new()
 	assert_false(customer.order_jelly(&"red_bomb"))

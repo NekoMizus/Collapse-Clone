@@ -95,7 +95,7 @@ func _inspect(at: Vector2i) -> void:
 	if at.x < 0:
 		returned_to_wood.emit()
 	elif at == CAIRN:
-		if party.last_bandage_day == party.day:
+		if not party.hidden_item_ready(party.last_bandage_day, party.replenish.mountain_cairn):
 			inspected.emit("Just a stack of stones now. Who keeps leav|ing sup|plies up here?")
 		elif party.add_item(&"bandage"):
 			party.last_bandage_day = party.day

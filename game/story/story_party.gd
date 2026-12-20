@@ -10,6 +10,7 @@ const SPECIAL_MAX := 100
 const SPECIAL_PER_HP_LOST := 3
 const STEPS_PER_SPECIAL_POINT := 50
 const BAG_SLOTS := 25
+const HiddenItems := preload("res://game/story/hidden_items.gd")
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"white_wolf_pelt": preload("res://game/story/items/white_wolf_pelt.tres"),
 	&"frostfang": preload("res://game/story/items/frostfang.tres"),
@@ -45,11 +46,15 @@ var _resting: Array[int] = []
 var display: Dictionary[StringName, int] = {}
 var coins := 0
 var day := 1
+var replenish: HiddenItems = preload("res://game/story/hidden_items.tres").duplicate()
 var last_bandage_day := 0
 var bakery_order: StringName
 var bakery_ready_day := 0
 var crate_bomb: StringName = BOMBS.pick_random()
-var crate_empty := false
+var last_crate_day := 0
+var crate_empty: bool:
+	get:
+		return not hidden_item_ready(last_crate_day, replenish.guild_crate)
 var _items: Dictionary[StringName, int] = {}
 
 
@@ -248,10 +253,19 @@ func collect_jelly() -> bool:
 	return true
 
 
+func hidden_item_ready(last_taken: int, interval: int) -> bool:
+	return last_taken == 0 or (interval > 0 and day - last_taken >= interval)
+
+
+func pickup_day(saved: Dictionary, key: String, old_flag: String) -> int:
+	# Older saves only recorded whether the item was taken. Start its wait on the saved day.
+	return clampi(saved.get(key, day if saved.get(old_flag, false) else 0), 0, day)
+
+
 func collect_crate_bomb() -> bool:
 	if crate_empty or not add_item(crate_bomb):
 		return false
-	crate_empty = true
+	last_crate_day = day
 	return true
 
 
@@ -274,10 +288,10 @@ func sleep() -> int:
 	coins += earnings
 	display.clear()
 	day += 1
-	var choices := BOMBS.duplicate()
-	choices.erase(crate_bomb)
-	crate_bomb = choices.pick_random()
-	crate_empty = false
+	if not crate_empty:
+		var choices := BOMBS.duplicate()
+		choices.erase(crate_bomb)
+		crate_bomb = choices.pick_random()
 	rest_at_guild()
 	return earnings
 
@@ -346,7 +360,7 @@ func snapshot() -> Dictionary:
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
 		"display": display.duplicate(), "coins": coins, "day": day, "last_bandage_day": last_bandage_day,
 		"bakery_order": bakery_order, "bakery_ready_day": bakery_ready_day,
-		"crate_bomb": crate_bomb, "crate_empty": crate_empty,
+		"crate_bomb": crate_bomb, "last_crate_day": last_crate_day,
 	}
 
 
@@ -367,7 +381,7 @@ func restore(saved: Dictionary) -> void:
 	crate_bomb = saved.get("crate_bomb", crate_bomb)
 	if crate_bomb not in BOMBS:
 		crate_bomb = BOMBS.pick_random()
-	crate_empty = saved.get("crate_empty", false)
+	last_crate_day = pickup_day(saved, "last_crate_day", "crate_empty")
 	coins = maxi(0, saved.get("coins", 0))
 	_hp.clear()
 	_special.clear()

@@ -9,7 +9,10 @@ signal found_gelatin
 const EXTRA_SLIMES := [Vector2i(10, 10), Vector2i(21, 14), Vector2i(16, 19), Vector2i(14, 26)]
 const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
 
-var gelatin_found := false
+var last_gelatin_day := 0
+var gelatin_found: bool:
+	get:
+		return not party.hidden_item_ready(last_gelatin_day, party.replenish.forest_boulder)
 var revisit := false
 
 
@@ -84,18 +87,18 @@ func _inspect(next: Vector2i) -> void:
 		inspected.emit("White Wolf Moun|tain • East")
 	elif not revisit and next.y == 4 and next.x >= 12 and next.x <= 15:
 		reached_rockfall.emit()
-	elif not gelatin_found and (FIRST_BOULDER.has_point(next) or FIRST_BOULDER.has_point(cell)):
+	elif (FIRST_BOULDER.has_point(next) or FIRST_BOULDER.has_point(cell)) and not gelatin_found:
 		if party.add_item(&"gelatin"):
-			gelatin_found = true
+			last_gelatin_day = party.day
 			found_gelatin.emit()
 
 
 func snapshot() -> Dictionary:
 	var saved := super()
-	saved.gelatin_found = gelatin_found
+	saved.last_gelatin_day = last_gelatin_day
 	return saved
 
 
 func restore(saved: Dictionary) -> void:
-	gelatin_found = saved.get("gelatin_found", false)
+	last_gelatin_day = party.pickup_day(saved, "last_gelatin_day", "gelatin_found")
 	super(saved)

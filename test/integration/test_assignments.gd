@@ -107,6 +107,59 @@ func test_partial_clear_and_boss_survive_travel_and_reload() -> void:
 	assert_true(story.forest.paths.is_point_solid(story.forest.enemies[0].cell))
 
 
+func test_hidden_gelatin_spots_replenish_independently_across_travel_and_saves() -> void:
+	story.party.replenish.guild_stool = 1
+	story.party.replenish.forest_boulder = 2
+	story.guild._inspect(story.guild.HIDDEN_STOOL)
+	story._enter_town()
+	story._enter_wood()
+	story.forest._inspect(story.forest.FIRST_BOULDER.position)
+	assert_eq(story.party.item_count(&"gelatin"), 2)
+	story._enter_town()
+	story._return_to_hall()
+	load_story()
+	story.party.replenish.guild_stool = 1
+	story.party.replenish.forest_boulder = 2
+	story.guild._inspect(story.guild.HIDDEN_STOOL)
+	assert_eq(story.party.item_count(&"gelatin"), 2)
+	story.party.sleep()
+	story.guild._inspect(story.guild.HIDDEN_STOOL)
+	assert_eq(story.party.item_count(&"gelatin"), 3)
+	story._enter_town()
+	story._enter_wood()
+	story.forest._inspect(story.forest.FIRST_BOULDER.position)
+	assert_eq(story.party.item_count(&"gelatin"), 3)
+	story.party.sleep()
+	story.forest._inspect(story.forest.FIRST_BOULDER.position)
+	story.forest._inspect(story.forest.FIRST_BOULDER.position + Vector2i.RIGHT)
+	assert_eq(story.party.item_count(&"gelatin"), 4)
+
+
+func test_old_hidden_item_flags_start_the_wait_on_the_saved_day() -> void:
+	var saved: Dictionary = profile.story_slot(1)
+	saved.party = {"day": 7, "crate_empty": true}
+	saved.forest = {"gelatin_found": true}
+	saved.outing = {"gelatin_found": true}
+	saved.guild.erase("last_stool_day")
+	saved.guild.stool_searched = true
+	load_story()
+	story.party.replenish.forest_boulder = 1
+	story.party.replenish.guild_stool = 0
+	story.party.replenish.guild_crate = 1
+	assert_true(story.forest.gelatin_found)
+	story.guild._inspect(story.guild.HIDDEN_STOOL)
+	assert_true(story.party.crate_empty)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	story.party.sleep()
+	assert_false(story.party.crate_empty)
+	story.guild._inspect(story.guild.HIDDEN_STOOL)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	story._enter_town()
+	story._enter_wood()
+	story.forest._inspect(story.forest.FIRST_BOULDER.position)
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+
+
 func test_boss_victory_and_one_payment() -> void:
 	take_job()
 	story._enter_town()
@@ -679,6 +732,16 @@ func cross_pass() -> void:
 	assert_same(story.field, story.mountain)
 
 
+func test_cairn_can_be_a_one_time_find_even_after_using_the_bandage() -> void:
+	cross_pass()
+	story.party.replenish.mountain_cairn = 0
+	story.mountain._inspect(story.mountain.CAIRN)
+	assert_true(story.party.spend_bandage())
+	story.party.sleep()
+	story.mountain._inspect(story.mountain.CAIRN)
+	assert_eq(story.party.item_count(&"bandage"), 0)
+
+
 func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	cross_pass()
 	var m = story.mountain
@@ -719,6 +782,7 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	m = story.mountain
 	assert_same(story.field, m)
 	assert_eq(m.cell, m.CAIRN + Vector2i.DOWN)
+	story.party.replenish.mountain_cairn = 1
 	m.interact()
 	assert_eq(story.party.item_count(&"bandage"), 1)
 	story._explore()

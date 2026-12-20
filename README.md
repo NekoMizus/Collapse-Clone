@@ -14,6 +14,8 @@ Entering the Guild revives fallen allies and refills the whole party’s HP and 
 
 Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls. Face an adjacent object and press **X**, click the map or use the controller’s bottom face button to inspect it. You can also search the tile underfoot for hidden items.
 
+To change when hidden items return, open [hidden_items.tres](game/story/hidden_items.tres) in Godot. Under **Replenish** in the Inspector, set the number of nights each spot takes to refill after collection. Use **0** for a one-time find or **1** for the next morning. By default, the forest boulder and guild stool give Gelatin once. The guild crate and mountain cairn refill daily.
+
 [Preview the forest](art/story_opening.png) · [Preview a battle](art/story_battle.png)
 
 ## Bombs

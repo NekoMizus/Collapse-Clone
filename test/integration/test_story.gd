@@ -1573,6 +1573,7 @@ func test_guildmaster_patrol_yields_to_party_and_pauses_for_conversation() -> vo
 func test_guild_crate_refills_with_a_different_bomb_after_sleep() -> void:
 	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(13, 7), "cat": Vector2i(13, 8), "facing": Vector2i.RIGHT})
 	var party: StoryParty = story.party
+	party.replenish.guild_crate = 1
 	var first := party.crate_bomb
 	assert_has(StoryParty.BOMBS, first)
 	key(KEY_X)
