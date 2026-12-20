@@ -120,7 +120,6 @@ func _load_room(title: String) -> void:
 	# Walls are anchored on row 1 and extend up to row 0.
 	room_size = ground.get_used_rect().end
 	position = (get_viewport_rect().size - Vector2(room_size * ground.tile_set.tile_size)) / 2
-	held.clear()
 	blocked.clear()
 	objects.clear()
 	anchors.clear()

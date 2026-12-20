@@ -1,0 +1,12 @@
+Keep walking while a direction is held
+
+Yui now resumes walking as soon as a roaming character finishes leaving
+the tile ahead. The game checks whether the tile is free after NPCs move,
+so holding a direction against a wall won’t repeatedly trigger an exit.
+
+Held directions now carry across room and map changes. Hold Down to walk
+out of the guild and keep going through Southgate. Release the key to stop
+after the current step.
+
+Integration tests cover waiting for Bram, leaving a bedroom, and holding
+then releasing Down across the guild exit.

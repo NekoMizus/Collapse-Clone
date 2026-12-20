@@ -808,7 +808,9 @@ func _connect_forest() -> void:
 
 func _switch_field(next: Field) -> void:
 	field.exploring = false
-	field.held.clear()
+	if next != field:
+		next.held.assign(field.held)
+		field.held.clear()
 	field.hide()
 	field.process_mode = Node.PROCESS_MODE_DISABLED
 	forest.camera.enabled = next == forest

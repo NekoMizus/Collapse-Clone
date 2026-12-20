@@ -217,6 +217,11 @@ func _physics_process(delta: float) -> void:
 				_position_party()
 		else:
 			_pose(false)
+	elif exploring and not moving and not held.is_empty():
+		# Resume after arrival or an NPC step without retriggering blocked exits.
+		var direction: Vector2i = held.back()
+		if can_enter(cell + direction):
+			walk(direction)
 
 
 func _position_party() -> void:

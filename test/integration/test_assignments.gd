@@ -246,6 +246,49 @@ func test_party_can_double_back_without_covering_yui_on_an_open_road() -> void:
 		assert_true(town.can_enter(at))
 
 
+func test_held_down_continues_through_guild_exit_until_release() -> void:
+	story.guild.place_party(Vector2i(7, 9), Vector2i(8, 9))
+	var key := InputEventKey.new()
+	key.keycode = KEY_DOWN
+	key.pressed = true
+	story._input(key)
+	var town: Town = story.town
+	assert_same(story.field, town)
+	var entrance := town.cell
+	town._physics_process(1.0 / 60.0)
+	town._physics_process(town.STEP_TIME)
+	assert_eq(town.cell, entrance + 2 * Vector2i.DOWN)
+	key.pressed = false
+	story._input(key)
+	town._physics_process(town.STEP_TIME)
+	town._physics_process(town.STEP_TIME)
+	assert_false(town.moving)
+	assert_eq(town.cell, entrance + 2 * Vector2i.DOWN)
+
+
+func test_held_down_continues_from_bedroom_into_hallway() -> void:
+	var guild = story.guild
+	guild._arrive(guild.YUI, guild.BEDROOM_EXIT, guild.BEDROOM_EXIT + Vector2i.RIGHT, Vector2i.DOWN)
+	guild.press(Vector2i.DOWN)
+	assert_eq(guild.room, guild.HALLWAY)
+	guild._physics_process(1.0 / 60.0)
+	assert_eq(guild.cell, guild.DOORS[guild.YUI] + Vector2i.DOWN)
+
+
+func test_held_walk_waits_until_bram_finishes_leaving_the_tile() -> void:
+	story._enter_town()
+	var town: Town = story.town
+	var home := Town.BRAM_HOME
+	town.place_party(home + Vector2i.DOWN, home + 2 * Vector2i.DOWN)
+	town.press(Vector2i.UP)
+	town._physics_process(2.0)
+	assert_false(town.moving)
+	assert_eq(town.cell, home + Vector2i.DOWN)
+	town._physics_process(Town.BRAM_STEP)
+	assert_true(town.moving)
+	assert_eq(town.cell, home)
+
+
 func test_held_walk_carries_fractional_steps_at_low_speed_levels() -> void:
 	story._enter_town()
 	var town = story.town
