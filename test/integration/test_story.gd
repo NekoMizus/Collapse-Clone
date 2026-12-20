@@ -1822,3 +1822,20 @@ func test_older_saves_keep_rabbits_clear_of_existing_encounters() -> void:
 	assert_ne(rabbit.cell, rabbit.home)
 	assert_true(forest.paths.is_point_solid(rabbit.home))
 	assert_true(forest.paths.is_point_solid(rabbit.cell))
+
+
+func test_battle_mana_potion_charges_only_the_selected_member() -> void:
+	meet_fern_slime()
+	var yui := StoryParty.Character.YUI
+	var battle = story.battle
+	var bag = battle.get_node("BagMenu")
+	story.party.spend_special(yui)
+	story.party.add_item(&"mana_potion")
+	battle._open_bag()
+	bag._select_slot(bag.items.find(&"mana_potion"))
+	assert_false(bag.targets[yui].disabled)
+	bag.targets[yui].pressed.emit()
+	assert_false(bag.visible)
+	assert_eq(story.party.special_charge(yui), 25)
+	assert_eq(story.party.item_count(&"mana_potion"), 0)
+	assert_string_contains(battle.get_node("Stats/PartyStatus").text, "25%")

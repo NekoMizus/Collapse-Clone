@@ -9,3 +9,5 @@ extends Resource
 @export_range(0, 30, 1, "or_greater", "suffix:days") var guild_crate := 1
 ## In-game days after taking the Bandage from the skeleton in the cave on White Wolf Mountain.
 @export_range(0, 30, 1, "or_greater", "suffix:days") var mountain_skeleton := 1
+## In-game days after taking the Mana Potion beside the Southgate apothecary.
+@export_range(0, 30, 1, "or_greater", "suffix:days") var apothecary_barrel := 0

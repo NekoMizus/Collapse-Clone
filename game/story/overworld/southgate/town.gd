@@ -12,6 +12,8 @@ const GUILD := Vector2i(12, 9)
 const HOLT_HOUSE := Vector2i(4, 9)
 const BAKERY := Vector2i(22, 9)
 const NORA_HOUSE := Vector2i(12, 17)
+const APOTHECARY := Vector2i(23, 17)
+const BARREL := APOTHECARY + Vector2i(3, 0)
 const BEN_HOUSE := Vector2i(30, 17)
 const Guild := preload("res://game/story/overworld/southgate/guild.gd")
 const HOUSES := {
@@ -64,7 +66,7 @@ const LAMP := 23
 const CORNER := 24
 const SHOPS := {
 	Vector2i(5, 17): "The black|smith’s forge. I can feel the heat from here!",
-	Vector2i(23, 17): "The a|poth|e|car|y. Smells like mint and hon|ey.",
+	APOTHECARY: "The a|poth|e|car|y. Smells like mint and hon|ey.",
 	Vector2i(29, 9): "The wiz|ard’s tow|er. How many stairs do you think that is?",
 }
 
@@ -113,7 +115,14 @@ func _ready() -> void:
 			_put(Vector2i(x, y), SHRUB)
 	_house(GUILD, RED, CREST, 3)
 	_house(Vector2i(5, 17), BLUE, ANVIL)
-	_house(Vector2i(23, 17), GREEN, FLASK)
+	_house(APOTHECARY, GREEN, FLASK)
+	var barrel := Sprite2D.new()
+	barrel.texture = preload("res://assets/overworld/southgate/guild.png")
+	barrel.region_enabled = true
+	barrel.region_rect = Rect2(128, 96, 16, 16)
+	barrel.position = buildings.map_to_local(BARREL)
+	buildings.add_child(barrel)
+	blocked[BARREL] = true
 	_house(Vector2i(29, 9), PURPLE, STAR, 1)
 	_house(HOLT_HOUSE, BLUE)
 	var axe := Sprite2D.new()
@@ -145,6 +154,10 @@ func place_party(yui_at: Vector2i, cat_at: Vector2i, trail: Array = []) -> void:
 	if DRILL.has(yui_at) or DRILL.has(cat_at):
 		yui_at = Vector2i(yui_at.x, 10)
 		cat_at = yui_at + Vector2i.LEFT
+	if yui_at == BARREL or cat_at == BARREL or BARREL in trail:
+		yui_at = BARREL + Vector2i.DOWN
+		cat_at = yui_at + Vector2i.LEFT
+		trail = []
 	super.place_party(yui_at, cat_at, trail)
 	# A saved party can be standing on the crossroads when town loads.
 	if party_occupies(bram_cell) or party_occupies(_bram_from):
@@ -309,6 +322,14 @@ func _inspect(at: Vector2i) -> void:
 			adventurer_met.emit(participant.name, participant.line, portrait)
 		else:
 			inspected.emit("Cap|ture the flag! The ad|ven|tur|ers are prac|tic|ing in teams.")
+	elif at == BARREL:
+		if not party.hidden_item_ready(party.last_potion_day, party.replenish.apothecary_barrel):
+			inspected.emit("Just a few mint leaves left.")
+		elif party.add_item(&"mana_potion"):
+			party.last_potion_day = party.day
+			inspected.emit("There’s a Ma|na Po|tion tucked un|der the mint leaves!")
+		else:
+			inspected.emit("A Ma|na Po|tion! I’ll come back when there’s room in my bag.")
 	elif SHOPS.has(at):
 		inspected.emit(SHOPS[at])
 	elif at.y == 1 and at.x in [GATE, GATE + 1]:

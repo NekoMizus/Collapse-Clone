@@ -3,7 +3,7 @@ extends ColorRect
 signal bomb_requested(item: StringName, cell: Vector2i)
 signal display_changed
 signal close_requested
-signal item_used(character: int, healed: int)
+signal item_used(message: String)
 
 const Slot := preload("res://game/story/items/bag_slot.tscn")
 const BoardView := preload("res://game/board/board.gd")
@@ -119,7 +119,8 @@ func _select_slot(index: int) -> void:
 		$Card/Sale/Reclaim.disabled = listed == 0
 		return
 	var bandage := selected == &"bandage" and board != null
-	if item.heal_hp == 0 and not bandage:
+	var special := item.restore_special > 0
+	if item.heal_hp == 0 and not special and not bandage:
 		%Effect.text = item.description
 		if board and selected in StoryParty.BOMBS:
 			var black := selected == &"black_bomb"
@@ -135,23 +136,27 @@ func _select_slot(index: int) -> void:
 		%UseOn.hide()
 		%Targets.hide()
 		return
-	%Effect.text = item.description if bandage else "Restores %d HP." % item.heal_hp
+	%Effect.text = item.description if bandage or special else "Restores %d HP." % item.heal_hp
 	var can_use := false
 	for character in StoryParty.ROSTER:
 		var button := targets[character]
 		button.visible = party.is_active(character)
 		if button.visible:
-			var hp := party.member_hp(character)
-			button.text = "%s   ♥ %d" % [StoryParty.NAMES[character], hp]
+			var value := party.special_charge(character) if special else party.member_hp(character)
+			var stat := "%d%%" % value if special else "♥ %d" % value
+			button.text = "%s   %s" % [StoryParty.NAMES[character], stat]
 			if bandage:
 				button.disabled = (board.round_data as StoryBattleRound).bleed_ticks(character) == 0
 			else:
-				button.disabled = party.item_healing(selected, character) == 0
+				button.disabled = party.item_recovery(selected, character) == 0
 			button.focus_mode = FOCUS_NONE if button.disabled else FOCUS_ALL
 			button.mouse_default_cursor_shape = CURSOR_ARROW if button.disabled else CURSOR_POINTING_HAND
-			button.accessibility_name = "Use %s on %s, %d HP" % [item.display_name, StoryParty.NAMES[character], hp]
+			var status := "special attack " + stat if special else "%d HP" % value
+			button.accessibility_name = "Use %s on %s, %s" % [item.display_name, StoryParty.NAMES[character], status]
 			can_use = can_use or not button.disabled
 	%UseOn.text = "Use on" if can_use else ("No bleeding" if bandage else "Party at full HP")
+	if special and not can_use:
+		%UseOn.text = "Special bars full"
 	%UseOn.show()
 	%Targets.show()
 
@@ -160,14 +165,17 @@ func _use_on(character: int) -> void:
 	if visible:
 		if selected == &"bandage" and board:
 			if (board.round_data as StoryBattleRound).use_bandage(character):
-				item_used.emit(character, 0)
+				item_used.emit("%s stopped bleeding." % StoryParty.NAMES[character])
 			return
-		var healed := party.use_item(selected, character)
-		if healed > 0:
-			item_used.emit(character, healed)
+		var amount := party.use_item(selected, character)
+		if amount > 0:
+			var message := "%s recovered %d HP." % [StoryParty.NAMES[character], amount]
+			if StoryParty.ITEM_DATABASE[selected].restore_special > 0:
+				message = "%s • Special +%d%%" % [StoryParty.NAMES[character], amount]
+			item_used.emit(message)
 			if visible:
 				_refresh(targets[character])
-				%Recovery.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]
+				%Recovery.text = message
 
 
 func _transfer(listing: bool) -> void:

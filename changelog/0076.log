@@ -1,0 +1,13 @@
+A hidden Mana Potion in Southgate
+
+Inspect the barrel against the apothecary’s east wall to find a Mana
+Potion under the mint leaves. The barrel remembers the pickup across
+saves. It stays empty by default. Set the apothecary barrel interval
+in Hidden Items to refill it after a chosen number of in-game days.
+
+Use the new blue flask from the bag while exploring or in battle.
+It adds 25 percentage points to one active member’s special attack
+bar, up to 100%. The bag shows current charge and disables full bars
+so players never waste a potion on one.
+
+Added tests for the pickup, save reload, battle use and charge cap.

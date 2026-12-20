@@ -24,6 +24,7 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"frostfang": preload("res://game/story/items/definitions/frostfang.tres"),
 	&"alphafang": preload("res://game/story/items/definitions/alphafang.tres"),
 	&"silver_whisker": preload("res://game/story/items/definitions/silver_whisker.tres"),
+	&"mana_potion": preload("res://game/story/items/definitions/mana_potion.tres"),
 	&"bandage": preload("res://game/story/items/definitions/bandage.tres"),
 	&"gelatin": preload("res://game/story/items/definitions/gelatin.tres"),
 	&"magical_girl_manga": preload("res://game/story/items/definitions/magical_girl_manga.tres"),
@@ -58,6 +59,7 @@ var display: Dictionary[StringName, int] = {}
 var coins := 0
 var day := 1
 var replenish: HiddenItems = preload("res://game/story/items/hidden_items.tres").duplicate()
+var last_potion_day := 0
 var last_bandage_day := 0
 var bakery_order: StringName
 var bakery_ready_day := 0
@@ -323,18 +325,25 @@ func sleep() -> int:
 	return earnings
 
 
-func item_healing(item: StringName, character: int) -> int:
+func item_recovery(item: StringName, character: int) -> int:
 	if item_count(item) == 0 or not is_active(character):
 		return 0
+	var special := ITEM_DATABASE[item].restore_special
+	if special > 0:
+		return mini(special, SPECIAL_MAX - special_charge(character))
 	return mini(ITEM_DATABASE[item].heal_hp, member_max_hp(character) - member_hp(character))
 
 
 func use_item(item: StringName, character: int) -> int:
-	var healed := item_healing(item, character)
-	if healed > 0:
-		_heal_to(character, member_hp(character) + healed)
-		_remove_item(item)
-	return healed
+	var amount := item_recovery(item, character)
+	if amount == 0:
+		return 0
+	if ITEM_DATABASE[item].restore_special > 0:
+		charge_special(character, amount)
+	else:
+		_heal_to(character, member_hp(character) + amount)
+	_remove_item(item)
+	return amount
 
 
 func take_damage(character: int, amount: int) -> int:
@@ -385,6 +394,7 @@ func snapshot() -> Dictionary:
 		"kuro_skills": _kuro_skills.snapshot(),
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
 		"display": display.duplicate(), "coins": coins, "day": day, "last_bandage_day": last_bandage_day,
+		"last_potion_day": last_potion_day,
 		"bakery_order": bakery_order, "bakery_ready_day": bakery_ready_day,
 		"crate_bomb": crate_bomb, "last_crate_day": last_crate_day,
 	}
@@ -399,6 +409,7 @@ func restore(saved: Dictionary) -> void:
 	_resting.clear()
 	display.clear()
 	day = maxi(1, saved.get("day", 1))
+	last_potion_day = clampi(saved.get("last_potion_day", 0), 0, day)
 	last_bandage_day = clampi(saved.get("last_bandage_day", 0), 0, day)
 	bakery_order = saved.get("bakery_order", &"")
 	if bakery_order not in DYES:

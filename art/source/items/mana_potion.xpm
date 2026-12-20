@@ -1,0 +1,23 @@
+/* XPM */
+static const char *mana_potion[] = {
+"16 16 4 1",
+". c None",
+"X c #000001",
+"o c #FFD7AA",
+"b c #3888F8",
+"......XXXX......",
+"......XooX......",
+".....XXXXXX.....",
+".....XooooX.....",
+".....XXooXX.....",
+"....XooooooX....",
+"...XoobbbbooX...",
+"..XobbbbbbbbbX..",
+"..XobbbbbobbbX..",
+"..XobbbbooobbX..",
+"..XbbbbooooobX..",
+"...XbbbbooobX...",
+"...XbbbbbobbX...",
+"....XXbbbbXX....",
+"......XXXX......",
+"................"};

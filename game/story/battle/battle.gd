@@ -353,14 +353,11 @@ func _on_ally_awake() -> void:
 	_transform(true, _close_bag)
 
 
-func _on_item_used(character: int, healed: int) -> void:
+func _on_item_used(message: String) -> void:
 	if $BagMenu.visible:
 		_close_bag()
 	$Stats.refresh_health()
-	if healed:
-		$Stats/PartyStatus.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]
-	else:
-		$Stats/PartyStatus.text = "%s stopped bleeding." % StoryParty.NAMES[character]
+	$Stats/PartyStatus.text = message
 	board.queue_redraw()
 	_sync_incoming()
 

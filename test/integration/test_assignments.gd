@@ -1127,3 +1127,27 @@ func test_bear_job_survives_travel_and_reload_and_pays_once() -> void:
 	load_story()
 	story._meet_master()
 	assert_eq(story.party.coins, 500)
+
+
+func test_apothecary_barrel_and_mana_potion() -> void:
+	var yui := StoryParty.Character.YUI
+	story.party.spend_special(yui)
+	var at := Town.BARREL + Vector2i.DOWN
+	story._enter_town({"cell": at, "cat": at + Vector2i.LEFT, "facing": Vector2i.UP})
+	assert_true(story.town.can_enter(at))
+	assert_false(story.town.can_enter(Town.BARREL))
+	story.town.interact()
+	assert_eq(story.party.item_count(&"mana_potion"), 1)
+	story.dialogue.finish_line()
+	story._advance()
+	var bag = story.get_node("BagMenu")
+	bag.open_for(story.party)
+	bag._select_slot(bag.items.find(&"mana_potion"))
+	bag.targets[yui].pressed.emit()
+	assert_eq(story.party.special_charge(yui), 25)
+	assert_eq(story.party.item_count(&"mana_potion"), 0)
+	bag.hide()
+	load_story()
+	assert_eq(story.party.special_charge(yui), 25)
+	story.town.interact()
+	assert_eq(story.party.item_count(&"mana_potion"), 0)

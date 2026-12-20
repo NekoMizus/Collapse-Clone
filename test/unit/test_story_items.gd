@@ -121,3 +121,16 @@ func test_jelly_orders_require_one_gelatin_and_keep_the_selected_color() -> void
 		assert_false(customer.collect_jelly())
 		assert_eq(customer.item_count(dye), 1)
 	assert_eq(customer.item_count(&"gelatin"), 0)
+
+
+func test_mana_potion_caps_charge_and_preserves_unused_doses() -> void:
+	var party := StoryParty.new()
+	var yui := StoryParty.Character.YUI
+	var potion := &"mana_potion"
+	party.add_item(potion, 2)
+	party.charge_special(yui, 90)
+	assert_eq(party.use_item(potion, StoryParty.Character.RIKU), 0)
+	assert_eq(party.use_item(potion, yui), 10)
+	assert_true(party.special_ready(yui))
+	assert_eq(party.use_item(potion, yui), 0)
+	assert_eq(party.item_count(potion), 1)

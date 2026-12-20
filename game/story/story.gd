@@ -93,7 +93,7 @@ func _ready() -> void:
 	$WalkInput.gui_input.connect(_on_map_input)
 	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
 	$BagMenu.close_requested.connect(_close_field_menu)
-	$BagMenu.item_used.connect(_save_checkpoint.unbind(2))
+	$BagMenu.item_used.connect(_save_checkpoint.unbind(1))
 	$Help.pressed.connect(_open_field_menu.bind($Controls))
 	$Controls/Card/Close.pressed.connect(_close_field_menu)
 	forest.facing = Vector2i.RIGHT
