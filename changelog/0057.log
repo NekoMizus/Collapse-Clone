@@ -1,0 +1,14 @@
+Kuro’s secret second chance
+
+After the opening rescue, Kuro steps in once per battle when the last
+conscious party member faints. A strip of moving light crosses the battle
+as Kuro spins into Riku. The board, enemy HP and row timer stay in place
+while the transformation plays. Overflow still ends the battle.
+
+Riku fights with his own blocks, skills and special meter. If an ally wakes
+up, he changes back into Kuro and the fight continues. Otherwise he turns
+back before the party recovers on the way out. His skill XP carries into
+future rescues without adding him to the field party or its saved roster.
+
+Tests cover a party wipe, healing Stoica, winning after a lethal ambush,
+a failed escape while paused, and defeat if Riku falls too.

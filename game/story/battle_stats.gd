@@ -46,6 +46,11 @@ func reset_hit_effects() -> void:
 func _refresh_portraits() -> void:
 	for character in StoryParty.ROSTER:
 		if not battle.party.is_active(character):
+			if portraits.has(character):
+				portraits[character].queue_free()
+				portraits.erase(character)
+			if inspected == character:
+				inspected = StoryParty.Character.YUI
 			continue
 		if not portraits.has(character):
 			_add_portrait(character)

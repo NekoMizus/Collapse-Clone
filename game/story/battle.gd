@@ -2,6 +2,10 @@ extends "res://game/main.gd"
 
 signal finished(victory: bool)
 
+const KuroCutIn := preload("res://game/story/kuro_cut_in.gd")
+
+var allow_kuro_rescue := false
+var transformation: Tween
 var party := StoryParty.new()
 var enemy_title := "Fern Slime"
 var enemy_health := 48
@@ -30,9 +34,10 @@ func _ready() -> void:
 
 
 func _create_round() -> ClassicRound:
-	var battle := StoryBattleRound.new(enemy_health, encounter, -1, party, opening)
+	var battle := StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
 	opening = StoryBattleRound.Opening.NEUTRAL
 	battle.party_member_hit.connect(_on_party_member_hit)
+	battle.ally_awake.connect(_on_ally_awake)
 	return battle
 
 
@@ -53,6 +58,7 @@ func _new_game() -> void:
 		position = Vector2.ZERO
 		$SlashSound.stop()
 		$Stats.reset_hit_effects()
+		(round_data as StoryBattleRound).dismiss_riku()
 		party.recover_from_defeat()
 	if defeat_fade:
 		defeat_fade.kill()
@@ -72,6 +78,7 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 
 func _refresh_roster() -> void:
+	$Mode.text = "STORY   /   RIKU" if party.kuro_transformed else "STORY   /   YUI"
 	$Stats.set_round(round_data, enemy_title)
 	_show_suit_examples()
 	board.queue_redraw()
@@ -133,8 +140,31 @@ func _use_special(character: int) -> void:
 	_on_clear(points, center)
 
 
+func _transform(returning: bool, done: Callable) -> void:
+	var cut_in := KuroCutIn.new()
+	add_child(cut_in)
+	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+	$Enemy.pause()
+	transformation = cut_in.play(returning)
+	transformation.tween_callback(func() -> void:
+		transformation = null
+		focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
+		$Enemy.play()
+		done.call()
+	)
+
+
+func _join_battle() -> void:
+	(round_data as StoryBattleRound).finish_rescue()
+	$Stats.inspect(StoryParty.Character.RIKU)
+	$Stats/PartyStatus.text = "Riku takes over!"
+	_sync_controls()
+
+
 func _sync_controls() -> void:
 	super._sync_controls()
+	if (round_data as StoryBattleRound).rescue_pending and not transformation:
+		_transform(false, _join_battle)
 	%Bag.disabled = overlay.visible or guide.visible or $BagMenu.visible
 	if overlay.visible and ends_opening:
 		# Let the final hit land, without offering a restart or narrating a retreat.
@@ -155,6 +185,8 @@ func _sync_controls() -> void:
 			%ModalBody.text = "%s dropped %s." % [enemy_title, StoryParty.ITEM_DATABASE[battle.dropped_item].display_name]
 		elif won:
 			%ModalBody.text = "%s slipped into the undergrowth." % enemy_title
+		elif party.kuro_transformed:
+			%ModalBody.text = "Riku fell too. The party needs to recover." if battle.party_defeated else "The stack overflowed. Riku retreats."
 		elif battle.party_defeated:
 			%ModalBody.text = "The party ran out of HP. Kuro leads them to safety to recover."
 		else:
@@ -202,8 +234,20 @@ func _on_bomb_requested(item: StringName, cell: Vector2i) -> void:
 		_toggle_pause()
 
 
+func _on_ally_awake() -> void:
+	# Keep the bag's pause through the cut-in, including a prior manual pause.
+	if $BagMenu.visible:
+		$BagMenu.hide()
+	else:
+		resume_after_bag = round_data.state == ClassicRound.State.PLAYING
+		if resume_after_bag:
+			_toggle_pause()
+	_transform(true, _close_bag)
+
+
 func _on_item_used(character: int, healed: int) -> void:
-	_close_bag()
+	if $BagMenu.visible:
+		_close_bag()
 	$Stats.refresh_health()
 	$Stats/PartyStatus.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]
 	board.queue_redraw()
@@ -211,6 +255,9 @@ func _on_item_used(character: int, healed: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if transformation:
+		get_viewport().set_input_as_handled()
+		return
 	if $BagMenu.visible:
 		if event.is_action_pressed(&"ui_cancel"):
 			_close_bag()
@@ -222,6 +269,15 @@ func _input(event: InputEvent) -> void:
 func _play_again() -> void:
 	set_process(false)
 	$BattleMusic.stop()
+	if party.kuro_transformed:
+		overlay.hide()
+		_transform(true, _return_to_forest)
+	else:
+		_return_to_forest()
+
+
+func _return_to_forest() -> void:
+	(round_data as StoryBattleRound).dismiss_riku()
 	party.recover_from_defeat()
 	finished.emit(round_data.state == ClassicRound.State.WON)
 

@@ -54,3 +54,23 @@ func test_losing_a_slimed_ally_while_paused_restores_their_plain_block_hint_on_r
 	assert_eq(battle.slime_turns(CHAR.RIKU), 0)
 	battle.toggle_pause()
 	assert_true(battle.can_buy_hint())
+
+
+func test_failed_escape_rescues_once_and_preserves_manual_pause() -> void:
+	var party := StoryParty.new()
+	party.take_damage(CHAR.YUI, 9)
+	var battle := StoryBattleRound.new(48, null, 42, party, StoryBattleRound.Opening.NEUTRAL, true)
+	battle.toggle_pause()
+	battle._rng.seed = 0
+	assert_false(battle.try_escape())
+	assert_true(battle.rescue_pending)
+	assert_false(battle.try_escape())
+	battle.finish_rescue()
+	assert_eq(battle.state, ClassicRound.State.PAUSED)
+	assert_true(party.kuro_transformed)
+	party.take_damage(CHAR.RIKU, 9)
+	battle.toggle_pause()
+	battle.bump()
+	assert_true(battle.party_defeated)
+	assert_false(battle.rescue_pending)
+	assert_eq(battle.state, ClassicRound.State.LOST)

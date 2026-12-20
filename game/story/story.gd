@@ -366,6 +366,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	battle = Battle.instantiate()
 	battle.process_mode = Node.PROCESS_MODE_DISABLED
 	battle.party = party
+	battle.allow_kuro_rescue = rescue_seen
 	battle.encounter = enemy.encounter
 	battle.enemy_title = enemy.title
 	battle.ends_opening = not forest.revisit and enemy.name == EMBER

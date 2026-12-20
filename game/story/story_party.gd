@@ -34,6 +34,8 @@ var _hp: Dictionary[int, int] = {}
 var _special: Dictionary[int, int] = {}
 var _walk_steps := 0
 var _members: Dictionary[int, StorySkills] = {}
+var kuro_transformed := false
+var _kuro_skills := StorySkills.new()
 var _resting: Array[int] = []
 var display: Dictionary[StringName, int] = {}
 var coins := 0
@@ -55,6 +57,28 @@ func unlock(character: int) -> void:
 		_hp[character] = member_max_hp(character)
 		_special[character] = 0
 		roster_changed.emit()
+
+
+func transform_kuro() -> void:
+	if not is_defeated() or _members.has(Character.RIKU):
+		return
+	kuro_transformed = true
+	_members[Character.RIKU] = _kuro_skills
+	_kuro_skills.hp_leveled_up.connect(_on_hp_leveled_up.bind(Character.RIKU))
+	_hp[Character.RIKU] = member_max_hp(Character.RIKU)
+	_special[Character.RIKU] = 0
+	roster_changed.emit()
+
+
+func return_to_cat() -> void:
+	if not kuro_transformed:
+		return
+	kuro_transformed = false
+	_kuro_skills.hp_leveled_up.disconnect(_on_hp_leveled_up.bind(Character.RIKU))
+	_members.erase(Character.RIKU)
+	_hp.erase(Character.RIKU)
+	_special.erase(Character.RIKU)
+	roster_changed.emit()
 
 
 func is_active(character: int) -> bool:
@@ -291,11 +315,14 @@ func recover_from_defeat() -> void:
 func snapshot() -> Dictionary:
 	var members := {}
 	for character: int in _members:
+		if kuro_transformed and character == Character.RIKU:
+			continue
 		members[character] = {
 			"hp": member_hp(character), "skills": _members[character].snapshot(),
 			"special": special_charge(character), "active": is_active(character),
 		}
 	return {
+		"kuro_skills": _kuro_skills.snapshot(),
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
 		"display": display.duplicate(), "coins": coins, "day": day,
 		"bakery_order": bakery_order, "bakery_ready_day": bakery_ready_day,
@@ -307,6 +334,8 @@ func restore(saved: Dictionary) -> void:
 	for character: int in _members:
 		_members[character].hp_leveled_up.disconnect(_on_hp_leveled_up.bind(character))
 	_members.clear()
+	kuro_transformed = false
+	_kuro_skills.restore(saved.get("kuro_skills", {}))
 	_resting.clear()
 	display.clear()
 	day = maxi(1, saved.get("day", 1))

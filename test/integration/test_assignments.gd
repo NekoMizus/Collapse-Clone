@@ -546,3 +546,80 @@ func test_every_adventurer_can_be_reached_and_has_unique_dialogue() -> void:
 			break
 	assert_eq(speakers.size(), 10)
 	assert_eq(lines.size(), 10)
+
+
+func test_kuro_rescues_a_wiped_party_once_and_hides_when_stoica_wakes() -> void:
+	const CHAR := StoryParty.Character
+	story._enter_town()
+	story._enter_wood()
+	story.party.add_item(&"gelatin")
+	story.party.take_damage(CHAR.YUI, 9)
+	story.party.take_damage(CHAR.STOICA, 9)
+	story._start_battle(story.forest.enemies[0])
+	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	battle._hit_enemy(3)
+	var health := battle.health
+	scene._raise_row()
+	assert_null(scene.transformation)
+	scene._raise_row()
+	assert_true(battle.rescue_pending)
+	assert_false(scene.overlay.visible)
+	var board := battle.cells.duplicate()
+	battle.advance(100)
+	scene.transformation.custom_step(3.0)
+	assert_eq(battle.cells, board)
+	assert_eq(battle.health, health)
+	assert_eq(battle.state, ClassicRound.State.PLAYING)
+	assert_eq(battle.member_hp(CHAR.RIKU), 10)
+	assert_false(story.party.snapshot().members.has(CHAR.RIKU))
+	assert_eq(scene.get_node("Stats").inspected, CHAR.RIKU)
+	scene._raise_row()
+	assert_eq(battle.last_target, CHAR.RIKU)
+	scene._open_bag()
+	var bag = scene.get_node("BagMenu")
+	bag._select_slot(bag.items.find(&"gelatin"))
+	bag.targets[CHAR.STOICA].pressed.emit()
+	assert_eq(battle.member_hp(CHAR.STOICA), 3)
+	assert_false(story.party.is_active(CHAR.RIKU))
+	assert_false(scene.get_node("Stats").portraits.has(CHAR.RIKU))
+	assert_eq(battle.state, ClassicRound.State.PAUSED)
+	scene.transformation.custom_step(2.0)
+	assert_eq(battle.state, ClassicRound.State.PLAYING)
+	story.party.take_damage(CHAR.STOICA, 2)
+	scene._raise_row()
+	assert_true(battle.party_defeated)
+	assert_null(scene.transformation)
+
+
+func test_kuro_wins_after_lethal_ambush_and_returns_as_cat() -> void:
+	const CHAR := StoryParty.Character
+	story._enter_town()
+	story._enter_wood()
+	story.party.dismiss_companions()
+	story.party.take_damage(CHAR.YUI, 9)
+	story._start_battle(story.forest.enemies[0], StoryBattleRound.Opening.AMBUSH)
+	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
+	var scene = story.battle
+	scene.transformation.custom_step(3.0)
+	var battle: StoryBattleRound = scene.round_data
+	battle.health = 1
+	battle.cells.fill(0)
+	for i in 3:
+		battle.cells[-1 - i] = ClassicRound.shaped_block(CHAR.RIKU, ClassicRound.Shape.SPADE)
+	var cell := Vector2i(battle.settings.grid_x - 1, battle.settings.grid_y - 1)
+	scene._on_clear(battle.clear_at(cell), cell)
+	assert_eq(battle.state, ClassicRound.State.WON)
+	scene._play_again()
+	scene.transformation.custom_step(2.0)
+	assert_null(story.battle)
+	assert_gt(story.party.member_hp(CHAR.YUI), 0)
+	assert_null(story.party.skills_for(CHAR.RIKU))
+	assert_false(story.get_node("PartyStrip").cards.has(CHAR.RIKU))
+	var saved := StoryParty.new()
+	saved.restore(story.party.snapshot())
+	assert_false(saved.is_active(CHAR.RIKU))
+	saved.take_damage(CHAR.YUI, 10)
+	saved.transform_kuro()
+	assert_eq(saved.skills_for(CHAR.RIKU).experience(&"attack"), 3)

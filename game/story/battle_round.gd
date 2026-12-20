@@ -1,6 +1,7 @@
 class_name StoryBattleRound
 extends ClassicRound
 
+signal ally_awake
 signal party_member_hit(character: int, hp_lost: int)
 
 enum Opening { NEUTRAL, PLAYER_FIRST, AMBUSH }
@@ -26,6 +27,9 @@ var health: int
 var max_health: int
 var last_target := StoryParty.Character.NEUTRAL
 var party_defeated := false
+var rescue_pending := false
+var _rescue_available := false
+var _resume_state := State.PLAYING
 var last_hit_received := 0
 var last_hit_dealt := 0
 var critical_blocks := 0
@@ -35,21 +39,59 @@ var last_escape_failed := false
 var _slimed_until: Dictionary[int, int] = {}
 
 
-func _init(hp: int, encounter: ClassicSettings, random_seed := -1, story_party: StoryParty = null, first_hit := Opening.NEUTRAL) -> void:
+func _init(hp: int, encounter: ClassicSettings, random_seed := -1,
+		story_party: StoryParty = null, first_hit := Opening.NEUTRAL, allow_rescue := false) -> void:
 	super(random_seed, encounter, BlockSet.SUITS)
 	party = story_party if story_party else StoryParty.new()
 	max_health = maxi(1, hp)
 	health = max_health
+	_rescue_available = allow_rescue and not party.skills_for(StoryParty.Character.RIKU)
 	opening = first_hit
 	if opening == Opening.AMBUSH:
 		for character in StoryParty.ROSTER:
 			party.take_damage(character, 1)
 	if party.is_defeated():
-		party_defeated = true
-		state = State.LOST
+		_party_fainted()
 		_refresh_hint()
 	elif opening == Opening.PLAYER_FIRST:
 		_hit_enemy(1)
+
+
+func _party_fainted() -> void:
+	if _rescue_available:
+		_rescue_available = false
+		rescue_pending = true
+		_resume_state = state
+		state = State.PAUSED
+	else:
+		party_defeated = true
+		state = State.LOST
+
+
+func finish_rescue() -> void:
+	if not rescue_pending:
+		return
+	rescue_pending = false
+	party.transform_kuro()
+	party.status_changed.connect(_check_recovery)
+	state = _resume_state
+
+
+func _check_recovery(character: int) -> void:
+	if character != StoryParty.Character.RIKU and member_hp(character) > 0:
+		dismiss_riku()
+		ally_awake.emit()
+
+
+func dismiss_riku() -> void:
+	if not party.kuro_transformed:
+		return
+	party.status_changed.disconnect(_check_recovery)
+	_slimed_until.erase(StoryParty.Character.RIKU)
+	last_target = StoryParty.Character.NEUTRAL
+	last_escape_failed = false
+	party.return_to_cat()
+	_refresh_hint()
 
 
 func _hit_enemy(damage: int) -> void:
@@ -170,7 +212,7 @@ func member_hp(character: int) -> int:
 
 
 func try_escape() -> bool:
-	if state != State.PLAYING and state != State.PAUSED:
+	if rescue_pending or state not in [State.PLAYING, State.PAUSED]:
 		return false
 	var party_speed := party.total_speed()
 	if _rng.randi_range(1, party_speed + enemy_level(&"speed")) <= party_speed:
@@ -198,8 +240,7 @@ func _damage_target(damage: int) -> void:
 	if member_hp(last_target) == 0:
 		_slimed_until.erase(last_target)
 		if party.is_defeated():
-			party_defeated = true
-			state = State.LOST
+			_party_fainted()
 	if last_hit_received > 0:
 		party_member_hit.emit(last_target, last_hit_received)
 
