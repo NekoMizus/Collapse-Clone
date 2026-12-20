@@ -8,8 +8,7 @@ signal invite_requested(character: int)
 signal bed_used
 signal bench_used
 signal visitor_met(role: String, text: String, portrait: Texture2D)
-signal talked_to_holt
-signal talked_to_baker
+signal talked_to_host
 signal talked_to_master
 signal woke_up
 signal changed
@@ -35,10 +34,15 @@ const VISITORS := {
 }
 const HOLT_HOUSE := "Holt’s House"
 const BAKERY := "Bakery"
-const TOWN_ROOMS := [HOLT_HOUSE, BAKERY]
+const NORA_HOUSE := "Nora’s House"
+const BEN_HOUSE := "Ben’s House"
+# Each Southgate interior has a named Sprite2D for its host.
+const TOWN_ROOMS := {HOLT_HOUSE: "Holt", BAKERY: "Baker", NORA_HOUSE: "Nora", BEN_HOUSE: "Ben"}
 const ROOMS := {
 	BAKERY: preload("res://game/story/overworld/southgate/bakery.tscn"),
 	HOLT_HOUSE: preload("res://game/story/overworld/southgate/holt_house.tscn"),
+	NORA_HOUSE: preload("res://game/story/overworld/southgate/nora_house.tscn"),
+	BEN_HOUSE: preload("res://game/story/overworld/southgate/ben_house.tscn"),
 	PATRICIA: preload("res://game/story/overworld/southgate/patricia_room.tscn"),
 	HALLWAY: preload("res://game/story/overworld/southgate/hallway.tscn"),
 	YUI: preload("res://game/story/overworld/southgate/yui_room.tscn"),
@@ -89,6 +93,7 @@ var visitors: Dictionary[Vector2i, Sprite2D] = {}
 var goods: Sprite2D
 var room: String
 var layout: Node2D
+var host: Sprite2D
 var room_size: Vector2i
 var objects: Dictionary[Vector2i, String] = {}
 var anchors: Dictionary[Vector2i, Vector2i] = {}
@@ -141,14 +146,11 @@ func _load_room(title: String) -> void:
 			_set_light(anchor, enabled)
 	if room == HALL:
 		_set_up_bench()
-	if room == BAKERY:
-		var baker := ground.local_to_map(layout.get_node("Baker").position)
-		blocked[baker] = true
-		objects[baker] = "baker"
-	elif room == HOLT_HOUSE:
-		var holt := ground.local_to_map(layout.get_node("Holt").position)
-		blocked[holt] = true
-		objects[holt] = "holt"
+	host = layout.get_node(TOWN_ROOMS[room]) if room in TOWN_ROOMS else null
+	if host:
+		var at := ground.local_to_map(host.position)
+		blocked[at] = true
+		objects[at] = "host"
 	_sync_hearth()
 
 
@@ -312,10 +314,8 @@ func _inspect(at: Vector2i) -> void:
 			inspected.emit("Ku|ro, look! A %s! In|to the bag it goes." % StoryParty.ITEM_DATABASE[party.crate_bomb].display_name)
 		else:
 			inspected.emit("My bag’s full. I’ll come back for it.")
-	elif key == "holt":
-		talked_to_holt.emit()
-	elif room == BAKERY and key in ["baker", "reception"]:
-		talked_to_baker.emit()
+	elif key == "host" or (room == BAKERY and key == "reception"):
+		talked_to_host.emit()
 	elif room == BAKERY and key == "table":
 		inspected.emit("The bread smells great. Why’s it tick|ing?")
 	elif room in TOWN_ROOMS and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
@@ -345,6 +345,8 @@ func _inspect(at: Vector2i) -> void:
 				inspected.emit("My mag|i|cal girl man|ga. Vol|ume sev|en’s in my bag!")
 		elif room == PATRICIA:
 			inspected.emit("“House|hold Ac|counts.” The pages are still stuck to|geth|er.")
+		elif room == BEN_HOUSE:
+			inspected.emit("A row of well-worn books. There’s a pressed leaf mark|ing the page.")
 		else:
 			inspected.emit("These books are in al|pha|bet|i|cal or|der. By spell.")
 	elif key == "table":
@@ -361,6 +363,8 @@ func _inspect(at: Vector2i) -> void:
 		inspected.emit("There’s a whole row of rib|bons tucked un|der the pil|low!")
 	elif key == "rose_bed" and room == YUI:
 		bed_used.emit()
+	elif key == "rose_bed" and room == NORA_HOUSE:
+		inspected.emit("Lit|tle green leaves are stitched all a|long the hem.")
 	elif key == "display_bench":
 		bench_used.emit()
 	elif key.begins_with("passage_"):

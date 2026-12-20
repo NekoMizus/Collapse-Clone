@@ -578,6 +578,50 @@ func test_holt_house_visit_reload_and_return_to_southgate() -> void:
 	assert_string_contains(story.dialogue.line_label.text, "Slimes gone?")
 
 
+func test_visiting_southgate_neighbors_and_returning_to_their_doorsteps() -> void:
+	story._enter_town()
+	story.party.take_damage(StoryParty.Character.YUI, 3)
+	story.assignment = story.Assignment.REPORT
+	var visits := [
+		{"name": "Nora", "door": Town.NORA_HOUSE, "last_step": Vector2i.UP, "lines": ["fern"]},
+		{"name": "Ben", "door": Town.BEN_HOUSE, "last_step": Vector2i.RIGHT,
+			"lines": ["Guild got so popular, adventurers have been pouring into town", "at dawn"]},
+	]
+	for visit in visits:
+		var doorstep: Vector2i = visit.door + Vector2i.DOWN
+		story.town.place_party(doorstep, doorstep + Vector2i.RIGHT)
+		story.town.facing = Vector2i.UP
+		story.town.interact()
+		var house = story.guild
+		assert_same(story.field, house)
+		assert_eq(house.room, visit.name + "’s House")
+		for direction in [Vector2i.UP, Vector2i.UP, Vector2i.UP, visit.last_step]:
+			assert_true(house.walk(direction))
+			house._physics_process(house.STEP_TIME)
+		assert_false(house.walk(Vector2i.UP))
+		story._save_checkpoint()
+		load_story()
+		assert_eq(story.guild.room, house.room)
+		assert_eq(story.guild.cell, house.cell)
+		assert_eq(story.party.member_hp(StoryParty.Character.YUI), 7)
+		assert_true(story.party.is_active(StoryParty.Character.STOICA))
+		var before: Dictionary = story.party.snapshot()
+		story.guild.interact()
+		for line in visit.lines:
+			assert_eq(story.get_node("Dialogue/Speaker").text, visit.name.to_upper())
+			assert_same(story.get_node("Dialogue/Portrait").texture, story.guild.host.texture)
+			story.dialogue.finish_line()
+			assert_string_contains(story.dialogue.line_label.text, line)
+			story._advance()
+		assert_true(story.guild.exploring)
+		assert_eq(story.party.snapshot(), before)
+		assert_eq(story.assignment, story.Assignment.REPORT)
+		story.guild.place_party(Vector2i(7, 8), Vector2i(6, 8))
+		story.guild.walk(Vector2i.DOWN)
+		assert_same(story.field, story.town)
+		assert_eq(story.town.cell, doorstep)
+
+
 func test_bakery_order_survives_reload_and_pays_once_after_sleep() -> void:
 	var doorstep := Town.BAKERY + Vector2i.DOWN
 	story._enter_town()

@@ -128,7 +128,7 @@ func _ready() -> void:
 	$PartyStrip.setup(party)
 	if rescue_seen:
 		var location: String = saved.get("location", "guild")
-		_enter_guild(saved.get("guild", {}), location not in ["guild", "holt", "bakery"])
+		_enter_guild(saved.get("guild", {}), location in ["town", "wood", "mountain", "den"])
 		if location == "town":
 			_enter_town(saved.get("town", {}))
 		elif location in ["wood", "mountain", "den"]:
@@ -152,10 +152,8 @@ func _save_checkpoint() -> bool:
 	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE, Mode.SLEEP]:
 		return true
 	var location := "guild" if rescue_seen else "opening"
-	if field == guild and guild and guild.room == Guild.HOLT_HOUSE:
-		location = "holt"
-	elif field == guild and guild and guild.room == Guild.BAKERY:
-		location = "bakery"
+	if field == guild and guild and guild.room in Guild.TOWN_ROOMS:
+		location = "house"
 	elif field == town:
 		location = "town"
 	elif field == den:
@@ -546,8 +544,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	guild.inspected.connect(_guild_message)
 	guild.manga_offered.connect(_offer_manga)
 	guild.talked_to_stoica.connect(_meet_stoica)
-	guild.talked_to_holt.connect(_meet_holt)
-	guild.talked_to_baker.connect(_meet_baker)
+	guild.talked_to_host.connect(_meet_host)
 	guild.talked_to_master.connect(_meet_master)
 	guild.changed.connect(_save_checkpoint)
 	guild.invite_requested.connect(_offer_invitation)
@@ -588,10 +585,10 @@ func _patricia_due() -> bool:
 
 
 func _on_room_changed(title: String) -> void:
-	if title == Guild.BAKERY:
-		$Woodcut/Fir.texture = preload("res://assets/overworld/southgate/baker.png")
-	elif title == Guild.HOLT_HOUSE:
+	if title == Guild.HOLT_HOUSE:
 		$Woodcut/Fir.texture = preload("res://assets/overworld/southgate/axe.png")
+	elif guild.host:
+		$Woodcut/Fir.texture = guild.host.texture
 	if assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
 	elif assignment == Assignment.COMPLETE:
@@ -737,11 +734,24 @@ func _meet_bram() -> void:
 	_next_guild_line()
 
 
-func _meet_holt() -> void:
-	var complaint := "Blast those Al|der|fall slimes! A lum|ber|jack shouldn’t have to peel his logs a|part!"
-	if job == Job.SLIMES and assignment in [Assignment.REPORT, Assignment.COMPLETE]:
-		complaint = "Slimes gone? Good. Now help me pry my axe off my boot."
-	_meet_visitor("HOLT", complaint, preload("res://assets/overworld/southgate/holt.png"))
+func _meet_host() -> void:
+	var portrait := guild.host.texture
+	match guild.room:
+		Guild.BAKERY:
+			_meet_baker()
+		Guild.HOLT_HOUSE:
+			var complaint := "Blast those Al|der|fall slimes! A lum|ber|jack shouldn’t have to peel his logs a|part!"
+			if job == Job.SLIMES and assignment in [Assignment.REPORT, Assignment.COMPLETE]:
+				complaint = "Slimes gone? Good. Now help me pry my axe off my boot."
+			_meet_visitor("HOLT", complaint, portrait)
+		Guild.NORA_HOUSE:
+			_meet_visitor("NORA", "It all start|ed with one lit|tle fern. Now I’m run|ning out of win|dow|sills!", portrait)
+		Guild.BEN_HOUSE:
+			guild_lines.assign([
+				{"speaker": "BEN", "portrait": portrait, "text": "Ev|er since the Guild got so pop|u|lar, ad|ven|tur|ers have been pour|ing in|to town."},
+				{"speaker": "BEN", "portrait": portrait, "text": "Do they all have to clank past my win|dow at dawn?"},
+			])
+			_next_guild_line()
 
 
 func _meet_visitor(role: String, text: String, portrait: Texture2D) -> void:
@@ -1013,8 +1023,7 @@ func _enter_town(saved := {}) -> void:
 	if not town:
 		town = Town.new()
 		town.party = party
-		town.entered_holt_house.connect(_visit_house.bind(Guild.HOLT_HOUSE))
-		town.entered_bakery.connect(_visit_house.bind(Guild.BAKERY))
+		town.entered_house.connect(_visit_house)
 		town.entered_guild.connect(_return_to_hall)
 		town.left_kingdom.connect(_enter_wood)
 		town.inspected.connect(_guild_message)
@@ -1023,7 +1032,7 @@ func _enter_town(saved := {}) -> void:
 		$Window/View.add_child(town)
 	var door := Town.GUILD
 	if field == guild and guild.room in Guild.TOWN_ROOMS:
-		door = Town.BAKERY if guild.room == Guild.BAKERY else Town.HOLT_HOUSE
+		door = Town.HOUSES.find_key(guild.room)
 		_show_guild_header()
 	_switch_field(town)
 	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else door + Vector2i.DOWN

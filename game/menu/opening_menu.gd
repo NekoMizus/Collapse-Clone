@@ -130,7 +130,7 @@ func _story_slot_row(slot: int) -> Choice:
 		detail = "Adventurers’ Guild  ·  " + guild.get("room", "Yui’s Room")
 		if saved.get("location") == "town":
 			detail = "Southgate"
-		elif saved.get("location") in ["holt", "bakery"]:
+		elif saved.get("location") in ["house", "holt", "bakery"]:
 			detail = "Southgate  ·  " + guild.room
 		elif saved.get("location") == "den":
 			detail = "Bear Cave"

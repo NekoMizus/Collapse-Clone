@@ -1,0 +1,18 @@
+Two neighbors on Southgate’s lower street
+
+The red-roofed house across from the Guild belongs to Nora. She started
+with one fern and is running out of windowsills. Ben lives under the blue
+roof east of the apothecary. The Guild’s growing popularity brings more
+adventurers to town, and their armor wakes him up at dawn.
+
+Walk into either house or interact with the door. Both neighbors have
+their own furnished rooms and original 16 × 16 sprites. You can stop for
+a chat without changing your assignment, bag or party.
+
+The houses share the same door lookup for entering and leaving, so each
+front mat leads back to the right doorstep. Save slots show the room name
+under Southgate, including older saves at Holt’s house and the bakery.
+
+Checked both visits and the dialogue in Godot 4.8. All 220 GUT tests
+passed, including new checks for both conversations, saving and reloading
+inside, leaving the houses and displaying the correct save slot labels.

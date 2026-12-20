@@ -472,6 +472,19 @@ func guild_walk(route: String) -> void:
 		assert_eq(guild.cell.distance_squared_to(guild.cat_cell), 1)
 
 
+func test_southgate_house_slots_show_the_room_in_current_and_older_saves() -> void:
+	var rooms := {"house": "Ben’s House", "holt": "Holt’s House", "bakery": "Bakery"}
+	var slot := 1
+	for location in rooms:
+		profile.save_story(slot, {"rescue_seen": true, "location": location, "guild": {"room": rooms[location]}})
+		slot += 1
+	await click(menu.choices.get_child(0))
+	slot = 1
+	for room in rooms.values():
+		assert_string_contains(slot_card(slot).accessibility_name, "Southgate  ·  " + room)
+		slot += 1
+
+
 func test_deleting_one_story_slot_persists_and_allows_a_new_story() -> void:
 	assert_true(profile.save_story(1, {"line": 1}))
 	assert_true(profile.save_story(2, {"line": 2}))
