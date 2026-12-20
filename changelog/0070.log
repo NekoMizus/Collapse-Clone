@@ -1,0 +1,29 @@
+Bear Cave on White Wolf Mountain
+
+Choose Bear Cave at the guild board and head east through Alderfall Wood.
+The entrance is on the lowest ledge, before the first stairs. Clear two
+bats, two snakes and a frog to draw the bear out at the back. Report to
+the Guildmaster for 500 gold, credited once to the party’s coin balance.
+
+The cave has its own map and saved encounters. You can leave to recover
+at the guild without losing mission progress. The upper cave and wolf
+assignment still work independently. Older saves keep their chosen job.
+
+Board rules and enemy abilities are now separate, so Panic can drop a
+block without causing wolf bleeding. The cave has four new encounters.
+
+• Bats split a Panic attack between two living allies. A lone ally takes
+  the full hit. Bats always drop Bat Wings and have a 20% Gelatin roll.
+• Snakes use Panic. Each hit has a 1 in 5 chance to poison its target.
+  Every two seconds of active play, poison destroys a random matching
+  block. The board settles and updates hordes without awarding XP, points,
+  damage or special charge. Poison persists between fights until healed.
+  Snake Venom and Snake Hide always drop. Each colored bomb rolls at 1%.
+• Frogs play Classic and heal up to 2 HP after each hit they survive.
+  They always drop Frog Legs.
+• The bear uses Panic and deals double damage on 1 in 5 attacks. Bear
+  Hide always drops. Bear Claw rolls at 50% and each colored bomb at 10%.
+
+Added original animated sprites, cave details and six sellable materials.
+New GUT tests cover the combat rules, loot, paths, boss reveal, reloading
+and payment. The full suite passed all 203 tests.

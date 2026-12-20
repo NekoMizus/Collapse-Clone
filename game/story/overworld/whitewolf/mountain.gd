@@ -1,6 +1,7 @@
 extends "res://game/story/overworld/encounter_field.gd"
 
 signal returned_to_wood
+signal entered_den
 signal inspected(text: String)
 
 # Each shelf has a pair of stairs. Paw prints lead back and forth up the pass.
@@ -42,6 +43,7 @@ const PACK := [Vector2i(9, 28), Vector2i(19, 27), Vector2i(16, 20),
 		Vector2i(5, 19), Vector2i(10, 13), Vector2i(21, 12), Vector2i(17, 6)]
 const RABBITS := [Vector2i(6, 26), Vector2i(11, 19), Vector2i(16, 14)]
 const MOUTH := Vector2i(15, 10)
+const DEN_MOUTH := Vector2i(9, 24)
 # Keep the room outside the pass camera limits so saves use ordinary field coordinates.
 const CAVE := Vector2i(38, 1)
 const EXIT := CAVE + Vector2i(5, 7)
@@ -84,6 +86,7 @@ func _ready() -> void:
 			if tile not in [".", "s", "p"]:
 				blocked[at] = true
 	$Pass/Rocks.set_cell(MOUTH, 0, Vector2i(3, 2))
+	$Pass/Rocks.set_cell(DEN_MOUTH, 0, Vector2i(3, 2))
 	_build_cave()
 	boss = $Pass/AlphaWolf
 	boss_spawn = Vector2i(13, 5)
@@ -158,6 +161,8 @@ func _on_blocked(at: Vector2i) -> void:
 		var arrival := EXIT + Vector2i.UP * 2 if entering else MOUTH + Vector2i.DOWN * 2
 		place_party(arrival, arrival - facing)
 		set_ambience(true)
+	elif at == DEN_MOUTH:
+		entered_den.emit()
 	elif at.x < 0:
 		returned_to_wood.emit()
 

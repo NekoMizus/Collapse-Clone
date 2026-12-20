@@ -6,7 +6,8 @@
 script = ExtResource("settings")
 favor = 4
 enemy_stats = Dictionary[StringName, int]({&"attack": 1, &"defence": 1, &"hp": 2, &"speed": 2})
-panic_bleed = true
+battle_mode = 1
+ability = 1
 drop_item = &"white_wolf_pelt"
 drop_chance_percent = 100
 extra_drop_percent = Dictionary[StringName, int]({&"frostfang": 50, &"silver_whisker": 60})

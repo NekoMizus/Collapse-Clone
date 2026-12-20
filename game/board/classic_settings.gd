@@ -1,6 +1,8 @@
 class_name ClassicSettings
 extends Resource
 
+enum BattleMode { CLASSIC, PANIC, STRATEGY }
+enum Ability { SLIME, BLEED, FLEE, SPLIT, POISON, REGENERATE, DOUBLE_STRIKE }
 enum Favor { NEUTRAL, PATRICIA, RIKU, STOICA, YUI }
 
 const DEFAULT_GRID_X := 12
@@ -38,10 +40,9 @@ const DEFAULT_RISE_SPEED := 7.5
 
 ## RPG encounter stats keyed by stat name. Standalone Classic leaves this empty.
 @export var enemy_stats: Dictionary[StringName, int] = {}
-## Panic encounters drop a block after each clear and bleed its matching ally.
-@export var panic_bleed := false
-## Strategy encounters raise a row per clear. The enemy may flee instead of attacking.
-@export var strategy_flee := false
+## Board movement and enemy effects are independent in Story battles.
+@export var battle_mode := BattleMode.CLASSIC
+@export var ability := Ability.SLIME
 ## Extra rolls are independent of the primary drop. Quantities default to one.
 @export var extra_drop_percent: Dictionary[StringName, int] = {}
 @export var max_drop_quantity: Dictionary[StringName, int] = {}

@@ -29,7 +29,6 @@ func refresh() -> void:
 			var card: Panel = Card.instantiate()
 			card.name = StoryParty.NAMES[character]
 			var inspect: Button = card.get_node("Inspect")
-			inspect.tooltip_text = "View %s’s stats" % card.name
 			# Keyboard activation uses pressed. Pointer input shares the map swipe threshold.
 			inspect.pressed.connect(inspect_requested.emit.bind(character))
 			inspect.gui_input.connect(card_input.emit.bind(character))
@@ -52,6 +51,12 @@ func _update_card(character: int) -> void:
 	card.get_node("Health").text = "%d/%d" % [hp, maximum]
 	card.get_node("Meter").value = charge
 	card.get_node("Special").text = "Ready" if party.special_ready(character) else "Special"
+	var poisoned := party.poison_timers.has(character)
+	if poisoned:
+		card.get_node("Special").text = "Poison"
+	card.get_node("Inspect").tooltip_text = "Poisoned • Heal to cure" if poisoned else "View %s’s stats" % card.name
 	card.modulate = Color.WHITE if hp > 0 else Color("#bcb3bb")
 	card.get_node("Inspect").accessibility_name = "View stats for %s, %d of %d HP, special attack %d%%" % [
 			card.name, hp, maximum, charge]
+	if poisoned:
+		card.get_node("Inspect").accessibility_name += ", poisoned"

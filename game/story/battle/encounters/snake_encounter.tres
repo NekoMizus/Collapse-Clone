@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ClassicSettings" format=3]
+
+[ext_resource type="Script" path="res://game/board/classic_settings.gd" id="settings"]
+
+[resource]
+script = ExtResource("settings")
+favor = 4
+enemy_stats = Dictionary[StringName, int]({&"attack": 2, &"defence": 1, &"hp": 2, &"speed": 2})
+battle_mode = 1
+ability = 4
+drop_item = &"snake_venom"
+drop_chance_percent = 100
+extra_drop_percent = Dictionary[StringName, int]({&"snake_hide": 100, &"red_bomb": 1, &"blue_bomb": 1, &"green_bomb": 1, &"purple_bomb": 1})

@@ -132,3 +132,9 @@ Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild
 resources and item icons from their pixel grids. The [pass layout](../game/story/overworld/whitewolf/mountain.gd)
 uses 16-pixel cells. The [mountain shader](../game/story/overworld/whitewolf/mountain_ink.tres)
 maps the three inks to snow, stone and fir colors by atlas column.
+
+[See the lower cave](previews/overworld/bear_cave.png). Edit the 16 × 16 grids in
+[export_cave.py](tools/export_cave.py) and run `python3 art/tools/export_cave.py`
+to rebuild the cave monsters, loot, crystals and paw prints. Each monster
+uses the same two-frame loops in the field and in battle. The [cave map](../game/story/overworld/whitewolf/den.gd)
+places the new details over the mountain’s existing rock and floor tiles.

@@ -799,6 +799,7 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	assert_true(reachable.has(m.boss_spawn))
 	assert_true(m.can_enter(Vector2i(22, 5)))
 	assert_true(reachable.has(m.MOUTH + Vector2i.DOWN))
+	assert_true(reachable.has(m.DEN_MOUTH + Vector2i.DOWN))
 	m.place_party(m.MOUTH + Vector2i.DOWN, m.MOUTH + Vector2i.DOWN * 2)
 	m.walk(Vector2i.UP)
 	assert_false(m.get_node("Wind").playing)
@@ -927,3 +928,110 @@ func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	story._meet_master()
 	assert_eq(story.assignment, story.Assignment.COMPLETE)
 	assert_eq(story.party.item_count(&"gelatin"), 2)
+
+
+func enter_lower_cave() -> void:
+	var mountain = story.mountain
+	var door: Vector2i = mountain.DEN_MOUTH
+	mountain.place_party(door + Vector2i.DOWN, door + Vector2i.DOWN * 2)
+	mountain.walk(Vector2i.UP)
+	assert_same(story.field, story.den)
+	assert_false(mountain.get_node("Wind").playing)
+
+
+func leave_lower_cave() -> void:
+	var den = story.den
+	den.place_party(den.EXIT + Vector2i.UP, den.EXIT + Vector2i.UP * 2)
+	den.facing = Vector2i.DOWN
+	den.interact()
+	assert_same(story.field, story.mountain)
+	assert_eq(story.mountain.cell, story.mountain.DEN_MOUTH + Vector2i.DOWN * 2)
+	assert_true(story.mountain.get_node("Wind").playing)
+
+
+func test_free_cave_exploration_has_five_reachable_monsters_and_no_bear() -> void:
+	cross_pass()
+	enter_lower_cave()
+	var den = story.den
+	var reachable := {Vector2i(den.cell): true}
+	var todo: Array[Vector2i] = [den.cell]
+	while not todo.is_empty():
+		var at: Vector2i = todo.pop_back()
+		for direction: Vector2i in den.FACING:
+			var next := at + direction
+			if den.can_enter(next) and not reachable.has(next):
+				reachable[next] = true
+				todo.append(next)
+	assert_true(reachable.has(den.boss_spawn))
+	assert_true(reachable.has(den.alternate_spawn))
+	assert_true(reachable.has(den.EXIT + Vector2i.UP))
+	var residents := {}
+	for enemy in den.enemies.duplicate():
+		assert_true(reachable.has(enemy.cell))
+		residents[enemy.title] = residents.get(enemy.title, 0) + 1
+		den.remove_enemy(enemy)
+	assert_eq(residents, {"Cave Bat": 2, "Cave Snake": 2, "Cave Frog": 1})
+	assert_false(den.reveal_boss())
+	leave_lower_cave()
+	assert_eq(story.mountain.target_count(), 7)
+
+
+func test_bear_job_survives_travel_and_reload_and_pays_once() -> void:
+	story.guild.interact()
+	story.dialogue.finish_line()
+	var choice := story.get_node("Dialogue/Choices").get_child(3) as Button
+	assert_eq(choice.text, "Bear Cave")
+	choice.pressed.emit()
+	assert_eq(story.job, story.Job.BEAR)
+	cross_pass()
+	assert_false(story.forest.on_assignment)
+	assert_false(story.mountain.on_assignment)
+	enter_lower_cave()
+	var den = story.den
+	assert_true(den.on_assignment)
+	assert_eq(den.target_count(), 5)
+	for i in 4:
+		den.remove_enemy(den.enemies[0])
+		assert_false(den.reveal_boss())
+	leave_lower_cave()
+	story._return_from_mountain()
+	story._enter_town()
+	story._return_to_hall()
+	load_story()
+	cross_pass()
+	enter_lower_cave()
+	den = story.den
+	assert_eq(den.target_count(), 1)
+	story._start_battle(den.enemies[0])
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	assert_eq(story.battle.get_node("Title").text, "Cave encounter")
+	story.battle.round_data._hit_enemy(999)
+	story.battle._play_again()
+	assert_eq(story.party.item_count(&"frog_legs"), 1)
+	assert_has(den.enemies, den.boss)
+	load_story()
+	den = story.den
+	assert_same(story.field, den)
+	assert_eq(story.get_node("Encounters").text, "DEFEAT THE BEAR")
+	assert_eq(den.enemies.size(), 1)
+	assert_has(den.enemies, den.boss)
+	story._start_battle(den.boss)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	story.battle.round_data._hit_enemy(999)
+	story.battle._play_again()
+	assert_eq(story.assignment, story.Assignment.REPORT)
+	load_story()
+	assert_eq(story.den.target_count(), 0)
+	assert_eq(story.party.item_count(&"bear_hide"), 1)
+	leave_lower_cave()
+	story._return_from_mountain()
+	story._enter_town()
+	story._return_to_hall()
+	assert_eq(story.party.coins, 0)
+	story._meet_master()
+	assert_eq(story.assignment, story.Assignment.COMPLETE)
+	assert_eq(story.party.coins, 500)
+	assert_eq(story.party.item_count(&"gelatin"), 0)
+	load_story()
+	story._meet_master()
+	assert_eq(story.party.coins, 500)

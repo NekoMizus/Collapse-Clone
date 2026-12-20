@@ -1,6 +1,7 @@
 class_name StoryBattleRound
 extends ClassicRound
 
+signal poison_removed_block(character: int)
 signal ally_awake
 signal party_member_hit(character: int, hp_lost: int)
 
@@ -10,6 +11,9 @@ const SKILL_BY_SHAPE: Array[StringName] = [&"", StorySkills.ATTACK, &"speed", &"
 const SUIT_BY_SKILL := {&"attack": "♠", &"speed": "♦", &"defence": "♣", &"hp": "♥"}
 const BLOCK_CRIT_ODDS := 100
 const ENEMY_CRIT_ODDS := 50
+const Ability := ClassicSettings.Ability
+const POISON_ODDS := 5
+const DOUBLE_STRIKE_ODDS := 5
 const FLEE_ODDS := 5
 const SLIME_ODDS := 20
 const SLIME_DURATION := 3
@@ -40,6 +44,9 @@ var rescue_pending := false
 var _rescue_available := false
 var _resume_state := State.PLAYING
 var last_hit_received := 0
+var split_target := StoryParty.Character.NEUTRAL
+var split_damage := 0
+var last_healed := 0
 var last_hit_dealt := 0
 var critical_blocks := 0
 var enemy_critical := false
@@ -51,8 +58,8 @@ var _slimed_until: Dictionary[int, int] = {}
 func _init(hp: int, encounter: ClassicSettings, random_seed := -1,
 		story_party: StoryParty = null, first_hit := Opening.NEUTRAL, allow_rescue := false) -> void:
 	super(random_seed, encounter, BlockSet.SUITS)
-	drop_on_clear = settings.panic_bleed
-	rise_on_clear = settings.strategy_flee
+	drop_on_clear = settings.battle_mode == ClassicSettings.BattleMode.PANIC
+	rise_on_clear = settings.battle_mode == ClassicSettings.BattleMode.STRATEGY
 	party = story_party if story_party else StoryParty.new()
 	max_health = maxi(1, hp)
 	health = max_health
@@ -101,6 +108,7 @@ func dismiss_riku() -> void:
 	_slimed_until.erase(StoryParty.Character.RIKU)
 	_bleeds.erase(StoryParty.Character.RIKU)
 	last_target = StoryParty.Character.NEUTRAL
+	split_target = StoryParty.Character.NEUTRAL
 	last_hit_bleed = false
 	last_escape_failed = false
 	party.return_to_cat()
@@ -110,6 +118,10 @@ func dismiss_riku() -> void:
 func _hit_enemy(damage: int) -> void:
 	last_hit_dealt = mini(health, damage)
 	health -= last_hit_dealt
+	last_healed = 0
+	if health > 0 and last_hit_dealt > 0 and settings.ability == Ability.REGENERATE:
+		last_healed = mini(2, max_health - health)
+		health += last_healed
 	if health == 0:
 		state = State.WON
 		_bleeds.clear()
@@ -159,6 +171,8 @@ func use_bandage(character: int) -> bool:
 
 func _land_block(column: int, block: int) -> void:
 	super(column, block)
+	if settings.ability != Ability.BLEED:
+		return
 	var target := block_kind(block)
 	if member_hp(target) > 0:
 		# Refresh the duration without postponing the next point of damage.
@@ -169,32 +183,67 @@ func _land_block(column: int, block: int) -> void:
 
 
 func advance(seconds: float) -> void:
-	# Process ticks in time order, even if several allies bleed in one frame.
-	while seconds > 0.0 and state == State.PLAYING and not _bleeds.is_empty():
+	# Stop at each status tick and snake attack so newly inflicted poison
+	# never counts time that elapsed before the attack.
+	if _bleeds.is_empty() and party.poison_timers.is_empty() and settings.ability != Ability.POISON:
+		super(seconds)
+		return
+	while seconds > 0.0 and state == State.PLAYING:
 		var step := seconds
+		if settings.ability == Ability.POISON and not rise_on_clear:
+			step = minf(step, row_seconds - elapsed)
 		for character in _bleeds:
 			step = minf(step, _bleeds[character].until_tick)
+		for character in party.poison_timers:
+			if member_hp(character) > 0:
+				step = minf(step, party.poison_timers[character])
+		for character in party.poison_timers:
+			if member_hp(character) > 0:
+				party.poison_timers[character] = maxf(0.0, party.poison_timers[character] - step)
 		super(step)
 		seconds -= step
-		for character in StoryParty.ROSTER:
-			if not _bleeds.has(character):
-				continue
-			if state != State.PLAYING:
-				return
-			var bleed := _bleeds[character]
-			bleed.until_tick -= step
-			if bleed.until_tick > 0.000001:
-				continue
-			bleed.until_tick = 1.0
-			bleed.ticks -= 1
-			if not bleed.ticks:
-				_bleeds.erase(character)
-			last_target = character
-			enemy_critical = false
-			last_escape_failed = false
-			_damage_target(1, true)
-	if seconds > 0.0:
-		super(seconds)
+		if state != State.PLAYING:
+			return
+		if not party.poison_timers.is_empty():
+			_tick_poison()
+		if not _bleeds.is_empty():
+			_tick_bleeding(step)
+
+
+func _tick_poison() -> void:
+	for character in party.poison_timers:
+		if member_hp(character) == 0 or party.poison_timers[character] > 0.000001:
+			continue
+		party.poison_timers[character] = StoryParty.POISON_INTERVAL
+		var matches := _all_of_kind(character)
+		if matches.is_empty():
+			continue
+		# Bypass clears entirely, including bombs, XP, special charge and Panic drops.
+		cells[matches[_rng.randi_range(0, matches.size() - 1)]] = 0
+		drop_index = -1
+		_settle()
+		_refresh_hint()
+		poison_removed_block.emit(character)
+
+
+func _tick_bleeding(step: float) -> void:
+	for character in StoryParty.ROSTER:
+		if not _bleeds.has(character):
+			continue
+		if state != State.PLAYING:
+			return
+		var bleed := _bleeds[character]
+		bleed.until_tick -= step
+		if bleed.until_tick > 0.000001:
+			continue
+		bleed.until_tick = 1.0
+		bleed.ticks -= 1
+		if not bleed.ticks:
+			_bleeds.erase(character)
+		last_target = character
+		enemy_critical = false
+		last_escape_failed = false
+		_damage_target(1, true)
 
 
 func use_special(character: int) -> int:
@@ -304,42 +353,66 @@ func try_escape() -> bool:
 	return false
 
 
-func _random_living_target() -> int:
+func _random_living_target(exclude := StoryParty.Character.NEUTRAL) -> int:
 	var targets: Array[int] = []
 	for character in StoryParty.ROSTER:
-		if member_hp(character) > 0:
+		if character != exclude and member_hp(character) > 0:
 			targets.append(character)
+	if targets.is_empty():
+		return StoryParty.Character.NEUTRAL
 	return targets[_rng.randi_range(0, targets.size() - 1)]
 
 
 func _damage_target(damage: int, bleeding := false) -> void:
 	last_hit_bleed = bleeding
-	last_hit_received = party.take_damage(last_target, damage)
-	if member_hp(last_target) == 0:
-		_slimed_until.erase(last_target)
-		_bleeds.erase(last_target)
+	last_hit_received = _apply_damage(last_target, damage)
+
+
+func _apply_damage(character: int, damage: int) -> int:
+	var lost := party.take_damage(character, damage)
+	if member_hp(character) == 0:
+		_slimed_until.erase(character)
+		_bleeds.erase(character)
 		if party.is_defeated():
 			_party_fainted()
-	if last_hit_received > 0:
-		party_member_hit.emit(last_target, last_hit_received)
+	if lost > 0:
+		party_member_hit.emit(character, lost)
+	return lost
 
 
 func _enemy_attack() -> void:
 	last_escape_failed = false
-	if settings.strategy_flee and _roll_one_in(FLEE_ODDS):
+	if settings.ability == Ability.FLEE and _roll_one_in(FLEE_ODDS):
 		state = State.FLED
 		last_target = StoryParty.Character.NEUTRAL
 		return
 	last_target = _random_living_target()
-	var defence := party.skills_for(last_target).level(&"defence")
-	var damage := attack_damage(1, enemy_level(&"attack"), defence)
-	enemy_critical = _roll_one_in(ENEMY_CRIT_ODDS)
-	if enemy_critical:
-		damage *= 2
-	_damage_target(damage)
-	var apply_slime := not settings.panic_bleed and not settings.strategy_flee and _roll_one_in(SLIME_ODDS)
-	if apply_slime and member_hp(last_target) > 0:
-		_slimed_until[last_target] = bumps + SLIME_DURATION
+	split_target = StoryParty.Character.NEUTRAL
+	var power := enemy_level(&"attack")
+	var odds := DOUBLE_STRIKE_ODDS if settings.ability == Ability.DOUBLE_STRIKE else ENEMY_CRIT_ODDS
+	enemy_critical = _roll_one_in(odds)
+	if settings.ability == Ability.SPLIT:
+		split_target = _random_living_target(last_target)
+		if split_target:
+			# Divide the attack before applying each ally's own defence.
+			var share := power >> 1
+			power -= share
+			split_damage = _apply_damage(split_target, _incoming_damage(split_target, share))
+	_damage_target(_incoming_damage(last_target, power))
+	if member_hp(last_target) > 0:
+		match settings.ability:
+			Ability.SLIME:
+				if _roll_one_in(SLIME_ODDS):
+					_slimed_until[last_target] = bumps + SLIME_DURATION
+			Ability.POISON:
+				if _roll_one_in(POISON_ODDS):
+					party.inflict_poison(last_target)
+
+
+func _incoming_damage(target: int, power: int) -> int:
+	var defence := party.skills_for(target).level(&"defence")
+	var damage := attack_damage(1, power, defence)
+	return damage * 2 if enemy_critical else damage
 
 
 # Story encounters can run for any number of rows.

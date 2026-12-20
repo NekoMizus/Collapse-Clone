@@ -12,6 +12,12 @@ const STEPS_PER_SPECIAL_POINT := 50
 const BAG_SLOTS := 25
 const HiddenItems := preload("res://game/story/items/hidden_items.gd")
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
+	&"bat_wings": preload("res://game/story/items/definitions/bat_wings.tres"),
+	&"snake_venom": preload("res://game/story/items/definitions/snake_venom.tres"),
+	&"snake_hide": preload("res://game/story/items/definitions/snake_hide.tres"),
+	&"frog_legs": preload("res://game/story/items/definitions/frog_legs.tres"),
+	&"bear_hide": preload("res://game/story/items/definitions/bear_hide.tres"),
+	&"bear_claw": preload("res://game/story/items/definitions/bear_claw.tres"),
 	&"raw_rabbit_meat": preload("res://game/story/items/definitions/raw_rabbit_meat.tres"),
 	&"rabbit_hide": preload("res://game/story/items/definitions/rabbit_hide.tres"),
 	&"white_wolf_pelt": preload("res://game/story/items/definitions/white_wolf_pelt.tres"),
@@ -38,6 +44,9 @@ const NAMES := {
 	Character.RIKU: "Riku", Character.STOICA: "Stoica",
 }
 
+const POISON_INTERVAL := 2.0
+# Time until each poisoned member loses a block, counted only on active boards.
+var poison_timers: Dictionary[int, float] = {}
 var _hp: Dictionary[int, int] = {}
 var _special: Dictionary[int, int] = {}
 var _walk_steps := 0
@@ -89,6 +98,7 @@ func return_to_cat() -> void:
 	kuro_transformed = false
 	_kuro_skills.hp_leveled_up.disconnect(_on_hp_leveled_up.bind(Character.RIKU))
 	_members.erase(Character.RIKU)
+	poison_timers.erase(Character.RIKU)
 	_hp.erase(Character.RIKU)
 	_special.erase(Character.RIKU)
 	roster_changed.emit()
@@ -120,9 +130,20 @@ func _create_skills(character: int) -> void:
 	skills.hp_leveled_up.connect(_on_hp_leveled_up.bind(character))
 
 
-func _on_hp_leveled_up(character: int) -> void:
-	_hp[character] = member_max_hp(character)
+func inflict_poison(character: int) -> void:
+	if is_active(character) and member_hp(character) > 0 and not poison_timers.has(character):
+		poison_timers[character] = POISON_INTERVAL
+		status_changed.emit(character)
+
+
+func _heal_to(character: int, hp: int) -> void:
+	poison_timers.erase(character)
+	_hp[character] = hp
 	status_changed.emit(character)
+
+
+func _on_hp_leveled_up(character: int) -> void:
+	_heal_to(character, member_max_hp(character))
 
 
 func skills_for(character: int) -> StorySkills:
@@ -311,8 +332,7 @@ func item_healing(item: StringName, character: int) -> int:
 func use_item(item: StringName, character: int) -> int:
 	var healed := item_healing(item, character)
 	if healed > 0:
-		_hp[character] += healed
-		status_changed.emit(character)
+		_heal_to(character, member_hp(character) + healed)
 		_remove_item(item)
 	return healed
 
@@ -340,16 +360,14 @@ func rest_at_guild() -> void:
 		var maximum := member_max_hp(character)
 		if member_hp(character) == maximum and special_charge(character) == SPECIAL_MAX:
 			continue
-		_hp[character] = maximum
 		_special[character] = SPECIAL_MAX
-		status_changed.emit(character)
+		_heal_to(character, maximum)
 
 
 func recover_from_defeat() -> void:
 	if is_defeated():
 		for character: int in _hp:
-			_hp[character] = member_max_hp(character)
-			status_changed.emit(character)
+			_heal_to(character, member_max_hp(character))
 
 
 func snapshot() -> Dictionary:
@@ -361,6 +379,8 @@ func snapshot() -> Dictionary:
 			"hp": member_hp(character), "skills": _members[character].snapshot(),
 			"special": special_charge(character), "active": is_active(character),
 		}
+		if poison_timers.has(character):
+			members[character]["poison"] = poison_timers[character]
 	return {
 		"kuro_skills": _kuro_skills.snapshot(),
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
@@ -389,6 +409,7 @@ func restore(saved: Dictionary) -> void:
 		crate_bomb = BOMBS.pick_random()
 	last_crate_day = pickup_day(saved, "last_crate_day", "crate_empty")
 	coins = maxi(0, saved.get("coins", 0))
+	poison_timers.clear()
 	_hp.clear()
 	_special.clear()
 	_walk_steps = clampi(saved.get("walk_steps", 0), 0, STEPS_PER_SPECIAL_POINT - 1)
@@ -403,6 +424,8 @@ func restore(saved: Dictionary) -> void:
 			_members[character].restore(member.get("skills", {}))
 			var max_hp := member_max_hp(character)
 			_hp[character] = clampi(member.get("hp", max_hp), 0, max_hp)
+			if member.has("poison"):
+				poison_timers[character] = clampf(member.poison, 0.0, POISON_INTERVAL)
 			_special[character] = clampi(member.get("special", 0), 0, SPECIAL_MAX)
 	for item: StringName in ITEM_DATABASE:
 		var quantity: int = saved.get("display", {}).get(item, 0)

@@ -68,8 +68,10 @@ func _refresh_portraits() -> void:
 		var bleeding := battle.bleed_ticks(character)
 		var turns := maxi(bleeding, battle.slime_turns(character))
 		var condition: Label = button.get_node("Condition")
-		condition.visible = turns > 0
-		button.custom_minimum_size = Vector2(62, 82) if turns > 0 else Vector2(54, 65)
+		var poisoned := battle.party.poison_timers.has(character)
+		condition.visible = turns > 0 or poisoned
+		button.custom_minimum_size = Vector2(62, 82) if condition.visible else Vector2(54, 65)
+		condition.remove_theme_color_override("font_color")
 		if bleeding:
 			condition.text = "Bleed · %d" % bleeding
 			condition.add_theme_color_override("font_color", Color("#aa3150"))
@@ -78,6 +80,14 @@ func _refresh_portraits() -> void:
 		elif turns > 0:
 			condition.text = "Slimed · %d" % turns
 			button.accessibility_name += ", slimed for %d more row rises" % turns
+		if poisoned:
+			condition.text = "Poison" if turns == 0 else condition.text + "\nPoison"
+			if turns == 0:
+				condition.add_theme_color_override("font_color", Color("#813d99"))
+			else:
+				button.custom_minimum_size.y = 94
+			button.accessibility_name += ", poisoned"
+			button.tooltip_text += "\nPoison destroys a block every 2 seconds. Heal to cure."
 		button.modulate = Color.WHITE if hp > 0 else Color("#bcb3bb")
 	inspect(inspected)
 
@@ -89,11 +99,17 @@ func refresh_health() -> void:
 		$PartyStatus.text = "Escape failed. %s lost 1 HP." % StoryParty.NAMES[battle.last_target]
 	elif battle.last_hit_bleed:
 		$PartyStatus.text = "%s lost 1 HP to bleeding." % StoryParty.NAMES[battle.last_target]
+	elif battle.split_target != StoryParty.Character.NEUTRAL:
+		$PartyStatus.text = "%s −%d HP • %s −%d HP" % [
+				StoryParty.NAMES[battle.last_target], battle.last_hit_received,
+				StoryParty.NAMES[battle.split_target], battle.split_damage]
 	elif battle.last_target != StoryParty.Character.NEUTRAL:
 		$PartyStatus.text = "%s hits %s for %d." % [
 				opponent_name, StoryParty.NAMES[battle.last_target], battle.last_hit_received]
 		if battle.enemy_critical:
 			$PartyStatus.text += " Critical!"
+	elif battle.last_healed:
+		$PartyStatus.text = "%s healed %d HP after the hit." % [opponent_name, battle.last_healed]
 	elif battle.last_clear_size == 0:
 		match battle.opening:
 			StoryBattleRound.Opening.PLAYER_FIRST:
@@ -111,6 +127,8 @@ func show_clear() -> void:
 				StoryParty.NAMES[battle.last_cleared_kind], opponent_name, battle.last_hit_dealt]
 	else:
 		$PartyStatus.text = "Plain blocks deal %d damage." % battle.last_hit_dealt
+	if battle.last_healed:
+		$PartyStatus.text = "%s −%d HP, healed %d." % [opponent_name, battle.last_hit_dealt, battle.last_healed]
 	if battle.critical_blocks > 0:
 		$PartyStatus.text += " (%d %s)" % [battle.critical_blocks,
 				"crit" if battle.critical_blocks == 1 else "crits"]

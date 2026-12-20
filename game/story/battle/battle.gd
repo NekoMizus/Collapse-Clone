@@ -2,12 +2,13 @@ extends "res://game/board/classic.gd"
 
 signal finished(victory: bool)
 
+const Ability := ClassicSettings.Ability
 const KuroCutIn := preload("res://game/story/battle/kuro_cut_in.gd")
 
 var allow_kuro_rescue := false
 var transformation: Tween
 var party := StoryParty.new()
-var on_mountain := false
+var encounter_title := "Forest encounter"
 var enemy_title := "Fern Slime"
 var enemy_health := 48
 var opening := StoryBattleRound.Opening.NEUTRAL
@@ -27,18 +28,16 @@ func _ready() -> void:
 	$EnemyName.text = enemy_title
 	$Enemy.sprite_frames = enemy_frames
 	$Enemy.play(&"idle_down")
-	if encounter.panic_bleed:
-		$Enemy.scale = Vector2.ONE * 3
-	elif encounter.strategy_flee:
-		$Enemy.scale = Vector2.ONE * 5
-	if on_mountain:
-		$Title.text = "Mountain encounter"
+	match enemy_frames.get_frame_texture(&"idle_down", 0).get_width():
+		16: $Enemy.scale = Vector2.ONE * 5
+		32: $Enemy.scale = Vector2.ONE * 3
+	$Title.text = encounter_title
 	$EnemyInspect.accessibility_name = "Inspect %s" % enemy_title
 	$Stats.connect_inspector($EnemyInspect, $Stats.ENEMY)
 	$Stats.special_requested.connect(_use_special)
 	party.roster_changed.connect(_refresh_roster)
 	super._ready()
-	if encounter.strategy_flee:
+	if round_data.rise_on_clear and party.poison_timers.is_empty():
 		set_process(false)
 
 
@@ -46,6 +45,7 @@ func _create_round() -> ClassicRound:
 	var battle := StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
 	opening = StoryBattleRound.Opening.NEUTRAL
 	battle.party_member_hit.connect(_on_party_member_hit)
+	battle.poison_removed_block.connect(_on_poison_removed_block)
 	battle.ally_awake.connect(_on_ally_awake)
 	return battle
 
@@ -56,19 +56,29 @@ func _layout_board() -> void:
 	%Pips.target = enemy_health
 	var matches := guide.get_node("Cover/Matches")
 	var limit := guide.get_node("Cover/Rows/LimitHint")
-	limit.text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
-	if encounter.panic_bleed:
-		limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
-		limit.add_theme_font_size_override("font_size", 14)
-	elif encounter.strategy_flee:
-		limit.text = "Each rise, the rabbit hits an ally or flees (1 in 5)."
+	limit.add_theme_font_size_override("font_size", 14)
+	match encounter.ability:
+		Ability.BLEED:
+			limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
+		Ability.FLEE:
+			limit.text = "Each rise, the rabbit hits an ally or flees (1 in 5)."
+		Ability.SPLIT:
+			limit.text = "Each rise, the bat splits its hit between two allies."
+		Ability.POISON:
+			limit.text = "Poison (1 in 5) eats a block every 2s. Heal to cure it."
+		Ability.REGENERATE:
+			limit.text = "The frog heals 2 HP after every hit it survives."
+		Ability.DOUBLE_STRIKE:
+			limit.text = "The bear hits twice as hard on 1 in 5 attacks."
+		_:
+			limit.text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
 	matches.get_node("SweepHint").text = "Suited faces and purple suits earn XP."
 	guide.get_node("%Goal").text = "Reduce enemy HP to 0.\nCrits deal double damage."
 
 
 func _set_guide_open(open: bool) -> void:
 	super(open)
-	if open and encounter.panic_bleed:
+	if open and encounter.ability == Ability.BLEED:
 		guide.get_node("%RaiseHint").text = "Each rise hits an ally. Each clear drops a block. Its matching ally starts bleeding."
 
 
@@ -88,6 +98,12 @@ func _new_game() -> void:
 	_refresh_roster()
 
 
+func _on_poison_removed_block(character: int) -> void:
+	board.start_slide(false)
+	_sync_hint_button()
+	$Stats/PartyStatus.text = "Poison • %s lost a block. No XP." % StoryParty.NAMES[character]
+
+
 func _on_party_member_hit(character: int, hp_lost: int) -> void:
 	$Stats.show_hit(character, hp_lost)
 	if (round_data as StoryBattleRound).last_hit_bleed:
@@ -105,10 +121,12 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 func _refresh_roster() -> void:
 	$Mode.text = "STORY   /   RIKU" if party.kuro_transformed else "STORY   /   YUI"
-	if encounter.panic_bleed:
+	if round_data.drop_on_clear:
 		$Mode.text += "   /   PANIC"
-	elif encounter.strategy_flee:
+	elif round_data.rise_on_clear:
 		$Mode.text += "   /   STRATEGY"
+	else:
+		$Mode.text += "   /   CLASSIC"
 	$Stats.set_round(round_data, enemy_title)
 	_show_suit_examples()
 	board.queue_redraw()
@@ -130,6 +148,8 @@ func _after_bump() -> void:
 func _clear_caption(_points: int) -> String:
 	var battle := round_data as StoryBattleRound
 	var caption := "−%d HP" % battle.last_hit_dealt
+	if battle.last_healed:
+		caption += "  +%d HP" % battle.last_healed
 	if battle.last_xp > 0:
 		var gains := PackedStringArray()
 		var levels := PackedStringArray()
