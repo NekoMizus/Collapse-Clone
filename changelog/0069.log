@@ -1,0 +1,14 @@
+White Wolf Mountain cave
+
+A snow-rimmed cave opens on the third ledge, left of the last stairs.
+Walk into the opening or inspect it to enter. The light at the south
+end leads back to the same ledge. Snow, wind and roaming encounters
+pause inside the cave.
+
+A skeleton rests against the back wall with a bag at its side. Search
+either to find the same Bandage. The old summit cairn is gone and its
+tile is open. The pickup keeps its saved collection day and daily refill
+so moving it won't give a second Bandage on the same day.
+
+Updated the mountain tile artwork and added checks for reaching the
+cave, returning to the pass, reloading inside and sharing the pickup.

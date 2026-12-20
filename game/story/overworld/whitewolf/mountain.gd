@@ -10,12 +10,12 @@ const RIDGE := [
 	"############---#############",
 	"============D--=============",
 	"TTT..r...........r..T..r.TTT",
-	"TT......T...p.........k...TT",
+	"TT......T...p.............TT",
 	"T..r....T.......p.........rT",
 	"TT........p........p....T..T",
 	"TTT..T......r....T....p..TTT",
-	"#####################ss#####",
-	"=====================ss=====",
+	"##############---####ss#####",
+	"==============---====ss=====",
 	"TT..T....r...T..T......r.TTT",
 	"T.................p........T",
 	"Tr..p....p....p.........T..T",
@@ -41,8 +41,24 @@ const RIDGE := [
 const PACK := [Vector2i(9, 28), Vector2i(19, 27), Vector2i(16, 20),
 		Vector2i(5, 19), Vector2i(10, 13), Vector2i(21, 12), Vector2i(17, 6)]
 const RABBITS := [Vector2i(6, 26), Vector2i(11, 19), Vector2i(16, 14)]
-const CAIRN := Vector2i(22, 5)
-const TILES := {"#": 3, "=": 4, "s": 5, "r": 6, "T": 7, "k": 8, "p": 2, "D": 9}
+const MOUTH := Vector2i(15, 10)
+# Keep the room outside the pass camera limits so saves use ordinary field coordinates.
+const CAVE := Vector2i(38, 1)
+const EXIT := CAVE + Vector2i(5, 7)
+const SKELETON := CAVE + Vector2i(6, 2)
+const BAG := SKELETON + Vector2i.RIGHT
+const ROOM := [
+	"   ###     ",
+	" ##...#### ",
+	" <.......> ",
+	"<.........>",
+	"<.........>",
+	" <.......> ",
+	"  <.....>  ",
+	"    <v>    ",
+]
+const CAVE_TILES := {"#": Vector2i(10, 2), "<": Vector2i(10, 3), ">": Vector2i(11, 3), "v": Vector2i(11, 2)}
+const TILES := {"#": 3, "=": 4, "s": 5, "r": 6, "T": 7, "p": 2, "D": 9}
 
 
 func _ready() -> void:
@@ -67,6 +83,8 @@ func _ready() -> void:
 				$Pass/Rocks.set_cell(at, 0, atlas)
 			if tile not in [".", "s", "p"]:
 				blocked[at] = true
+	$Pass/Rocks.set_cell(MOUTH, 0, Vector2i(3, 2))
+	_build_cave()
 	boss = $Pass/AlphaWolf
 	boss_spawn = Vector2i(13, 5)
 	alternate_spawn = Vector2i(9, 7)
@@ -82,6 +100,50 @@ func _ready() -> void:
 	$HowlTimer.timeout.connect(_howl)
 
 
+func _build_cave() -> void:
+	var shadow := ColorRect.new()
+	shadow.color = Color("182239")
+	shadow.position = Vector2(CAVE - Vector2i(4, 1)) * 16
+	shadow.size = Vector2(304, 192)
+	shadow.z_index = -3
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map.add_child(shadow)
+
+	for y in ROOM.size():
+		for x in ROOM[y].length():
+			var tile: String = ROOM[y][x]
+			var at := CAVE + Vector2i(x, y)
+			if tile == ".":
+				ground.set_cell(at, 0, Vector2i(6, 3 if hash(at) % 4 == 0 else 2))
+			elif tile != " ":
+				ground.set_cell(at, 0, CAVE_TILES[tile])
+				blocked[at] = true
+	$Pass/Rocks.set_cell(SKELETON, 0, Vector2i(8, 2))
+	$Pass/Rocks.set_cell(BAG, 0, Vector2i(9, 2))
+	blocked[SKELETON] = true
+	blocked[BAG] = true
+
+
+func _in_cave() -> bool:
+	return cell.x >= CAVE.x
+
+
+func place_party(yui_at: Vector2i, cat_at: Vector2i, trail: Array = []) -> void:
+	super.place_party(yui_at, cat_at, trail)
+	var inside := _in_cave()
+	var center_x := int(ground.map_to_local(EXIT).x)
+	var view := Vector2i(get_viewport_rect().size)
+	camera.limit_left = center_x - view.x / 2 if inside else 0
+	camera.limit_right = camera.limit_left + view.x if inside else 448
+	camera.limit_bottom = view.y if inside else 512
+	$Pass/Yui/Camera/Flurries.visible = not inside
+
+
+func _advance_world(delta: float, player_before: Vector2) -> void:
+	if not _in_cave():
+		super._advance_world(delta, player_before)
+
+
 func arrive_from_wood() -> void:
 	facing = Vector2i.RIGHT
 	cat_facing = facing
@@ -89,25 +151,32 @@ func arrive_from_wood() -> void:
 
 
 func _on_blocked(at: Vector2i) -> void:
-	if at.x < 0:
+	if at == MOUTH or at == EXIT:
+		var entering := at == MOUTH
+		facing = Vector2i.UP if entering else Vector2i.DOWN
+		cat_facing = facing
+		var arrival := EXIT + Vector2i.UP * 2 if entering else MOUTH + Vector2i.DOWN * 2
+		place_party(arrival, arrival - facing)
+		set_ambience(true)
+	elif at.x < 0:
 		returned_to_wood.emit()
 
 
 func _inspect(at: Vector2i) -> void:
-	if at.x < 0:
-		returned_to_wood.emit()
-	elif at == CAIRN:
-		if not party.hidden_item_ready(party.last_bandage_day, party.replenish.mountain_cairn):
-			inspected.emit("Just a stack of stones now. Who keeps leav|ing sup|plies up here?")
+	if at == SKELETON or at == BAG:
+		if not party.hidden_item_ready(party.last_bandage_day, party.replenish.mountain_skeleton):
+			inspected.emit("The skel|e|ton’s bag is emp|ty.")
 		elif party.add_item(&"bandage"):
 			party.last_bandage_day = party.day
-			inspected.emit("A Ban|dage! Some|one tucked it be|tween the stones. It’ll stop the bleed|ing.")
+			inspected.emit("There’s a Ban|dage in the skel|e|ton’s bag. It’ll stop the bleed|ing.")
 	elif at.y == 3 and at.x in [12, 13, 14]:
 		inspected.emit("A wolf’s den. Look at the size of those paw prints!")
+	else:
+		_on_blocked(at)
 
 
 func set_ambience(active: bool) -> void:
-	if active:
+	if active and not _in_cave():
 		$Wind.play()
 		$HowlTimer.start(randf_range(5.0, 14.0))
 	else:

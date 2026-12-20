@@ -476,24 +476,6 @@ pine = grid("""
 ....#oo#oo#.....
 ....#######.....
 """)
-cairn = grid("""
-......####......
-.....#wwww#.....
-.....#oooo#.....
-....#######.....
-...#wwwwwww#....
-...#wwwoooow#...
-...#oooo##oo#...
-....########....
-..##wwwwwwww#...
-.#wwwwwwwwwww#..
-.#ooowwoooooo#..
-.#oooooooo##o#..
-..############..
-...#oo#..#oo#...
-..####....###...
-................
-""")
 # A stone wolf over the den, with snow hanging from its fangs.
 arch = grid("""
 wwwwwwwww##wwwwwwwwwwwww
@@ -565,8 +547,171 @@ wwwwwwwwwwooooww
 wwwwwwwwwwwwwwww
 wwwwwwwwwwwwwwww
 """)
+mouth = grid("""
+wwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwowwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwoowww
+owwwwwwwwwwwwwwwwoooooow
+oooowwwwwwwwwwooowoo####
+###ooooowwwwoo##ow##oooo
+oo#o##ooowoo##oo#w#ooooo
+ooo#oo##owo#oooo##oooooo
+ooo#oo#o#w#ooooo#oooo###
+#ooo#o#oo#ooooo#ooo#####
+o#oo#o##oooooo#oo#######
+oo#o##oo#ooooo##########
+oo###oooo#oo############
+oo##oooooo##############
+##ooooooo###############
+oooooo###o##############
+oooo##ooo###############
+ooo#oooo################
+###ooooo################
+oo#ooooo################
+oo#oooo#################
+o#o#ooo#################
+o#oo###o################
+#ooo#ooo################
+ooo#ooo#################
+owo#ooo#################
+wwwoowoo############oooo
+wwwwwwwoooooooooooooowww
+wwwwwwwwwwwwwwwwwwwwwwww
+""", 24)
+skeleton = grid("""
+................
+................
+................
+................
+................
+................
+...####.........
+.##wwww##.......
+#wwwwwwww#......
+#wwwwwwwww#.....
+#w##wwwwww#.....
+#w##www##o#.....
+.#www#w##o#.....
+..#owwwwo#......
+...#w#w#w#......
+....##o#####....
+...#wwwwwwow#...
+..#wo##w##oo#...
+..#o#wwwwww#w#..
+.#w##o#w#o##o#..
+.#o##wwwwww#w#..
+.#w##o#w#o##o#..
+#ow###www##ow#..
+###.##ooo####...
+..##wwwwwow##...
+.#ow##ooo##wo#..
+.#w#..####.#w#..
+#w##.......##w#.
+#o#.........#o#.
+#ww#.......#ww#.
+####.......####.
+................
+""")
+bag = grid("""
+................
+................
+................
+................
+.....#####......
+....#o###o#.....
+..###ooooo###...
+.#owwwwoooooo#..
+.#ooooooooooo#..
+.#oo#######oo#..
+.#o#oo#ww#oo#o#.
+.#o#oo####oo#o#.
+.#o#ooooooo#o#..
+.##ooooooooo##..
+..###########...
+................
+""")
+floor = ['o'*16]*16
+grit = grid("""
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+ooooooo##ooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+ooo#oooooooooooo
+ooooooooooooo#oo
+ooooooooooo##ooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+""")
+wall = grid("""
+################
+################
+#########oo#####
+####oo##ooo#####
+##oooo#ooooo##oo
+#ooooo#ooooo#ooo
+#ooooo#ooooo#ooo
+ooooo#oooooo#ooo
+ooooo#ooooo##ooo
+ooo##oooo##o#ooo
+###oo####ooo#ooo
+oooo#ooooooo#ooo
+ooo#ooooooo#oooo
+ooo#ooooooo#oooo
+oo#ooooooo#ooooo
+################
+""")
+edge = grid("""
+######oo##ooooo#
+#####ooo#ooooo##
+#####ooo#oooo#oo
+####oooo#oooo#oo
+####ooo#ooooo#oo
+#####oo#oooo#ooo
+#######ooooo#ooo
+####ooo####ooooo
+###ooo#oooo#oooo
+##oooo#oooo#oooo
+##oooo#oooo#oooo
+###oo#oooo#ooooo
+####o#oooo#ooooo
+#####ooooo#ooooo
+#####oooo#oooooo
+######oo##oooooo
+""")
+exit_light = grid("""
+oooooooooooooooo
+oooooooooooooooo
+ooooooooooooowoo
+ooowwooooooooooo
+oooooooowooooooo
+oooooooooooooooo
+owwooooooooowwoo
+owwwwwoowwwwwwwo
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+""")
 blank = ['.'*16]*16
 write(MOUNTAIN/'terrain.png',
-      join(snow, drift, tracks, lip, stone, stairs, rock, pine[:16], cairn, arch[:16], mirror(arch[:16]))
+      join(snow, drift, tracks, lip, stone, stairs, rock, pine[:16], blank, arch[:16], mirror(arch[:16]))
       + join(blank, blank, blank, ice, slabs, mirror(lip), mirror(stone), pine[16:], blank,
-             arch[16:], mirror(arch[16:])))
+             arch[16:], mirror(arch[16:]))
+      + join(blank, blank, blank, mouth[:16], mirror(mouth[:16]), floor, blank,
+             skeleton[:16], bag, wall, exit_light)
+      + join(blank, blank, blank, mouth[16:], mirror(mouth[16:]), grit, blank,
+             skeleton[16:], blank, edge, mirror(edge)))

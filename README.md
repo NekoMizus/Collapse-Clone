@@ -37,7 +37,7 @@ Choose a save slot to start or continue. While exploring, press **Esc** or tap *
 
 To change an item’s price, open its `.tres` file in [item definitions](game/story/items/definitions/) and expand **Guild Bench** in Godot’s Inspector. Set **Sale Price** to the number of coins paid per copy and save. The default is 5 coins. Enable **Key Item** to prevent sales at any price. Only the Magical Girl Manga has this enabled.
 
-To change when hidden items return, open [hidden_items.tres](game/story/items/hidden_items.tres) in Godot. Under **Replenish** in the Inspector, set the number of nights each spot takes to refill after collection. Use **0** for a one-time find or **1** for the next morning. By default, the forest boulder and guild stool give Gelatin once. The guild crate and mountain cairn refill daily.
+To change when hidden items return, open [hidden_items.tres](game/story/items/hidden_items.tres) in Godot. Under **Replenish** in the Inspector, set the number of nights each spot takes to refill after collection. Use **0** for a one-time find or **1** for the next morning. By default, the forest boulder and guild stool give Gelatin once. The guild crate and bag beside the skeleton in the mountain cave refill daily.
 
 [Preview the forest](art/previews/overworld/story_opening.png) · [Preview a battle](art/previews/battle/story_battle.png)
 

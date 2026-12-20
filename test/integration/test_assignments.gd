@@ -755,13 +755,13 @@ func cross_pass() -> void:
 	assert_same(story.field, story.mountain)
 
 
-func test_cairn_can_be_a_one_time_find_even_after_using_the_bandage() -> void:
+func test_skeleton_can_be_a_one_time_find_even_after_using_the_bandage() -> void:
 	cross_pass()
-	story.party.replenish.mountain_cairn = 0
-	story.mountain._inspect(story.mountain.CAIRN)
+	story.party.replenish.mountain_skeleton = 0
+	story.mountain._inspect(story.mountain.SKELETON)
 	assert_true(story.party.spend_bandage())
 	story.party.sleep()
-	story.mountain._inspect(story.mountain.CAIRN)
+	story.mountain._inspect(story.mountain.BAG)
 	assert_eq(story.party.item_count(&"bandage"), 0)
 
 
@@ -797,16 +797,26 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 		m.remove_enemy(enemy)
 	assert_false(m.reveal_boss())
 	assert_true(reachable.has(m.boss_spawn))
-	assert_true(reachable.has(m.CAIRN + Vector2i.DOWN))
-	m.place_party(m.CAIRN + Vector2i.DOWN, m.CAIRN + Vector2i.DOWN * 2)
+	assert_true(m.can_enter(Vector2i(22, 5)))
+	assert_true(reachable.has(m.MOUTH + Vector2i.DOWN))
+	m.place_party(m.MOUTH + Vector2i.DOWN, m.MOUTH + Vector2i.DOWN * 2)
+	m.walk(Vector2i.UP)
+	assert_false(m.get_node("Wind").playing)
+	assert_false(m.can_enter(m.SKELETON))
+	assert_false(m.can_enter(m.BAG))
+	for direction in [Vector2i.UP, Vector2i.UP, Vector2i.RIGHT]:
+		assert_true(m.walk(direction))
+		m._physics_process(0.2)
+	assert_eq(m.cell, m.SKELETON + Vector2i.DOWN)
 	m.facing = Vector2i.UP
 	m.interact()
 	assert_eq(story.party.item_count(&"bandage"), 1)
 	load_story()
 	m = story.mountain
 	assert_same(story.field, m)
-	assert_eq(m.cell, m.CAIRN + Vector2i.DOWN)
-	story.party.replenish.mountain_cairn = 1
+	assert_eq(m.cell, m.SKELETON + Vector2i.DOWN)
+	assert_false(m.get_node("Wind").playing)
+	story.party.replenish.mountain_skeleton = 1
 	m.interact()
 	assert_eq(story.party.item_count(&"bandage"), 1)
 	story._explore()
@@ -814,6 +824,11 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	m.interact()
 	assert_eq(story.party.item_count(&"bandage"), 2)
 	story._explore()
+	m.place_party(m.EXIT + Vector2i.UP, m.EXIT + Vector2i.UP * 2)
+	m.facing = Vector2i.DOWN
+	m.interact()
+	assert_eq(m.cell, m.MOUTH + Vector2i.DOWN * 2)
+	assert_true(m.get_node("Wind").playing)
 	m.place_party(Vector2i(0, 28), Vector2i(1, 28))
 	m.walk(Vector2i.LEFT)
 	assert_same(story.field, story.forest)
