@@ -790,10 +790,11 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 			if m.can_enter(next) and not reachable.has(next):
 				reachable[next] = true
 				todo.append(next)
-	assert_eq(m.enemies.size(), 7)
-	for wolf in m.enemies.duplicate():
-		assert_true(reachable.has(wolf.cell))
-		m.remove_enemy(wolf)
+	assert_eq(m.target_count(), 7)
+	assert_eq(m.enemies.size(), 10)
+	for enemy in m.enemies.duplicate():
+		assert_true(reachable.has(enemy.cell))
+		m.remove_enemy(enemy)
 	assert_false(m.reveal_boss())
 	assert_true(reachable.has(m.boss_spawn))
 	assert_true(reachable.has(m.CAIRN + Vector2i.DOWN))
@@ -822,6 +823,31 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	assert_eq(story.forest.cell, Vector2i(26, 10))
 
 
+func test_mountain_rabbit_victory_preserves_the_pack_and_forest_rabbits() -> void:
+	cross_pass()
+	var m = story.mountain
+	var rabbit: OverworldMonster = m.map.get_node("Rabbit0")
+	assert_false(rabbit.pursues)
+	assert_eq(rabbit.health, 24)
+	story._start_battle(rabbit)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	var scene = story.battle
+	assert_eq(scene.get_node("Title").text, "Mountain encounter")
+	assert_true(scene.round_data.rise_on_clear)
+	assert_false(scene.round_data.drop_on_clear)
+	scene.round_data._hit_enemy(24)
+	scene._play_again()
+	assert_eq(story.get_node("Encounters").text, "WOLVES LEFT  /  7")
+	assert_true(m.get_node("Wind").playing)
+	load_story()
+	assert_eq(story.mountain.enemies.size(), 9)
+	assert_eq(story.mountain.target_count(), 7)
+	assert_eq(story.party.item_count(&"raw_rabbit_meat"), 1)
+	assert_eq(story.party.item_count(&"rabbit_hide"), 1)
+	story._return_from_mountain()
+	assert_has(story.forest.enemies, story.forest.map.get_node("Rabbit0"))
+
+
 func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	story.guild.interact()
 	story.dialogue.finish_line()
@@ -840,14 +866,15 @@ func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	story._enter_wood()
 	story._enter_mountain()
 	m = story.mountain
-	assert_eq(m.enemies.size(), 1)
+	assert_eq(m.target_count(), 1)
 	m.remove_enemy(m.enemies[0])
 	assert_true(m.reveal_boss())
 	story._save_checkpoint()
 	load_story()
 	m = story.mountain
-	assert_eq(m.enemies.size(), 1)
-	assert_same(m.enemies[0], m.boss)
+	assert_eq(m.target_count(), 1)
+	assert_has(m.enemies, m.boss)
+	assert_eq(story.get_node("Encounters").text, "DEFEAT THE ALPHA WOLF")
 	assert_true(m.boss.visible)
 	story.party.add_item(&"bandage")
 	story._start_battle(m.boss)
@@ -872,7 +899,8 @@ func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	assert_eq(story.assignment, story.Assignment.REPORT)
 	assert_true(m.get_node("Wind").playing)
 	load_story()
-	assert_true(story.mountain.enemies.is_empty())
+	assert_eq(story.mountain.target_count(), 0)
+	assert_eq(story.mountain.enemies.size(), 3)
 	for item in battle.drops:
 		assert_eq(story.party.item_count(item), battle.drops[item])
 		assert_eq(story.party.use_item(item, yui), 0)

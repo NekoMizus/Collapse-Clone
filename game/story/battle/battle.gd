@@ -7,6 +7,7 @@ const KuroCutIn := preload("res://game/story/battle/kuro_cut_in.gd")
 var allow_kuro_rescue := false
 var transformation: Tween
 var party := StoryParty.new()
+var on_mountain := false
 var enemy_title := "Fern Slime"
 var enemy_health := 48
 var opening := StoryBattleRound.Opening.NEUTRAL
@@ -28,9 +29,10 @@ func _ready() -> void:
 	$Enemy.play(&"idle_down")
 	if encounter.panic_bleed:
 		$Enemy.scale = Vector2.ONE * 3
-		$Title.text = "Mountain encounter"
 	elif encounter.strategy_flee:
 		$Enemy.scale = Vector2.ONE * 5
+	if on_mountain:
+		$Title.text = "Mountain encounter"
 	$EnemyInspect.accessibility_name = "Inspect %s" % enemy_title
 	$Stats.connect_inspector($EnemyInspect, $Stats.ENEMY)
 	$Stats.special_requested.connect(_use_special)

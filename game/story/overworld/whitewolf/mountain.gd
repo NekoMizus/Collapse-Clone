@@ -40,6 +40,7 @@ const RIDGE := [
 ]
 const PACK := [Vector2i(9, 28), Vector2i(19, 27), Vector2i(16, 20),
 		Vector2i(5, 19), Vector2i(10, 13), Vector2i(21, 12), Vector2i(17, 6)]
+const RABBITS := [Vector2i(6, 26), Vector2i(11, 19), Vector2i(16, 14)]
 const CAIRN := Vector2i(22, 5)
 const TILES := {"#": 3, "=": 4, "s": 5, "r": 6, "T": 7, "k": 8, "p": 2, "D": 9}
 
@@ -75,6 +76,7 @@ func _ready() -> void:
 			wolf.name = "Wolf%d" % i
 			map.add_child(wolf)
 		wolf.position = _feet(PACK[i])
+	spawn_rabbits(RABBITS)
 	setup_encounters()
 	arrive_from_wood()
 	$HowlTimer.timeout.connect(_howl)

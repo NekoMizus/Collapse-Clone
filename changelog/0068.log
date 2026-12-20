@@ -1,0 +1,12 @@
+Wood Rabbits on White Wolf Mountain
+
+Three rabbits now roam separate ledges along the pass. They share the
+forest rabbits’ 24 HP, Strategy rules, one-in-five escape chance and
+guaranteed Raw Rabbit Meat and Rabbit Hide drops on victory.
+
+The battle title follows the map, so rabbit fights on the pass show
+“Mountain encounter.” Only wolves count toward the pack objective.
+The alpha appears when the last wolf falls, even if all rabbits remain.
+
+Added tests for reachable ledges, rewards, separate rabbit populations
+after reloading, and the wolf assignment through the alpha fight.

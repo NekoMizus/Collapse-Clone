@@ -2,6 +2,7 @@ extends "res://game/story/overworld/field.gd"
 
 signal reached_enemy(enemy: OverworldMonster, opening: StoryBattleRound.Opening)
 
+const Rabbit := preload("res://game/story/overworld/rabbit.tscn")
 const SIGHT_MARGIN_TILES := 3
 const CONTACT_RADIUS := 7.0
 
@@ -14,6 +15,14 @@ var enemies: Array[OverworldMonster] = []
 var defeated := PackedStringArray()
 var on_assignment := false
 var paths := AStarGrid2D.new()
+
+
+func spawn_rabbits(homes: Array) -> void:
+	for i in homes.size():
+		var rabbit := Rabbit.instantiate() as OverworldMonster
+		rabbit.name = "Rabbit%d" % i
+		rabbit.position = _feet(homes[i])
+		map.add_child(rabbit)
 
 
 func setup_encounters() -> void:

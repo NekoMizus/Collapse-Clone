@@ -386,6 +386,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	battle.allow_kuro_rescue = rescue_seen
 	battle.encounter = enemy.encounter
 	battle.enemy_title = enemy.title
+	battle.on_mountain = field == mountain
 	battle.ends_opening = not forest.revisit and enemy.name == EMBER
 	battle.enemy_health = enemy.health
 	battle.opening = opening
@@ -991,10 +992,10 @@ func _update_objective() -> void:
 	if assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
 	elif field == mountain:
-		if mountain.enemies.size() == 1 and mountain.enemies[0] == mountain.boss:
+		if mountain.boss in mountain.enemies:
 			$Encounters.text = "DEFEAT THE ALPHA WOLF"
 		else:
-			$Encounters.text = "WOLVES LEFT  /  %d" % mountain.enemies.size()
+			$Encounters.text = "WOLVES LEFT  /  %d" % mountain.target_count()
 	elif assignment == Assignment.ACTIVE:
 		if wolf_job and field == forest:
 			$Encounters.text = "WHITE WOLF MT.  /  EAST"

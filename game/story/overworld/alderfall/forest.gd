@@ -7,7 +7,6 @@ signal reached_rockfall
 signal found_gelatin
 
 const RABBITS := [Vector2i(19, 31), Vector2i(12, 22), Vector2i(18, 13)]
-const Rabbit := preload("res://game/story/overworld/alderfall/rabbit.tscn")
 const EXTRA_SLIMES := [Vector2i(10, 10), Vector2i(21, 14), Vector2i(16, 19), Vector2i(14, 26)]
 const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
 
@@ -38,11 +37,7 @@ func _ready() -> void:
 			slime.name = "Patrol%d" % i
 			slime.position = _feet(EXTRA_SLIMES[i])
 			map.add_child(slime)
-	for i in RABBITS.size():
-		var rabbit := Rabbit.instantiate() as OverworldMonster
-		rabbit.name = "Rabbit%d" % i
-		rabbit.position = _feet(RABBITS[i])
-		map.add_child(rabbit)
+	spawn_rabbits(RABBITS)
 	for layer: TileMapLayer in [map.get_node("Canopy"), map.get_node("Woods"), map.get_node("Boulders")]:
 		for anchor in layer.get_used_cells():
 			var source := layer.tile_set.get_source(layer.get_cell_source_id(anchor)) as TileSetAtlasSource
