@@ -342,12 +342,12 @@ obbbbbbbbbbbbbbb
 oaaaaaaaaaaaaaaa
 oooooooooooooooo""")
 
-base = Path(__file__).resolve().parents[2] / 'assets/overworld/town'
+base = Path(__file__).resolve().parents[2] / 'assets/overworld/southgate'
 pixels = b''.join(tiles[i+x][y] for i in range(0,len(tiles),8) for y in range(16) for x in range(8))
 subprocess.run(['magick','-size','128x64','-depth','8','rgba:-','-strip',str(base/'town.png')],input=pixels,check=True)
 (base/'town.tres').write_text('''[gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/overworld/town/town.png" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/overworld/southgate/town.png" id="atlas"]
 
 [sub_resource type="TileSetAtlasSource" id="town"]
 texture = ExtResource("atlas")

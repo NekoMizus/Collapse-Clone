@@ -95,7 +95,7 @@ kkkkkkkkk.......
 """
 
 
-dest = Path(__file__).resolve().parents[2] / 'assets/overworld/town'
+dest = Path(__file__).resolve().parents[2] / 'assets/overworld/southgate'
 tiles = []
 animations = []
 for team, color in [('red', 'f05265'), ('blue', '5295f5')]:
@@ -122,7 +122,7 @@ subprocess.run(['magick', '-size', '208x32', '-depth', '8', 'rgba:-',
                 '-strip', 'PNG32:' + str(dest / 'sparring.png')], input=pixels, check=True)
 
 resources = ['[gd_resource type="SpriteFrames" format=3]',
-             '[ext_resource type="Texture2D" path="res://assets/overworld/town/sparring.png" id="sheet"]']
+             '[ext_resource type="Texture2D" path="res://assets/overworld/southgate/sparring.png" id="sheet"]']
 clips = []
 index = 0
 for name, poses in animations:

@@ -4,7 +4,7 @@ import struct
 import zlib
 
 ASSETS = Path(__file__).resolve().parents[2] / 'assets'
-MOUNTAIN = ASSETS / 'overworld/mountain'
+MOUNTAIN = ASSETS / 'overworld/whitewolf'
 MOUNTAIN.mkdir(exist_ok=True)
 INK = '000001'
 SKIN = 'f89850'

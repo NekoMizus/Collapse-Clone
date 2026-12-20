@@ -69,7 +69,7 @@ kissing Yui, especially when she wishes she were in Stoica's place.
 
 The medieval kingdom is sizeable and walled. Place the Guild near the middle,
 slightly toward the outer walls, so members can reach destinations throughout
-the kingdom and a little way beyond the gates in reasonable time. The Guild stands in [Southgate](art/previews/overworld/southgate.png). The north gate
+the kingdom and a little way beyond the gates in reasonable time. The Guild stands in [Southgate](art/previews/southgate/southgate.png). The north gate
 is barred. The south road leads through the limestone wall into Alderfall
 Wood. Grassland to the east leaves room for more towns inside the walls.
 
@@ -140,20 +140,20 @@ the rescue in the earlier demo continue with Yui waking up.
 
 ### At the Guild
 
-Kuro meows beside the bed in [Yui’s room](art/previews/guild/yui_room.png). Yui sits
+Kuro meows beside the bed in [Yui’s room](art/previews/southgate/yui_room.png). Yui sits
 up, hops out of bed and tries to remember how they got there. Stoica
 brought them here offscreen. Introductions and recruitment come later.
 
 Step onto the small red mat and move down to enter the
-[upstairs hallway](art/previews/guild/upstairs_hall.png). Face the bow door for Yui’s
-room or the moon door for [Stoica’s room](art/previews/guild/stoica_room.png) and
-interact to enter. Both staircases lead down to the [Guild Hall](art/previews/guild/guild_hall.png).
+[upstairs hallway](art/previews/southgate/upstairs_hall.png). Face the bow door for Yui’s
+room or the moon door for [Stoica’s room](art/previews/southgate/stoica_room.png) and
+interact to enter. Both staircases lead down to the [Guild Hall](art/previews/southgate/guild_hall.png).
 The east passage upstairs leads to Patricia’s room once she’s unlocked.
 The west passages stay closed for now.
 
 The guest book and mission notices flank the main entrance. Stand beside
 an object and face it, then click the map, press X or use the bottom face
-button on a controller. Try the [shutters](art/previews/guild/shutters.gif), lanterns,
+button on a controller. Try the [shutters](art/previews/southgate/shutters.gif), lanterns,
 candles and fireplace. The Guild remembers how Yui left them.
 
 ### Assignment 1 of 10 • Slimes in Alderfall Wood
@@ -176,7 +176,7 @@ When the party returns from town, Stoica and Patricia go upstairs. Visit
 their rooms to invite them back. Yui and Kuro can also head out together
 after Stoica’s first introduction.
 
-After clearing Alderfall, visit the [Guild Hall](art/previews/guild/guild_market.png). Meet
+After clearing Alderfall, visit the [Guild Hall](art/previews/southgate/guild_market.png). Meet
 the scout and knight by the table and the
 merchants near the east stairs. Face the wooden bench beside the hearth
 to display Gelatin for 5 coins apiece. Take items back any time before bed.

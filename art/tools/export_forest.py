@@ -8,7 +8,7 @@ import zlib
 
 ART = Path(__file__).resolve().parents[1]
 SOURCE = ART / "source" / "overworld" / "forest_tiles.aseprite"
-OUTPUT = ART.parent / "assets" / "overworld" / "forest"
+OUTPUT = ART.parent / "assets" / "overworld" / "alderfall"
 ACCENTS = {
     "meadow": "38b818",
     "trail": "c09038",

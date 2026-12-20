@@ -1,6 +1,6 @@
 extends GutTest
 
-const FOREST := preload("res://assets/overworld/forest/forest.tres")
+const FOREST := preload("res://assets/overworld/alderfall/forest.tres")
 const ACCENTS := ["38b818", "c09038", "287000", "686868", "f39bae", "785018", "406898"]
 
 

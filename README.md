@@ -16,6 +16,7 @@ In Godot’s FileSystem dock, start in **game** for scenes, scripts and settings
 | Arcade levels and tutorial | [game/arcade/](game/arcade/) · [style settings](game/arcade/styles/) |
 | Story progression | [game/story/story.gd](game/story/story.gd) · [story notes](STORY.md) |
 | Maps, movement and NPCs | [game/story/overworld/](game/story/overworld/) · [sprites and tiles](assets/overworld/) |
+| Locations | [Alderfall Wood](game/story/overworld/alderfall/) · [Southgate](game/story/overworld/southgate/) · [White Wolf Mountain](game/story/overworld/whitewolf/) |
 | Combat and enemy stats | [game/story/battle/](game/story/battle/) · [encounters](game/story/battle/encounters/) |
 | Party, skills and inventory | [party](game/story/party/) · [bag and hidden items](game/story/items/) · [item definitions](game/story/items/definitions/) |
 | Conversations and story sequences | [dialogue](game/story/dialogue/) · [cutscenes](game/story/cutscenes/) |

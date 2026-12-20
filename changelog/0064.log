@@ -1,0 +1,10 @@
+Find maps by location
+
+Renamed forest to alderfall, guild to southgate and mountain to
+whitewolf under game/story/overworld and assets/overworld. Each map
+now has a distinct home as more forests and mountains are added.
+
+Grouped Southgate's streets, characters and sparring grounds with
+the Guild and other interiors. Updated scene references, tests,
+art exporters and documentation to use the new paths. The README
+now links directly to all three locations.

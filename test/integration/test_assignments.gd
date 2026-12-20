@@ -1,7 +1,7 @@
 extends GutTest
 
 const Story := preload("res://game/story/story.tscn")
-const Town := preload("res://game/story/overworld/town.gd")
+const Town := preload("res://game/story/overworld/southgate/town.gd")
 var story
 var profile
 
@@ -599,7 +599,7 @@ func test_sparring_teams_jog_in_place_and_leave_the_street_open() -> void:
 	var town = story.town
 	var runners := {}
 	for actor in town.get_children():
-		if actor is AnimatedSprite2D and actor.sprite_frames == preload("res://assets/overworld/town/sparring.tres"):
+		if actor is AnimatedSprite2D and actor.sprite_frames == preload("res://assets/overworld/southgate/sparring.tres"):
 			var at: Vector2i = town.ground.local_to_map(actor.position - Vector2(0, 8))
 			assert_false(town.can_enter(at))
 			if actor.is_playing():

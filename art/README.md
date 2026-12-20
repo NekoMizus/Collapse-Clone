@@ -65,7 +65,7 @@ Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and wal
 
 ## Ember Slime rescue
 
-[Watch the rescue](previews/overworld/ember_rescue.gif) or play [the scene](../game/story/cutscenes/ember_rescue.tscn) with **F6** in Godot. The [Aseprite file](source/overworld/ember_rescue.aseprite) uses the same pixel scale as the walk cycles, with extra space for the fall and raised wand. Export the [sheet](../assets/overworld/forest/ember_rescue.png) in five columns without trimming. Each 24 × 20 pose has a bottom-center anchor at (12, 20). Frames 1–6 show Yui falling, 7–10 cover Stoica’s cast, 11–14 show the kiss, and 15 is the floating heart. Frames 16–18 show Stoica sagging after the spell and 19–23 show her tired steps to the right and down toward Yui’s skates. Godot draws the spell separately.
+[Watch the rescue](previews/overworld/ember_rescue.gif) or play [the scene](../game/story/cutscenes/ember_rescue.tscn) with **F6** in Godot. The [Aseprite file](source/overworld/ember_rescue.aseprite) uses the same pixel scale as the walk cycles, with extra space for the fall and raised wand. Export the [sheet](../assets/overworld/alderfall/ember_rescue.png) in five columns without trimming. Each 24 × 20 pose has a bottom-center anchor at (12, 20). Frames 1–6 show Yui falling, 7–10 cover Stoica’s cast, 11–14 show the kiss, and 15 is the floating heart. Frames 16–18 show Stoica sagging after the spell and 19–23 show her tired steps to the right and down toward Yui’s skates. Godot draws the spell separately.
 
 ## Overworld slimes
 
@@ -83,7 +83,7 @@ The opponent’s slash plays once over the struck party portrait. Its five 32 ×
 
 ## Forest tileset
 
-[View the clearing with the party at overworld scale](previews/overworld/forest_preview.png). Open [the sample scene](../game/story/overworld/forest/forest_clearing.tscn) and press **F6** to inspect it in Godot. Assign [forest.tres](../assets/overworld/forest/forest.tres) to a TileMapLayer to paint another map.
+[View the clearing with the party at overworld scale](previews/overworld/forest_preview.png). Open [the sample scene](../game/story/overworld/alderfall/forest_clearing.tscn) and press **F6** to inspect it in Godot. Assign [forest.tres](../assets/overworld/alderfall/forest.tres) to a TileMapLayer to paint another map.
 
 Paint the meadow first. On a layer above it, choose **Terrains → Dirt trail → Connect** for bends, branches and wider clearings. The 47 trail shapes cover outer and inner corners. Grass tufts, leaf litter, flower drifts and loose stones can be painted over either surface.
 
@@ -106,29 +106,29 @@ The [Aseprite master](source/overworld/forest_tiles.aseprite) has a named slice 
 
 ## Guild residents
 
-[Watch the guildmaster make his rounds](previews/guild/guildmaster_walk.gif) or see his [conversation portrait](previews/guild/guildmaster.png). The [editable walk frames](source/guild/guildmaster.json) use a 16 × 16 grid with a foot pivot at (8, 16). Export three columns without padding. The [SpriteFrames resource](../assets/overworld/guild/guildmaster.tres) loops poses 0, 1, 0, 2 at 160 ms each. The [portrait](source/guild/guildmaster_portrait.json) has its own 32 × 32 grid.
+[Watch the guildmaster make his rounds](previews/southgate/guildmaster_walk.gif) or see his [conversation portrait](previews/southgate/guildmaster.png). The [editable walk frames](source/southgate/guildmaster.json) use a 16 × 16 grid with a foot pivot at (8, 16). Export three columns without padding. The [SpriteFrames resource](../assets/overworld/southgate/guildmaster.tres) loops poses 0, 1, 0, 2 at 160 ms each. The [portrait](source/southgate/guildmaster_portrait.json) has its own 32 × 32 grid.
 
-[Stoica’s recruitment](previews/guild/stoica_recruitment.png) uses her existing overworld sprite and character portrait. The [bookshelf choice](previews/guild/yui_bookshelf.png) adds the star-covered volume from [item_icons.json](source/ui/item_icons.json) to Yui’s bag if she takes it.
+[Stoica’s recruitment](previews/southgate/stoica_recruitment.png) uses her existing overworld sprite and character portrait. The [bookshelf choice](previews/southgate/yui_bookshelf.png) adds the star-covered volume from [item_icons.json](source/ui/item_icons.json) to Yui’s bag if she takes it.
 
 ## Southgate
 
-[See the town at 2×](previews/overworld/southgate.png). Edit the 16 × 16 pixel grids in
+[See the town at 2×](previews/southgate/southgate.png). Edit the 16 × 16 pixel grids in
 [export_town.py](tools/export_town.py) and run `python3 art/tools/export_town.py`
-with ImageMagick installed to rebuild [the atlas](../assets/overworld/town/town.png)
-and [Godot TileSet](../assets/overworld/town/town.tres). Each tile has three
+with ImageMagick installed to rebuild [the atlas](../assets/overworld/southgate/town.png)
+and [Godot TileSet](../assets/overworld/southgate/town.tres). Each tile has three
 ink colors and transparency. The rows contain street and wall pieces, roofs,
 signs and props, then paired roof corners. Flip the corners for right eaves.
 
-[The layout](../game/story/overworld/town.gd) uses the project's Alderfall meadow,
+[The layout](../game/story/overworld/southgate/town.gd) uses the project's Alderfall meadow,
 flower and tree tiles under the buildings. Each house uses its door as the
 anchor. The street layer is walkable and building tiles block movement.
 
-Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/town/sparring.tres). [Preview the training grounds](previews/overworld/sparring_grounds.png).
+Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/southgate/sparring.tres). [Preview the training grounds](previews/southgate/sparring_grounds.png).
 
 ## White Wolf Mountain
 
 [See the alpha at the summit](previews/overworld/white_wolf_mountain.png). Run
 `python3 art/tools/export_mountain.py` to rebuild the indexed sheets, animation
-resources and item icons from their pixel grids. The [pass layout](../game/story/overworld/mountain/mountain.gd)
-uses 16-pixel cells. The [mountain shader](../game/story/overworld/mountain/mountain_ink.tres)
+resources and item icons from their pixel grids. The [pass layout](../game/story/overworld/whitewolf/mountain.gd)
+uses 16-pixel cells. The [mountain shader](../game/story/overworld/whitewolf/mountain_ink.tres)
 maps the three inks to snow, stone and fir colors by atlas column.

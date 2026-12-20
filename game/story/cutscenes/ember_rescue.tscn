@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/story/cutscenes/ember_rescue.gd" id="rescue"]
-[ext_resource type="PackedScene" path="res://game/story/overworld/forest/alderfall.tscn" id="map"]
-[ext_resource type="Texture2D" path="res://assets/overworld/forest/ember_rescue.png" id="poses"]
+[ext_resource type="PackedScene" path="res://game/story/overworld/alderfall/alderfall.tscn" id="map"]
+[ext_resource type="Texture2D" path="res://assets/overworld/alderfall/ember_rescue.png" id="poses"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/slime_red.tres" id="slime"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/stoica.tres" id="stoica"]

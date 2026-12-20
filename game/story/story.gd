@@ -5,15 +5,15 @@ signal return_requested
 const Battle := preload("res://game/story/battle/battle.tscn")
 const Rescue := preload("res://game/story/cutscenes/ember_rescue.tscn")
 const EMBER := &"RedSlime"
-const GuildScene := preload("res://game/story/overworld/guild/guild.tscn")
-const Guild := preload("res://game/story/overworld/guild/guild.gd")
+const GuildScene := preload("res://game/story/overworld/southgate/guild.tscn")
+const Guild := preload("res://game/story/overworld/southgate/guild.gd")
 const Field := preload("res://game/story/overworld/field.gd")
-const Town := preload("res://game/story/overworld/town.gd")
+const Town := preload("res://game/story/overworld/southgate/town.gd")
 const EncounterField := preload("res://game/story/overworld/encounter_field.gd")
-const Mountain := preload("res://game/story/overworld/mountain/mountain.gd")
-const MountainScene := preload("res://game/story/overworld/mountain/mountain.tscn")
-const ForestScene := preload("res://game/story/overworld/forest/forest.tscn")
-const Forest := preload("res://game/story/overworld/forest/forest.gd")
+const Mountain := preload("res://game/story/overworld/whitewolf/mountain.gd")
+const MountainScene := preload("res://game/story/overworld/whitewolf/mountain.tscn")
+const ForestScene := preload("res://game/story/overworld/alderfall/forest.tscn")
+const Forest := preload("res://game/story/overworld/alderfall/forest.gd")
 const Dialogue := preload("res://game/story/dialogue/dialogue.gd")
 const OPENING := [
 	{"text": "Ku|ro? I could hear the train a sec|ond a|go. Now all I hear are birds.", "voice": Dialogue.CURIOUS},
@@ -514,7 +514,7 @@ func _show_guild_header() -> void:
 		mark.hide()
 	$Encounters.text = "ADVENTURERS’ GUILD"
 	var crest := AtlasTexture.new()
-	crest.atlas = preload("res://assets/overworld/guild/guild.png")
+	crest.atlas = preload("res://assets/overworld/southgate/guild.png")
 	crest.region = Rect2(96, 48, 32, 32)
 	$Woodcut/Fir.texture = crest
 	$Woodcut/Fir.position = Vector2(3, 5)
@@ -524,9 +524,9 @@ func _show_guild_header() -> void:
 
 func _on_room_changed(title: String) -> void:
 	if title == Guild.BAKERY:
-		$Woodcut/Fir.texture = preload("res://assets/overworld/guild/baker.png")
+		$Woodcut/Fir.texture = preload("res://assets/overworld/southgate/baker.png")
 	elif title == Guild.HOLT_HOUSE:
-		$Woodcut/Fir.texture = preload("res://assets/overworld/town/axe.png")
+		$Woodcut/Fir.texture = preload("res://assets/overworld/southgate/axe.png")
 	if assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
 	elif assignment == Assignment.COMPLETE:
@@ -561,7 +561,7 @@ func _next_guild_line() -> void:
 			$Dialogue/Portrait.texture = preload("res://assets/blocks/stoica.png")
 			cue.voice = Dialogue.STOICA if speaker == "STOICA" else null
 		"GUILDMASTER":
-			$Dialogue/Portrait.texture = preload("res://assets/overworld/guild/guildmaster_portrait.png")
+			$Dialogue/Portrait.texture = preload("res://assets/overworld/southgate/guildmaster_portrait.png")
 			cue.voice = Dialogue.MASTER
 		_ when cue.has("portrait"):
 			$Dialogue/Portrait.texture = cue.portrait
@@ -594,7 +594,7 @@ func _show_choices(cue: Dictionary, labels: Array, actions: Array) -> void:
 
 
 func _baker_line(text: String) -> Dictionary:
-	return {"speaker": "BAKER", "text": text, "portrait": preload("res://assets/overworld/guild/baker.png")}
+	return {"speaker": "BAKER", "text": text, "portrait": preload("res://assets/overworld/southgate/baker.png")}
 
 
 func _meet_baker() -> void:
@@ -651,7 +651,7 @@ func _meet_holt() -> void:
 	var complaint := "Blast those Al|der|fall slimes! A lum|ber|jack shouldn’t have to peel his logs a|part!"
 	if not wolf_job and assignment in [Assignment.REPORT, Assignment.COMPLETE]:
 		complaint = "Slimes gone? Good. Now help me pry my axe off my boot."
-	_meet_visitor("HOLT", complaint, preload("res://assets/overworld/town/holt.png"))
+	_meet_visitor("HOLT", complaint, preload("res://assets/overworld/southgate/holt.png"))
 
 
 func _meet_visitor(role: String, text: String, portrait: Texture2D) -> void:

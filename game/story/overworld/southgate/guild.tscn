@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/overworld/southgate/guild.gd" id="guild"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/party/yui.tres" id="yui"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogue/kuro_meow.ogg" id="meow"]
+[ext_resource type="Texture2D" path="res://assets/overworld/southgate/bedroom.png" id="bed"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/fireplace.ogg" id="fire"]
+[ext_resource type="Script" path="res://game/story/overworld/ambience.gd" id="ambience"]
+[ext_resource type="Script" path="res://game/story/overworld/southgate/resident.gd" id="resident"]
+
+[node name="Guild" type="Node2D"]
+script = ExtResource("guild")
+
+[node name="Resident" type="AnimatedSprite2D" parent="."]
+visible = false
+offset = Vector2(0, -8)
+script = ExtResource("resident")
+
+[node name="Kuro" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("cat")
+animation = &"idle_up"
+
+[node name="Yui" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("yui")
+animation = &"idle_down"
+
+[node name="Quilt" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("bed")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 10, 16, 18)
+position = Vector2(32, 42)
+
+[node name="Meow" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("meow")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="Shutter" type="AudioStreamPlayer" parent="."]
+volume_db = -15.0
+bus = &"SFX"
+
+[node name="Fireplace" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fire")
+bus = &"Ambience"
+script = ExtResource("ambience")
