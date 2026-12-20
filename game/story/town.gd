@@ -1,11 +1,13 @@
 extends "res://game/story/field.gd"
 
 signal entered_guild
+signal entered_holt_house
 signal left_kingdom
 signal inspected(text: String)
 
 const SIZE := Vector2i(46, 24)
 const GUILD := Vector2i(12, 9)
+const HOLT_HOUSE := Vector2i(4, 9)
 const GATE := 16
 const COBBLE := 0
 const BATTLEMENT := 1
@@ -75,7 +77,11 @@ func _ready() -> void:
 	_house(Vector2i(5, 17), BLUE, ANVIL)
 	_house(Vector2i(23, 17), GREEN, FLASK)
 	_house(Vector2i(29, 9), PURPLE, STAR, 1)
-	_house(Vector2i(4, 9), BLUE)
+	_house(HOLT_HOUSE, BLUE)
+	var axe := Sprite2D.new()
+	axe.texture = preload("res://assets/overworld/town/axe.png")
+	axe.position = buildings.map_to_local(HOLT_HOUSE + Vector2i.UP)
+	buildings.add_child(axe)
 	_house(Vector2i(22, 9), RED)
 	_house(Vector2i(12, 17), RED)
 	_house(Vector2i(30, 17), BLUE)
@@ -153,6 +159,8 @@ func _house(door: Vector2i, roof: int, sign := -1, radius := 2) -> void:
 func _on_blocked(at: Vector2i) -> void:
 	if at == GUILD:
 		entered_guild.emit()
+	elif at == HOLT_HOUSE:
+		entered_holt_house.emit()
 	elif at.y == SIZE.y:
 		left_kingdom.emit()
 

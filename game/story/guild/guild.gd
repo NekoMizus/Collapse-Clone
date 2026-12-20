@@ -8,6 +8,7 @@ signal invite_requested(character: int)
 signal bed_used
 signal bench_used
 signal visitor_met(role: String, text: String, portrait: Texture2D)
+signal talked_to_holt
 signal talked_to_master
 signal woke_up
 signal changed
@@ -30,7 +31,9 @@ const VISITORS := {
 	Vector2i(13, 5): ["BAKER", preload("res://assets/overworld/guild/baker.png"),
 		"I buy Gel|a|tin for my ber|ry tarts. Leave some on the bench by the win|dow!"],
 }
+const HOLT_HOUSE := "Holt’s House"
 const ROOMS := {
+	HOLT_HOUSE: preload("res://game/story/guild/holt_house.tscn"),
 	PATRICIA: preload("res://game/story/guild/stoica_room.tscn"),
 	HALLWAY: preload("res://game/story/guild/hallway.tscn"),
 	YUI: preload("res://game/story/guild/yui_room.tscn"),
@@ -134,6 +137,10 @@ func _load_room(title: String) -> void:
 			_set_light(anchor, enabled)
 	if room == HALL:
 		_set_up_bench()
+	if room == HOLT_HOUSE:
+		var holt := ground.local_to_map(layout.get_node("Holt").position)
+		blocked[holt] = true
+		objects[holt] = "holt"
 	_sync_hearth()
 
 
@@ -241,6 +248,8 @@ func _on_blocked(at: Vector2i) -> void:
 	elif facing == Vector2i.DOWN and cell.y == room_size.y - 1 and _is_threshold(cell):
 		if room == HALL:
 			_leave_hall()
+		elif room == HOLT_HOUSE:
+			exited.emit()
 		elif room == PATRICIA:
 			_arrive(HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.LEFT)
 		elif DOORS.has(room):
@@ -284,7 +293,13 @@ func _inspect(at: Vector2i) -> void:
 			inspected.emit("Ku|ro! There’s a pack|et of Gel|a|tin un|der this stool!")
 		return
 	var key: String = objects.get(at, "")
-	if at.y == 1 and lights.has(at + Vector2i.UP):
+	if key == "holt":
+		talked_to_holt.emit()
+	elif room == HOLT_HOUSE and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
+		exited.emit()
+	elif room == HOLT_HOUSE and key == "firewood":
+		inspected.emit("These logs are stuck to|geth|er. Is that sap or slime?")
+	elif at.y == 1 and lights.has(at + Vector2i.UP):
 		_toggle_light(at + Vector2i.UP)
 	elif lights.has(at):
 		_toggle_light(at)
@@ -432,6 +447,10 @@ func _leave_hall() -> void:
 		exited.emit()
 	else:
 		inspected.emit("I prom|ised Sto|i|ca we’d pick our first job to|geth|er.")
+
+
+func visit_holt() -> void:
+	_arrive(HOLT_HOUSE, BEDROOM_EXIT, BEDROOM_EXIT + Vector2i.RIGHT, Vector2i.UP)
 
 
 func return_to_hall() -> void:

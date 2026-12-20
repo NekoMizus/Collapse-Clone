@@ -1,0 +1,14 @@
+Holt’s house in Southgate
+
+The blue-roofed house west of the Guild now has an axe sign. Walk
+through the door to meet Holt, a lumberjack whose logs are stuck
+together thanks to the slimes in Alderfall Wood. He has a different
+gripe once the party clears the Guild’s slime assignment.
+
+Added original pixel art for Holt and his sign. His home uses the
+existing indoor controls, with a working hearth, shutters and stacks
+of firewood to inspect. Saving inside preserves party health and
+companions. Either side of the front mat leads back to his doorstep.
+
+Checked the house and dialogue in Godot 4.8. All 156 GUT tests passed,
+including a new visit, save, reload and return trip.

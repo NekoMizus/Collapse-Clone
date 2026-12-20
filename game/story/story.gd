@@ -91,7 +91,7 @@ func _ready() -> void:
 	$PartyStrip.setup(party)
 	if rescue_seen:
 		var location: String = saved.get("location", "guild")
-		_enter_guild(saved.get("guild", {}), location != "guild")
+		_enter_guild(saved.get("guild", {}), location not in ["guild", "holt"])
 		if location == "town":
 			_enter_town(saved.get("town", {}))
 		elif location == "wood":
@@ -111,7 +111,9 @@ func _save_checkpoint() -> bool:
 	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE, Mode.SLEEP]:
 		return true
 	var location := "guild" if rescue_seen else "opening"
-	if field == town:
+	if field == guild and guild and guild.room == Guild.HOLT_HOUSE:
+		location = "holt"
+	elif field == town:
 		location = "town"
 	elif field == forest and forest.revisit:
 		location = "wood"
@@ -443,7 +445,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	dialogue.hide()
 	_show_guild_header()
 	# Outdoor saves also build the Guild, but the party hasn't entered it.
-	if not outdoors:
+	if not outdoors and saved.get("room") != Guild.HOLT_HOUSE:
 		party.rest_at_guild()
 	guild = GuildScene.instantiate()
 	guild.party = party
@@ -456,6 +458,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	guild.inspected.connect(_guild_message)
 	guild.manga_offered.connect(_offer_manga)
 	guild.talked_to_stoica.connect(_meet_stoica)
+	guild.talked_to_holt.connect(_meet_holt)
 	guild.talked_to_master.connect(_meet_master)
 	guild.changed.connect(_save_checkpoint)
 	guild.invite_requested.connect(_offer_invitation)
@@ -491,6 +494,8 @@ func _show_guild_header() -> void:
 
 
 func _on_room_changed(title: String) -> void:
+	if title == Guild.HOLT_HOUSE:
+		$Woodcut/Fir.texture = preload("res://assets/overworld/town/axe.png")
 	if assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
 	elif assignment == Assignment.COMPLETE:
@@ -527,7 +532,7 @@ func _next_guild_line() -> void:
 		"GUILDMASTER":
 			$Dialogue/Portrait.texture = preload("res://assets/overworld/guild/guildmaster_portrait.png")
 			cue.voice = Dialogue.MASTER
-		"SCOUT", "KNIGHT", "TRADER", "BAKER":
+		"SCOUT", "KNIGHT", "TRADER", "BAKER", "HOLT":
 			$Dialogue/Portrait.texture = cue.portrait
 			cue.voice = null
 		_:
@@ -548,6 +553,13 @@ func _offer(text: String, accept: String, action: Callable, decline := "Later") 
 
 func _offer_manga() -> void:
 	_offer("My mag|i|cal girl man|ga! Should I take one?", "Take one", _take_manga, "Leave it")
+
+
+func _meet_holt() -> void:
+	var complaint := "Blast those Al|der|fall slimes! A lum|ber|jack shouldn’t have to peel his logs a|part!"
+	if assignment in [Assignment.REPORT, Assignment.COMPLETE]:
+		complaint = "Slimes gone? Good. Now help me pry my axe off my boot."
+	_meet_visitor("HOLT", complaint, preload("res://assets/overworld/town/holt.png"))
 
 
 func _meet_visitor(role: String, text: String, portrait: Texture2D) -> void:
@@ -747,12 +759,17 @@ func _enter_town(saved := {}) -> void:
 	if not town:
 		town = Town.new()
 		town.party = party
+		town.entered_holt_house.connect(_visit_holt)
 		town.entered_guild.connect(_return_to_hall)
 		town.left_kingdom.connect(_enter_wood)
 		town.inspected.connect(_guild_message)
 		$Window/View.add_child(town)
+	var door := Town.GUILD
+	if field == guild and guild.room == Guild.HOLT_HOUSE:
+		door = Town.HOLT_HOUSE
+		_show_guild_header()
 	_switch_field(town)
-	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else Town.GUILD + Vector2i.DOWN
+	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else door + Vector2i.DOWN
 	town.facing = saved.get("facing", Vector2i.UP if from_wood else Vector2i.DOWN)
 	town.cat_facing = town.facing
 	town.place_party(saved.get("cell", start), saved.get("cat", start + Vector2i.RIGHT), saved.get("followers", []))
@@ -760,6 +777,11 @@ func _enter_town(saved := {}) -> void:
 	_update_objective()
 	_explore()
 	_save_checkpoint()
+
+
+func _visit_holt() -> void:
+	_switch_field(guild)
+	guild.visit_holt()
 
 
 func _return_to_hall() -> void:

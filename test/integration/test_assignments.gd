@@ -372,3 +372,40 @@ func test_sleep_preserves_unclaimed_reward_and_protects_keepsakes() -> void:
 	assert_eq(story.assignment, story.Assignment.REPORT)
 	assert_eq(story.party.coins, 0)
 	assert_eq(story.party.item_count(&"magical_girl_manga"), 1)
+
+
+func test_holt_house_visit_reload_and_return_to_southgate() -> void:
+	var yui := StoryParty.Character.YUI
+	var doorstep := Town.HOLT_HOUSE + Vector2i.DOWN
+	story._enter_town()
+	story.party.take_damage(yui, 3)
+	story.town.place_party(doorstep, doorstep + Vector2i.RIGHT)
+	story.town.walk(Vector2i.UP)
+	assert_eq(story.guild.room, "Holt’s House")
+	assert_eq(story.party.member_hp(yui), 7)
+	assert_false(story.guild.can_enter(Vector2i(8, 5)))
+	story.guild.place_party(Vector2i(8, 6), Vector2i(8, 7))
+	story.guild.interact()
+	story.dialogue.finish_line()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "HOLT")
+	assert_string_contains(story.dialogue.line_label.text, "slimes")
+	assert_string_contains(story.dialogue.line_label.text, "lumberjack")
+	story._advance()
+	story._save_checkpoint()
+	load_story()
+	assert_eq(story.guild.room, "Holt’s House")
+	assert_eq(story.guild.cell, Vector2i(8, 6))
+	assert_eq(story.party.member_hp(yui), 7)
+	assert_true(story.party.is_active(StoryParty.Character.STOICA))
+	story.guild.place_party(Vector2i(7, 8), Vector2i(6, 8))
+	story.guild.walk(Vector2i.DOWN)
+	assert_same(story.field, story.town)
+	assert_eq(story.town.cell, doorstep)
+	assert_eq(story.town.facing, Vector2i.DOWN)
+	story.assignment = story.Assignment.REPORT
+	story.town.facing = Vector2i.UP
+	story.town.interact()
+	story.guild.place_party(Vector2i(8, 6), Vector2i(8, 7))
+	story.guild.interact()
+	story.dialogue.finish_line()
+	assert_string_contains(story.dialogue.line_label.text, "Slimes gone?")
