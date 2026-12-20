@@ -20,6 +20,7 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"black_bomb": preload("res://game/story/items/black_bomb.tres"),
 }
 # One-based board kinds, followed by ClassicRound.BLACK_KIND.
+const DYES := {&"red_bomb": "Red", &"blue_bomb": "Blue", &"green_bomb": "Green", &"purple_bomb": "Purple"}
 const BOMBS: Array[StringName] = [&"red_bomb", &"purple_bomb", &"blue_bomb", &"green_bomb", &"black_bomb"]
 const Character := ClassicSettings.Favor
 const COMPANIONS := [Character.STOICA, Character.PATRICIA]
@@ -37,6 +38,8 @@ var _resting: Array[int] = []
 var display: Dictionary[StringName, int] = {}
 var coins := 0
 var day := 1
+var bakery_order: StringName
+var bakery_ready_day := 0
 var crate_bomb: StringName = BOMBS.pick_random()
 var crate_empty := false
 var _items: Dictionary[StringName, int] = {}
@@ -191,6 +194,23 @@ func display_value() -> int:
 	return total
 
 
+func order_jelly(dye: StringName) -> bool:
+	if bakery_order != &"" or dye not in DYES or item_count(&"gelatin") == 0:
+		return false
+	_remove_item(&"gelatin")
+	bakery_order = dye
+	bakery_ready_day = day + 1
+	return true
+
+
+func collect_jelly() -> bool:
+	if bakery_order == &"" or day < bakery_ready_day or not add_item(bakery_order):
+		return false
+	bakery_order = &""
+	bakery_ready_day = 0
+	return true
+
+
 func collect_crate_bomb() -> bool:
 	if crate_empty or not add_item(crate_bomb):
 		return false
@@ -278,6 +298,7 @@ func snapshot() -> Dictionary:
 	return {
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
 		"display": display.duplicate(), "coins": coins, "day": day,
+		"bakery_order": bakery_order, "bakery_ready_day": bakery_ready_day,
 		"crate_bomb": crate_bomb, "crate_empty": crate_empty,
 	}
 
@@ -289,6 +310,10 @@ func restore(saved: Dictionary) -> void:
 	_resting.clear()
 	display.clear()
 	day = maxi(1, saved.get("day", 1))
+	bakery_order = saved.get("bakery_order", &"")
+	if bakery_order not in DYES:
+		bakery_order = &""
+	bakery_ready_day = saved.get("bakery_ready_day", 0)
 	crate_bomb = saved.get("crate_bomb", crate_bomb)
 	if crate_bomb not in BOMBS:
 		crate_bomb = BOMBS.pick_random()

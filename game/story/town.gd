@@ -2,12 +2,14 @@ extends "res://game/story/field.gd"
 
 signal entered_guild
 signal entered_holt_house
+signal entered_bakery
 signal left_kingdom
 signal inspected(text: String)
 
 const SIZE := Vector2i(46, 24)
 const GUILD := Vector2i(12, 9)
 const HOLT_HOUSE := Vector2i(4, 9)
+const BAKERY := Vector2i(22, 9)
 const GATE := 16
 const COBBLE := 0
 const BATTLEMENT := 1
@@ -82,7 +84,14 @@ func _ready() -> void:
 	axe.texture = preload("res://assets/overworld/town/axe.png")
 	axe.position = buildings.map_to_local(HOLT_HOUSE + Vector2i.UP)
 	buildings.add_child(axe)
-	_house(Vector2i(22, 9), RED)
+	_house(BAKERY, RED)
+	_put(BAKERY + Vector2i(-1, -4), CHIMNEY)
+	var loaf := Sprite2D.new()
+	loaf.texture = preload("res://assets/overworld/guild/guild.png")
+	loaf.region_enabled = true
+	loaf.region_rect = Rect2(80, 160, 16, 16)
+	loaf.position = buildings.map_to_local(BAKERY + Vector2i.UP)
+	buildings.add_child(loaf)
 	_house(Vector2i(12, 17), RED)
 	_house(Vector2i(30, 17), BLUE)
 	cat = _actor(preload("res://assets/overworld/cat.tres"))
@@ -159,6 +168,8 @@ func _house(door: Vector2i, roof: int, sign := -1, radius := 2) -> void:
 func _on_blocked(at: Vector2i) -> void:
 	if at == GUILD:
 		entered_guild.emit()
+	elif at == BAKERY:
+		entered_bakery.emit()
 	elif at == HOLT_HOUSE:
 		entered_holt_house.emit()
 	elif at.y == SIZE.y:

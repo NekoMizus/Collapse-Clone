@@ -59,3 +59,20 @@ func test_stock_sells_once_even_across_saves() -> void:
 	assert_eq(party.sleep(), 0)
 	assert_eq(party.coins, 10)
 	assert_eq(party.day, 3)
+
+
+func test_jelly_orders_require_one_gelatin_and_keep_the_selected_color() -> void:
+	var customer := StoryParty.new()
+	assert_false(customer.order_jelly(&"red_bomb"))
+	customer.add_item(&"gelatin", 4)
+	assert_false(customer.order_jelly(&"black_bomb"))
+	for dye: StringName in StoryParty.DYES:
+		assert_true(customer.order_jelly(dye))
+		assert_false(customer.order_jelly(dye))
+		assert_false(customer.collect_jelly())
+		customer.sleep()
+		customer.sleep()
+		assert_true(customer.collect_jelly())
+		assert_false(customer.collect_jelly())
+		assert_eq(customer.item_count(dye), 1)
+	assert_eq(customer.item_count(&"gelatin"), 0)

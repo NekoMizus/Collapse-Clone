@@ -1,0 +1,16 @@
+Southgate Bakery
+
+The red-roofed house beside the wizard’s tower now has a loaf over
+the door. Inside, the baker offers to turn one Gelatin into a star-shaped
+jelly. Pick red, blue, green or purple dye at the counter. Gelatin leaves
+the bag only after you pick a color.
+
+Come back after sleeping to find out what went wrong with the recipe.
+You get a battle bomb in the chosen color. The baker keeps one order
+until you collect it, even across saves or missed days. You can then
+place another order.
+
+The dialogue menu now supports four choices with mouse, keyboard
+and controller navigation. All 162 GUT tests passed in Godot 4.8,
+including checks for cancellation, all four dyes, reloading, overnight
+pickup and duplicate rewards.

@@ -9,6 +9,7 @@ signal bed_used
 signal bench_used
 signal visitor_met(role: String, text: String, portrait: Texture2D)
 signal talked_to_holt
+signal talked_to_baker
 signal talked_to_master
 signal woke_up
 signal changed
@@ -30,10 +31,13 @@ const VISITORS := {
 	Vector2i(12, 3): ["TRADER", preload("res://assets/overworld/guild/trader.png"),
 		"Put goods on the bench be|side me. I’ll leave your coins while you sleep."],
 	Vector2i(13, 5): ["BAKER", preload("res://assets/overworld/guild/baker.png"),
-		"I buy Gel|a|tin for my ber|ry tarts. Leave some on the bench by the win|dow!"],
+		"Bring Gel|a|tin to my bak|er|y by the wiz|ard’s tow|er. Look for the loaf!"],
 }
 const HOLT_HOUSE := "Holt’s House"
+const BAKERY := "Bakery"
+const TOWN_ROOMS := [HOLT_HOUSE, BAKERY]
 const ROOMS := {
+	BAKERY: preload("res://game/story/guild/bakery.tscn"),
 	HOLT_HOUSE: preload("res://game/story/guild/holt_house.tscn"),
 	PATRICIA: preload("res://game/story/guild/stoica_room.tscn"),
 	HALLWAY: preload("res://game/story/guild/hallway.tscn"),
@@ -138,7 +142,11 @@ func _load_room(title: String) -> void:
 			_set_light(anchor, enabled)
 	if room == HALL:
 		_set_up_bench()
-	if room == HOLT_HOUSE:
+	if room == BAKERY:
+		var baker := ground.local_to_map(layout.get_node("Baker").position)
+		blocked[baker] = true
+		objects[baker] = "baker"
+	elif room == HOLT_HOUSE:
 		var holt := ground.local_to_map(layout.get_node("Holt").position)
 		blocked[holt] = true
 		objects[holt] = "holt"
@@ -249,7 +257,7 @@ func _on_blocked(at: Vector2i) -> void:
 	elif facing == Vector2i.DOWN and cell.y == room_size.y - 1 and _is_threshold(cell):
 		if room == HALL:
 			_leave_hall()
-		elif room == HOLT_HOUSE:
+		elif room in TOWN_ROOMS:
 			exited.emit()
 		elif room == PATRICIA:
 			_arrive(HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.LEFT)
@@ -304,7 +312,11 @@ func _inspect(at: Vector2i) -> void:
 			inspected.emit("My bag’s full. I’ll come back for it.")
 	elif key == "holt":
 		talked_to_holt.emit()
-	elif room == HOLT_HOUSE and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
+	elif room == BAKERY and key in ["baker", "reception"]:
+		talked_to_baker.emit()
+	elif room == BAKERY and key == "table":
+		inspected.emit("The bread smells great. Why’s it tick|ing?")
+	elif room in TOWN_ROOMS and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
 		exited.emit()
 	elif room == HOLT_HOUSE and key == "firewood":
 		inspected.emit("These logs are stuck to|geth|er. Is that sap or slime?")
@@ -458,8 +470,8 @@ func _leave_hall() -> void:
 		inspected.emit("I prom|ised Sto|i|ca we’d pick our first job to|geth|er.")
 
 
-func visit_holt() -> void:
-	_arrive(HOLT_HOUSE, BEDROOM_EXIT, BEDROOM_EXIT + Vector2i.RIGHT, Vector2i.UP)
+func visit_house(title: String) -> void:
+	_arrive(title, BEDROOM_EXIT, BEDROOM_EXIT + Vector2i.RIGHT, Vector2i.UP)
 
 
 func return_to_hall() -> void:

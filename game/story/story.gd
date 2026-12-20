@@ -36,7 +36,7 @@ enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE, S
 @onready var dialogue: Dialogue = $Dialogue
 @onready var field: Field = forest
 var assignment := Assignment.AVAILABLE
-var choice_action: Callable
+var choice_actions: Array[Callable] = []
 var outing := {}
 var town: Town
 var guild: Guild
@@ -58,8 +58,13 @@ var swipe_start := Vector2.INF
 func _ready() -> void:
 	_connect_forest()
 	$Dialogue/Next.pressed.connect(_advance)
-	$Dialogue/Choices/Take.pressed.connect(_accept_choice)
-	$Dialogue/Choices/Leave.pressed.connect(_explore)
+	var choices := $Dialogue/Choices as GridContainer
+	for i in 2:
+		var extra := $Dialogue/Choices/Take.duplicate() as Button
+		extra.hide()
+		choices.add_child(extra)
+	for option in choices.get_children():
+		option.pressed.connect(_select_choice.bind(option.get_index()))
 	$WalkInput.gui_input.connect(_on_map_input)
 	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
 	$BagMenu.close_requested.connect(_close_field_menu)
@@ -91,7 +96,7 @@ func _ready() -> void:
 	$PartyStrip.setup(party)
 	if rescue_seen:
 		var location: String = saved.get("location", "guild")
-		_enter_guild(saved.get("guild", {}), location not in ["guild", "holt"])
+		_enter_guild(saved.get("guild", {}), location not in ["guild", "holt", "bakery"])
 		if location == "town":
 			_enter_town(saved.get("town", {}))
 		elif location == "wood":
@@ -113,6 +118,8 @@ func _save_checkpoint() -> bool:
 	var location := "guild" if rescue_seen else "opening"
 	if field == guild and guild and guild.room == Guild.HOLT_HOUSE:
 		location = "holt"
+	elif field == guild and guild and guild.room == Guild.BAKERY:
+		location = "bakery"
 	elif field == town:
 		location = "town"
 	elif field == forest and forest.revisit:
@@ -176,7 +183,8 @@ func _advance() -> void:
 
 
 func _explore() -> void:
-	choice_action = Callable()
+	choice_actions.clear()
+	$Dialogue/Line.offset_right = 650
 	mode = Mode.WALK
 	field.exploring = true
 	dialogue.hide()
@@ -445,7 +453,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	dialogue.hide()
 	_show_guild_header()
 	# Outdoor saves also build the Guild, but the party hasn't entered it.
-	if not outdoors and saved.get("room") != Guild.HOLT_HOUSE:
+	if not outdoors and saved.get("room") not in Guild.TOWN_ROOMS:
 		party.rest_at_guild()
 	guild = GuildScene.instantiate()
 	guild.party = party
@@ -459,6 +467,7 @@ func _enter_guild(saved: Dictionary, outdoors := false) -> void:
 	guild.manga_offered.connect(_offer_manga)
 	guild.talked_to_stoica.connect(_meet_stoica)
 	guild.talked_to_holt.connect(_meet_holt)
+	guild.talked_to_baker.connect(_meet_baker)
 	guild.talked_to_master.connect(_meet_master)
 	guild.changed.connect(_save_checkpoint)
 	guild.invite_requested.connect(_offer_invitation)
@@ -494,7 +503,9 @@ func _show_guild_header() -> void:
 
 
 func _on_room_changed(title: String) -> void:
-	if title == Guild.HOLT_HOUSE:
+	if title == Guild.BAKERY:
+		$Woodcut/Fir.texture = preload("res://assets/overworld/guild/baker.png")
+	elif title == Guild.HOLT_HOUSE:
 		$Woodcut/Fir.texture = preload("res://assets/overworld/town/axe.png")
 	if assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
@@ -544,10 +555,62 @@ func _next_guild_line() -> void:
 
 
 func _offer(text: String, accept: String, action: Callable, decline := "Later") -> void:
-	choice_action = action
-	$Dialogue/Choices/Take.text = accept
-	$Dialogue/Choices/Leave.text = decline
-	guild_lines.assign([{"text": text, "has_choice": true}])
+	_show_choices({"text": text}, [accept, decline], [action, _explore])
+
+
+func _show_choices(cue: Dictionary, labels: Array, actions: Array) -> void:
+	choice_actions.assign(actions)
+	var choices := $Dialogue/Choices as GridContainer
+	choices.columns = 2 if labels.size() > 2 else 1
+	choices.offset_left = 548 if choices.columns == 2 else 661
+	$Dialogue/Line.offset_right = choices.offset_left - 11
+	for option in choices.get_children():
+		option.visible = option.get_index() < labels.size()
+		if option.visible:
+			option.text = labels[option.get_index()]
+	cue.has_choice = true
+	guild_lines.assign([cue])
+	_next_guild_line()
+
+
+func _baker_line(text: String) -> Dictionary:
+	return {"speaker": "BAKER", "text": text, "portrait": preload("res://assets/overworld/guild/baker.png")}
+
+
+func _meet_baker() -> void:
+	var order := party.bakery_order
+	if order != &"":
+		if party.day < party.bakery_ready_day:
+			guild_lines.assign([_baker_line("Your %s jel|ly’s still set|ting. Come back to|mor|row!" % StoryParty.DYES[order].to_lower())])
+		elif party.collect_jelly():
+			_save_checkpoint()
+			guild_lines.assign([
+				_baker_line("Some|thing went wrong with the rec|i|pe. It grew a fuse."),
+				_baker_line("Here’s your %s. At least I got the col|or right!" % StoryParty.ITEM_DATABASE[order].display_name),
+			])
+		else:
+			guild_lines.assign([_baker_line("Your bag’s full! I’ll keep it here. Far from the ov|en.")])
+	elif party.item_count(&"gelatin") == 0:
+		guild_lines.assign([_baker_line("Bring me one Gel|a|tin and I’ll make you a star-shaped jel|ly!")])
+	else:
+		_show_choices(_baker_line("Spare one Gel|a|tin? I’ll make you a star-shaped jel|ly!"), ["Give Gelatin", "Later"], [_pick_dye, _explore])
+		return
+	_next_guild_line()
+
+
+func _pick_dye() -> void:
+	var actions: Array[Callable] = []
+	for dye in StoryParty.DYES:
+		actions.append(_order_jelly.bind(dye))
+	_show_choices(_baker_line("What col|or dye shall I use?"), StoryParty.DYES.values(), actions)
+
+
+func _order_jelly(dye: StringName) -> void:
+	if not party.order_jelly(dye):
+		_meet_baker()
+		return
+	_save_checkpoint()
+	guild_lines.assign([_baker_line("%s it is! Come back to|mor|row. Now, which jar was the sug|ar?" % StoryParty.DYES[dye])])
 	_next_guild_line()
 
 
@@ -621,25 +684,32 @@ func _choice_input(event: InputEvent) -> void:
 	var code: Key = event.keycode if event is InputEventKey else KEY_NONE
 	if event.is_action(&"ui_cancel") or button == JOY_BUTTON_B:
 		_explore()
-	elif code in [KEY_W, KEY_S, KEY_UP, KEY_DOWN] or button in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
-		if $Dialogue/Choices/Take.has_focus():
-			$Dialogue/Choices/Leave.grab_focus()
-		else:
-			$Dialogue/Choices/Take.grab_focus()
-	elif event.is_action(&"ui_accept") or button == JOY_BUTTON_A or code in [KEY_X, KEY_Z]:
-		if $Dialogue/Choices/Leave.has_focus():
-			_explore()
-		else:
-			_accept_choice()
 	else:
-		return
+		var choices := $Dialogue/Choices as GridContainer
+		var focused := get_viewport().gui_get_focus_owner()
+		var index := focused.get_index() if focused and focused.get_parent() == choices else 0
+		var columns := choices.columns
+		if code in [KEY_W, KEY_UP] or button == JOY_BUTTON_DPAD_UP:
+			index -= columns
+		elif code in [KEY_S, KEY_DOWN] or button == JOY_BUTTON_DPAD_DOWN:
+			index += columns
+		elif code in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT] or button in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			if columns == 2:
+				index ^= 1
+		elif event.is_action(&"ui_accept") or button == JOY_BUTTON_A or code in [KEY_X, KEY_Z]:
+			_select_choice(index)
+			get_viewport().set_input_as_handled()
+			return
+		else:
+			return
+		choices.get_child(posmod(index, choice_actions.size())).grab_focus()
 	get_viewport().set_input_as_handled()
 
 
-func _accept_choice() -> void:
-	if choice_action.is_valid():
-		var action := choice_action
-		choice_action = Callable()
+func _select_choice(index: int) -> void:
+	if index < choice_actions.size():
+		var action := choice_actions[index]
+		choice_actions.clear()
 		action.call()
 
 
@@ -759,14 +829,15 @@ func _enter_town(saved := {}) -> void:
 	if not town:
 		town = Town.new()
 		town.party = party
-		town.entered_holt_house.connect(_visit_holt)
+		town.entered_holt_house.connect(_visit_house.bind(Guild.HOLT_HOUSE))
+		town.entered_bakery.connect(_visit_house.bind(Guild.BAKERY))
 		town.entered_guild.connect(_return_to_hall)
 		town.left_kingdom.connect(_enter_wood)
 		town.inspected.connect(_guild_message)
 		$Window/View.add_child(town)
 	var door := Town.GUILD
-	if field == guild and guild.room == Guild.HOLT_HOUSE:
-		door = Town.HOLT_HOUSE
+	if field == guild and guild.room in Guild.TOWN_ROOMS:
+		door = Town.BAKERY if guild.room == Guild.BAKERY else Town.HOLT_HOUSE
 		_show_guild_header()
 	_switch_field(town)
 	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else door + Vector2i.DOWN
@@ -779,9 +850,9 @@ func _enter_town(saved := {}) -> void:
 	_save_checkpoint()
 
 
-func _visit_holt() -> void:
+func _visit_house(title: String) -> void:
 	_switch_field(guild)
-	guild.visit_holt()
+	guild.visit_house(title)
 
 
 func _return_to_hall() -> void:
