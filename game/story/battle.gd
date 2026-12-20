@@ -16,6 +16,8 @@ var rescue_delay: Tween
 func _ready() -> void:
 	%Bag.pressed.connect(_open_bag)
 	$BagMenu.close_requested.connect(_close_bag)
+	$BagMenu.board = board
+	$BagMenu.bomb_requested.connect(_on_bomb_requested)
 	$BagMenu.item_used.connect(_on_item_used)
 	$EnemyName.text = enemy_title
 	$Enemy.sprite_frames = enemy_frames
@@ -183,6 +185,21 @@ func _close_bag() -> void:
 	else:
 		_sync_controls()
 	%Bag.grab_focus()
+
+
+func _on_bomb_requested(item: StringName, cell: Vector2i) -> void:
+	var battle := round_data as StoryBattleRound
+	if not $BagMenu.visible or battle.bomb_targets(item, cell).is_empty():
+		return
+	_close_bag()
+	# A bag opened while manually paused should leave the battle paused.
+	if not resume_after_bag:
+		_toggle_pause()
+	var points := battle.use_bomb(item, cell)
+	board.start_slide(false)
+	_on_clear(points, cell)
+	if not resume_after_bag and battle.state == ClassicRound.State.PLAYING:
+		_toggle_pause()
 
 
 func _on_item_used(character: int, healed: int) -> void:

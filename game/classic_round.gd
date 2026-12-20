@@ -180,7 +180,10 @@ func _can_clear_kind(_kind: int) -> bool:
 
 func _blast_at(start: int) -> PackedInt32Array:
 	# Keep the detonator first so scoring and battle feedback identify the move.
-	var targets := PackedInt32Array([start])
+	var targets := PackedInt32Array()
+	# A bag bomb can be aimed at an empty or locked cell.
+	if cells[start] and _can_clear_kind(block_kind(cells[start])):
+		targets.append(start)
 	var width := settings.grid_x
 	@warning_ignore("integer_division")
 	var center := Vector2i(start % width, start / width)
@@ -295,10 +298,10 @@ func clear_at(cell: Vector2i) -> int:
 	return _clear_blocks(group_at(cell))
 
 
-func _clear_blocks(group: PackedInt32Array) -> int:
+func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 	if group.is_empty():
 		return 0
-	last_cleared_kind = block_kind(cells[group[0]])
+	last_cleared_kind = source_kind if source_kind else block_kind(cells[group[0]])
 	last_cleared_blocks.clear()
 	for index in group:
 		last_cleared_blocks.append(cells[index])

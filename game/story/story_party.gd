@@ -13,7 +13,14 @@ const BAG_SLOTS := 25
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"gelatin": preload("res://game/story/items/gelatin.tres"),
 	&"magical_girl_manga": preload("res://game/story/items/magical_girl_manga.tres"),
+	&"red_bomb": preload("res://game/story/items/red_bomb.tres"),
+	&"purple_bomb": preload("res://game/story/items/purple_bomb.tres"),
+	&"blue_bomb": preload("res://game/story/items/blue_bomb.tres"),
+	&"green_bomb": preload("res://game/story/items/green_bomb.tres"),
+	&"black_bomb": preload("res://game/story/items/black_bomb.tres"),
 }
+# One-based board kinds, followed by ClassicRound.BLACK_KIND.
+const BOMBS: Array[StringName] = [&"red_bomb", &"purple_bomb", &"blue_bomb", &"green_bomb", &"black_bomb"]
 const Character := ClassicSettings.Favor
 const COMPANIONS := [Character.STOICA, Character.PATRICIA]
 const ROSTER: Array[int] = [Character.YUI, Character.PATRICIA, Character.RIKU, Character.STOICA]
@@ -30,6 +37,8 @@ var _resting: Array[int] = []
 var display: Dictionary[StringName, int] = {}
 var coins := 0
 var day := 1
+var crate_bomb: StringName = BOMBS.pick_random()
+var crate_empty := false
 var _items: Dictionary[StringName, int] = {}
 
 
@@ -182,11 +191,29 @@ func display_value() -> int:
 	return total
 
 
+func collect_crate_bomb() -> bool:
+	if crate_empty or not add_item(crate_bomb):
+		return false
+	crate_empty = true
+	return true
+
+
+func spend_bomb(item: StringName) -> bool:
+	if item not in BOMBS or item_count(item) == 0:
+		return false
+	_remove_item(item)
+	return true
+
+
 func sleep() -> int:
 	var earnings := display_value()
 	coins += earnings
 	display.clear()
 	day += 1
+	var choices := BOMBS.duplicate()
+	choices.erase(crate_bomb)
+	crate_bomb = choices.pick_random()
+	crate_empty = false
 	rest_at_guild()
 	return earnings
 
@@ -251,6 +278,7 @@ func snapshot() -> Dictionary:
 	return {
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
 		"display": display.duplicate(), "coins": coins, "day": day,
+		"crate_bomb": crate_bomb, "crate_empty": crate_empty,
 	}
 
 
@@ -261,6 +289,10 @@ func restore(saved: Dictionary) -> void:
 	_resting.clear()
 	display.clear()
 	day = maxi(1, saved.get("day", 1))
+	crate_bomb = saved.get("crate_bomb", crate_bomb)
+	if crate_bomb not in BOMBS:
+		crate_bomb = BOMBS.pick_random()
+	crate_empty = saved.get("crate_empty", false)
 	coins = maxi(0, saved.get("coins", 0))
 	_hp.clear()
 	_special.clear()

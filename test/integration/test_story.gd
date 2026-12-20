@@ -1568,3 +1568,121 @@ func test_guildmaster_patrol_yields_to_party_and_pauses_for_conversation() -> vo
 	guild._arrive(guild.HALL, Vector2i(9, 5), Vector2i(8, 5), Vector2i.RIGHT)
 	key(KEY_X)
 	assert_string_contains(story.dialogue.line_label.text, "whole Beast Division")
+
+
+func test_guild_crate_refills_with_a_different_bomb_after_sleep() -> void:
+	story._enter_guild({"room": "Guild Hall", "cell": Vector2i(13, 7), "cat": Vector2i(13, 8), "facing": Vector2i.RIGHT})
+	var party: StoryParty = story.party
+	var first := party.crate_bomb
+	assert_has(StoryParty.BOMBS, first)
+	key(KEY_X)
+	assert_eq(party.item_count(first), 1)
+	var saved := party.snapshot()
+	party.sleep()
+	party.restore(saved)
+	story.guild._inspect(Vector2i(14, 7))
+	assert_eq(party.item_count(first), 1)
+	party.sleep()
+	assert_ne(party.crate_bomb, first)
+	story.guild._inspect(Vector2i(14, 7))
+	assert_eq(party.item_count(party.crate_bomb), 1)
+
+
+func test_colored_bag_bombs_clear_their_color_and_respect_slime() -> void:
+	meet_fern_slime()
+	var battle = story.battle
+	var data: StoryBattleRound = battle.round_data
+	var bag = battle.get_node("BagMenu")
+	await get_tree().process_frame
+	for kind in range(1, 5):
+		var item := StoryParty.BOMBS[kind - 1]
+		story.party.add_item(item)
+		data.cells.fill(0)
+		data.cells[-1] = kind
+		data.cells[-3] = ClassicRound.shaped_block(kind, Shape.HEART)
+		data.cells[-2] = kind % 4 + 1
+		data._slimed_until[kind] = data.bumps + 1
+		assert_eq(data.use_bomb(item, Vector2i.ZERO), 0)
+		assert_eq(story.party.item_count(item), 1)
+		data._slimed_until.clear()
+		click_button(battle.get_node("%Bag"))
+		await get_tree().process_frame
+		click_button(bag.get_node("Card/Bomb"))
+		assert_false(bag.visible)
+		assert_eq(data.last_cleared_kind, kind)
+		assert_eq(data.last_clear_size, 2)
+		assert_eq(story.party.item_count(item), 0)
+
+
+func drag_bomb(from: Vector2, to: Vector2) -> void:
+	var click := InputEventMouseButton.new()
+	click.position = from
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.button_mask = MOUSE_BUTTON_MASK_LEFT
+	click.pressed = true
+	story.get_viewport().push_input(click, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = to
+	motion.relative = to - from
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	story.get_viewport().push_input(motion, true)
+	click.position = to
+	click.pressed = false
+	click.button_mask = 0
+	story.get_viewport().push_input(click, true)
+
+
+func test_drag_black_bomb_onto_empty_cell_at_board_edge() -> void:
+	meet_fern_slime()
+	story.party.add_item(&"black_bomb")
+	var battle = story.battle
+	var data: StoryBattleRound = battle.round_data
+	data.cells.fill(0)
+	data.cells[-2] = 1
+	data.cells[-3] = 4
+	data.cells[-4] = 2
+	data.cells[-5] = 3
+	data._slimed_until[2] = 1
+	data.black_bomb_radius = 3
+	var bag = battle.get_node("BagMenu")
+	await get_tree().process_frame
+	click_button(battle.get_node("%Bag"))
+	await get_tree().process_frame
+	var slot: Vector2 = bag.get_node("%Slots").get_child(0).get_global_rect().get_center()
+	var rect: Rect2 = battle.board.get_global_rect()
+	drag_bomb(slot, rect.end + Vector2(16, 16))
+	assert_true(bag.get_node("Card").visible)
+	assert_eq(story.party.item_count(&"black_bomb"), 1)
+	drag_bomb(slot, rect.position + Vector2(16, 16))
+	assert_true(bag.visible)
+	assert_eq(story.party.item_count(&"black_bomb"), 1)
+	drag_bomb(slot, rect.end - Vector2(16, 16))
+	assert_false(bag.visible)
+	assert_eq(story.party.item_count(&"black_bomb"), 0)
+	assert_eq(data.last_cleared_kind, ClassicRound.BLACK_KIND)
+	assert_eq(data.last_clear_size, 2)
+	assert_true(data.cells.has(2))
+	assert_true(data.cells.has(3))
+
+
+func test_aim_button_preserves_manual_pause_and_previews_the_blast() -> void:
+	meet_fern_slime()
+	story.party.add_item(&"black_bomb")
+	var battle = story.battle
+	var data: StoryBattleRound = battle.round_data
+	data.cells.fill(0)
+	data.cells[-1] = 4
+	var bag = battle.get_node("BagMenu")
+	await get_tree().process_frame
+	click_button(battle.get_node("%Pause"))
+	click_button(battle.get_node("%Bag"))
+	await get_tree().process_frame
+	click_button(bag.get_node("Card/Bomb"))
+	var motion := InputEventMouseMotion.new()
+	motion.position = battle.board.get_global_rect().end - Vector2(16, 16)
+	story.get_viewport().push_input(motion, true)
+	assert_eq(battle.board.hovered, PackedInt32Array([data.cells.size() - 1]))
+	click_at(motion.position)
+	assert_false(bag.visible)
+	assert_eq(data.state, ClassicRound.State.PAUSED)
+	assert_eq(story.party.item_count(&"black_bomb"), 0)

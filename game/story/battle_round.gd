@@ -92,13 +92,33 @@ func use_special(character: int) -> int:
 	return _clear_blocks(matches)
 
 
-func _clear_blocks(group: PackedInt32Array) -> int:
+func bomb_targets(item: StringName, cell: Vector2i) -> PackedInt32Array:
+	var kind := StoryParty.BOMBS.find(item) + 1
+	if not kind or not party.item_count(item) or not _can_clear_kind(kind):
+		return PackedInt32Array()
+	if kind == BLACK_KIND:
+		if not Rect2i(0, 0, settings.grid_x, settings.grid_y).has_point(cell):
+			return PackedInt32Array()
+		return _blast_at(cell.y * settings.grid_x + cell.x)
+	return _all_of_kind(kind)
+
+
+func use_bomb(item: StringName, cell: Vector2i) -> int:
+	if state != State.PLAYING:
+		return 0
+	var targets := bomb_targets(item, cell)
+	if targets.is_empty() or not party.spend_bomb(item):
+		return 0
+	return _clear_blocks(targets, StoryParty.BOMBS.find(item) + 1)
+
+
+func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 	last_xp = 0
 	last_xp_by_skill.clear()
 	last_new_levels.clear()
 	critical_blocks = 0
 	last_hit_dealt = 0
-	var points := super._clear_blocks(group)
+	var points := super._clear_blocks(group, source_kind)
 	if points == 0:
 		return 0
 	var damage := 0

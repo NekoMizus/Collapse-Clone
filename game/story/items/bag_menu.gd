@@ -1,5 +1,6 @@
 extends ColorRect
 
+signal bomb_requested(item: StringName, cell: Vector2i)
 signal display_changed
 signal close_requested
 signal item_used(character: int, healed: int)
@@ -7,6 +8,9 @@ signal item_used(character: int, healed: int)
 const Slot := preload("res://game/story/items/bag_slot.tscn")
 const BoardView := preload("res://game/board.gd")
 
+var board: BoardView
+var aiming := false
+var backdrop_alpha: float
 var at_bench := false
 var party: StoryParty
 var items: Array[StringName] = []
@@ -17,9 +21,13 @@ var targets: Dictionary[int, Button] = {}
 func _ready() -> void:
 	$Card/Sale/List.pressed.connect(_transfer.bind(true))
 	$Card/Sale/Reclaim.pressed.connect(_transfer.bind(false))
+	$Card/Bomb.pressed.connect(_use_bomb)
+	$Card/Bomb.set_drag_forwarding(_drag_bomb.bind(-1), Callable(), Callable())
+	%ItemIcon.set_drag_forwarding(_drag_bomb.bind(-1), Callable(), Callable())
 	%Close.pressed.connect(close_requested.emit)
 	for index in StoryParty.BAG_SLOTS:
 		var slot: Button = Slot.instantiate()
+		slot.set_drag_forwarding(_drag_bomb.bind(index), Callable(), Callable())
 		slot.pressed.connect(_select_slot.bind(index))
 		%Slots.add_child(slot)
 	for character in StoryParty.ROSTER:
@@ -44,6 +52,7 @@ func open_for(story_party: StoryParty, selling := false) -> void:
 
 
 func _refresh(preferred_target: Button = null) -> void:
+	$Card/Bomb.hide()
 	items = party.held_items()
 	if at_bench:
 		for item in party.display:
@@ -97,6 +106,7 @@ func _select_slot(index: int) -> void:
 		%ItemName.add_theme_font_size_override("font_size", 16)
 	else:
 		%ItemName.add_theme_font_size_override("font_size", 22)
+	$Card/Bomb.hide()
 	if at_bench:
 		%UseOn.hide()
 		%Targets.hide()
@@ -110,6 +120,17 @@ func _select_slot(index: int) -> void:
 		return
 	if item.heal_hp == 0:
 		%Effect.text = item.description
+		if board and selected in StoryParty.BOMBS:
+			var black := selected == &"black_bomb"
+			var battle := board.round_data as StoryBattleRound
+			$Card/Bomb.show()
+			$Card/Bomb.text = "Aim bomb" if black else "Use bomb"
+			$Card/Bomb.disabled = not black and battle.bomb_targets(selected, Vector2i.ZERO).is_empty()
+			if black:
+				var width := battle.black_bomb_radius * 2 + 1
+				%Effect.text = "Drag onto the board to blast a %d×%d area." % [width, width]
+			elif $Card/Bomb.disabled:
+				%Effect.text = "No matching blocks can be cleared."
 		%UseOn.hide()
 		%Targets.hide()
 		return
@@ -148,3 +169,70 @@ func _transfer(listing: bool) -> void:
 	if moved:
 		display_changed.emit()
 		_refresh($Card/Sale/List if listing else $Card/Sale/Reclaim)
+
+
+func _use_bomb() -> void:
+	if selected == &"black_bomb":
+		force_drag(selected, _begin_aim())
+	else:
+		bomb_requested.emit(selected, Vector2i(board.size / (2 * BoardView.TILE)))
+
+
+func _drag_bomb(_at: Vector2, index: int) -> Variant:
+	if not board or index >= items.size():
+		return null
+	var item := selected if index < 0 else items[index]
+	if item != &"black_bomb":
+		return null
+	set_drag_preview(_begin_aim())
+	return item
+
+
+func _begin_aim() -> Control:
+	aiming = true
+	$Card.hide()
+	backdrop_alpha = color.a
+	color.a = 0.1
+	board.slide_time = 0
+	board.hovered.clear()
+	board.queue_redraw()
+	var preview := Control.new()
+	preview.mouse_filter = MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	preview.add_child(icon)
+	icon.texture = StoryParty.ITEM_DATABASE[&"black_bomb"].icon
+	icon.size = Vector2.ONE * BoardView.TILE
+	icon.position = -icon.size * 0.5
+	icon.modulate.a = 0.8
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	return preview
+
+
+func _board_cell(at: Vector2) -> Vector2i:
+	var local := board.get_global_transform().affine_inverse() * (get_global_transform() * at)
+	return Vector2i((local / BoardView.TILE).floor())
+
+
+func _can_drop_data(at: Vector2, data: Variant) -> bool:
+	if not aiming or data != &"black_bomb":
+		return false
+	var battle := board.round_data as StoryBattleRound
+	var targets_in_range := battle.bomb_targets(data, _board_cell(at))
+	if board.hovered != targets_in_range:
+		board.hovered = targets_in_range
+		board.queue_redraw()
+	return not board.hovered.is_empty()
+
+
+func _drop_data(at: Vector2, data: Variant) -> void:
+	bomb_requested.emit(data, _board_cell(at))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and aiming:
+		aiming = false
+		$Card.show()
+		color.a = backdrop_alpha
+		board.hovered.clear()
+		board.refresh_hover()
+		board.queue_redraw()

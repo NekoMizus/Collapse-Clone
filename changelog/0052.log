@@ -1,0 +1,14 @@
+Daily bomb in the Guild Hall
+
+Inspect the crate beside the two barrels to find a green, red, purple,
+blue or black bomb. The save records the color and whether you took it.
+Sleeping restocks the crate with a different random color.
+
+In battle, select a colored bomb in the bag and choose Use bomb to clear
+its color. Drag a black bomb onto the board or choose Aim bomb and click
+a spot. The highlighted blocks show what will explode. Both kinds use
+the board’s clear, damage and XP rules. Invalid drops and blasts that
+hit no eligible blocks leave the bomb in your bag.
+
+All 160 GUT tests passed in Godot 4.8, including new checks for reloading,
+overnight restocking, slime, edge blasts, canceled drops and manual pause.

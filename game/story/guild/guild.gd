@@ -20,6 +20,7 @@ const HALLWAY := "Upstairs Hall"
 const YUI := "Yui’s Room"
 const STOICA := "Stoica’s Room"
 const PATRICIA := "Patricia’s Room"
+const BOMB_CRATE := Vector2i(14, 7)
 const BENCH := Vector2i(10, 3)
 const VISITORS := {
 	Vector2i(1, 5): ["SCOUT", preload("res://assets/overworld/guild/scout.png"),
@@ -293,7 +294,15 @@ func _inspect(at: Vector2i) -> void:
 			inspected.emit("Ku|ro! There’s a pack|et of Gel|a|tin un|der this stool!")
 		return
 	var key: String = objects.get(at, "")
-	if key == "holt":
+	if room == HALL and key == "crate" and at == BOMB_CRATE:
+		if party.crate_empty:
+			inspected.emit("Just straw. Let’s check a|gain to|mor|row!")
+		elif party.collect_crate_bomb():
+			changed.emit()
+			inspected.emit("Ku|ro, look! A %s! In|to the bag it goes." % StoryParty.ITEM_DATABASE[party.crate_bomb].display_name)
+		else:
+			inspected.emit("My bag’s full. I’ll come back for it.")
+	elif key == "holt":
 		talked_to_holt.emit()
 	elif room == HOLT_HOUSE and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
 		exited.emit()

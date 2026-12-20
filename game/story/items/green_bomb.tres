@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/blocks/bombs.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("sheet")
+region = Rect2(48, 0, 16, 16)
+
+[resource]
+script = ExtResource("item")
+display_name = "Green Bomb"
+icon = SubResource("icon")
+description = "Clears all green blocks in battle."
+heal_hp = 0
