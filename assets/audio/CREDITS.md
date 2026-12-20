@@ -62,4 +62,8 @@ Stoica’s voice uses three steady vowel sounds on one pitch. The Guildmaster’
 
 ## White Wolf Mountain
 
-**Mountain wind** and **Wolf howl** are original Pocket Parade effects under the [project’s MIT license](../../LICENSE). The wind loops filtered noise with a shifting whistle. The howl layers two pitch bends with distant echoes. Both use 32 kHz mono audio.
+**Mountain wind** layers [Wind in pine trees (from soft to strong) by AndisIkaria](https://freesound.org/people/AndisIkaria/sounds/701085/), [GAVDOS_Dry_Wind_Pine_Trees_DPA4060 by nicotep](https://freesound.org/people/nicotep/sounds/843927/) and gusts from [Cold wind blowing outside by Lewisounds](https://freesound.org/people/Lewisounds/sounds/686064/). The 43-second loop uses filtered, slowed pine wind and crossfades between gusts.
+
+**Wolf howls** use three calls from [Cooper Creek 20160313_014852 solitary wolf howl very clear.wav by betchkal](https://freesound.org/people/betchkal/sounds/500646/), recorded in Alaska. The edits retain the natural pitch and echo, with background noise filtered and the edges faded.
+
+All four recordings are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The game uses 32 kHz mono Ogg Vorbis edits of the Freesound high-quality previews.

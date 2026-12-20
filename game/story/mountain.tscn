@@ -14,6 +14,14 @@
 [ext_resource type="Resource" path="res://game/story/alpha_encounter.tres" id="alpha_rules"]
 [ext_resource type="AudioStream" path="res://assets/audio/mountain_wind.ogg" id="wind"]
 [ext_resource type="AudioStream" path="res://assets/audio/wolf_howl.ogg" id="howl"]
+[ext_resource type="AudioStream" path="res://assets/audio/wolf_howl_rising.ogg" id="rising"]
+[ext_resource type="AudioStream" path="res://assets/audio/wolf_howl_distant.ogg" id="distant"]
+
+[sub_resource type="AudioStreamRandomizer" id="calls"]
+streams_count = 3
+stream_0/stream = ExtResource("howl")
+stream_1/stream = ExtResource("rising")
+stream_2/stream = ExtResource("distant")
 
 [node name="Mountain" type="Node2D"]
 script = ExtResource("mountain")
@@ -96,7 +104,7 @@ bus = &"SFX"
 volume_db = -17.0
 
 [node name="Howl" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("howl")
+stream = SubResource("calls")
 bus = &"SFX"
 volume_db = -18.0
 

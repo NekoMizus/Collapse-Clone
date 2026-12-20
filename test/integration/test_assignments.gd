@@ -686,6 +686,13 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	assert_true(m.get_node("Wind").playing)
 	assert_true(m.get_node("Wind").stream.loop)
 	assert_false(m.get_node("HowlTimer").is_stopped())
+	var calls := m.get_node("Howl").stream as AudioStreamRandomizer
+	assert_eq(calls.playback_mode, AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS)
+	assert_eq(calls.streams_count, 3)
+	for i in calls.streams_count:
+		var call_stream := calls.get_stream(i) as AudioStreamOggVorbis
+		assert_false(call_stream.loop)
+		assert_lt(call_stream.get_length(), 16.0)
 	m.get_node("HowlTimer").timeout.emit()
 	assert_true(m.get_node("Howl").playing)
 	var reachable := {Vector2i(m.cell): true}

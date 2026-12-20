@@ -1,0 +1,13 @@
+Field recordings for White Wolf Mountain
+
+Replaced the synthesized wind with a 43-second loop of wind through
+pines and low gusts. Crossfades smooth the joins between recordings
+and keep the wind continuous when the loop restarts.
+
+Three calls from a solitary wolf in Alaska replace the synthesized howl.
+Godot picks a different call each time, keeping the natural pitch and
+echo. The original random timing and music-free exploration stay intact.
+
+Credited all four CC0 recordings in assets/audio/CREDITS.md. The mountain
+test now checks that calls do not loop, repeat back to back or run into
+the next call.

@@ -115,6 +115,5 @@ func set_ambience(active: bool) -> void:
 
 
 func _howl() -> void:
-	$Howl.pitch_scale = randf_range(0.9, 1.08)
 	$Howl.play()
 	$HowlTimer.start(randf_range(16.0, 38.0))
