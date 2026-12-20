@@ -4,7 +4,9 @@ signal finished(victory: bool)
 
 const Ability := ClassicSettings.Ability
 const KuroCutIn := preload("res://game/story/battle/kuro_cut_in.gd")
+const FemmeRound := preload("res://game/story/battle/femme_round.gd")
 
+var clock: FemmeRound
 var allow_kuro_rescue := false
 var transformation: Tween
 var party := StoryParty.new()
@@ -42,7 +44,12 @@ func _ready() -> void:
 
 
 func _create_round() -> ClassicRound:
-	var battle := StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
+	var battle: StoryBattleRound
+	if encounter.ability == Ability.TIME:
+		clock = FemmeRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
+		battle = clock
+	else:
+		battle = StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
 	opening = StoryBattleRound.Opening.NEUTRAL
 	battle.party_member_hit.connect(_on_party_member_hit)
 	battle.poison_removed_block.connect(_on_poison_removed_block)
@@ -58,6 +65,11 @@ func _layout_board() -> void:
 	var limit := guide.get_node("Cover/Rows/LimitHint")
 	limit.add_theme_font_size_override("font_size", 14)
 	match encounter.ability:
+		Ability.TIME:
+			matches.get_node("SweepHint").text = "5 rises each • Classic → Strategy → Panic"
+			guide.get_node("%Goal").text = "Defeat Femme Futile."
+			limit.text = "Strategy adds two damaging rows. Other switches freeze attacks for 3s while rows rise."
+			return
 		Ability.BLEED:
 			limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
 		Ability.FLEE:
@@ -120,6 +132,18 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 
 func _refresh_roster() -> void:
+	_update_style()
+	$Stats.set_round(round_data, enemy_title)
+	if clock:
+		for portrait: Button in $Stats.portraits.values():
+			portrait.add_theme_stylebox_override("disabled", portrait.get_theme_stylebox("normal"))
+			portrait.disabled = clock.locked
+	_show_suit_examples()
+	board.queue_redraw()
+	_sync_incoming()
+
+
+func _update_style() -> void:
 	$Mode.text = "STORY   /   RIKU" if party.kuro_transformed else "STORY   /   YUI"
 	if round_data.drop_on_clear:
 		$Mode.text += "   /   PANIC"
@@ -127,10 +151,50 @@ func _refresh_roster() -> void:
 		$Mode.text += "   /   STRATEGY"
 	else:
 		$Mode.text += "   /   CLASSIC"
-	$Stats.set_round(round_data, enemy_title)
-	_show_suit_examples()
-	board.queue_redraw()
-	_sync_incoming()
+	if clock:
+		$Mode.text += "  •  %d / %d RISES" % [clock.bumps % FemmeRound.RISES, FemmeRound.RISES]
+		match clock.settings.battle_mode:
+			ClassicSettings.BattleMode.CLASSIC:
+				$Ticket/EnemyRole.text = "NEXT   •   STRATEGY  +2 ROWS"
+			ClassicSettings.BattleMode.STRATEGY:
+				$Ticket/EnemyRole.text = "NEXT   •   PANIC  ·  TIME STOP"
+			ClassicSettings.BattleMode.PANIC:
+				$Ticket/EnemyRole.text = "NEXT   •   CLASSIC  ·  TIME STOP"
+
+
+func _process(delta: float) -> void:
+	if not clock or not clock.locked:
+		super(delta)
+		return
+	var tenths := ceili(clock.stopped * 10)
+	super(delta)
+	if not clock.locked:
+		board.refresh_hover()
+		board.queue_redraw()
+		_sync_controls()
+	elif tenths != ceili(clock.stopped * 10):
+		_update_clock()
+
+
+func _update_clock() -> void:
+	var casting := clock.locked and not clock.is_finished()
+	if casting and not $TimeCast.visible:
+		$ClockSound.pitch_scale = 1.5 if clock.skip_left else 0.8
+		$ClockSound.play()
+	$TimeCast.visible = casting
+	if not $TimeCast.visible:
+		return
+	if clock.skip_left:
+		$TimeCast/Spell.text = "Fast forward   »   +%d" % clock.skip_left
+		$TimeCast/Hint.text = "Two rows, two hits"
+	else:
+		$TimeCast/Spell.text = "Time stop   •   %.1f s" % (ceili(clock.stopped * 10) / 10.0)
+		$TimeCast/Hint.text = "Attacks frozen • Rows rise"
+
+
+func _raise_row() -> void:
+	if not clock or not clock.locked:
+		super()
 
 
 func _sync_hud() -> void:
@@ -142,6 +206,8 @@ func _sync_hud() -> void:
 
 func _after_bump() -> void:
 	super._after_bump()
+	if clock:
+		_update_style()
 	$Stats.refresh_health()
 
 
@@ -168,6 +234,9 @@ func _clear_caption(_points: int) -> String:
 
 func _on_clear(points: int, cell: Vector2i) -> void:
 	super._on_clear(points, cell)
+	# The last Strategy clear already switched to Panic before the signal.
+	if clock and clock.drop_on_clear and clock.stopped > 0.0:
+		_after_bump()
 	var battle := round_data as StoryBattleRound
 	if battle.critical_blocks > 0:
 		$ScreenShake.stop()
@@ -177,6 +246,8 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 
 
 func _use_special(character: int) -> void:
+	if clock and clock.locked:
+		return
 	var battle := round_data as StoryBattleRound
 	if battle.state != ClassicRound.State.PLAYING or not party.special_ready(character):
 		return
@@ -213,6 +284,16 @@ func _join_battle() -> void:
 
 func _sync_controls() -> void:
 	super._sync_controls()
+	if clock:
+		%Escape.disabled = true
+		%Escape.tooltip_text = "The Guild doors are sealed during this battle."
+		if clock.locked != $TimeCast.visible:
+			for portrait: Button in $Stats.portraits.values():
+				portrait.disabled = clock.locked
+		if clock.locked:
+			%Raise.disabled = true
+			%TrayButton.disabled = true
+		_update_clock()
 	if (round_data as StoryBattleRound).rescue_pending and not transformation:
 		_transform(false, _join_battle)
 	%Bag.disabled = overlay.visible or guide.visible or $BagMenu.visible

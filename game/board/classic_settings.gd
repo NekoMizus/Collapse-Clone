@@ -2,7 +2,7 @@ class_name ClassicSettings
 extends Resource
 
 enum BattleMode { CLASSIC, PANIC, STRATEGY }
-enum Ability { SLIME, BLEED, FLEE, SPLIT, POISON, REGENERATE, DOUBLE_STRIKE }
+enum Ability { SLIME, BLEED, FLEE, SPLIT, POISON, REGENERATE, DOUBLE_STRIKE, TIME }
 enum Favor { NEUTRAL, PATRICIA, RIKU, STOICA, YUI }
 
 const DEFAULT_GRID_X := 12

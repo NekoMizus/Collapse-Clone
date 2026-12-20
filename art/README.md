@@ -81,7 +81,7 @@ Play `idle_down` on the [green](../assets/battlers/slime_green.tres), [blue](../
 
 The opponent’s slash plays once over the struck party portrait. Its five 32 × 32 cells share a center pivot at (16, 16) and run for 285 ms. The portrait animation controls the shake and damage number separately. [In-game preview](previews/battle/portrait_hit.gif) · [Editable Aseprite source](source/battle/slash.aseprite) · [Godot sprite sheet](../assets/effects/slash.png)
 
-## Succubus nurse
+## Femme Futile, the succubus nurse
 
 [Watch both animations](previews/battle/succubus_nurse.gif). Her heart badge, swept horns and cherry hair carry across both sizes. The 2-bit sheets use ink `#000001`, peach `#FFD7AA`, cherry red `#E81F3E` and transparency. Peach doubles as the light color for the uniform and glass barrel.
 
@@ -91,6 +91,8 @@ The opponent’s slash plays once over the struck party portrait. Its five 32 ×
 | Battle | [Syringe rider](source/battle/succubus_nurse.aseprite) | [4 cells of 56 × 56](../assets/battlers/succubus_nurse.png) | [Hover and wink](../assets/battlers/succubus_nurse.tres) |
 
 Export both sheets without trimming or padding. The overworld rows face down, up, left and right, with the same foot pivot (8, 16) and 160 ms steps as the party. The battle sheet stores the center, low, high and winking poses. The `idle_down` animation uses a center pivot (28, 28) and plays two rises and falls with one wink every 2.56 seconds.
+
+The [Guild Hall scene](previews/southgate/femme_futile.png) also uses a [16 × 8 syringe](source/southgate/time_syringe.aseprite) and a [16 × 24 older Stoica](source/southgate/stoica_older.aseprite). Stoica’s feet stay planted as the clock turns. The [cutscene script](../game/story/cutscenes/femme_futile.gd) draws the hands and hour marks and reverses their motion on victory. [See the battle](previews/battle/femme_futile.png).
 
 <details>
 <summary>Pose studies and prompts</summary>

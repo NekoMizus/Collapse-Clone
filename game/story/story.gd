@@ -3,6 +3,7 @@ extends Control
 signal return_requested
 
 const Battle := preload("res://game/story/battle/battle.tscn")
+const FemmeEvent := preload("res://game/story/cutscenes/femme_futile.gd")
 const Rescue := preload("res://game/story/cutscenes/ember_rescue.tscn")
 const EMBER := &"RedSlime"
 const GuildScene := preload("res://game/story/overworld/southgate/guild.tscn")
@@ -37,6 +38,7 @@ const PAD_DIRECTIONS := {
 }
 enum Job { SLIMES, WOLVES, BEAR }
 enum Assignment { AVAILABLE, ACTIVE, REPORT, COMPLETE }
+enum FemmeState { UNSEEN, INTRO, CHALLENGED, DEFEATED }
 enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE, SLEEP }
 @onready var forest: Forest = $Window/View/Forest
 @onready var forest_music: AudioStreamPlayer = $ForestMusic
@@ -64,6 +66,8 @@ var menu_opener: Button
 var line := 0
 var guild_lines: Array[Dictionary] = []
 var rescue_seen := false
+var femme_state := FemmeState.UNSEEN
+var femme_event: FemmeEvent
 var battle: Control
 var transition: AnimationPlayer
 var opponent: OverworldMonster
@@ -100,6 +104,7 @@ func _ready() -> void:
 		else:
 			forest.last_gelatin_day = party.pickup_day(saved.get("forest", {}), "last_gelatin_day", "gelatin_found")
 			assignment = saved.get("assignment", Assignment.AVAILABLE)
+			femme_state = saved.get("femme_state", FemmeState.UNSEEN)
 			outing = saved.get("outing", {})
 			job = saved.get("job", Job.WOLVES if saved.get("wolf_job", false) else Job.SLIMES)
 			den_outing = saved.get("den_outing", {})
@@ -159,7 +164,7 @@ func _save_checkpoint() -> bool:
 		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing, "followers": town.follower_cells()} if field == town else {},
 		"line": line, "party": party.snapshot(),
 		"forest": {"last_gelatin_day": forest.last_gelatin_day} if rescue_seen else forest.snapshot(),
-		"rescue_seen": rescue_seen,
+		"rescue_seen": rescue_seen, "femme_state": femme_state,
 		"guild": guild.snapshot() if guild and mode != Mode.WAKE else {},
 	})
 
@@ -206,10 +211,18 @@ func _advance() -> void:
 		Mode.MESSAGE:
 			if $Dialogue/Choices.visible:
 				return
-			if guild_lines.is_empty():
-				_explore()
-			else:
+			if not guild_lines.is_empty():
 				_next_guild_line()
+			elif femme_event and not femme_event.resolved:
+				femme_state = FemmeState.CHALLENGED
+				mode = Mode.WALK
+				dialogue.hide()
+				_start_battle(femme_event.nurse)
+			else:
+				if femme_event:
+					femme_event.leave()
+					femme_event = null
+				_explore()
 
 
 func _explore() -> void:
@@ -398,6 +411,8 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	battle = Battle.instantiate()
 	battle.process_mode = Node.PROCESS_MODE_DISABLED
 	battle.party = party
+	if femme_event:
+		femme_event.configure_battle(battle, party)
 	battle.allow_kuro_rescue = rescue_seen
 	battle.encounter = enemy.encounter
 	battle.enemy_title = enemy.title
@@ -423,6 +438,18 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 
 
 func _finish_battle(victory: bool) -> void:
+	if femme_event:
+		if victory:
+			femme_state = FemmeState.DEFEATED
+		guild_lines = femme_event.outcome(victory, battle.party, party)
+		battle.queue_free()
+		battle = null
+		opponent = null
+		$Window.show()
+		forest_music.stream_paused = false
+		_next_guild_line()
+		_save_checkpoint()
+		return
 	var rescue: bool = battle.ends_opening
 	var notice := ""
 	var area := field as EncounterField
@@ -556,6 +583,19 @@ func _on_room_changed(title: String) -> void:
 	else:
 		$Encounters.text = "DAY %d  /  %s" % [party.day, StoryParty.coin_text(party.coins).to_upper()]
 	$Title.text = title
+	# A save already in the hall is only an entrance if a scene was interrupted.
+	var entering := mode != Mode.WAKE or femme_state in [FemmeState.INTRO, FemmeState.CHALLENGED]
+	if entering and title == Guild.HALL and party.day in [5, 6, 7] and femme_state != FemmeState.DEFEATED:
+		$PartyStrip.hide()
+		$SaveExit.hide()
+		femme_event = FemmeEvent.new()
+		guild.add_child(femme_event)
+		if femme_state == FemmeState.UNSEEN:
+			femme_state = FemmeState.INTRO
+		guild_lines = femme_event.intro(femme_state == FemmeState.CHALLENGED)
+		_next_guild_line()
+		_save_checkpoint()
+		return
 	_explore()
 	_save_checkpoint()
 
@@ -574,6 +614,8 @@ func _guild_message(text: String) -> void:
 
 func _next_guild_line() -> void:
 	var cue: Dictionary = guild_lines.pop_front()
+	if cue.has("action"):
+		cue.action.call()
 	var speaker: String = cue.get("speaker", "YUI")
 	if cue.get("recruit", false):
 		guild.invite(StoryParty.Character.STOICA)
@@ -591,7 +633,7 @@ func _next_guild_line() -> void:
 		_:
 			$Dialogue/Portrait.texture = preload("res://assets/blocks/yui.png")
 			cue.voice = cue.get("voice", Dialogue.CURIOUS)
-	dialogue.position.y = 120 if field == guild and guild.cell.y >= 6 else 511
+	dialogue.position.y = 120 if femme_event or (field == guild and guild.cell.y >= 6) else 511
 	mode = Mode.MESSAGE
 	_message(cue)
 

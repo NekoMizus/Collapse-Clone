@@ -41,6 +41,18 @@ To change when hidden items return, open [hidden_items.tres](game/story/items/hi
 
 [Preview the forest](art/previews/overworld/story_opening.png) · [Preview a battle](art/previews/battle/story_battle.png)
 
+### Stolen time
+
+Enter the [Guild Hall](art/previews/southgate/femme_futile.png) on days **5–7** to meet Femme Futile. Stoica joins this fight even if you left her upstairs. After a defeat, leave the hall and come back by the end of day 7 for a rematch. Victory ends the event for that save slot. Your assignment and any unclaimed reward carry over.
+
+The [battle header](art/previews/battle/femme_futile.png) counts five rises per style. Look above Femme’s name to see what comes next.
+
+- **Classic** raises a row every two seconds.
+- **Strategy** starts with two damaging rows in quick succession. They count toward the five. Each clear raises another row.
+- **Panic** brings back the timer and drops a block after each clear. Classic follows Panic.
+
+Switching into Panic or back into Classic freezes your attacks for three seconds. Rows keep coming, so make room before the fifth rise.
+
 ## Bombs
 
 In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.

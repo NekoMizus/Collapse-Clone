@@ -1,0 +1,54 @@
+Stolen time • Femme Futile at the Guild
+
+Entering the Guild Hall from upstairs or Southgate on days 5–7 starts a
+story encounter. Nurse Femme Futile arrives with an enchanted syringe.
+Her time spell adds ten years to Stoica. A clock spins around Stoica as
+she changes, then turns backwards when the party defeats Femme.
+
+Stoica helps even if she was resting or Yui has never invited her. After
+the fight the party returns to its previous lineup. Recruited characters
+keep their XP and used items stay spent. The event leaves assignments and
+pending rewards alone. Saves remember the introduction, challenge and
+victory. After losing, re-enter the hall by day 7 for a shorter rematch.
+
+Femme rides her giant syringe and changes styles every five successful
+rises. Classic runs on a two-second timer. Strategy starts with two rapid,
+damaging rises and waits for clears or manual raises for the other three.
+Panic drops an extra block on each clear. Both Panic and the return to
+Classic start with a three-second attack freeze while rows keep rising.
+The header shows the spell timer, rise count and next switch. The pause
+menu and Kuro’s rescue pause the spells as well.
+
+The fight uses MintoDog’s CC0 track Urban Boss Battle. Its saxophone and
+brass give Femme her own theme. The source and license are in the audio
+credits. The art guide links the new Aseprite files and in-game previews.
+
+Difficulty checks
+
+Femme’s HP and defence account for party attack. Her damage accounts for
+each active member’s maximum HP and defence. Weighting the stats by HP
+keeps a visiting level-one Stoica from making the solo route too easy.
+The values stay fixed during a fight so levelling up still helps.
+
+Run godot --headless --script test/femme_balance.gd to repeat the checks.
+The simulation plays the opening and required assignment battles, with
+50 seeds per route. It checks mornings on days 5, 6 and 7 and a return
+after seven jobs. The routes repeat slimes, wolves or Bear Cave, rotate
+jobs with Stoica, or rotate jobs with Yui alone. A separate control
+sleeps through the jobs. Each run covers 13,198 pre-boss battles including
+retries and 3,600 boss attempts. The simulations use specials and skip
+optional encounters and bag items.
+
+With the default 3×3 black bombs, each of the following results covers
+1,000 boss attempts on the five mission routes, excluding the sleep control.
+
+  Best group every 0.65 seconds       884 wins
+  First match every 1.05 seconds      643 wins
+  First match every 1.50 seconds      456 wins
+
+With 5×5 black bombs, the same routes produced 905, 714 and 539 wins.
+These are automated comparisons. Player timing and item use will vary.
+
+Checked the scene, dialogue, music loop, battle and return to the Guild in
+Godot 4.8. All 213 GUT tests passed, including ten new tests covering the
+event, saves, roster, combat rules, spell timing, recovery and retries.
