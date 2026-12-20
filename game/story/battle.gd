@@ -26,6 +26,9 @@ func _ready() -> void:
 	$EnemyName.text = enemy_title
 	$Enemy.sprite_frames = enemy_frames
 	$Enemy.play(&"idle_down")
+	if encounter.panic_bleed:
+		$Enemy.scale = Vector2.ONE * 3
+		$Title.text = "Mountain encounter"
 	$EnemyInspect.accessibility_name = "Inspect %s" % enemy_title
 	$Stats.connect_inspector($EnemyInspect, $Stats.ENEMY)
 	$Stats.special_requested.connect(_use_special)
@@ -46,9 +49,19 @@ func _layout_board() -> void:
 	%Bag.position.y = %Hint.position.y
 	%Pips.target = enemy_health
 	var matches := guide.get_node("Cover/Matches")
-	guide.get_node("Cover/Rows/LimitHint").text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
+	var limit := guide.get_node("Cover/Rows/LimitHint")
+	limit.text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
+	if encounter.panic_bleed:
+		limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
+		limit.add_theme_font_size_override("font_size", 14)
 	matches.get_node("SweepHint").text = "Suited faces and purple suits earn XP."
-	guide.get_node("%Goal").text = "Each critical block doubles its damage. Reduce enemy HP to 0."
+	guide.get_node("%Goal").text = "Reduce enemy HP to 0.\nCrits deal double damage."
+
+
+func _set_guide_open(open: bool) -> void:
+	super(open)
+	if open and encounter.panic_bleed:
+		guide.get_node("%RaiseHint").text = "Each rise hits an ally. Each clear drops a block. Its matching ally starts bleeding."
 
 
 func _new_game() -> void:
@@ -69,7 +82,12 @@ func _new_game() -> void:
 
 func _on_party_member_hit(character: int, hp_lost: int) -> void:
 	$Stats.show_hit(character, hp_lost)
-	$SlashSound.play()
+	if (round_data as StoryBattleRound).last_hit_bleed:
+		$Stats.refresh_health()
+		board.queue_redraw()
+		_sync_incoming()
+	else:
+		$SlashSound.play()
 	if (round_data as StoryBattleRound).party_defeated:
 		# Give the last strike time to land before the defeat card covers the portrait.
 		overlay.modulate.a = 0.0
@@ -79,6 +97,8 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 func _refresh_roster() -> void:
 	$Mode.text = "STORY   /   RIKU" if party.kuro_transformed else "STORY   /   YUI"
+	if encounter.panic_bleed:
+		$Mode.text += "   /   PANIC"
 	$Stats.set_round(round_data, enemy_title)
 	_show_suit_examples()
 	board.queue_redraw()
@@ -181,8 +201,14 @@ func _sync_controls() -> void:
 		var battle := round_data as StoryBattleRound
 		var won := battle.state == ClassicRound.State.WON
 		%ModalTitle.text = "Victory!" if won else "Overwhelmed!"
-		if battle.dropped_item != &"":
-			%ModalBody.text = "%s dropped %s." % [enemy_title, StoryParty.ITEM_DATABASE[battle.dropped_item].display_name]
+		if not battle.drops.is_empty():
+			var rewards := PackedStringArray()
+			for item in battle.drops:
+				var label := StoryParty.ITEM_DATABASE[item].display_name
+				if battle.drops[item] > 1:
+					label += " ×%d" % battle.drops[item]
+				rewards.append(label)
+			%ModalBody.text = ", ".join(rewards) if rewards.size() > 1 else "%s dropped %s." % [enemy_title, rewards[0]]
 		elif won:
 			%ModalBody.text = "%s slipped into the undergrowth." % enemy_title
 		elif party.kuro_transformed:
@@ -192,7 +218,7 @@ func _sync_controls() -> void:
 		else:
 			%ModalBody.text = "The stack overflowed. Yui and Kuro step back to catch their breath."
 		%ModalBody.text += "\nTotal skill XP earned   +%d" % battle.earned_xp
-		%PlayAgain.text = "Return to the forest"
+		%PlayAgain.text = "Return to the mountain" if encounter.panic_bleed else "Return to the forest"
 
 
 func _open_bag() -> void:
@@ -249,7 +275,10 @@ func _on_item_used(character: int, healed: int) -> void:
 	if $BagMenu.visible:
 		_close_bag()
 	$Stats.refresh_health()
-	$Stats/PartyStatus.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]
+	if healed:
+		$Stats/PartyStatus.text = "%s recovered %d HP." % [StoryParty.NAMES[character], healed]
+	else:
+		$Stats/PartyStatus.text = "%s stopped bleeding." % StoryParty.NAMES[character]
 	board.queue_redraw()
 	_sync_incoming()
 

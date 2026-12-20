@@ -11,6 +11,11 @@ const SPECIAL_PER_HP_LOST := 3
 const STEPS_PER_SPECIAL_POINT := 50
 const BAG_SLOTS := 25
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
+	&"white_wolf_pelt": preload("res://game/story/items/white_wolf_pelt.tres"),
+	&"frostfang": preload("res://game/story/items/frostfang.tres"),
+	&"alphafang": preload("res://game/story/items/alphafang.tres"),
+	&"silver_whisker": preload("res://game/story/items/silver_whisker.tres"),
+	&"bandage": preload("res://game/story/items/bandage.tres"),
 	&"gelatin": preload("res://game/story/items/gelatin.tres"),
 	&"magical_girl_manga": preload("res://game/story/items/magical_girl_manga.tres"),
 	&"red_bomb": preload("res://game/story/items/red_bomb.tres"),
@@ -40,6 +45,7 @@ var _resting: Array[int] = []
 var display: Dictionary[StringName, int] = {}
 var coins := 0
 var day := 1
+var last_bandage_day := 0
 var bakery_order: StringName
 var bakery_ready_day := 0
 var crate_bomb: StringName = BOMBS.pick_random()
@@ -249,6 +255,13 @@ func collect_crate_bomb() -> bool:
 	return true
 
 
+func spend_bandage() -> bool:
+	if not item_count(&"bandage"):
+		return false
+	_remove_item(&"bandage")
+	return true
+
+
 func spend_bomb(item: StringName) -> bool:
 	if item not in BOMBS or item_count(item) == 0:
 		return false
@@ -331,7 +344,7 @@ func snapshot() -> Dictionary:
 	return {
 		"kuro_skills": _kuro_skills.snapshot(),
 		"members": members, "items": _items.duplicate(), "walk_steps": _walk_steps,
-		"display": display.duplicate(), "coins": coins, "day": day,
+		"display": display.duplicate(), "coins": coins, "day": day, "last_bandage_day": last_bandage_day,
 		"bakery_order": bakery_order, "bakery_ready_day": bakery_ready_day,
 		"crate_bomb": crate_bomb, "crate_empty": crate_empty,
 	}
@@ -346,6 +359,7 @@ func restore(saved: Dictionary) -> void:
 	_resting.clear()
 	display.clear()
 	day = maxi(1, saved.get("day", 1))
+	last_bandage_day = clampi(saved.get("last_bandage_day", 0), 0, day)
 	bakery_order = saved.get("bakery_order", &"")
 	if bakery_order not in DYES:
 		bakery_order = &""

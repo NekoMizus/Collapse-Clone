@@ -59,3 +59,7 @@ Stoica’s voice uses three steady vowel sounds on one pitch. The Guildmaster’
 ## Battle music
 
 **Battle Theme III** by HydroGene plays during Story Mode encounters. The game uses the original `16. Battle Theme III (full).ogg` from *High Quality 16-bit RPG Music*. Its 51,656-sample intro plays once per encounter before the main section loops. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## White Wolf Mountain
+
+**Mountain wind** and **Wolf howl** are original Pocket Parade effects under the [project’s MIT license](../../LICENSE). The wind loops filtered noise with a shifting whistle. The howl layers two pitch bends with distant echoes. Both use 32 kHz mono audio.

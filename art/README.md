@@ -118,3 +118,11 @@ signs and props, then paired roof corners. Flip the corners for right eaves.
 [The layout](../game/story/town.gd) uses the project's Alderfall meadow,
 flower and tree tiles under the buildings. Each house uses its door as the
 anchor. The street layer is walkable and building tiles block movement.
+
+## White Wolf Mountain
+
+[See the alpha at the summit](white_wolf_mountain.png). Run
+`python3 art/export_mountain.py` to rebuild the indexed sheets, animation
+resources and item icons from their pixel grids. The [pass layout](../game/story/mountain.gd)
+uses 16-pixel cells. The [mountain shader](../game/story/mountain_ink.tres)
+maps the three inks to snow, stone and fir colors by atlas column.

@@ -38,6 +38,11 @@ const DEFAULT_RISE_SPEED := 7.5
 
 ## RPG encounter stats keyed by stat name. Standalone Classic leaves this empty.
 @export var enemy_stats: Dictionary[StringName, int] = {}
+## Panic encounters drop a block after each clear and bleed its matching ally.
+@export var panic_bleed := false
+## Extra rolls are independent of the primary drop. Quantities default to one.
+@export var extra_drop_percent: Dictionary[StringName, int] = {}
+@export var max_drop_quantity: Dictionary[StringName, int] = {}
 ## Item rolled when the enemy is defeated in a Story battle.
 @export var drop_item: StringName
 @export_range(0, 100, 1, "suffix:%") var drop_chance_percent := 0

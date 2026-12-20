@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="ice"]
+code = "shader_type canvas_item;
+
+void fragment() {
+	vec4 tile = texture(TEXTURE, UV);
+	float column = floor(UV.x * 12.0);
+	vec3 ink = vec3(0.21, 0.28, 0.43);
+	vec3 shade = vec3(0.50, 0.62, 0.78);
+	vec3 snow = vec3(0.98, 1.0, 1.0);
+	if (column < 3.0) {
+		ink = vec3(0.55, 0.67, 0.81);
+		shade = vec3(0.77, 0.86, 0.94);
+		snow = vec3(0.89, 0.94, 0.99);
+	} else if (column == 7.0) {
+		ink = vec3(0.12, 0.26, 0.34);
+		shade = vec3(0.29, 0.53, 0.55);
+	}
+	COLOR = vec4(tile.r < 0.5 ? ink : (tile.g < 0.8 ? shade : snow), tile.a);
+}"
+
+[resource]
+shader = SubResource("ice")

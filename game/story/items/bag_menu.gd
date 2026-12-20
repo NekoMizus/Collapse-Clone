@@ -118,7 +118,8 @@ func _select_slot(index: int) -> void:
 		$Card/Sale/List.disabled = count == 0 or not item.sale_price
 		$Card/Sale/Reclaim.disabled = listed == 0
 		return
-	if item.heal_hp == 0:
+	var bandage := selected == &"bandage" and board != null
+	if item.heal_hp == 0 and not bandage:
 		%Effect.text = item.description
 		if board and selected in StoryParty.BOMBS:
 			var black := selected == &"black_bomb"
@@ -134,7 +135,7 @@ func _select_slot(index: int) -> void:
 		%UseOn.hide()
 		%Targets.hide()
 		return
-	%Effect.text = "Restores %d HP." % item.heal_hp
+	%Effect.text = item.description if bandage else "Restores %d HP." % item.heal_hp
 	var can_use := false
 	for character in StoryParty.ROSTER:
 		var button := targets[character]
@@ -142,18 +143,25 @@ func _select_slot(index: int) -> void:
 		if button.visible:
 			var hp := party.member_hp(character)
 			button.text = "%s   ♥ %d" % [StoryParty.NAMES[character], hp]
-			button.disabled = party.item_healing(selected, character) == 0
+			if bandage:
+				button.disabled = (board.round_data as StoryBattleRound).bleed_ticks(character) == 0
+			else:
+				button.disabled = party.item_healing(selected, character) == 0
 			button.focus_mode = FOCUS_NONE if button.disabled else FOCUS_ALL
 			button.mouse_default_cursor_shape = CURSOR_ARROW if button.disabled else CURSOR_POINTING_HAND
 			button.accessibility_name = "Use %s on %s, %d HP" % [item.display_name, StoryParty.NAMES[character], hp]
 			can_use = can_use or not button.disabled
-	%UseOn.text = "Use on" if can_use else "Party at full HP"
+	%UseOn.text = "Use on" if can_use else ("No bleeding" if bandage else "Party at full HP")
 	%UseOn.show()
 	%Targets.show()
 
 
 func _use_on(character: int) -> void:
 	if visible:
+		if selected == &"bandage" and board:
+			if (board.round_data as StoryBattleRound).use_bandage(character):
+				item_used.emit(character, 0)
+			return
 		var healed := party.use_item(selected, character)
 		if healed > 0:
 			item_used.emit(character, healed)

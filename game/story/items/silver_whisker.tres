@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/silver_whisker.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+display_name = "Silver Whisker"
+icon = ExtResource("icon")
+description = "A fine silver thread from a wolf’s muzzle."
+heal_hp = 0

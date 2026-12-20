@@ -13,6 +13,13 @@ const ENEMY_CRIT_ODDS := 50
 const SLIME_ODDS := 20
 const SLIME_DURATION := 3
 
+class Bleed:
+	var ticks := 5
+	var until_tick := 1.0
+
+
+var _bleeds: Dictionary[int, Bleed] = {}
+var last_hit_bleed := false
 var party: StoryParty
 var opening: Opening
 var last_xp := 0
@@ -22,7 +29,7 @@ var last_level_up: bool:
 	get:
 		return not last_new_levels.is_empty()
 var earned_xp := 0
-var dropped_item: StringName
+var drops: Dictionary[StringName, int] = {}
 var health: int
 var max_health: int
 var last_target := StoryParty.Character.NEUTRAL
@@ -42,6 +49,7 @@ var _slimed_until: Dictionary[int, int] = {}
 func _init(hp: int, encounter: ClassicSettings, random_seed := -1,
 		story_party: StoryParty = null, first_hit := Opening.NEUTRAL, allow_rescue := false) -> void:
 	super(random_seed, encounter, BlockSet.SUITS)
+	drop_on_clear = settings.panic_bleed
 	party = story_party if story_party else StoryParty.new()
 	max_health = maxi(1, hp)
 	health = max_health
@@ -88,7 +96,9 @@ func dismiss_riku() -> void:
 		return
 	party.status_changed.disconnect(_check_recovery)
 	_slimed_until.erase(StoryParty.Character.RIKU)
+	_bleeds.erase(StoryParty.Character.RIKU)
 	last_target = StoryParty.Character.NEUTRAL
+	last_hit_bleed = false
 	last_escape_failed = false
 	party.return_to_cat()
 	_refresh_hint()
@@ -99,9 +109,17 @@ func _hit_enemy(damage: int) -> void:
 	health -= last_hit_dealt
 	if health == 0:
 		state = State.WON
-		if StoryParty.ITEM_DATABASE.has(settings.drop_item) and _rng.randi_range(1, 100) <= settings.drop_chance_percent:
-			dropped_item = settings.drop_item
+		_bleeds.clear()
+		_roll_drop(settings.drop_item, settings.drop_chance_percent)
+		for item in settings.extra_drop_percent:
+			_roll_drop(item, settings.extra_drop_percent[item])
 		_refresh_hint()
+
+
+func _roll_drop(item: StringName, percent: int) -> void:
+	if StoryParty.ITEM_DATABASE.has(item) and _rng.randi_range(1, 100) <= percent:
+		var maximum: int = settings.max_drop_quantity.get(item, 1)
+		drops[item] = _rng.randi_range(1, maximum) if maximum > 1 else 1
 
 
 func enemy_level(skill: StringName) -> int:
@@ -123,6 +141,57 @@ func slime_turns(character: int) -> int:
 
 func _can_clear_kind(kind: int) -> bool:
 	return slime_turns(kind) == 0
+
+
+func bleed_ticks(character: int) -> int:
+	return _bleeds[character].ticks if _bleeds.has(character) else 0
+
+
+func use_bandage(character: int) -> bool:
+	if not bleed_ticks(character) or not party.spend_bandage():
+		return false
+	_bleeds.erase(character)
+	return true
+
+
+func _land_block(column: int, block: int) -> void:
+	super(column, block)
+	var target := block_kind(block)
+	if member_hp(target) > 0:
+		# Refresh the duration without postponing the next point of damage.
+		var bleed := Bleed.new()
+		if _bleeds.has(target):
+			bleed.until_tick = _bleeds[target].until_tick
+		_bleeds[target] = bleed
+
+
+func advance(seconds: float) -> void:
+	# Process ticks in time order, even if several allies bleed in one frame.
+	while seconds > 0.0 and state == State.PLAYING and not _bleeds.is_empty():
+		var step := seconds
+		for character in _bleeds:
+			step = minf(step, _bleeds[character].until_tick)
+		super(step)
+		seconds -= step
+		for character in StoryParty.ROSTER:
+			if not _bleeds.has(character):
+				continue
+			if state != State.PLAYING:
+				return
+			var bleed := _bleeds[character]
+			bleed.until_tick -= step
+			if bleed.until_tick > 0.000001:
+				continue
+			bleed.until_tick = 1.0
+			bleed.ticks -= 1
+			if not bleed.ticks:
+				_bleeds.erase(character)
+			last_target = character
+			enemy_critical = false
+			last_escape_failed = false
+			_damage_target(1, true)
+	if seconds > 0.0:
+		super(seconds)
 
 
 func use_special(character: int) -> int:
@@ -233,10 +302,12 @@ func _random_living_target() -> int:
 	return targets[_rng.randi_range(0, targets.size() - 1)]
 
 
-func _damage_target(damage: int) -> void:
+func _damage_target(damage: int, bleeding := false) -> void:
+	last_hit_bleed = bleeding
 	last_hit_received = party.take_damage(last_target, damage)
 	if member_hp(last_target) == 0:
 		_slimed_until.erase(last_target)
+		_bleeds.erase(last_target)
 		if party.is_defeated():
 			_party_fainted()
 	if last_hit_received > 0:
@@ -252,7 +323,7 @@ func _enemy_attack() -> void:
 	if enemy_critical:
 		damage *= 2
 	_damage_target(damage)
-	var apply_slime := _roll_one_in(SLIME_ODDS)
+	var apply_slime := not settings.panic_bleed and _roll_one_in(SLIME_ODDS)
 	if apply_slime and member_hp(last_target) > 0:
 		_slimed_until[last_target] = bumps + SLIME_DURATION
 
@@ -269,6 +340,7 @@ func bump() -> void:
 		cells.append_array(incoming)
 		incoming = _new_row()
 		bumps += 1
+		drop_index = -1
 		moved_from.clear()
 		_enemy_attack()
 	_refresh_hint()

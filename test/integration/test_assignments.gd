@@ -666,3 +666,126 @@ func test_kuro_wins_after_lethal_ambush_and_returns_as_cat() -> void:
 	saved.take_damage(CHAR.YUI, 10)
 	saved.transform_kuro()
 	assert_eq(saved.skills_for(CHAR.RIKU).experience(&"attack"), 3)
+
+
+func cross_pass() -> void:
+	story._enter_town()
+	story._enter_wood()
+	var wood = story.forest
+	for x in range(15, 30):
+		assert_true(wood.can_enter(Vector2i(x, 10)))
+	wood.place_party(Vector2i(29, 10), Vector2i(28, 10))
+	wood.walk(Vector2i.RIGHT)
+	assert_same(story.field, story.mountain)
+
+
+func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
+	cross_pass()
+	var m = story.mountain
+	assert_false(story.forest_music.playing)
+	assert_true(m.get_node("Wind").playing)
+	assert_true(m.get_node("Wind").stream.loop)
+	assert_false(m.get_node("HowlTimer").is_stopped())
+	m.get_node("HowlTimer").timeout.emit()
+	assert_true(m.get_node("Howl").playing)
+	var reachable := {Vector2i(m.cell): true}
+	var todo: Array[Vector2i] = [m.cell]
+	while not todo.is_empty():
+		var at: Vector2i = todo.pop_back()
+		for direction: Vector2i in m.FACING:
+			var next := at + direction
+			if m.can_enter(next) and not reachable.has(next):
+				reachable[next] = true
+				todo.append(next)
+	assert_eq(m.enemies.size(), 7)
+	for wolf in m.enemies.duplicate():
+		assert_true(reachable.has(wolf.cell))
+		m.remove_enemy(wolf)
+	assert_false(m.reveal_boss())
+	assert_true(reachable.has(m.boss_spawn))
+	assert_true(reachable.has(m.CAIRN + Vector2i.DOWN))
+	m.place_party(m.CAIRN + Vector2i.DOWN, m.CAIRN + Vector2i.DOWN * 2)
+	m.facing = Vector2i.UP
+	m.interact()
+	assert_eq(story.party.item_count(&"bandage"), 1)
+	load_story()
+	m = story.mountain
+	assert_same(story.field, m)
+	assert_eq(m.cell, m.CAIRN + Vector2i.DOWN)
+	m.interact()
+	assert_eq(story.party.item_count(&"bandage"), 1)
+	story._explore()
+	story.party.sleep()
+	m.interact()
+	assert_eq(story.party.item_count(&"bandage"), 2)
+	story._explore()
+	m.place_party(Vector2i(0, 28), Vector2i(1, 28))
+	m.walk(Vector2i.LEFT)
+	assert_same(story.field, story.forest)
+	assert_false(m.get_node("Wind").playing)
+	assert_true(m.get_node("HowlTimer").is_stopped())
+	assert_true(story.forest_music.playing)
+	assert_eq(story.forest.cell, Vector2i(26, 10))
+
+
+func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
+	story.guild.interact()
+	story.dialogue.finish_line()
+	story.get_node("Dialogue/Choices").get_child(2).pressed.emit()
+	assert_true(story.wolf_job)
+	cross_pass()
+	assert_false(story.forest.on_assignment)
+	var m = story.mountain
+	assert_true(m.on_assignment)
+	for i in 6:
+		m.remove_enemy(m.enemies[0])
+		assert_false(m.reveal_boss())
+	story._return_from_mountain()
+	story._enter_town()
+	load_story()
+	story._enter_wood()
+	story._enter_mountain()
+	m = story.mountain
+	assert_eq(m.enemies.size(), 1)
+	m.remove_enemy(m.enemies[0])
+	assert_true(m.reveal_boss())
+	story._save_checkpoint()
+	load_story()
+	m = story.mountain
+	assert_eq(m.enemies.size(), 1)
+	assert_same(m.enemies[0], m.boss)
+	assert_true(m.boss.visible)
+	story.party.add_item(&"bandage")
+	story._start_battle(m.boss)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	assert_false(m.get_node("Wind").playing)
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	assert_true(battle.drop_on_clear)
+	var yui := StoryParty.Character.YUI
+	battle._land_block(0, yui)
+	scene._open_bag()
+	var bag = scene.get_node("BagMenu")
+	bag._select_slot(bag.items.find(&"bandage"))
+	assert_true(bag.targets[StoryParty.Character.STOICA].disabled)
+	assert_false(bag.targets[yui].disabled)
+	bag.targets[yui].pressed.emit()
+	assert_eq(battle.bleed_ticks(yui), 0)
+	assert_eq(story.party.item_count(&"bandage"), 0)
+	assert_eq(battle.member_hp(yui), 10)
+	battle._hit_enemy(999)
+	scene._play_again()
+	assert_eq(story.assignment, story.Assignment.REPORT)
+	assert_true(m.get_node("Wind").playing)
+	load_story()
+	assert_true(story.mountain.enemies.is_empty())
+	for item in battle.drops:
+		assert_eq(story.party.item_count(item), battle.drops[item])
+		assert_false(story.party.move_to_display(item))
+		assert_eq(story.party.use_item(item, yui), 0)
+	story._return_from_mountain()
+	story._enter_town()
+	story._return_to_hall()
+	story._meet_master()
+	assert_eq(story.assignment, story.Assignment.COMPLETE)
+	assert_eq(story.party.item_count(&"gelatin"), 2)

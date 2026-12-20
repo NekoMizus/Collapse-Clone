@@ -65,11 +65,17 @@ func _refresh_portraits() -> void:
 		if ready_to_attack:
 			button.accessibility_name += ", press to use special attack"
 			button.tooltip_text += "\nPress to clear all %s blocks." % button.name
-		var turns := battle.slime_turns(character)
+		var bleeding := battle.bleed_ticks(character)
+		var turns := maxi(bleeding, battle.slime_turns(character))
 		var condition: Label = button.get_node("Condition")
 		condition.visible = turns > 0
 		button.custom_minimum_size = Vector2(62, 82) if turns > 0 else Vector2(54, 65)
-		if turns > 0:
+		if bleeding:
+			condition.text = "Bleed · %d" % bleeding
+			condition.add_theme_color_override("font_color", Color("#aa3150"))
+			button.accessibility_name += ", bleeding for %d more HP" % bleeding
+			button.tooltip_text += "\nBleeding · −1 HP per second"
+		elif turns > 0:
 			condition.text = "Slimed · %d" % turns
 			button.accessibility_name += ", slimed for %d more row rises" % turns
 		button.modulate = Color.WHITE if hp > 0 else Color("#bcb3bb")
@@ -81,6 +87,8 @@ func refresh_health() -> void:
 	$PartyStatus.text = ""
 	if battle.last_escape_failed:
 		$PartyStatus.text = "Escape failed. %s lost 1 HP." % StoryParty.NAMES[battle.last_target]
+	elif battle.last_hit_bleed:
+		$PartyStatus.text = "%s lost 1 HP to bleeding." % StoryParty.NAMES[battle.last_target]
 	elif battle.last_target != StoryParty.Character.NEUTRAL:
 		$PartyStatus.text = "%s hits %s for %d." % [
 				opponent_name, StoryParty.NAMES[battle.last_target], battle.last_hit_received]
