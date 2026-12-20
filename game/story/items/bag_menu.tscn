@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/story/items/bag_menu.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/ui/bag.png" id="bag"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bag.png" id="bag"]
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
 
 [sub_resource type="StyleBoxFlat" id="paper"]

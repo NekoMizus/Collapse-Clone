@@ -1,0 +1,26 @@
+Find project files by feature
+
+The README now links to the main scenes, settings, art and tests. Godot
+hides the character notes and change history from the FileSystem dock.
+
+Moved the shared board to game/board. Open classic.tscn there to run
+standalone Classic. The board's black_bomb_settings.tres now has a
+distinct name from the Black Bomb in the Story inventory.
+
+Separated Arcade and its style settings from the opening menu. The save
+profile, music ducking and cursor now live together in game/autoload.
+
+Grouped Story files into overworld, battle, party, items, dialogue and
+cutscenes. Look in battle/encounters for enemy stats, items/definitions
+for individual items and items/hidden_items.tres for refill times.
+
+Sorted sounds, interface graphics and overworld sprites under assets.
+Editable artwork, previews, export scripts and gameplay guide files now
+have separate folders under art. Updated the exporters and documentation.
+
+Updated Godot paths and tests, kept resource IDs and import settings,
+and left game rules and save data unchanged.
+
+If an existing checkout reports missing autoloads at the old paths,
+let Godot finish importing and reopen the project. The first scan
+updates Godot's cached paths.

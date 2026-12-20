@@ -7,7 +7,7 @@ const ACCENTS := {
 
 func test_native_sheets_and_godot_animations_match() -> void:
 	for actor: String in ACCENTS:
-		var path := "res://assets/overworld/" + actor
+		var path := "res://assets/overworld/party/" + actor
 		var encoded := FileAccess.get_file_as_bytes(path + ".png")
 		assert_eq(encoded[24], 2, actor + " PNG bit depth")
 		assert_eq(encoded[25], 3, actor + " PNG indexed color type")

@@ -1,0 +1,507 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/board/classic.gd" id="main"]
+[ext_resource type="Script" path="res://game/board/board.gd" id="board"]
+[ext_resource type="Script" path="res://game/board/progress_pips.gd" id="pips"]
+[ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/ui/parade_paper.png" id="parade_paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/parade_star.png" id="parade_star"]
+[ext_resource type="PackedScene" path="res://game/board/how_to_play.tscn" id="guide"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/book.png" id="book"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pause.png" id="pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/restart.png" id="restart"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/escape.png" id="escape"]
+[ext_resource type="Texture2D" path="res://assets/ui/bow.png" id="bow"]
+[ext_resource type="Texture2D" path="res://assets/ui/board/board_cell.png" id="board_cell"]
+[ext_resource type="Texture2D" path="res://assets/ui/board/board_sky.png" id="board_sky"]
+[ext_resource type="Texture2D" path="res://assets/ui/board/next_cell.png" id="next_cell"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/raise_arrow.png" id="raise_arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/magnifying_glass.png" id="magnifying_glass"]
+
+[ext_resource type="Resource" path="res://game/board/classic_default.tres" id="encounter"]
+
+[sub_resource type="StyleBoxFlat" id="score"]
+bg_color = Color(0.87059, 0.93725, 0.89804, 1.0)
+border_color = Color(0.64314, 0.77255, 0.7098, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.51373, 0.59608, 0.5451, 0.21176)
+
+[sub_resource type="StyleBoxFlat" id="modal"]
+bg_color = Color(1.0, 0.97647, 0.92941, 1.0)
+border_color = Color(0.80392, 0.60784, 0.66275, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.45882, 0.32157, 0.40392, 0.22353)
+
+[sub_resource type="StyleBoxFlat" id="level"]
+bg_color = Color(0.95686, 0.87843, 0.87843, 1.0)
+border_color = Color(0.91765, 0.78431, 0.80784, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[node name="Classic" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("main")
+encounter = ExtResource("encounter")
+
+[node name="BlockSound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+volume_db = -12.0
+
+[node name="Stationery" type="TextureRect" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 896.0
+offset_bottom = 720.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("parade_paper")
+
+[node name="Emblem" type="TextureRect" parent="."]
+offset_left = 57.0
+offset_top = 16.0
+offset_right = 109.0
+offset_bottom = 68.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("parade_star")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 117.0
+offset_top = 7.0
+offset_right = 509.0
+offset_bottom = 60.0
+mouse_filter = 2
+text = "Pocket Parade"
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.31765, 0.23529, 0.32941, 1.0)
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_shadow_color = Color(0.92549, 0.76863, 0.78431, 1.0)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+
+[node name="Mode" type="Label" parent="."]
+offset_left = 119.0
+offset_top = 52.0
+offset_right = 359.0
+offset_bottom = 73.0
+mouse_filter = 2
+text = "CLASSIC   /   LEVEL 01"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.53725, 0.41961, 0.47451, 1.0)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="BoardFrame" type="Panel" parent="."]
+offset_left = 56.0
+offset_top = 103.0
+offset_right = 460.0
+offset_bottom = 635.0
+mouse_filter = 2
+theme_type_variation = &"BoardFrame"
+
+[node name="Cells" type="TextureRect" parent="BoardFrame"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 394.0
+offset_bottom = 522.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("board_cell")
+texture_repeat = 2
+stretch_mode = 1
+
+[node name="Sky" type="TextureRect" parent="BoardFrame"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 394.0
+offset_bottom = 522.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("board_sky")
+
+[node name="BoardClip" type="Control" parent="BoardFrame"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 394.0
+offset_bottom = 522.0
+mouse_filter = 2
+clip_contents = true
+
+[node name="Board" type="Control" parent="BoardFrame/BoardClip"]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 384.0
+offset_bottom = 512.0
+mouse_filter = 0
+script = ExtResource("board")
+
+[node name="LimitLine" type="ColorRect" parent="BoardFrame/BoardClip"]
+unique_name_in_owner = true
+visible = false
+offset_right = 384.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.70, 0.28, 0.39, 1)
+
+[node name="Ribbon" type="TextureRect" parent="."]
+offset_left = 236.0
+offset_top = 89.0
+offset_right = 280.0
+offset_bottom = 116.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("bow")
+
+[node name="NextLabel" type="Label" parent="."]
+offset_left = 61.0
+offset_top = 639.0
+offset_right = 226.0
+offset_bottom = 657.0
+mouse_filter = 2
+text = "NEXT ROW"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.50196, 0.4, 0.46275, 1.0)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="IncomingFrame" type="Panel" parent="."]
+offset_left = 60.0
+offset_top = 662.0
+offset_right = 456.0
+offset_bottom = 706.0
+mouse_filter = 2
+theme_type_variation = &"NextRowFrame"
+
+[node name="Slots" type="TextureRect" parent="IncomingFrame"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 390.0
+offset_bottom = 38.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("next_cell")
+texture_repeat = 2
+stretch_mode = 1
+
+[node name="Reveal" type="Control" parent="IncomingFrame"]
+unique_name_in_owner = true
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 6.0
+offset_bottom = 38.0
+mouse_filter = 2
+clip_contents = true
+
+[node name="TrayButton" type="Button" parent="IncomingFrame"]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 396.0
+offset_bottom = 44.0
+flat = true
+mouse_default_cursor_shape = 2
+focus_mode = 0
+tooltip_text = "Raise this row now"
+self_modulate = Color(1, 1, 1, 0)
+accessibility_name = "Raise incoming row"
+
+[node name="Ticket" type="Panel" parent="."]
+offset_left = 490.0
+offset_top = 103.0
+offset_right = 718.0
+offset_bottom = 209.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("score")
+
+[node name="ScoreTitle" type="Label" parent="Ticket"]
+offset_left = 14.0
+offset_top = 6.0
+offset_right = 72.0
+offset_bottom = 44.0
+mouse_filter = 2
+text = "SCORE"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.32157, 0.40392, 0.36078, 1.0)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="Ticket"]
+unique_name_in_owner = true
+offset_left = 73.0
+offset_top = 3.0
+offset_right = 214.0
+offset_bottom = 45.0
+mouse_filter = 2
+text = "0"
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.34902, 0.24706, 0.34118, 1.0)
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Ticket"]
+offset_left = 14.0
+offset_top = 48.0
+offset_right = 214.0
+offset_bottom = 49.0
+mouse_filter = 2
+color = Color(0.70588, 0.81961, 0.76078, 1.0)
+
+[node name="BumpsTitle" type="Label" parent="Ticket"]
+offset_left = 14.0
+offset_top = 54.0
+offset_right = 127.0
+offset_bottom = 79.0
+mouse_filter = 2
+text = "Row bumps"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.29412, 0.38039, 0.3451, 1.0)
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Bumps" type="Label" parent="Ticket"]
+unique_name_in_owner = true
+offset_left = 131.0
+offset_top = 54.0
+offset_right = 214.0
+offset_bottom = 79.0
+mouse_filter = 2
+text = "0 / 20"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.35294, 0.29804, 0.36471, 1.0)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Pips" type="Control" parent="Ticket"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 85.0
+offset_right = 214.0
+offset_bottom = 93.0
+mouse_filter = 2
+script = ExtResource("pips")
+
+[node name="Raise" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 468.0
+offset_top = 665.0
+offset_right = 580.0
+offset_bottom = 703.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+text = "Raise row"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_hover_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_focus_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_pressed_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_hover_pressed_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+icon = ExtResource("raise_arrow")
+theme_override_constants/h_separation = 5
+tooltip_text = "Raise the next row (Space)"
+
+[node name="Hint" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 588.0
+offset_top = 665.0
+offset_right = 682.0
+offset_bottom = 703.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_hover_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_focus_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_pressed_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_hover_pressed_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_disabled_color = Color(0.46, 0.36, 0.41, 1.0)
+icon = ExtResource("magnifying_glass")
+theme_override_constants/h_separation = 5
+text = "0"
+tooltip_text = "Spend the displayed points to highlight the highest-scoring group."
+
+[node name="Pop" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 190.0
+offset_bottom = 32.0
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1.0, 0.97255, 0.87059, 1.0)
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+z_index = 1
+theme_override_colors/font_outline_color = Color(0.43529, 0.30196, 0.41961, 1.0)
+theme_override_constants/outline_size = 5
+
+[node name="Overlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 896.0
+offset_bottom = 720.0
+visible = false
+z_index = 2
+color = Color(0.27843, 0.21176, 0.29412, 0.6)
+
+[node name="Note" type="Panel" parent="Overlay"]
+offset_left = 256.0
+offset_top = 197.0
+offset_right = 640.0
+offset_bottom = 520.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("modal")
+
+[node name="Bow" type="TextureRect" parent="Overlay/Note"]
+offset_left = 158.0
+offset_top = -18.0
+offset_right = 226.0
+offset_bottom = 24.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("bow")
+
+[node name="ModalTitle" type="Label" parent="Overlay/Note"]
+unique_name_in_owner = true
+offset_left = 18.0
+offset_top = 42.0
+offset_right = 366.0
+offset_bottom = 98.0
+mouse_filter = 2
+text = "Level clear!"
+theme_override_font_sizes/font_size = 35
+theme_override_colors/font_color = Color(0.35294, 0.25098, 0.35686, 1.0)
+theme_override_fonts/font = ExtResource("serif")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModalBody" type="Label" parent="Overlay/Note"]
+unique_name_in_owner = true
+offset_left = 25.0
+offset_top = 110.0
+offset_right = 359.0
+offset_bottom = 168.0
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.47451, 0.37255, 0.45098, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="PlayAgain" type="Button" parent="Overlay/Note"]
+unique_name_in_owner = true
+offset_left = 50.0
+offset_top = 193.0
+offset_right = 334.0
+offset_bottom = 240.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+text = "Play again"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_hover_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_focus_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_pressed_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+theme_override_colors/font_hover_pressed_color = Color(0.31373, 0.22353, 0.3098, 1.0)
+
+[node name="Toolbar" type="HBoxContainer" parent="."]
+offset_left = 643.0
+offset_top = 26.0
+offset_right = 843.0
+offset_bottom = 64.0
+z_index = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Help" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+accessibility_name = "How to play"
+icon = ExtResource("book")
+icon_alignment = 1
+tooltip_text = "How to play"
+
+[node name="HelpGap" type="Control" parent="Toolbar"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Pause" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+accessibility_name = "Pause game"
+icon = ExtResource("pause")
+icon_alignment = 1
+tooltip_text = "Pause (P / Esc)"
+
+[node name="Restart" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+accessibility_name = "Restart level"
+icon = ExtResource("restart")
+icon_alignment = 1
+tooltip_text = "Restart level"
+
+[node name="Escape" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+accessibility_name = "Escape and exit game"
+icon = ExtResource("escape")
+icon_alignment = 1
+tooltip_text = "Escape (exit game)"
+
+[node name="Guide" parent="." instance=ExtResource("guide")]
+unique_name_in_owner = true
+visible = false

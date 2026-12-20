@@ -1,7 +1,7 @@
 extends GutTest
 
 const Story := preload("res://game/story/story.tscn")
-const Town := preload("res://game/story/town.gd")
+const Town := preload("res://game/story/overworld/town.gd")
 var story
 var profile
 
@@ -14,7 +14,7 @@ func load_story() -> void:
 
 
 func before_each() -> void:
-	profile = preload("res://game/menu/player_profile.gd").new()
+	profile = preload("res://game/autoload/player_profile.gd").new()
 	profile.save_path = "user://gut-assignments.save"
 	add_child_autofree(profile)
 	profile.data.clear()
@@ -40,7 +40,7 @@ func take_job() -> void:
 
 func test_southgate_round_trip_without_job() -> void:
 	var music := story.get_node("ForestMusic") as AudioStreamPlayer
-	var village := preload("res://assets/audio/peaceful_village.ogg")
+	var village := preload("res://assets/audio/music/peaceful_village.ogg")
 	assert_same(music.stream, village)
 	var playback := music.get_stream_playback()
 	story.guild.place_party(Vector2i(7, 9), Vector2i(8, 9))
@@ -60,7 +60,7 @@ func test_southgate_round_trip_without_job() -> void:
 	town.walk(Vector2i.DOWN)
 	var wood = story.forest
 	assert_same(story.field, wood)
-	assert_same(music.stream, preload("res://assets/audio/spirit_forest.ogg"))
+	assert_same(music.stream, preload("res://assets/audio/music/spirit_forest.ogg"))
 	assert_true(wood.can_enter(Vector2i(14, 4)))
 	assert_eq(wood.enemies.size(), 6)
 	for slime in wood.enemies.duplicate():
@@ -91,7 +91,7 @@ func test_partial_clear_and_boss_survive_travel_and_reload() -> void:
 	story._enter_town()
 	load_story()
 	assert_same(story.field, story.town)
-	assert_same(story.forest_music.stream, preload("res://assets/audio/peaceful_village.ogg"))
+	assert_same(story.forest_music.stream, preload("res://assets/audio/music/peaceful_village.ogg"))
 	story._enter_wood()
 	var wood = story.forest
 	assert_eq(wood.enemies.size(), 1)
@@ -253,8 +253,8 @@ func test_full_party_traces_turns_and_keeps_formation_across_maps_and_saves() ->
 	assert_eq(town.followers.size(), 2)
 	var stoica = town.followers[0]
 	var patricia = town.followers[1]
-	assert_same(stoica.sprite_frames, preload("res://assets/overworld/stoica.tres"))
-	assert_same(patricia.sprite_frames, preload("res://assets/overworld/patricia.tres"))
+	assert_same(stoica.sprite_frames, preload("res://assets/overworld/party/stoica.tres"))
+	assert_same(patricia.sprite_frames, preload("res://assets/overworld/party/patricia.tres"))
 	town.place_party(Vector2i(16, 10), Vector2i(15, 10))
 	assert_eq(town.follower_cells(), [Vector2i(14, 10), Vector2i(13, 10)])
 	town.walk(Vector2i.DOWN)
@@ -449,7 +449,7 @@ func test_companions_wait_in_rooms_until_invited_back() -> void:
 	guild._arrive(guild.HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.RIGHT)
 	guild.interact()
 	assert_eq(guild.room, guild.PATRICIA)
-	assert_same(guild.resident.sprite_frames, preload("res://assets/overworld/patricia.tres"))
+	assert_same(guild.resident.sprite_frames, preload("res://assets/overworld/party/patricia.tres"))
 	guild.place_party(Vector2i(7, 5), Vector2i(7, 6))
 	guild.interact()
 	choose()

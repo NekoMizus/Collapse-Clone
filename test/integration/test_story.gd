@@ -1390,7 +1390,7 @@ func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> 
 	assert_false(shutter.playing)
 	key(KEY_X)
 	assert_true(shutter.playing)
-	assert_eq(shutter.stream.resource_path, "res://assets/audio/shutter_close.wav")
+	assert_eq(shutter.stream.resource_path, "res://assets/audio/world/shutter_close.wav")
 	var swing: Tween = guild.swinging[anchor]
 	key(KEY_X)
 	assert_same(guild.swinging[anchor], swing)
@@ -1405,7 +1405,7 @@ func test_shutters_animate_from_either_half_and_restore_the_intended_state() -> 
 	key(KEY_UP)
 	key(KEY_X)
 	assert_true(shutter.playing)
-	assert_eq(shutter.stream.resource_path, "res://assets/audio/shutter_open.wav")
+	assert_eq(shutter.stream.resource_path, "res://assets/audio/world/shutter_open.wav")
 	swing = guild.swinging[anchor]
 	swing.custom_step(0.04)
 	assert_eq(guild.ground.get_cell_atlas_coords(anchor), Vector2i(8, 0))

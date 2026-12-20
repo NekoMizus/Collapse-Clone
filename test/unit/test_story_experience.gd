@@ -95,7 +95,7 @@ func test_attacker_comes_from_face_and_uses_attack_before_awarding_xp() -> void:
 	party.unlock(CHAR.RIKU)
 	var riku := party.skills_for(CHAR.RIKU)
 	riku.earn(&"attack", 59) # Level 3, one XP short of level 4.
-	var battle := StoryBattleRound.new(50, preload("res://game/story/ember_encounter.tres"), 3, party)
+	var battle := StoryBattleRound.new(50, preload("res://game/story/battle/encounters/ember_encounter.tres"), 3, party)
 	var tile := prepare_clear(battle, CHAR.RIKU, 4)
 	battle.clear_at(tile)
 	assert_eq(battle.last_hit_dealt, 6, "4 blocks × Riku Attack 3 / Ember Defence 2")
@@ -110,7 +110,7 @@ func test_attacker_comes_from_face_and_uses_attack_before_awarding_xp() -> void:
 
 func test_enemy_uses_target_defence_and_an_unconscious_member_cannot_attack() -> void:
 	var party := StoryParty.new()
-	var battle := StoryBattleRound.new(50, preload("res://game/story/ember_encounter.tres"), 3, party)
+	var battle := StoryBattleRound.new(50, preload("res://game/story/battle/encounters/ember_encounter.tres"), 3, party)
 	battle.bump()
 	assert_eq(battle.last_hit_received, 3)
 	party.skills_for(CHAR.YUI).earn(&"defence", 10)
@@ -185,7 +185,7 @@ func test_overworld_speed_has_small_early_gains_and_a_ceiling() -> void:
 
 
 func test_kuro_trains_before_the_intro_ends_without_fighting_and_keeps_xp_on_reload() -> void:
-	var battle := StoryBattleRound.new(60, preload("res://game/story/ember_encounter.tres"), 3)
+	var battle := StoryBattleRound.new(60, preload("res://game/story/battle/encounters/ember_encounter.tres"), 3)
 	battle.clear_at(prepare_clear(battle, CHAR.RIKU, 4))
 	assert_eq(battle.last_hit_dealt, 4, "Plain purple blocks ignore enemy Defence")
 	assert_eq(battle.last_xp, 12)

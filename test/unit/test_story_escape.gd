@@ -1,7 +1,7 @@
 extends GutTest
 
 const CHAR := StoryParty.Character
-const DEW := preload("res://game/story/dew_encounter.tres")
+const DEW := preload("res://game/story/battle/encounters/dew_encounter.tres")
 
 
 func test_five_party_speed_against_three_enemy_speed_wins_five_of_eight_numbers() -> void:

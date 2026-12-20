@@ -1,7 +1,7 @@
 extends Button
 
 enum Motif { STORY, ARCADE, SETTINGS, SLOT }
-const BOOK := preload("res://assets/ui/book.png")
+const BOOK := preload("res://assets/ui/icons/book.png")
 const INK := Color("#71566a")
 const FILLS := [Color("#fae5e8"), Color("#e0eee4"), Color("#eae5f3")]
 const BORDERS := [Color("#cc9aa9"), Color("#99b8a6"), Color("#b0a2c1")]

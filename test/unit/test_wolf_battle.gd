@@ -1,7 +1,7 @@
 extends GutTest
 
-const WOLF := preload("res://game/story/wolf_encounter.tres")
-const ALPHA := preload("res://game/story/alpha_encounter.tres")
+const WOLF := preload("res://game/story/battle/encounters/wolf_encounter.tres")
+const ALPHA := preload("res://game/story/battle/encounters/alpha_encounter.tres")
 const CHAR := StoryParty.Character
 
 

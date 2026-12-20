@@ -1,10 +1,10 @@
 [gd_resource type="Theme" format=3 uid="uid://bcyok2y5ppb85"]
 
-[ext_resource type="Texture2D" uid="uid://cms1v4ok1e6di" path="res://assets/ui/board_frame.png" id="Tex_board_frame"]
+[ext_resource type="Texture2D" uid="uid://cms1v4ok1e6di" path="res://assets/ui/board/board_frame.png" id="Tex_board_frame"]
 [ext_resource type="Texture2D" uid="uid://yh2mxo36watv" path="res://assets/ui/button_hover.png" id="Tex_button_hover"]
 [ext_resource type="Texture2D" uid="uid://v3ovyujfdo7n" path="res://assets/ui/button_normal.png" id="Tex_button_normal"]
 [ext_resource type="Texture2D" uid="uid://bds1gkdbgunpe" path="res://assets/ui/button_pressed.png" id="Tex_button_pressed"]
-[ext_resource type="Texture2D" uid="uid://budxwa1lekt06" path="res://assets/ui/next_row_frame.png" id="Tex_next_row_frame"]
+[ext_resource type="Texture2D" uid="uid://budxwa1lekt06" path="res://assets/ui/board/next_row_frame.png" id="Tex_next_row_frame"]
 
 [sub_resource type="StyleBoxTexture" id="Style_board_frame"]
 texture = ExtResource("Tex_board_frame")

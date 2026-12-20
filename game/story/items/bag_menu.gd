@@ -6,7 +6,7 @@ signal close_requested
 signal item_used(character: int, healed: int)
 
 const Slot := preload("res://game/story/items/bag_slot.tscn")
-const BoardView := preload("res://game/board.gd")
+const BoardView := preload("res://game/board/board.gd")
 
 var board: BoardView
 var aiming := false

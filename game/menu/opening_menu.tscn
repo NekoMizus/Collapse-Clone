@@ -5,15 +5,15 @@
 [ext_resource type="Texture2D" path="res://assets/ui/parade_paper.png" id="paper"]
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
 [ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
-[ext_resource type="Script" path="res://game/menu/arcade_style.gd" id="series"]
-[ext_resource type="Resource" path="res://game/menu/classic.tres" id="classic"]
-[ext_resource type="Resource" path="res://game/menu/strategy.tres" id="strategy"]
-[ext_resource type="Resource" path="res://game/menu/panic.tres" id="panic"]
+[ext_resource type="Script" path="res://game/arcade/styles/arcade_style.gd" id="series"]
+[ext_resource type="Resource" path="res://game/arcade/styles/classic.tres" id="classic"]
+[ext_resource type="Resource" path="res://game/arcade/styles/strategy.tres" id="strategy"]
+[ext_resource type="Resource" path="res://game/arcade/styles/panic.tres" id="panic"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/lively_city.ogg" id="music"]
-[ext_resource type="AudioStream" path="res://assets/audio/yui.wav" id="effect"]
-[ext_resource type="AudioStream" path="res://assets/audio/menu_sparkle.wav" id="sparkle"]
-[ext_resource type="AudioStream" path="res://assets/audio/menu_magic_beam.wav" id="beam"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/lively_city.ogg" id="music"]
+[ext_resource type="AudioStream" path="res://assets/audio/board/yui.wav" id="effect"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/menu_sparkle.wav" id="sparkle"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/menu_magic_beam.wav" id="beam"]
 
 [node name="OpeningMenu" type="Control"]
 anchor_right = 1.0

@@ -1,6 +1,6 @@
 extends GutTest
 
-const Demo := preload("res://game/main.tscn")
+const Demo := preload("res://game/board/classic.tscn")
 var game
 
 
@@ -76,7 +76,7 @@ func test_tray_reveal_can_be_forced_and_pause_blocks_board_actions() -> void:
 	click_at(pause_button.get_global_rect().get_center())
 	assert_eq(game.round_data.state, ClassicRound.State.PAUSED)
 	assert_false(game.get_node("%Overlay").visible)
-	assert_eq(pause_button.icon, preload("res://assets/ui/play.png"))
+	assert_eq(pause_button.icon, preload("res://assets/ui/icons/play.png"))
 	var slide_before: float = game.board.slide_time
 	game.board._process(1.0)
 	assert_eq(game.board.slide_time, slide_before)
@@ -87,7 +87,7 @@ func test_tray_reveal_can_be_forced_and_pause_blocks_board_actions() -> void:
 	assert_eq(game.get_node("%Reveal").size.x, 0.0)
 	click_at(pause_button.get_global_rect().get_center())
 	assert_eq(game.round_data.state, ClassicRound.State.PLAYING)
-	assert_eq(pause_button.icon, preload("res://assets/ui/pause.png"))
+	assert_eq(pause_button.icon, preload("res://assets/ui/icons/pause.png"))
 	game._process(4.0)
 	assert_eq(game.get_node("%Reveal").size.x, 192.0)
 	var raise_button: Button = game.get_node("%Raise")
@@ -110,12 +110,12 @@ func test_clearing_each_character_plays_its_cue_before_another_block_takes_its_p
 		assert_false(player.playing)
 		click_at(tile)
 		assert_true(player.playing)
-		assert_eq(player.stream.resource_path, "res://assets/audio/%s.wav" % names[index])
+		assert_eq(player.stream.resource_path, "res://assets/audio/board/%s.wav" % names[index])
 		player.stop()
 		game.board._process(1.0)
 		click_at(tile) # The single remaining face cannot clear.
 		assert_true(player.playing)
-		assert_eq(player.stream, preload("res://assets/audio/miss.wav"))
+		assert_eq(player.stream, preload("res://assets/audio/board/miss.wav"))
 		player.stop()
 
 
@@ -161,7 +161,7 @@ func test_an_unclearable_pair_plays_one_fixed_pitch_miss_only_during_play() -> v
 	press_key(KEY_P)
 	click_at(pair)
 	assert_signal_emit_count(game.board, "clear_rejected", 1)
-	assert_eq(player.stream, preload("res://assets/audio/miss.wav"))
+	assert_eq(player.stream, preload("res://assets/audio/board/miss.wav"))
 	assert_true(player.playing)
 	assert_eq(player.pitch_scale, 1.0)
 	assert_eq(game.round_data.score, 900)
@@ -187,7 +187,7 @@ func test_paused_board_ignores_clears_and_restart_begins_a_fresh_round() -> void
 	assert_eq(game.round_data.cells.count(0), 156)
 	assert_eq(game.round_data.bumps, 0)
 	assert_eq(game.round_data.elapsed, 0.0)
-	assert_eq(game.get_node("%Pause").icon, preload("res://assets/ui/pause.png"))
+	assert_eq(game.get_node("%Pause").icon, preload("res://assets/ui/icons/pause.png"))
 
 
 func test_last_safe_bump_shows_limit_then_loss_screen() -> void:
@@ -258,7 +258,7 @@ func test_hint_shows_price_and_stays_on_the_best_group_until_a_successful_clear(
 	var raise_rect: Rect2 = game.get_node("%Raise").get_global_rect()
 	assert_eq(hint.global_position.y, raise_rect.position.y)
 	assert_between(hint.global_position.x - raise_rect.end.x, 0.0, 12.0)
-	assert_eq(hint.icon, preload("res://assets/ui/magnifying_glass.png"))
+	assert_eq(hint.icon, preload("res://assets/ui/icons/magnifying_glass.png"))
 	assert_eq(hint.text, "200")
 	assert_true(hint.disabled)
 	var first_tile: Vector2 = game.board.global_position + Vector2(16, 496)

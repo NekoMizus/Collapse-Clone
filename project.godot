@@ -17,9 +17,9 @@ config/icon="res://assets/blocks/yui.png"
 
 [autoload]
 
-PlayerProfile="*res://game/menu/player_profile.gd"
-MusicDucking="*res://game/music_ducking.gd"
-PastelCursor="*res://game/pastel_cursor.tscn"
+PlayerProfile="*res://game/autoload/player_profile.gd"
+MusicDucking="*res://game/autoload/music_ducking.gd"
+PastelCursor="*res://game/autoload/pastel_cursor.tscn"
 
 [display]
 

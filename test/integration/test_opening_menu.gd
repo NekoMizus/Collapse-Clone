@@ -1,7 +1,7 @@
 extends GutTest
 
 const Menu := preload("res://game/menu/opening_menu.tscn")
-const Profile := preload("res://game/menu/player_profile.gd")
+const Profile := preload("res://game/autoload/player_profile.gd")
 
 var viewport: SubViewport
 var menu
@@ -652,7 +652,7 @@ func test_guild_manga_and_stoica_survive_a_relaunch() -> void:
 	assert_not_null(game.party.skills_for(stoica))
 	assert_true(game.get_node("PartyStrip").cards.has(stoica))
 	assert_eq(game.guild.followers.size(), 1)
-	assert_same(game.guild.followers[0].sprite_frames, preload("res://assets/overworld/stoica.tres"))
+	assert_same(game.guild.followers[0].sprite_frames, preload("res://assets/overworld/party/stoica.tres"))
 	var stoica_cell: Vector2i = game.guild.followers[0].cell
 	assert_eq(stoica_cell.distance_squared_to(game.guild.cat_cell), 1)
 	assert_false(game.guild.resident.visible)

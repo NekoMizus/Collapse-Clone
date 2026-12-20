@@ -5,8 +5,8 @@ const ChoiceScene := preload("res://game/menu/menu_choice.tscn")
 const DeleteButton := preload("res://game/menu/delete_button.tscn")
 const SERIF := preload("res://assets/fonts/DejaVuSerif-Bold.ttf")
 const VolumeRow := preload("res://game/menu/volume_row.tscn")
-const SELECT_CHIME := preload("res://assets/audio/menu_select.wav")
-const BACK_CHIME := preload("res://assets/audio/menu_back.wav")
+const SELECT_CHIME := preload("res://assets/audio/menu/menu_select.wav")
+const BACK_CHIME := preload("res://assets/audio/menu/menu_back.wav")
 const VOLUME_LABELS := {&"Master": "Master", &"Music": "Music", &"SFX": "Sound effects"}
 enum Page { HOME, SLOTS, STYLES, LEVELS, SETTINGS }
 

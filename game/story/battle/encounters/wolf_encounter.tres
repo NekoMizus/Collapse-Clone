@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ClassicSettings" format=3]
+
+[ext_resource type="Script" path="res://game/board/classic_settings.gd" id="settings"]
+
+[resource]
+script = ExtResource("settings")
+favor = 4
+enemy_stats = Dictionary[StringName, int]({&"attack": 1, &"defence": 1, &"hp": 2, &"speed": 2})
+panic_bleed = true
+drop_item = &"white_wolf_pelt"
+drop_chance_percent = 100
+extra_drop_percent = Dictionary[StringName, int]({&"frostfang": 50, &"silver_whisker": 60})
+max_drop_quantity = Dictionary[StringName, int]({&"silver_whisker": 6})

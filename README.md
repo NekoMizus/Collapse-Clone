@@ -2,7 +2,27 @@
 
 Pocket Parade combines a forest RPG with a rising-block puzzle game in Godot 4.8.
 
-Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** adjusts master, music, and sound effects volume independently and remembers each setting. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation. [Preview the opening menu](art/opening_menu.png).
+Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** adjusts master, music, and sound effects volume independently and remembers each setting. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation. [Preview the opening menu](art/previews/ui/opening_menu.png).
+
+## Where to find things
+
+In Godot’s FileSystem dock, start in **game** for scenes, scripts and settings. Open **assets** for the graphics and sounds those scenes use.
+
+| To work on | Open |
+| --- | --- |
+| Title screen, mode selection and settings | [game/menu/opening_menu.tscn](game/menu/opening_menu.tscn) |
+| Saves, music volume and cursor | [game/autoload/](game/autoload/) |
+| Shared board rules, bombs and standalone Classic | [game/board/](game/board/) · [classic.tscn](game/board/classic.tscn) |
+| Arcade levels and tutorial | [game/arcade/](game/arcade/) · [style settings](game/arcade/styles/) |
+| Story progression | [game/story/story.gd](game/story/story.gd) · [story notes](STORY.md) |
+| Maps, movement and NPCs | [game/story/overworld/](game/story/overworld/) · [sprites and tiles](assets/overworld/) |
+| Combat and enemy stats | [game/story/battle/](game/story/battle/) · [encounters](game/story/battle/encounters/) |
+| Party, skills and inventory | [party](game/story/party/) · [bag and hidden items](game/story/items/) · [item definitions](game/story/items/definitions/) |
+| Conversations and story sequences | [dialogue](game/story/dialogue/) · [cutscenes](game/story/cutscenes/) |
+| Music and sound effects | [assets/audio/](assets/audio/) · [credits](assets/audio/CREDITS.md) |
+| Automated tests | [test/unit/](test/unit/) · [test/integration/](test/integration/) |
+
+Outside Godot, [art/](art/README.md) holds [editable originals](art/source/), [export scripts](art/tools/) and [previews](art/previews/). Keep new scenes and their scripts together in the folder for the feature they belong to.
 
 ## Story mode
 
@@ -14,21 +34,21 @@ Entering the Guild revives fallen allies and refills the whole party’s HP and 
 
 Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls. Face an adjacent object and press **X**, click the map or use the controller’s bottom face button to inspect it. You can also search the tile underfoot for hidden items.
 
-To change when hidden items return, open [hidden_items.tres](game/story/hidden_items.tres) in Godot. Under **Replenish** in the Inspector, set the number of nights each spot takes to refill after collection. Use **0** for a one-time find or **1** for the next morning. By default, the forest boulder and guild stool give Gelatin once. The guild crate and mountain cairn refill daily.
+To change when hidden items return, open [hidden_items.tres](game/story/items/hidden_items.tres) in Godot. Under **Replenish** in the Inspector, set the number of nights each spot takes to refill after collection. Use **0** for a one-time find or **1** for the next morning. By default, the forest boulder and guild stool give Gelatin once. The guild crate and mountain cairn refill daily.
 
-[Preview the forest](art/story_opening.png) · [Preview a battle](art/story_battle.png)
+[Preview the forest](art/previews/overworld/story_opening.png) · [Preview a battle](art/previews/battle/story_battle.png)
 
 ## Bombs
 
-In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.
+In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.
 
 A blast counts as one clear. In Story, slime locks bombs of the affected color. Bombs deal damage and charge specials like squares, and cleared suits earn their usual XP.
 
 ### Black bombs
 
-Tap a [black bomb](art/black_bomb_preview.png) to clear a square around it, including diagonals. Hover to preview the affected blocks. Black bombs have their own 1 in 60 chance per block in Arcade and Story. The blast stops at board edges, respects slime locks and consumes other bombs in its area without setting them off. A Strategy blast raises one row.
+Tap a [black bomb](art/previews/board/black_bomb_preview.png) to clear a square around it, including diagonals. Hover to preview the affected blocks. Black bombs have their own 1 in 60 chance per block in Arcade and Story. The blast stops at board edges, respects slime locks and consumes other bombs in its area without setting them off. A Strategy blast raises one row.
 
-To test different sizes, double-click [game/black_bomb.tres](game/black_bomb.tres) in Godot’s FileSystem dock. Set **Radius** in the Inspector. The default of 1 covers 3×3 cells, 2 covers 5×5, and 3 covers 7×7. Enable **Force Opening Bomb**, save and run the game. Every new round starts with a black bomb in the middle of the opening stack. Turn off the checkbox and save when finished.
+To test different sizes, double-click [black_bomb_settings.tres](game/board/black_bomb_settings.tres) in Godot’s FileSystem dock. Set **Radius** in the Inspector. The default of 1 covers 3×3 cells, 2 covers 5×5, and 3 covers 7×7. Enable **Force Opening Bomb**, save and run the game. Every new round starts with a black bomb in the middle of the opening stack. Turn off the checkbox and save when finished.
 
 ## Arcade mode
 
@@ -44,11 +64,11 @@ Clearing a level immediately saves the unlock for the next one. Cleared levels c
 
 For ordinary blocks, Arcade deals squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Clear three or more blocks of one color joined along their edges, in any mix of shapes, blanks and faces. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
 
-The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/menu/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
+The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/arcade/styles/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
 
 ## Standalone Classic
 
-Open [the Classic scene](game/main.tscn) and press **F6** to play its original row-survival challenge. [Watch the gameplay preview](art/classic_demo.gif).
+Open [the Classic scene](game/board/classic.tscn) and press **F6** to play its original row-survival challenge. [Watch the gameplay preview](art/previews/board/classic_demo.gif).
 
 | Control | Action |
 | --- | --- |
@@ -68,7 +88,7 @@ Each character has a quiet, rising cue that plays once when its group clears. Th
 
 ## Classic encounters
 
-Duplicate [the default encounter](game/classic_default.tres), edit it in the Godot Inspector and assign it to **Encounter** on the Classic scene root. Each new round takes a snapshot of the resource.
+Duplicate [the default encounter](game/board/classic_default.tres), edit it in the Godot Inspector and assign it to **Encounter** on the Classic scene root. Each new round takes a snapshot of the resource.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

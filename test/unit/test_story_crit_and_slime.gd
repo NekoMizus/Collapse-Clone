@@ -20,7 +20,7 @@ func set_bottom_group(battle: StoryBattleRound, kind: int) -> Vector2i:
 
 
 func test_each_critical_block_counts_twice_for_damage_only() -> void:
-	var battle := ScriptedBattle.new(60, preload("res://game/story/ember_encounter.tres"), 31)
+	var battle := ScriptedBattle.new(60, preload("res://game/story/battle/encounters/ember_encounter.tres"), 31)
 	var skills := battle.party.skills_for(CHAR.YUI)
 	skills.earn(&"attack", 30) # Attack 3 against Defence 2.
 	battle.successes.assign([1, 3])
@@ -39,7 +39,7 @@ func test_each_critical_block_counts_twice_for_damage_only() -> void:
 
 
 func test_enemy_crit_and_slime_can_land_together_and_lock_existing_and_new_blocks() -> void:
-	var battle := ScriptedBattle.new(60, preload("res://game/story/dew_encounter.tres"), 5)
+	var battle := ScriptedBattle.new(60, preload("res://game/story/battle/encounters/dew_encounter.tres"), 5)
 	var bottom := set_bottom_group(battle, CHAR.YUI)
 	battle.incoming.fill(CHAR.YUI)
 	battle.successes.assign([1, 2])

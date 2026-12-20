@@ -2,19 +2,19 @@ extends Control
 
 signal return_requested
 
-const Battle := preload("res://game/story/battle.tscn")
-const Rescue := preload("res://game/story/ember_rescue.tscn")
+const Battle := preload("res://game/story/battle/battle.tscn")
+const Rescue := preload("res://game/story/cutscenes/ember_rescue.tscn")
 const EMBER := &"RedSlime"
-const GuildScene := preload("res://game/story/guild/guild.tscn")
-const Guild := preload("res://game/story/guild/guild.gd")
-const Field := preload("res://game/story/field.gd")
-const Town := preload("res://game/story/town.gd")
-const EncounterField := preload("res://game/story/encounter_field.gd")
-const Mountain := preload("res://game/story/mountain.gd")
-const MountainScene := preload("res://game/story/mountain.tscn")
-const ForestScene := preload("res://game/story/forest.tscn")
-const Forest := preload("res://game/story/forest.gd")
-const Dialogue := preload("res://game/story/dialogue.gd")
+const GuildScene := preload("res://game/story/overworld/guild/guild.tscn")
+const Guild := preload("res://game/story/overworld/guild/guild.gd")
+const Field := preload("res://game/story/overworld/field.gd")
+const Town := preload("res://game/story/overworld/town.gd")
+const EncounterField := preload("res://game/story/overworld/encounter_field.gd")
+const Mountain := preload("res://game/story/overworld/mountain/mountain.gd")
+const MountainScene := preload("res://game/story/overworld/mountain/mountain.tscn")
+const ForestScene := preload("res://game/story/overworld/forest/forest.tscn")
+const Forest := preload("res://game/story/overworld/forest/forest.gd")
+const Dialogue := preload("res://game/story/dialogue/dialogue.gd")
 const OPENING := [
 	{"text": "Ku|ro? I could hear the train a sec|ond a|go. Now all I hear are birds.", "voice": Dialogue.CURIOUS},
 	{"text": "There you are! You’ve got pine nee|dles in your whisk|ers.", "voice": Dialogue.BRIGHT},
@@ -865,9 +865,9 @@ func _play_field_music() -> void:
 	if field == mountain:
 		forest_music.stop()
 		return
-	var music := preload("res://assets/audio/peaceful_village.ogg")
+	var music := preload("res://assets/audio/music/peaceful_village.ogg")
 	if field == forest:
-		music = preload("res://assets/audio/spirit_forest.ogg")
+		music = preload("res://assets/audio/music/spirit_forest.ogg")
 	if forest_music.stream != music or not forest_music.playing:
 		forest_music.stream = music
 		forest_music.play()
