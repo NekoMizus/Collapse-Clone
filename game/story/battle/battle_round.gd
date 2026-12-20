@@ -17,6 +17,12 @@ const DOUBLE_STRIKE_ODDS := 5
 const FLEE_ODDS := 5
 const SLIME_ODDS := 20
 const SLIME_DURATION := 3
+const STEAL_ODDS := 5
+const SAND_DURATION := 3
+const SAND_PERIOD := 6
+const CRAB_HP := 18
+const SAND_CRAB := preload("res://game/story/battle/encounters/sand_crab_encounter.tres")
+const HERMIT_CRAB := preload("res://game/story/battle/encounters/hermit_crab_encounter.tres")
 
 class Bleed:
 	var ticks := 5
@@ -36,6 +42,16 @@ var last_level_up: bool:
 var earned_xp := 0
 var earned_xp_by_member: Dictionary[int, Dictionary] = {}
 var drops: Dictionary[StringName, int] = {}
+var gold := 0
+var stolen_item: StringName
+var pinched := 0
+var guarded := false
+var sand_turns := 0
+var sandcastle_column := -1
+var boss_health := 0
+var _boss_max_health := 0
+var _boss_settings: ClassicSettings
+var _summon_drops: Dictionary[StringName, int] = {}
 var health: int
 var max_health: int
 var last_target := StoryParty.Character.NEUTRAL
@@ -119,16 +135,55 @@ func _hit_enemy(damage: int) -> void:
 	last_hit_dealt = mini(health, damage)
 	health -= last_hit_dealt
 	last_healed = 0
-	if health > 0 and last_hit_dealt > 0 and settings.ability == Ability.REGENERATE:
-		last_healed = mini(2, max_health - health)
-		health += last_healed
+	if last_hit_dealt == 0:
+		return
 	if health == 0:
+		_roll_loot()
+		if _boss_settings:
+			# The guard took the entire hit. Keep its loot pending until victory.
+			for item in drops:
+				_summon_drops[item] = _summon_drops.get(item, 0) + drops[item]
+			drops.clear()
+			settings = _boss_settings
+			_boss_settings = null
+			health = boss_health
+			boss_health = 0
+			max_health = _boss_max_health
+			guarded = false
+			return
+		drops.merge(_summon_drops)
 		state = State.WON
 		_bleeds.clear()
-		_roll_drop(settings.drop_item, settings.drop_chance_percent)
-		for item in settings.extra_drop_percent:
-			_roll_drop(item, settings.extra_drop_percent[item])
 		_refresh_hint()
+		return
+	match settings.ability:
+		Ability.REGENERATE:
+			last_healed = mini(2, max_health - health)
+			health += last_healed
+		Ability.SHELL_GUARD:
+			# Each successful attack spends the old guard and arms the next one.
+			guarded = true
+		Ability.SUMMON_CRAB:
+			_boss_settings = settings
+			_boss_max_health = max_health
+			boss_health = health
+			settings = (SAND_CRAB if _roll_one_in(2) else HERMIT_CRAB).duplicate(true)
+			health = CRAB_HP
+			max_health = CRAB_HP
+
+
+func _roll_loot() -> void:
+	_roll_drop(settings.drop_item, settings.drop_chance_percent)
+	for item in settings.extra_drop_percent:
+		_roll_drop(item, settings.extra_drop_percent[item])
+	if settings.ability == Ability.SANDCASTLE:
+		gold = _rng.randi_range(100, 1000)
+		var pool: Array[StringName] = []
+		for item in StoryParty.ITEM_DATABASE:
+			if not StoryParty.ITEM_DATABASE[item].key_item:
+				pool.append(item)
+		for i in _rng.randi_range(1, mini(4, pool.size())):
+			drops[pool.pop_at(_rng.randi_range(0, pool.size() - 1))] = 1
 
 
 func _roll_drop(item: StringName, percent: int) -> void:
@@ -139,6 +194,10 @@ func _roll_drop(item: StringName, percent: int) -> void:
 
 func enemy_level(skill: StringName) -> int:
 	return settings.enemy_level(skill)
+
+
+func enemy_defence() -> int:
+	return enemy_level(&"defence") * (2 if guarded else 1)
 
 
 # Equal levels give base damage. Round once for the whole attack.
@@ -156,6 +215,13 @@ func slime_turns(character: int) -> int:
 
 func _can_clear_kind(kind: int) -> bool:
 	return slime_turns(kind) == 0
+
+
+func _refresh_hint() -> void:
+	super()
+	if sand_turns > 0:
+		# Hide the colored borders too, without changing matches or paid hints.
+		horde_colors.fill(0)
 
 
 func bleed_ticks(character: int) -> int:
@@ -318,7 +384,9 @@ func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 		if skills and skill != &"":
 			xp[skill] = xp.get(skill, 0) + enemy_level(skill)
 	if member_hp(kind) > 0:
-		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_level(&"defence"))
+		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_defence())
+	elif guarded:
+		damage = attack_damage(damage, 1, 2)
 	if xp.is_empty():
 		return damage
 	var earned: Dictionary = earned_xp_by_member.get_or_add(kind, {})
@@ -382,6 +450,8 @@ func _apply_damage(character: int, damage: int) -> int:
 
 func _enemy_attack() -> void:
 	last_escape_failed = false
+	stolen_item = &""
+	pinched = 0
 	if settings.ability == Ability.FLEE and _roll_one_in(FLEE_ODDS):
 		state = State.FLED
 		last_target = StoryParty.Character.NEUTRAL
@@ -399,18 +469,53 @@ func _enemy_attack() -> void:
 			power -= share
 			split_damage = _apply_damage(split_target, _incoming_damage(split_target, share))
 	_damage_target(_incoming_damage(last_target, power))
-	if member_hp(last_target) > 0:
-		match settings.ability:
-			Ability.SLIME:
-				if _roll_one_in(SLIME_ODDS):
-					_slimed_until[last_target] = bumps + SLIME_DURATION
-			Ability.POISON:
-				if _roll_one_in(POISON_ODDS):
-					party.inflict_poison(last_target)
+	match settings.ability:
+		Ability.PINCH:
+			_pinch_horde(last_target)
+		Ability.STEAL:
+			if _roll_one_in(STEAL_ODDS):
+				stolen_item = party.steal_consumable(_rng)
+		Ability.SANDCASTLE:
+			_raise_sandcastle()
+		Ability.SLIME:
+			if member_hp(last_target) > 0 and _roll_one_in(SLIME_ODDS):
+				_slimed_until[last_target] = bumps + SLIME_DURATION
+		Ability.POISON:
+			if member_hp(last_target) > 0 and _roll_one_in(POISON_ODDS):
+				party.inflict_poison(last_target)
+
+
+func _raise_sandcastle() -> void:
+	# The item rides in the tray for one turn, leaving its underlying block intact.
+	if sandcastle_column >= 0:
+		sand_turns = SAND_DURATION
+		sandcastle_column = -1
+	elif sand_turns > 0:
+		sand_turns -= 1
+	elif bumps % SAND_PERIOD == 2:
+		sandcastle_column = _rng.randi_range(0, settings.grid_x - 1)
+
+
+func _pinch_horde(target: int) -> void:
+	# Count connected pairs too. A stolen bomb disappears without detonating.
+	var seen := PackedByteArray()
+	seen.resize(cells.size())
+	var largest := PackedInt32Array()
+	for index in cells.size():
+		if seen[index] or block_kind(cells[index]) != target:
+			continue
+		var group := _group_from(index, seen)
+		if group.size() >= 2 and group.size() > largest.size():
+			largest = group
+	pinched = largest.size()
+	if pinched:
+		for index in largest:
+			cells[index] = 0
+		_settle()
 
 
 func _incoming_damage(target: int, power: int) -> int:
-	var defence := party.skills_for(target).level(&"defence")
+	var defence := party.skills_for(target).level(&"defence") + party.shield_bonus()
 	var damage := attack_damage(1, power, defence)
 	return damage * 2 if enemy_critical else damage
 

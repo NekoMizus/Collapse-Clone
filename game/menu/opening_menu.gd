@@ -134,6 +134,8 @@ func _story_slot_row(slot: int) -> Choice:
 			detail = "Southgate  ·  " + guild.room
 		elif saved.get("location") == "den":
 			detail = "Bear Cave"
+		elif saved.get("location") == "beach":
+			detail = "Shellbell Beach"
 		elif saved.get("location") == "mountain":
 			detail = "White Wolf Mountain"
 		elif saved.get("location") == "wood":

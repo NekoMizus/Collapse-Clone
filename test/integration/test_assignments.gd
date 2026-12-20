@@ -1151,3 +1151,125 @@ func test_apothecary_barrel_and_mana_potion() -> void:
 	assert_eq(story.party.special_charge(yui), 25)
 	story.town.interact()
 	assert_eq(story.party.item_count(&"mana_potion"), 0)
+
+
+func test_beach_round_trip_saves_progress_without_touching_the_slime_job() -> void:
+	assert_false(story.forest.can_enter(Vector2i(14, 39)))
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	var wood = story.forest
+	assert_true(wood.can_enter(Vector2i(14, 39)))
+	wood.place_party(Vector2i(14, 39), Vector2i(14, 38))
+	wood.walk(Vector2i.DOWN)
+	var beach = story.beach
+	assert_same(story.field, beach)
+	assert_eq(beach.target_count(), 7)
+	assert_false(beach.can_enter(Vector2i(17, 8)))
+	assert_false(beach.boss.visible)
+	var paths := AStarGrid2D.new()
+	paths.region = beach.paths.region
+	paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	paths.update()
+	for at in beach.blocked:
+		paths.set_point_solid(at)
+	for enemy in beach.enemies:
+		assert_false(paths.get_id_path(beach.cell, enemy.home).is_empty(), enemy.name)
+		for offset in enemy.patrol_offsets:
+			assert_false(paths.get_id_path(enemy.home, enemy.home + offset).is_empty(), enemy.name)
+	for spawn in [beach.boss_spawn, beach.alternate_spawn]:
+		assert_false(paths.get_id_path(beach.cell, spawn).is_empty())
+	story._start_battle(beach.get_node("Shore/SandcastleMimic"))
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	var fight = story.battle
+	assert_eq(fight.get_node("Title").text, "Beach encounter")
+	for i in 2:
+		fight._raise_row()
+	var castle := preload("res://assets/blocks/sandcastle.png")
+	assert_same(fight.next_faces[fight.round_data.sandcastle_column].texture, castle)
+	fight._raise_row()
+	assert_same(fight.board.block_texture(ClassicRound.BLACK_BOMB), castle)
+	assert_same(fight.board.block_texture(StoryParty.Character.YUI, true), castle)
+	assert_same(fight.next_faces[0].texture, castle)
+	fight.round_data._hit_enemy(999)
+	fight._sync_controls()
+	var gold: int = fight.round_data.gold
+	var items: Dictionary = fight.round_data.drops
+	assert_eq(fight.get_node("%NoItems").text, "+%d gold" % gold)
+	fight._play_again()
+	load_story()
+	beach = story.beach
+	assert_same(story.field, beach)
+	assert_eq(story.party.coins, gold)
+	for item in items:
+		assert_eq(story.party.item_count(item), 1)
+	assert_eq(beach.target_count(), 6)
+	beach.place_party(beach.ENTRY, beach.ENTRY + Vector2i.DOWN)
+	beach.walk(Vector2i.UP)
+	assert_same(story.field, story.forest)
+	assert_eq(story.forest.cell, Vector2i(14, 37))
+	load_story()
+	story._enter_beach()
+	assert_eq(story.beach.target_count(), 6)
+
+
+func test_beach_boss_guard_rewards_and_outing_reset() -> void:
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	story._enter_beach()
+	var beach = story.beach
+	while beach.enemies.size() > 1:
+		beach.remove_enemy(beach.enemies[0])
+	story._start_battle(beach.enemies[0])
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	story.battle.round_data._hit_enemy(999)
+	story.battle._play_again()
+	assert_has(beach.enemies, beach.boss)
+	load_story()
+	beach = story.beach
+	assert_eq(beach.enemies.size(), 1)
+	assert_has(beach.enemies, beach.boss)
+	var shields: int = story.party.item_count(&"royal_carapace")
+	story._start_battle(beach.boss, StoryBattleRound.Opening.PLAYER_FIRST)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	var fight = story.battle
+	assert_has(["Sand Crab", "Hermit Crab"], fight.active_title)
+	assert_eq(fight.get_node("%Pips").target, StoryBattleRound.CRAB_HP)
+	fight.round_data._hit_enemy(999)
+	fight._after_bump()
+	assert_eq(fight.active_title, "Giant Crab")
+	assert_eq(fight.round_data.health, beach.boss.health - 1)
+	fight.round_data._hit_enemy(999)
+	fight._play_again()
+	load_story()
+	assert_true(story.beach.enemies.is_empty())
+	assert_eq(story.assignment, story.Assignment.ACTIVE)
+	assert_eq(story.forest.target_count(), 6)
+	assert_eq(story.party.item_count(&"royal_carapace"), shields + 1)
+	story._return_from_beach()
+	story._enter_town()
+	story._enter_wood()
+	story._enter_beach()
+	assert_eq(story.beach.target_count(), 7)
+
+
+func test_full_beach_collection_fits_bag_and_bench_after_reload() -> void:
+	for item in StoryParty.ITEM_DATABASE:
+		assert_true(story.party.add_item(item))
+	story._save_checkpoint()
+	load_story()
+	var bag = story.get_node("BagMenu")
+	bag.open_for(story.party)
+	assert_eq(bag.items.size(), StoryParty.ITEM_DATABASE.size())
+	var slots = bag.get_node("%Slots")
+	assert_eq(slots.get_child_count(), 30)
+	var last: int = bag.items.size() - 1
+	slots.get_child(last).pressed.emit()
+	assert_eq(bag.selected, bag.items[last])
+	for item in story.party.held_items():
+		story.party.move_to_display(item)
+	bag.open_for(story.party, true)
+	assert_eq(bag.items.size(), StoryParty.ITEM_DATABASE.size())
+	bag.open_for(story.party)
+	assert_eq(slots.get_child_count(), 25)

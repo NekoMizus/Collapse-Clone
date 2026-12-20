@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/overworld/beach/beach.gd" id="beach"]
+[ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
+[ext_resource type="Texture2D" path="res://assets/overworld/beach/shore.png" id="shore"]
+[ext_resource type="Texture2D" path="res://assets/overworld/beach/parasol.png" id="parasol"]
+[ext_resource type="Texture2D" path="res://assets/overworld/beach/towel.png" id="towel"]
+[ext_resource type="Material" path="res://game/story/overworld/beach/beach_ink.tres" id="ink"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/party/yui.tres" id="yui"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/sand_crab.tres" id="sand_crab"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/sand_crab_encounter.tres" id="sand_crab_rules"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/hermit_crab.tres" id="hermit_crab"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/hermit_crab_encounter.tres" id="hermit_crab_rules"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/seagull.tres" id="seagull"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/seagull_encounter.tres" id="seagull_rules"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/sandcastle_mimic.tres" id="sandcastle_mimic"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/sandcastle_mimic_encounter.tres" id="sandcastle_mimic_rules"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/giant_crab.tres" id="giant_crab"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/giant_crab_encounter.tres" id="giant_crab_rules"]
+
+[sub_resource type="Shader" id="stripes"]
+code = "shader_type canvas_item;
+
+void fragment() {
+	vec4 tile = texture(TEXTURE, UV);
+	vec3 ink = vec3(0.51, 0.28, 0.32);
+	vec3 stripe = vec3(0.92, 0.38, 0.40);
+	vec3 cloth = vec3(1.0, 0.99, 0.88);
+	COLOR = vec4(tile.r < 0.5 ? ink : (tile.g < 0.8 ? stripe : cloth), tile.a);
+}"
+
+[sub_resource type="ShaderMaterial" id="cloth"]
+shader = SubResource("stripes")
+
+[sub_resource type="TileSetAtlasSource" id="atlas"]
+texture = ExtResource("shore")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+10:0/0 = 0
+11:0/0 = 0
+12:0/0 = 0
+13:0/0 = 0
+14:0/0 = 0
+15:0/0 = 0
+
+[sub_resource type="TileSet" id="tiles"]
+sources/0 = SubResource("atlas")
+
+[node name="Beach" type="Node2D"]
+script = ExtResource("beach")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -3
+offset_right = 576.0
+offset_bottom = 256.0
+mouse_filter = 2
+color = Color(1, 0.9, 0.69, 1)
+
+[node name="Shore" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Sand" type="TileMapLayer" parent="Shore"]
+z_index = -2
+tile_set = SubResource("tiles")
+material = ExtResource("ink")
+
+[node name="Details" type="TileMapLayer" parent="Shore"]
+z_index = -1
+tile_set = SubResource("tiles")
+material = ExtResource("ink")
+
+[node name="Parasol" type="Sprite2D" parent="Shore"]
+texture = ExtResource("parasol")
+offset = Vector2(0, -16)
+material = SubResource("cloth")
+
+[node name="Towel" type="Sprite2D" parent="Shore"]
+z_index = -1
+texture = ExtResource("towel")
+material = SubResource("cloth")
+
+[node name="Yui" type="AnimatedSprite2D" parent="Shore"]
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("yui")
+animation = &"idle_down"
+
+[node name="Kuro" type="AnimatedSprite2D" parent="Shore"]
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("cat")
+animation = &"idle_down"
+
+[node name="Camera" type="Camera2D" parent="Shore/Yui"]
+limit_left = 0
+limit_top = 0
+limit_right = 576
+limit_bottom = 256
+
+[node name="SandCrab" type="AnimatedSprite2D" parent="Shore"]
+position = Vector2(200, 96)
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("sand_crab")
+animation = &"idle_down"
+script = ExtResource("enemy")
+title = "Sand Crab"
+battler = ExtResource("sand_crab")
+encounter = ExtResource("sand_crab_rules")
+roam_radius = 2
+
+[node name="HermitCrab" type="AnimatedSprite2D" parent="Shore"]
+position = Vector2(392, 112)
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("hermit_crab")
+animation = &"idle_down"
+script = ExtResource("enemy")
+title = "Hermit Crab"
+battler = ExtResource("hermit_crab")
+encounter = ExtResource("hermit_crab_rules")
+roam_radius = 2
+
+[node name="Seagull" type="AnimatedSprite2D" parent="Shore"]
+position = Vector2(88, 80)
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("seagull")
+animation = &"idle_down"
+script = ExtResource("enemy")
+title = "Seagull"
+battler = ExtResource("seagull")
+health = 40
+encounter = ExtResource("seagull_rules")
+movement = 3
+patrol_offsets = Array[Vector2i]([Vector2i(9, 1), Vector2i(0, 0)])
+
+[node name="SandcastleMimic" type="AnimatedSprite2D" parent="Shore"]
+position = Vector2(520, 80)
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("sandcastle_mimic")
+animation = &"idle_down"
+script = ExtResource("enemy")
+title = "Sandcastle Mimic"
+battler = ExtResource("sandcastle_mimic")
+health = 54
+encounter = ExtResource("sandcastle_mimic_rules")
+movement = 1
+pursues = false
+
+[node name="GiantCrab" type="AnimatedSprite2D" parent="Shore"]
+position = Vector2(280, 112)
+offset = Vector2(0, -16)
+sprite_frames = ExtResource("giant_crab")
+animation = &"idle_down"
+script = ExtResource("enemy")
+title = "Giant Crab"
+battler = ExtResource("giant_crab")
+health = 42
+encounter = ExtResource("giant_crab_rules")
+roam_radius = 2

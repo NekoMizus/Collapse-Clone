@@ -24,6 +24,11 @@ func show_results(battle: StoryBattleRound, ends_opening: bool) -> void:
 	if %Skills.visible:
 		_show_skills(battle)
 	_show_items(battle.drops)
+	if battle.gold:
+		%NoItems.visible = true
+		%NoItems.text = "+%d gold" % battle.gold
+	else:
+		%NoItems.text = "None"
 
 
 func _show_items(drops: Dictionary[StringName, int]) -> void:

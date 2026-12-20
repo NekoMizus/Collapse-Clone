@@ -1,0 +1,35 @@
+Shellbell Beach opens south of Alderfall Wood
+
+After the opening rescue, follow the south trail through the trees.
+The beach keeps track of the party and its remaining monsters across saves
+and trips back into the wood. Going back to Southgate resets the beach.
+Clearing it leaves your current Guild assignment alone.
+
+Two sand crabs, two hermit crabs, two seagulls and a sandcastle mimic
+guard the beach. Clear all seven to draw the Giant Crab out of the surf.
+The new coast, monsters, items and sandcastle tile have editable 2-bit
+pixel grids in art/tools/export_beach.py.
+
+• Sand crabs pinch away the hit ally’s biggest connected group, including
+  pairs, without triggering bombs or giving credit for a clear.
+• Hermit crabs double their defence against the next attack after each
+  hit. Another hit renews the guard without stacking it.
+• Both crabs always drop a Crab Claw. Sand crabs have a 50% chance of
+  dropping a Bucket of Sand and hermits have a 50% chance of a Shell.
+• Seagulls fight in Panic. Each rise has a 20% chance of costing one
+  consumable from the bag. Each gull drops Raw Bird Meat and a Feather,
+  with a 25% chance of a Hot Dog that restores 8 HP.
+• The mimic sends a sandcastle up on rise three and every six rises
+  after that. For three rises, every occupied cell and tray slot looks
+  like a sandcastle. Matches and bombs still work. Victory pays 100 to
+  1,000 gold and one to four distinct items from the full non-key pool.
+• Each hit the Giant Crab survives brings in a random sand or hermit
+  crab. Defeat that guard to face the boss again at its remaining HP.
+  Victory awards the guards’ loot and the Royal Carapace shield. It
+  adds one defence to every ally while carried, even with extra copies.
+
+The crabs and mimic all use Strategy. The bag and Guild bench grow by
+a row when needed so the expanded collection fits without losing drops.
+
+Verified in Godot 4.8. All 233 GUT tests passed, including beach routes,
+save and reload, guard changes, loot, shield effects and a full bag.

@@ -9,9 +9,15 @@ const HP_PER_LEVEL := 10
 const SPECIAL_MAX := 100
 const SPECIAL_PER_HP_LOST := 3
 const STEPS_PER_SPECIAL_POINT := 50
-const BAG_SLOTS := 25
 const HiddenItems := preload("res://game/story/items/hidden_items.gd")
 const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
+	&"crab_claw": preload("res://game/story/items/definitions/crab_claw.tres"),
+	&"bucket_of_sand": preload("res://game/story/items/definitions/bucket_of_sand.tres"),
+	&"shell": preload("res://game/story/items/definitions/shell.tres"),
+	&"raw_bird_meat": preload("res://game/story/items/definitions/raw_bird_meat.tres"),
+	&"feather": preload("res://game/story/items/definitions/feather.tres"),
+	&"hot_dog": preload("res://game/story/items/definitions/hot_dog.tres"),
+	&"royal_carapace": preload("res://game/story/items/definitions/royal_carapace.tres"),
 	&"bat_wings": preload("res://game/story/items/definitions/bat_wings.tres"),
 	&"snake_venom": preload("res://game/story/items/definitions/snake_venom.tres"),
 	&"snake_hide": preload("res://game/story/items/definitions/snake_hide.tres"),
@@ -225,8 +231,6 @@ func item_count(item: StringName) -> int:
 func add_item(item: StringName, quantity := 1) -> bool:
 	if quantity <= 0 or not ITEM_DATABASE.has(item):
 		return false
-	if not _items.has(item) and _items.size() >= BAG_SLOTS:
-		return false
 	_items[item] = item_count(item) + quantity
 	return true
 
@@ -235,6 +239,25 @@ func _remove_item(item: StringName) -> void:
 	_items[item] -= 1
 	if _items[item] == 0:
 		_items.erase(item)
+
+
+func steal_consumable(rng: RandomNumberGenerator) -> StringName:
+	var choices: Array[StringName] = []
+	for item in _items:
+		var definition := ITEM_DATABASE[item]
+		if definition.key_item:
+			continue
+		if definition.heal_hp > 0 or definition.restore_special > 0 or item == &"bandage" or item in BOMBS:
+			choices.append(item)
+	if choices.is_empty():
+		return &""
+	var stolen := choices[rng.randi_range(0, choices.size() - 1)]
+	_remove_item(stolen)
+	return stolen
+
+
+func shield_bonus() -> int:
+	return int(item_count(&"royal_carapace") > 0)
 
 
 func move_to_display(item: StringName) -> bool:

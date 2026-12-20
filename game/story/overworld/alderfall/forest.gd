@@ -1,6 +1,7 @@
 extends "res://game/story/overworld/encounter_field.gd"
 
 signal reached_mountain
+signal reached_beach
 signal inspected(text: String)
 signal returned_to_town
 signal reached_rockfall
@@ -29,6 +30,7 @@ func _ready() -> void:
 		boss_spawn = Vector2i(15, 35)
 		alternate_spawn = Vector2i(13, 33)
 		_open_pass()
+		_open_beach_path()
 		for x in [12, 14]:
 			$Alderfall/Boulders.erase_cell(Vector2i(x, 4))
 		for i in EXTRA_SLIMES.size():
@@ -63,6 +65,18 @@ func _on_blocked(at: Vector2i) -> void:
 		returned_to_town.emit()
 	elif revisit and at.x == 30 and at.y in [9, 10, 11]:
 		reached_mountain.emit()
+	elif revisit and at.y == 40 and at.x in [13, 14, 15]:
+		reached_beach.emit()
+
+
+func _open_beach_path() -> void:
+	for x in [13, 15]:
+		$Alderfall/Thickets.erase_cell(Vector2i(x, 39))
+	for x in [13, 14, 15]:
+		$Alderfall/Canopy.erase_cell(Vector2i(x, 39))
+	for y in [37, 38, 39]:
+		$Alderfall/Trails.set_cell(Vector2i(14, y), 1, Vector2i(5, 0))
+	_add_sign(Vector2i(16, 39), preload("res://assets/overworld/beach/south.png"))
 
 
 func _open_pass() -> void:
@@ -77,16 +91,22 @@ func _open_pass() -> void:
 			$Alderfall/Meadow.erase_cell(at)
 		$Alderfall/Trails.set_cell(Vector2i(x, 10), 1, Vector2i(2, 1))
 	$Alderfall/Trails.erase_cell(Vector2i(21, 9))
+	_add_sign(Vector2i(23, 9), preload("res://assets/overworld/whitewolf/sign.png"))
+
+
+func _add_sign(at: Vector2i, texture: Texture2D) -> void:
 	var sign := Sprite2D.new()
-	sign.texture = preload("res://assets/overworld/whitewolf/sign.png")
-	sign.position = ground.map_to_local(Vector2i(23, 9))
+	sign.texture = texture
+	sign.position = ground.map_to_local(at)
 	map.add_child(sign)
-	blocked[Vector2i(23, 9)] = true
+	blocked[at] = true
 
 
 func _inspect(next: Vector2i) -> void:
-	if revisit and (next.y < 0 or next.x == 30):
+	if revisit and (next.y < 0 or next.x == 30 or next.y == 40):
 		_on_blocked(next)
+	elif revisit and next == Vector2i(16, 39):
+		inspected.emit("Shell|bell Beach • South")
 	elif revisit and next == Vector2i(23, 9):
 		inspected.emit("White Wolf Moun|tain • East")
 	elif not revisit and next.y == 4 and next.x >= 12 and next.x <= 15:

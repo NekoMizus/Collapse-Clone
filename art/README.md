@@ -174,3 +174,17 @@ maps the three inks to snow, stone and fir colors by atlas column.
 to rebuild the cave monsters, loot, crystals and paw prints. Each monster
 uses the same two-frame loops in the field and in battle. The [cave map](../game/story/overworld/whitewolf/den.gd)
 places the new details over the mountain’s existing rock and floor tiles.
+
+## Shellbell Beach
+
+[Preview the beach entrance at 3×](previews/overworld/shellbell_beach.png).
+Run `python3 -B art/tools/export_beach.py` to rebuild the original
+[2-bit grids](tools/export_beach.py) for the coast, residents, drops and
+sandcastle block. The four smaller enemies use 16 × 16 icons. The Giant
+Crab uses 32 × 32. Each keeps one pose with a bottom-center field anchor
+and a centered battle portrait.
+
+The [map](../game/story/overworld/beach/beach.gd) places sand and surf
+beneath shells, starfish and dunes. Palms and the parasol sort by their
+bases. The [terrain shader](../game/story/overworld/beach/beach_ink.tres)
+maps the three inks by column of the [16-tile strip](../assets/overworld/beach/shore.png).

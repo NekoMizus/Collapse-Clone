@@ -25,11 +25,6 @@ func _ready() -> void:
 	$Card/Bomb.set_drag_forwarding(_drag_bomb.bind(-1), Callable(), Callable())
 	%ItemIcon.set_drag_forwarding(_drag_bomb.bind(-1), Callable(), Callable())
 	%Close.pressed.connect(close_requested.emit)
-	for index in StoryParty.BAG_SLOTS:
-		var slot: Button = Slot.instantiate()
-		slot.set_drag_forwarding(_drag_bomb.bind(index), Callable(), Callable())
-		slot.pressed.connect(_select_slot.bind(index))
-		%Slots.add_child(slot)
 	for character in StoryParty.ROSTER:
 		var button := Button.new()
 		button.icon = BoardView.NORMAL[character - 1]
@@ -51,6 +46,21 @@ func open_for(story_party: StoryParty, selling := false) -> void:
 	_refresh()
 
 
+func _fit_slots() -> void:
+	# Keep the compact five-row bag until a collection needs more room.
+	var rows := maxi(5, ceili(float(items.size()) / %Slots.columns))
+	var count: int = rows * %Slots.columns
+	while %Slots.get_child_count() > count:
+		%Slots.get_child(-1).free()
+	for index in range(%Slots.get_child_count(), count):
+		var slot: Button = Slot.instantiate()
+		slot.set_drag_forwarding(_drag_bomb.bind(index), Callable(), Callable())
+		slot.pressed.connect(_select_slot.bind(index))
+		%Slots.add_child(slot)
+	$Card.offset_top = -186 - (rows - 5) * 27
+	$Card.offset_bottom = -$Card.offset_top
+
+
 func _refresh(preferred_target: Button = null) -> void:
 	$Card/Bomb.hide()
 	items = party.held_items()
@@ -59,7 +69,8 @@ func _refresh(preferred_target: Button = null) -> void:
 			if item not in items:
 				items.append(item)
 		%Recovery.text = "%s    •    Tonight +%d" % [StoryParty.coin_text(party.coins), party.display_value()]
-	for index in StoryParty.BAG_SLOTS:
+	_fit_slots()
+	for index in %Slots.get_child_count():
 		var slot: Button = %Slots.get_child(index)
 		slot.disabled = index >= items.size()
 		slot.focus_mode = FOCUS_NONE if slot.disabled else FOCUS_ALL

@@ -99,6 +99,10 @@ func refresh_health() -> void:
 		$PartyStatus.text = "Escape failed. %s lost 1 HP." % StoryParty.NAMES[battle.last_target]
 	elif battle.last_hit_bleed:
 		$PartyStatus.text = "%s lost 1 HP to bleeding." % StoryParty.NAMES[battle.last_target]
+	elif battle.stolen_item:
+		$PartyStatus.text = "Gull stole %s!" % StoryParty.ITEM_DATABASE[battle.stolen_item].display_name
+	elif battle.pinched:
+		_show_pinch()
 	elif battle.split_target != StoryParty.Character.NEUTRAL:
 		$PartyStatus.text = "%s −%d HP • %s −%d HP" % [
 				StoryParty.NAMES[battle.last_target], battle.last_hit_received,
@@ -113,18 +117,32 @@ func refresh_health() -> void:
 	elif battle.last_clear_size == 0:
 		match battle.opening:
 			StoryBattleRound.Opening.PLAYER_FIRST:
-				$PartyStatus.text = "Yui strikes first. %s loses 1 HP." % opponent_name
+				if battle.boss_health:
+					$PartyStatus.text = "Giant Crab −1 HP! A guard steps in."
+				else:
+					$PartyStatus.text = "Yui strikes first. %s loses 1 HP." % opponent_name
 			StoryBattleRound.Opening.AMBUSH:
 				$PartyStatus.text = "Ambushed! Each conscious ally loses 1 HP."
 
 
-func show_clear() -> void:
+func _show_pinch() -> void:
+	$PartyStatus.text = "%s lost %d HP and %d blocks!" % [
+			StoryParty.NAMES[battle.last_target], battle.last_hit_received, battle.pinched]
+
+
+func show_clear(struck: String) -> void:
 	_refresh_portraits()
+	if struck != opponent_name:
+		$PartyStatus.text = "%s steps in!" % opponent_name if battle.boss_health else "Giant Crab returns!"
+		return
+	if battle.pinched:
+		_show_pinch()
+		return
 	if battle.last_cleared_kind == ClassicRound.BLACK_KIND:
 		$PartyStatus.text = "Black bomb deals %d damage." % battle.last_hit_dealt
 	elif battle.member_hp(battle.last_cleared_kind) > 0:
 		$PartyStatus.text = "%s hits %s for %d." % [
-				StoryParty.NAMES[battle.last_cleared_kind], opponent_name, battle.last_hit_dealt]
+				StoryParty.NAMES[battle.last_cleared_kind], struck, battle.last_hit_dealt]
 	else:
 		$PartyStatus.text = "Plain blocks deal %d damage." % battle.last_hit_dealt
 	if battle.last_healed:

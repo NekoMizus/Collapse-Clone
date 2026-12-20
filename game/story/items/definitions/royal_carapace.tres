@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/royal_carapace.png" id="icon"]
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+
+[resource]
+script = ExtResource("item")
+display_name = "Royal Carapace"
+icon = ExtResource("icon")
+description = "Shield • +1 party defence while carried. Does not stack."
+heal_hp = 0
+sale_price = 200

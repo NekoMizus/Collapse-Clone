@@ -15,6 +15,8 @@ const Town := preload("res://game/story/overworld/southgate/town.gd")
 const EncounterField := preload("res://game/story/overworld/encounter_field.gd")
 const Den := preload("res://game/story/overworld/whitewolf/den.gd")
 const DenScene := preload("res://game/story/overworld/whitewolf/den.tscn")
+const Beach := preload("res://game/story/overworld/beach/beach.gd")
+const BeachScene := preload("res://game/story/overworld/beach/beach.tscn")
 const BEAR_REWARD := 500
 const Mountain := preload("res://game/story/overworld/whitewolf/mountain.gd")
 const MountainScene := preload("res://game/story/overworld/whitewolf/mountain.tscn")
@@ -55,6 +57,8 @@ var wolf_job: bool:
 		return job == Job.WOLVES
 var den_outing := {}
 var den: Den
+var beach_outing := {}
+var beach: Beach
 var mountain_outing := {}
 var mountain: Mountain
 var town: Town
@@ -117,6 +121,7 @@ func _ready() -> void:
 			outing = saved.get("outing", {})
 			job = saved.get("job", Job.WOLVES if saved.get("wolf_job", false) else Job.SLIMES)
 			den_outing = saved.get("den_outing", {})
+			beach_outing = saved.get("beach_outing", {})
 			mountain_outing = saved.get("mountain_outing", {})
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
 		rescue_seen = saved.get("rescue_seen", false)
@@ -128,12 +133,14 @@ func _ready() -> void:
 	$PartyStrip.setup(party)
 	if rescue_seen:
 		var location: String = saved.get("location", "guild")
-		_enter_guild(saved.get("guild", {}), location in ["town", "wood", "mountain", "den"])
+		_enter_guild(saved.get("guild", {}), location in ["town", "wood", "mountain", "den", "beach"])
 		if location == "town":
 			_enter_town(saved.get("town", {}))
-		elif location in ["wood", "mountain", "den"]:
+		elif location in ["wood", "mountain", "den", "beach"]:
 			_enter_wood(true)
-			if location != "wood":
+			if location == "beach":
+				_enter_beach(true)
+			elif location != "wood":
 				_enter_mountain(true)
 			if location == "den":
 				_enter_den(true)
@@ -156,6 +163,9 @@ func _save_checkpoint() -> bool:
 		location = "house"
 	elif field == town:
 		location = "town"
+	elif field == beach:
+		location = "beach"
+		beach_outing = beach.snapshot()
 	elif field == den:
 		location = "den"
 		den_outing = den.snapshot()
@@ -168,6 +178,7 @@ func _save_checkpoint() -> bool:
 	return profile.save_story(slot_number, {
 		"location": location, "assignment": assignment, "outing": outing,
 		"job": job, "mountain_outing": mountain_outing, "den_outing": den_outing,
+		"beach_outing": beach_outing,
 		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing, "followers": town.follower_cells()} if field == town else {},
 		"line": line, "party": party.snapshot(),
 		"forest": {"last_gelatin_day": forest.last_gelatin_day} if rescue_seen else forest.snapshot(),
@@ -428,6 +439,8 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 		battle.encounter_title = "Mountain encounter"
 	elif field == den:
 		battle.encounter_title = "Cave encounter"
+	elif field == beach:
+		battle.encounter_title = "Beach encounter"
 	battle.ends_opening = not forest.revisit and enemy.name == EMBER
 	battle.enemy_health = enemy.health
 	battle.opening = opening
@@ -463,11 +476,16 @@ func _finish_battle(victory: bool) -> void:
 	var notice := ""
 	var area := field as EncounterField
 	if victory:
+		party.coins += battle.round_data.gold
 		for item: StringName in battle.round_data.drops:
 			party.add_item(item, battle.round_data.drops[item])
 	if victory or rescue or battle.round_data.state == ClassicRound.State.FLED:
 		area.remove_enemy(opponent)
-		if forest.revisit:
+		if area == beach:
+			if opponent != area.boss and area.reveal_boss():
+				notice = "Ku|ro, look at those claws! A gi|ant crab just came a|shore!"
+			_update_objective()
+		elif forest.revisit:
 			if opponent == area.boss:
 				assignment = Assignment.REPORT
 				notice = "That’s the last one! Let’s tell the Guild|mas|ter."
@@ -967,6 +985,7 @@ func _connect_forest() -> void:
 	forest.found_gelatin.connect(_on_found_gelatin)
 	forest.returned_to_town.connect(_enter_town)
 	forest.reached_mountain.connect(_enter_mountain)
+	forest.reached_beach.connect(_enter_beach)
 	forest.inspected.connect(_guild_message)
 
 
@@ -978,6 +997,8 @@ func _switch_field(next: Field) -> void:
 	field.hide()
 	field.process_mode = Node.PROCESS_MODE_DISABLED
 	forest.camera.enabled = next == forest
+	if beach:
+		beach.camera.enabled = next == beach
 	if mountain:
 		mountain.camera.enabled = next == mountain
 		mountain.set_ambience(next == mountain)
@@ -1009,6 +1030,10 @@ func _play_field_music() -> void:
 func _enter_town(saved := {}) -> void:
 	var from_wood := field == forest
 	if from_wood:
+		beach_outing = {}
+		if beach:
+			beach.queue_free()
+			beach = null
 		outing = forest.snapshot() if assignment == Assignment.ACTIVE and job == Job.SLIMES else {}
 		if assignment != Assignment.ACTIVE or job != Job.BEAR:
 			den_outing = {}
@@ -1087,6 +1112,37 @@ func _show_wood() -> void:
 	_explore()
 
 
+func _enter_beach(resuming := false) -> void:
+	outing = forest.snapshot()
+	if not beach:
+		beach = BeachScene.instantiate()
+		beach.party = party
+		beach.reached_enemy.connect(_start_battle)
+		beach.returned_to_wood.connect(_return_from_beach)
+		$Window/View.add_child(beach)
+		if not beach_outing.is_empty():
+			beach.restore(beach_outing)
+	if not resuming:
+		beach.arrive()
+	_switch_field(beach)
+	$Woodcut/Fir.texture = preload("res://assets/overworld/monsters/sand_crab.png")
+	$Title.add_theme_font_size_override("font_size", 32)
+	$Title.text = "Shellbell Beach"
+	_update_objective()
+	_explore()
+	if not resuming:
+		_save_checkpoint()
+
+
+func _return_from_beach() -> void:
+	beach_outing = beach.snapshot()
+	forest.facing = Vector2i.UP
+	forest.cat_facing = forest.facing
+	forest.place_party(Vector2i(14, 37), Vector2i(14, 38))
+	_show_wood()
+	_save_checkpoint()
+
+
 func _on_mountain_inspected(text: String) -> void:
 	_guild_message(text)
 	_save_checkpoint()
@@ -1162,7 +1218,14 @@ func _leave_den() -> void:
 
 
 func _update_objective() -> void:
-	if assignment == Assignment.REPORT:
+	if field == beach:
+		if beach.boss in beach.enemies:
+			$Encounters.text = "DEFEAT THE GIANT CRAB"
+		elif beach.enemies.is_empty():
+			$Encounters.text = "BEACH CLEAR  /  WOOD NORTH"
+		else:
+			$Encounters.text = "MONSTERS LEFT  /  %d" % beach.target_count()
+	elif assignment == Assignment.REPORT:
 		$Encounters.text = "REPORT TO GUILDMASTER"
 	elif field == den:
 		if den.boss in den.enemies:

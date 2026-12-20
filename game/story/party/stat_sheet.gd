@@ -31,6 +31,7 @@ func _column(caption: String, width: int, align: HorizontalAlignment, heading :=
 func show_member(party: StoryParty, character: int, in_battle := false) -> void:
 	var skills := party.skills_for(character)
 	$Subject.text = StoryParty.NAMES[character]
+	$Subject.add_theme_font_size_override("font_size", 23)
 	$Role.text = "PARTY MEMBER" if in_battle else "♥ %d/%d HP" % [
 			party.member_hp(character), party.member_max_hp(character)]
 	$Special.show()
@@ -41,15 +42,20 @@ func show_member(party: StoryParty, character: int, in_battle := false) -> void:
 	progress_heading.text = "Experience"
 	for skill in StorySkills.NAMES:
 		levels[skill].text = str(skills.level(skill))
+		if skill == &"defence" and party.shield_bonus():
+			levels[skill].text += " +1"
 		progress[skill].text = "%d / %d" % [skills.experience(skill), skills.next_level_cost(skill)]
 
 
 func show_enemy(battle: StoryBattleRound, opponent_name: String) -> void:
 	$Subject.text = opponent_name
+	$Subject.add_theme_font_size_override("font_size", 18 if opponent_name.length() > 13 else 23)
 	$Role.text = "OPPONENT"
 	$Special.hide()
 	progress_heading.text = "XP per block"
 	for skill in StorySkills.NAMES:
 		var enemy_level := battle.enemy_level(skill)
 		levels[skill].text = str(enemy_level)
+		if skill == &"defence":
+			levels[skill].text = str(battle.enemy_defence())
 		progress[skill].text = "× %d" % enemy_level

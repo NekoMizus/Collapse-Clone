@@ -5,6 +5,7 @@ signal finished(victory: bool)
 const Ability := ClassicSettings.Ability
 const KuroCutIn := preload("res://game/story/battle/kuro_cut_in.gd")
 const FemmeRound := preload("res://game/story/battle/femme_round.gd")
+const BattleBoard := preload("res://game/story/battle/battle_board.gd")
 
 var clock: FemmeRound
 var allow_kuro_rescue := false
@@ -15,6 +16,7 @@ var enemy_title := "Fern Slime"
 var enemy_health := 48
 var opening := StoryBattleRound.Opening.NEUTRAL
 var enemy_frames := preload("res://assets/battlers/slime_green.tres")
+var active_title: String
 var resume_after_bag := false
 var defeat_fade: Tween
 var ends_opening := false
@@ -27,14 +29,7 @@ func _ready() -> void:
 	$BagMenu.board = board
 	$BagMenu.bomb_requested.connect(_on_bomb_requested)
 	$BagMenu.item_used.connect(_on_item_used)
-	$EnemyName.text = enemy_title
-	$Enemy.sprite_frames = enemy_frames
-	$Enemy.play(&"idle_down")
-	match enemy_frames.get_frame_texture(&"idle_down", 0).get_width():
-		16: $Enemy.scale = Vector2.ONE * 5
-		32: $Enemy.scale = Vector2.ONE * 3
 	$Title.text = encounter_title
-	$EnemyInspect.accessibility_name = "Inspect %s" % enemy_title
 	$Stats.connect_inspector($EnemyInspect, $Stats.ENEMY)
 	$Stats.special_requested.connect(_use_special)
 	party.roster_changed.connect(_refresh_roster)
@@ -60,7 +55,6 @@ func _create_round() -> ClassicRound:
 func _layout_board() -> void:
 	super._layout_board()
 	%Bag.position.y = %Hint.position.y
-	%Pips.target = enemy_health
 	var matches := guide.get_node("Cover/Matches")
 	var limit := guide.get_node("Cover/Rows/LimitHint")
 	limit.add_theme_font_size_override("font_size", 14)
@@ -82,6 +76,16 @@ func _layout_board() -> void:
 			limit.text = "The frog heals 2 HP after every hit it survives."
 		Ability.DOUBLE_STRIKE:
 			limit.text = "The bear hits twice as hard on 1 in 5 attacks."
+		Ability.PINCH:
+			limit.text = "Each rise destroys the hit ally’s largest group, even a pair."
+		Ability.SHELL_GUARD:
+			limit.text = "After a hit, the hermit doubles defence for your next attack."
+		Ability.STEAL:
+			limit.text = "Each rise, the gull has a 1 in 5 chance to steal a consumable."
+		Ability.SANDCASTLE:
+			limit.text = "A sandcastle hides all blocks for 3 rises. Matches still work."
+		Ability.SUMMON_CRAB:
+			limit.text = "Each hit summons a crab. Defeat it to reach the boss again."
 		_:
 			limit.text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
 	matches.get_node("SweepHint").text = "Suited faces and purple suits earn XP."
@@ -133,7 +137,7 @@ func _on_party_member_hit(character: int, hp_lost: int) -> void:
 
 func _refresh_roster() -> void:
 	_update_style()
-	$Stats.set_round(round_data, enemy_title)
+	$Stats.set_round(round_data, active_title)
 	if clock:
 		for portrait: Button in $Stats.portraits.values():
 			portrait.add_theme_stylebox_override("disabled", portrait.get_theme_stylebox("normal"))
@@ -197,10 +201,50 @@ func _raise_row() -> void:
 		super()
 
 
+func _sync_incoming() -> void:
+	super()
+	var column := (round_data as StoryBattleRound).sandcastle_column
+	if column >= 0:
+		next_faces[column].texture = BattleBoard.SANDCASTLE
+
+
+func _show_enemy(title: String, frames: SpriteFrames) -> void:
+	if active_title == title and $Enemy.sprite_frames == frames:
+		return
+	active_title = title
+	$Stats.opponent_name = title
+	$EnemyName.text = title
+	$EnemyName.add_theme_font_size_override("font_size", 21 if title.length() > 15 else 24)
+	$EnemyInspect.accessibility_name = "Inspect %s" % title
+	$Enemy.sprite_frames = frames
+	$Enemy.play(&"idle_down")
+	match frames.get_frame_texture(&"idle_down", 0).get_width():
+		16: $Enemy.scale = Vector2.ONE * 5
+		32: $Enemy.scale = Vector2.ONE * 3
+
+
 func _sync_hud() -> void:
 	super._sync_hud()
 	var battle := round_data as StoryBattleRound
+	if battle.boss_health:
+		if battle.settings.ability == Ability.PINCH:
+			_show_enemy("Sand Crab", preload("res://assets/overworld/monsters/sand_crab.tres"))
+		else:
+			_show_enemy("Hermit Crab", preload("res://assets/overworld/monsters/hermit_crab.tres"))
+		$Ticket/EnemyRole.text = "GIANT CRAB  •  %d HP" % battle.boss_health
+	else:
+		_show_enemy(enemy_title, enemy_frames)
+		if not clock:
+			$Ticket/EnemyRole.text = "OPPONENT"
+	if battle.guarded:
+		$Ticket/EnemyRole.text += "  •  2× DEF"
+	elif battle.sand_turns:
+		$Ticket/EnemyRole.text = "SANDCASTLE  •  %d %s LEFT" % [
+			battle.sand_turns, "RISE" if battle.sand_turns == 1 else "RISES"]
+	elif battle.sandcastle_column >= 0:
+		$Ticket/EnemyRole.text = "SANDCASTLE NEXT RISE"
 	%Bumps.text = "%d / %d" % [battle.health, battle.max_health]
+	%Pips.target = battle.max_health
 	%Pips.completed = battle.health
 
 
@@ -233,6 +277,7 @@ func _clear_caption(_points: int) -> String:
 
 
 func _on_clear(points: int, cell: Vector2i) -> void:
+	var struck := active_title
 	super._on_clear(points, cell)
 	# The last Strategy clear already switched to Panic before the signal.
 	if clock and clock.drop_on_clear and clock.stopped > 0.0:
@@ -241,7 +286,7 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 	if battle.critical_blocks > 0:
 		$ScreenShake.stop()
 		$ScreenShake.play(&"critical_shake")
-	$Stats.show_clear()
+	$Stats.show_clear(struck)
 	_sync_controls()
 
 
