@@ -15,6 +15,20 @@ const GATE := 16
 const BRAM_HOME := Vector2i(17, 11)
 const BRAM_RADIUS := 3
 const BRAM_STEP := 0.32
+const DRILL := {
+	Vector2i(34, 11): "red_flag",
+	Vector2i(37, 7): "red_mage",
+	Vector2i(38, 8): "red_knight",
+	Vector2i(37, 9): "red_scout",
+	Vector2i(37, 12): "red_scout",
+	Vector2i(36, 13): "red_knight",
+	Vector2i(44, 11): "blue_flag",
+	Vector2i(41, 7): "blue_scout",
+	Vector2i(42, 8): "blue_knight",
+	Vector2i(40, 12): "blue_knight",
+	Vector2i(41, 13): "blue_mage",
+	Vector2i(42, 12): "blue_scout",
+}
 const COBBLE := 0
 const BATTLEMENT := 1
 const WALL := 2
@@ -71,6 +85,7 @@ func _ready() -> void:
 				continue
 			_put(Vector2i(x, y), BATTLEMENT)
 			_put(Vector2i(x, y + 1), BARS if x in [GATE, GATE + 1] else WALL)
+	_sparring_grounds()
 	_gardens()
 	for x in [0, 7, 14, 18, 26, 34, 42]:
 		for column in [x, x + 1]:
@@ -113,6 +128,10 @@ func _ready() -> void:
 
 
 func place_party(yui_at: Vector2i, cat_at: Vector2i, trail: Array = []) -> void:
+	# Older saves could put the party on a new runner or flag.
+	if DRILL.has(yui_at) or DRILL.has(cat_at):
+		yui_at = Vector2i(yui_at.x, 10)
+		cat_at = yui_at + Vector2i.LEFT
 	super.place_party(yui_at, cat_at, trail)
 	# A saved party can be standing on the crossroads when town loads.
 	if party_occupies(bram_cell) or party_occupies(_bram_from):
@@ -158,6 +177,28 @@ func _advance_world(delta: float, _player_before: Vector2) -> void:
 		bram.play("walk_" + FACING[direction])
 		return
 	_bram_wait = 0.5
+
+
+func _sparring_grounds() -> void:
+	var chalk := Node2D.new()
+	chalk.draw.connect(func():
+		var color := Color("fff4ca99")
+		chalk.draw_rect(Rect2(536, 104, 192, 128), color, false, 1)
+		chalk.draw_dashed_line(Vector2(632, 104), Vector2(632, 232), color, 1, 4)
+		chalk.draw_arc(Vector2(632, 168), 16, 0, TAU, 32, color, 1)
+	)
+	add_child(chalk)
+	for at: Vector2i in DRILL:
+		var pose: String = DRILL[at]
+		var sprite := _actor(preload("res://assets/overworld/town/sparring.tres"))
+		sprite.position = _feet(at)
+		sprite.flip_h = pose.begins_with("blue")
+		blocked[at] = true
+		if pose.ends_with("flag"):
+			sprite.animation = pose
+		else:
+			sprite.play(pose, 0.9 + 0.05 * (at.x % 5))
+			sprite.frame = (at.x + at.y) % 4
 
 
 func _gardens() -> void:
@@ -237,6 +278,8 @@ func _inspect(at: Vector2i) -> void:
 	if at == bram_cell or at == _bram_from:
 		_stop_bram(at, -facing)
 		talked_to_bram.emit()
+	elif DRILL.has(at):
+		inspected.emit("Cap|ture the flag! The ad|ven|tur|ers are prac|tic|ing in teams.")
 	elif SHOPS.has(at):
 		inspected.emit(SHOPS[at])
 	elif at.y == 1 and at.x in [GATE, GATE + 1]:

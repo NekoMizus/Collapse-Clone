@@ -496,3 +496,25 @@ func test_bram_yields_to_party_loading_at_crossroads() -> void:
 	story._enter_town({"cell": Town.BRAM_HOME, "cat": Town.BRAM_HOME + Vector2i.LEFT})
 	assert_false(story.town.party_occupies(story.town.bram_cell))
 	assert_true(story.town.can_enter(Town.BRAM_HOME))
+
+
+func test_sparring_teams_jog_in_place_and_leave_the_street_open() -> void:
+	story._enter_town()
+	var town = story.town
+	var runners := {}
+	for actor in town.get_children():
+		if actor is AnimatedSprite2D and actor.sprite_frames == preload("res://assets/overworld/town/sparring.tres"):
+			var at: Vector2i = town.ground.local_to_map(actor.position - Vector2(0, 8))
+			assert_false(town.can_enter(at))
+			if actor.is_playing():
+				runners[actor] = actor.position
+	assert_eq(runners.size(), 10)
+	for x in range(32, Town.SIZE.x):
+		assert_true(town.can_enter(Vector2i(x, 10)))
+	town.place_party(Vector2i(38, 8), Vector2i(37, 8))
+	assert_true(town.can_enter(town.cell))
+	assert_true(town.can_enter(town.cat_cell))
+	await wait_seconds(0.25)
+	for actor in runners:
+		assert_eq(actor.position, runners[actor])
+		assert_true(actor.is_playing())

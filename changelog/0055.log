@@ -1,0 +1,11 @@
+Southgate sparring grounds
+
+Ten adventurers practice capture the flag on the eastern grass. Red and
+blue teams face each other in small groups. Knights, scouts and mages
+jog in place at slightly different speeds. Inspect a runner or flag
+to learn what they're playing.
+
+Chalk lines mark the field while the route through the middle stays
+open. Older saves that put Yui or Kuro on a runner or flag now load
+on that clear route. An integration test covers the runners, party
+placement and the open path.
