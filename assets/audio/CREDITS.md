@@ -48,6 +48,10 @@ Stoica’s voice uses three steady vowel sounds on one pitch. The Guildmaster’
 
 **Menu select** and **Menu back** use `confirm_style_2_001.wav` and `back_style_2_001.wav` from ObsydianX’s *Interface SFX Pack 1*. The game uses short 32 kHz mono edits with faded tails and adjusted levels. The back chime is pitched down five semitones. [Creator’s release](https://obsydianx.itch.io/interface-sfx-pack-1) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+## Southgate music
+
+**Peaceful Village** by HydroGene plays outdoors in Southgate. The game loops the original `04. Peaceful Village.ogg` from *High Quality 16-bit RPG Music*. [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ## Forest music
 
 **Spirit Forest** by HydroGene plays in Alderfall Wood. The game uses the original `07. Spirits Forest (full).ogg` from *High Quality 16-bit RPG Music* and loops back to the end of the composer’s intro at sample 1,205,859 (44.1 kHz). [Composer’s release](https://hydrogene.itch.io/high-quality-16-bit-music) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

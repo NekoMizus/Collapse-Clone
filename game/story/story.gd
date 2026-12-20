@@ -659,6 +659,8 @@ func _switch_field(next: Field) -> void:
 	var music := preload("res://assets/audio/lively_city.ogg")
 	if field == forest:
 		music = preload("res://assets/audio/spirit_forest.ogg")
+	elif field == town:
+		music = preload("res://assets/audio/peaceful_village.ogg")
 	if forest_music.stream != music:
 		forest_music.stream = music
 		forest_music.play()

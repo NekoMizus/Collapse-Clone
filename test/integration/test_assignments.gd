@@ -39,10 +39,15 @@ func take_job() -> void:
 
 
 func test_southgate_round_trip_without_job() -> void:
+	var music := story.get_node("ForestMusic") as AudioStreamPlayer
+	var village := preload("res://assets/audio/peaceful_village.ogg")
 	story.guild.place_party(Vector2i(7, 9), Vector2i(8, 9))
 	story.guild.walk(Vector2i.DOWN)
 	var town = story.town
 	assert_same(story.field, town)
+	assert_same(music.stream, village)
+	assert_true(village.loop)
+	assert_true(music.playing)
 	assert_false(town.can_enter(Vector2i(Town.GATE, 1)))
 	assert_true(town.can_enter(Vector2i(45, 10)))
 	for door in Town.SHOPS:
@@ -52,6 +57,7 @@ func test_southgate_round_trip_without_job() -> void:
 	town.walk(Vector2i.DOWN)
 	var wood = story.forest
 	assert_same(story.field, wood)
+	assert_same(music.stream, preload("res://assets/audio/spirit_forest.ogg"))
 	assert_true(wood.can_enter(Vector2i(14, 4)))
 	assert_eq(wood.enemies.size(), 6)
 	for slime in wood.enemies.duplicate():
@@ -62,9 +68,11 @@ func test_southgate_round_trip_without_job() -> void:
 	wood.place_party(Vector2i(14, 0), Vector2i(14, 1))
 	wood.walk(Vector2i.UP)
 	assert_same(story.field, town)
+	assert_same(music.stream, village)
 	town.place_party(Town.GUILD + Vector2i.DOWN, Town.GUILD + Vector2i.ONE)
 	town.walk(Vector2i.UP)
 	assert_same(story.field, story.guild)
+	assert_same(music.stream, preload("res://assets/audio/lively_city.ogg"))
 	assert_true(story.guild.exploring)
 
 
@@ -78,6 +86,7 @@ func test_partial_clear_and_boss_survive_travel_and_reload() -> void:
 	story._enter_town()
 	load_story()
 	assert_same(story.field, story.town)
+	assert_same(story.forest_music.stream, preload("res://assets/audio/peaceful_village.ogg"))
 	story._enter_wood()
 	var wood = story.forest
 	assert_eq(wood.enemies.size(), 1)
