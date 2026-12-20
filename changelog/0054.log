@@ -1,0 +1,12 @@
+Bram at the Southgate crossroads
+
+Bram walks the cobbles between the guild and bakery, staying within
+three tiles of the crossroads so he’s easy to find. His new 16-pixel
+sprite has graying temples, a thick mustache and a sage coat.
+
+Face him and interact to hear why he’s fed up with the towns inside
+the inner walls. He turns toward Yui and stops until the chat ends.
+
+Bram leaves room for the party while walking and moves aside if a
+save loads on his spot. Two new integration tests cover those cases,
+his roaming radius and his dialogue. All 164 GUT tests passed.

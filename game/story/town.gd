@@ -1,5 +1,6 @@
 extends "res://game/story/field.gd"
 
+signal talked_to_bram
 signal entered_guild
 signal entered_holt_house
 signal entered_bakery
@@ -11,6 +12,9 @@ const GUILD := Vector2i(12, 9)
 const HOLT_HOUSE := Vector2i(4, 9)
 const BAKERY := Vector2i(22, 9)
 const GATE := 16
+const BRAM_HOME := Vector2i(17, 11)
+const BRAM_RADIUS := 3
+const BRAM_STEP := 0.32
 const COBBLE := 0
 const BATTLEMENT := 1
 const WALL := 2
@@ -37,6 +41,10 @@ const SHOPS := {
 	Vector2i(29, 9): "The wiz|ard’s tow|er. How many stairs do you think that is?",
 }
 
+var bram: AnimatedSprite2D
+var bram_cell := BRAM_HOME
+var _bram_from := BRAM_HOME
+var _bram_wait := 1.5
 var streets := TileMapLayer.new()
 var buildings := TileMapLayer.new()
 var camera := Camera2D.new()
@@ -94,6 +102,7 @@ func _ready() -> void:
 	buildings.add_child(loaf)
 	_house(Vector2i(12, 17), RED)
 	_house(Vector2i(30, 17), BLUE)
+	bram = _actor(preload("res://assets/overworld/town/bram.tres"))
 	cat = _actor(preload("res://assets/overworld/cat.tres"))
 	player = _actor(preload("res://assets/overworld/yui.tres"))
 	camera.limit_left = 0
@@ -101,6 +110,54 @@ func _ready() -> void:
 	camera.limit_right = SIZE.x * 16
 	camera.limit_bottom = SIZE.y * 16
 	player.add_child(camera)
+
+
+func place_party(yui_at: Vector2i, cat_at: Vector2i, trail: Array = []) -> void:
+	super.place_party(yui_at, cat_at, trail)
+	# A saved party can be standing on the crossroads when town loads.
+	if party_occupies(bram_cell) or party_occupies(_bram_from):
+		for x in range(-BRAM_RADIUS, BRAM_RADIUS + 1):
+			var at := BRAM_HOME + Vector2i(x, 0)
+			if can_enter(at) and not party_occupies(at):
+				bram_cell = at
+				break
+	_stop_bram(bram_cell, Vector2i.DOWN)
+
+
+func can_enter(at: Vector2i) -> bool:
+	# Reserve both ends of a step until his feet reach the next tile.
+	return at != bram_cell and at != _bram_from and super.can_enter(at)
+
+
+func _stop_bram(at: Vector2i, direction: Vector2i) -> void:
+	bram_cell = at
+	_bram_from = at
+	bram.position = _feet(at)
+	bram.play("idle_" + FACING[direction])
+	_bram_wait = randf_range(0.7, 1.8)
+
+
+func _advance_world(delta: float, _player_before: Vector2) -> void:
+	if bram_cell != _bram_from:
+		bram.position = bram.position.move_toward(_feet(bram_cell), 16.0 * delta / BRAM_STEP)
+		if bram.position == _feet(bram_cell):
+			_stop_bram(bram_cell, bram_cell - _bram_from)
+		return
+	_bram_wait -= delta
+	if _bram_wait > 0:
+		return
+	var directions := FACING.keys()
+	directions.shuffle()
+	for direction: Vector2i in directions:
+		var next := bram_cell + direction
+		if next.distance_squared_to(BRAM_HOME) > BRAM_RADIUS * BRAM_RADIUS:
+			continue
+		if streets.get_cell_source_id(next) < 0 or not can_enter(next) or party_occupies(next):
+			continue
+		bram_cell = next
+		bram.play("walk_" + FACING[direction])
+		return
+	_bram_wait = 0.5
 
 
 func _gardens() -> void:
@@ -177,7 +234,10 @@ func _on_blocked(at: Vector2i) -> void:
 
 
 func _inspect(at: Vector2i) -> void:
-	if SHOPS.has(at):
+	if at == bram_cell or at == _bram_from:
+		_stop_bram(at, -facing)
+		talked_to_bram.emit()
+	elif SHOPS.has(at):
 		inspected.emit(SHOPS[at])
 	elif at.y == 1 and at.x in [GATE, GATE + 1]:
 		inspected.emit("The north gate’s locked. Al|der|fall Wood is south of here.")

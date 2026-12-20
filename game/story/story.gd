@@ -543,7 +543,7 @@ func _next_guild_line() -> void:
 		"GUILDMASTER":
 			$Dialogue/Portrait.texture = preload("res://assets/overworld/guild/guildmaster_portrait.png")
 			cue.voice = Dialogue.MASTER
-		"SCOUT", "KNIGHT", "TRADER", "BAKER", "HOLT":
+		"SCOUT", "KNIGHT", "TRADER", "BAKER", "HOLT", "BRAM":
 			$Dialogue/Portrait.texture = cue.portrait
 			cue.voice = null
 		_:
@@ -616,6 +616,15 @@ func _order_jelly(dye: StringName) -> void:
 
 func _offer_manga() -> void:
 	_offer("My mag|i|cal girl man|ga! Should I take one?", "Take one", _take_manga, "Leave it")
+
+
+func _meet_bram() -> void:
+	var portrait := town.bram.sprite_frames.get_frame_texture(&"idle_down", 0)
+	guild_lines.assign([
+		{"speaker": "BRAM", "portrait": portrait, "text": "Folks in the towns in|side the in|ner walls look down on South|gate."},
+		{"speaker": "BRAM", "portrait": portrait, "text": "Just ’cause we’re on the king|dom’s edge! Who do they think guards it?"},
+	])
+	_next_guild_line()
 
 
 func _meet_holt() -> void:
@@ -834,6 +843,7 @@ func _enter_town(saved := {}) -> void:
 		town.entered_guild.connect(_return_to_hall)
 		town.left_kingdom.connect(_enter_wood)
 		town.inspected.connect(_guild_message)
+		town.talked_to_bram.connect(_meet_bram)
 		$Window/View.add_child(town)
 	var door := Town.GUILD
 	if field == guild and guild.room in Guild.TOWN_ROOMS:

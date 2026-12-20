@@ -459,3 +459,40 @@ func test_bakery_order_survives_reload_and_pays_once_after_sleep() -> void:
 	assert_eq(story.party.item_count(&"purple_bomb"), 1)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.party.bakery_order, &"")
+
+
+func test_bram_roams_the_crossroads_and_stops_to_complain() -> void:
+	story._enter_town()
+	var town: Town = story.town
+	var home := Town.BRAM_HOME
+	town.place_party(home + Vector2i.DOWN, home + 2 * Vector2i.DOWN)
+	assert_false(town.walk(Vector2i.UP))
+	town._physics_process(2.0)
+	assert_ne(town.bram_cell, home)
+	assert_false(town.can_enter(home))
+	assert_false(town.can_enter(town.bram_cell))
+	town.interact()
+	assert_eq(town.bram.animation, &"idle_down")
+	story.dialogue.finish_line()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "BRAM")
+	assert_string_contains(story.dialogue.line_label.text, "inner walls")
+	story._advance()
+	story.dialogue.finish_line()
+	assert_string_contains(story.dialogue.line_label.text, "kingdom’s edge")
+	town._physics_process(3.0)
+	assert_eq(town.bram_cell, home)
+	story._advance()
+	assert_true(town.exploring)
+	for i in 60:
+		town._physics_process(2.0)
+		assert_true(town.bram_cell.distance_to(home) <= Town.BRAM_RADIUS)
+		assert_false(town.party_occupies(town.bram_cell))
+		assert_eq(town.streets.get_cell_source_id(town.bram_cell), 0)
+		town._physics_process(Town.BRAM_STEP)
+		assert_eq(town.bram.position, town._feet(town.bram_cell))
+
+
+func test_bram_yields_to_party_loading_at_crossroads() -> void:
+	story._enter_town({"cell": Town.BRAM_HOME, "cat": Town.BRAM_HOME + Vector2i.LEFT})
+	assert_false(story.town.party_occupies(story.town.bram_cell))
+	assert_true(story.town.can_enter(Town.BRAM_HOME))
