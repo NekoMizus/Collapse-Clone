@@ -1,8 +1,6 @@
-extends Node2D
+extends "res://game/story/cutscenes/hall_event.gd"
 
-const Guild := preload("res://game/story/overworld/southgate/guild.gd")
 const FemmeRound := preload("res://game/story/battle/femme_round.gd")
-const STOICA := StoryParty.Character.STOICA
 const MARK := Vector2(144, 92)
 const CLOCK := Vector2(116, 80)
 
@@ -16,23 +14,8 @@ var ticks := 0.0
 var resolved := false
 
 
-func _actor(frames: SpriteFrames, feet: Vector2) -> AnimatedSprite2D:
-	var actor := AnimatedSprite2D.new()
-	actor.sprite_frames = frames
-	actor.offset.y = -8
-	actor.position = feet
-	add_child(actor)
-	actor.play(&"idle_right")
-	return actor
-
-
 func _ready() -> void:
-	var guild := get_parent() as Guild
-	# Stage the scene without moving the saved party or its follower trail.
-	guild.player.hide()
-	guild.cat.hide()
-	for actor in guild.followers:
-		actor.hide()
+	super()
 	_actor(guild.player.sprite_frames, Vector2(101, 79))
 	_actor(guild.cat.sprite_frames, Vector2(83, 77))
 	stoica = _actor(preload("res://assets/overworld/party/stoica.tres"), CLOCK + Vector2(0, 12))
@@ -180,12 +163,3 @@ func outcome(victory: bool, team: StoryParty, party: StoryParty) -> Array[Dictio
 		{"text": "Her clock’s run|ning back|wards! Sto|i|ca, you’re back!"},
 		{"speaker": "STOICA", "text": "I’ll be charg|ing her a late fee. Ten years, com|pound|ed dai|ly."},
 	]
-
-
-func leave() -> void:
-	var guild := get_parent() as Guild
-	guild.player.show()
-	guild.cat.show()
-	for actor in guild.followers:
-		actor.show()
-	queue_free()

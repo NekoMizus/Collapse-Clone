@@ -471,6 +471,13 @@ func test_companions_wait_in_rooms_until_invited_back() -> void:
 	assert_eq(guild.followers.size(), 1)
 	guild._arrive(guild.HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.RIGHT)
 	guild.interact()
+	assert_eq(guild.room, guild.HALLWAY)
+	assert_string_contains(story.dialogue.line_label.text, "corridor")
+	story.dialogue.finish_line()
+	story._advance()
+	guild.place_party(Vector2i(2, 2), Vector2i(2, 3))
+	guild.walk(Vector2i.UP)
+	guild.interact()
 	assert_eq(guild.room, guild.PATRICIA)
 	assert_same(guild.resident.sprite_frames, preload("res://assets/overworld/party/patricia.tres"))
 	guild.place_party(Vector2i(7, 5), Vector2i(7, 6))
@@ -481,6 +488,47 @@ func test_companions_wait_in_rooms_until_invited_back() -> void:
 	assert_true(story.party.is_active(patricia))
 	assert_eq(story.guild.followers.size(), 2)
 	assert_false(story.guild.resident.visible)
+
+
+func test_crown_door_is_locked_until_recruitment_and_all_bedrooms_keep_both_lanes() -> void:
+	var guild = story.guild
+	guild._arrive(guild.HALLWAY, Vector2i(3, 2), Vector2i(3, 3), Vector2i.UP)
+	guild.interact()
+	assert_eq(guild.room, guild.HALLWAY)
+	assert_string_contains(story.dialogue.line_label.text, "locked")
+	story.dialogue.finish_line()
+	story._advance()
+	story.party.invite(StoryParty.Character.PATRICIA)
+	var doors := {guild.PATRICIA: 2, guild.YUI: 7, guild.STOICA: 12}
+	for bedroom in doors:
+		for lane in 2:
+			var at := Vector2i(doors[bedroom] + lane, 2)
+			guild.place_party(at, at + Vector2i.DOWN)
+			guild.walk(Vector2i.UP)
+			guild.interact()
+			assert_eq(guild.room, bedroom)
+			assert_eq(guild.cell, Vector2i(6 + lane, 8))
+			assert_eq(guild.cat_cell, Vector2i(7 - lane, 8))
+			guild.walk(Vector2i.DOWN)
+			assert_eq(guild.room, guild.HALLWAY)
+			assert_eq(guild.cell, at)
+			assert_eq(guild.cat_cell, at + (Vector2i.RIGHT if lane == 0 else Vector2i.LEFT))
+			assert_eq(guild.followers.size(), 2)
+
+
+func test_old_hallway_lights_and_shutters_move_clear_of_the_new_doors() -> void:
+	var guild = story.guild
+	var old := {Vector2i(8, 1): false, Vector2i(3, 0): false, Vector2i(12, 0): false}
+	guild.start({"room": guild.HALLWAY, "cell": Vector2i(7, 2), "cat": Vector2i(8, 2),
+			"facing": Vector2i.UP, "fixtures": {guild.HALLWAY: old}})
+	guild.start(guild.snapshot())
+	assert_eq(guild.ground.get_cell_atlas_coords(Vector2i(5, 1)), guild.CLOSED)
+	assert_eq(guild.ground.get_cell_atlas_coords(Vector2i(11, 1)), guild.OPEN)
+	var details: TileMapLayer = guild.layout.get_node("Details")
+	for x in [1, 14]:
+		assert_eq(details.get_cell_tile_data(Vector2i(x, 0)).get_custom_data("name"), "lantern_out")
+	guild.interact()
+	assert_eq(guild.room, guild.YUI)
 
 
 func test_sleep_preserves_unclaimed_reward_and_protects_keepsakes() -> void:

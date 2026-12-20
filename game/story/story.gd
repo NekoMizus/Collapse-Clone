@@ -3,7 +3,9 @@ extends Control
 signal return_requested
 
 const Battle := preload("res://game/story/battle/battle.tscn")
+const HallEvent := preload("res://game/story/cutscenes/hall_event.gd")
 const FemmeEvent := preload("res://game/story/cutscenes/femme_futile.gd")
+const PatriciaEvent := preload("res://game/story/cutscenes/patricia.gd")
 const Rescue := preload("res://game/story/cutscenes/ember_rescue.tscn")
 const EMBER := &"RedSlime"
 const GuildScene := preload("res://game/story/overworld/southgate/guild.tscn")
@@ -67,7 +69,11 @@ var line := 0
 var guild_lines: Array[Dictionary] = []
 var rescue_seen := false
 var femme_state := FemmeState.UNSEEN
-var femme_event: FemmeEvent
+var femme_defeated_day := 0
+var hall_event: HallEvent
+var femme_event: FemmeEvent:
+	get:
+		return hall_event as FemmeEvent
 var battle: Control
 var transition: AnimationPlayer
 var opponent: OverworldMonster
@@ -105,6 +111,9 @@ func _ready() -> void:
 			forest.last_gelatin_day = party.pickup_day(saved.get("forest", {}), "last_gelatin_day", "gelatin_found")
 			assignment = saved.get("assignment", Assignment.AVAILABLE)
 			femme_state = saved.get("femme_state", FemmeState.UNSEEN)
+			if femme_state == FemmeState.DEFEATED:
+				# Older saves recorded the win but not its date. Day 7 was the last possible fight.
+				femme_defeated_day = saved.get("femme_defeated_day", mini(party.day, 7))
 			outing = saved.get("outing", {})
 			job = saved.get("job", Job.WOLVES if saved.get("wolf_job", false) else Job.SLIMES)
 			den_outing = saved.get("den_outing", {})
@@ -165,6 +174,7 @@ func _save_checkpoint() -> bool:
 		"line": line, "party": party.snapshot(),
 		"forest": {"last_gelatin_day": forest.last_gelatin_day} if rescue_seen else forest.snapshot(),
 		"rescue_seen": rescue_seen, "femme_state": femme_state,
+		"femme_defeated_day": femme_defeated_day,
 		"guild": guild.snapshot() if guild and mode != Mode.WAKE else {},
 	})
 
@@ -219,9 +229,9 @@ func _advance() -> void:
 				dialogue.hide()
 				_start_battle(femme_event.nurse)
 			else:
-				if femme_event:
-					femme_event.leave()
-					femme_event = null
+				if hall_event:
+					hall_event.leave()
+					hall_event = null
 				_explore()
 
 
@@ -441,6 +451,7 @@ func _finish_battle(victory: bool) -> void:
 	if femme_event:
 		if victory:
 			femme_state = FemmeState.DEFEATED
+			femme_defeated_day = party.day
 		guild_lines = femme_event.outcome(victory, battle.party, party)
 		battle.queue_free()
 		battle = null
@@ -571,6 +582,11 @@ func _show_guild_header() -> void:
 	$Title.add_theme_font_size_override("font_size", 36)
 
 
+func _patricia_due() -> bool:
+	return femme_state == FemmeState.DEFEATED and party.day > femme_defeated_day \
+			and not party.skills_for(StoryParty.Character.PATRICIA)
+
+
 func _on_room_changed(title: String) -> void:
 	if title == Guild.BAKERY:
 		$Woodcut/Fir.texture = preload("res://assets/overworld/southgate/baker.png")
@@ -583,20 +599,25 @@ func _on_room_changed(title: String) -> void:
 	else:
 		$Encounters.text = "DAY %d  /  %s" % [party.day, StoryParty.coin_text(party.coins).to_upper()]
 	$Title.text = title
-	# A save already in the hall is only an entrance if a scene was interrupted.
+	# An interrupted introduction restarts until the recruit is in the saved roster.
 	var entering := mode != Mode.WAKE or femme_state in [FemmeState.INTRO, FemmeState.CHALLENGED]
-	if entering and title == Guild.HALL and party.day in [5, 6, 7] and femme_state != FemmeState.DEFEATED:
-		$PartyStrip.hide()
-		$SaveExit.hide()
-		femme_event = FemmeEvent.new()
-		guild.add_child(femme_event)
+	if title == Guild.HALL and _patricia_due():
+		var arrival := PatriciaEvent.new()
+		hall_event = arrival
+		guild.add_child(arrival)
+		guild_lines = arrival.intro()
+	elif entering and title == Guild.HALL and party.day in [5, 6, 7] and femme_state != FemmeState.DEFEATED:
+		hall_event = FemmeEvent.new()
+		guild.add_child(hall_event)
 		if femme_state == FemmeState.UNSEEN:
 			femme_state = FemmeState.INTRO
 		guild_lines = femme_event.intro(femme_state == FemmeState.CHALLENGED)
+	if hall_event:
+		$PartyStrip.hide()
+		$SaveExit.hide()
 		_next_guild_line()
-		_save_checkpoint()
-		return
-	_explore()
+	else:
+		_explore()
 	_save_checkpoint()
 
 
@@ -617,13 +638,18 @@ func _next_guild_line() -> void:
 	if cue.has("action"):
 		cue.action.call()
 	var speaker: String = cue.get("speaker", "YUI")
-	if cue.get("recruit", false):
-		guild.invite(StoryParty.Character.STOICA)
 	$Dialogue/Speaker.text = speaker
 	match speaker:
-		"STOICA", "PARTY":
+		"PARTY":
+			guild.invite(cue.recruit)
+			$Dialogue/Portrait.texture = preload("res://game/board/board.gd").NORMAL[cue.recruit - 1]
+			cue.voice = null
+		"PATRICIA":
+			$Dialogue/Portrait.texture = preload("res://assets/blocks/patricia.png")
+			cue.voice = Dialogue.PATRICIA
+		"STOICA":
 			$Dialogue/Portrait.texture = preload("res://assets/blocks/stoica.png")
-			cue.voice = Dialogue.STOICA if speaker == "STOICA" else null
+			cue.voice = Dialogue.STOICA
 		"GUILDMASTER":
 			$Dialogue/Portrait.texture = preload("res://assets/overworld/southgate/guildmaster_portrait.png")
 			cue.voice = Dialogue.MASTER
@@ -633,7 +659,7 @@ func _next_guild_line() -> void:
 		_:
 			$Dialogue/Portrait.texture = preload("res://assets/blocks/yui.png")
 			cue.voice = cue.get("voice", Dialogue.CURIOUS)
-	dialogue.position.y = 120 if femme_event or (field == guild and guild.cell.y >= 6) else 511
+	dialogue.position.y = 120 if hall_event or (field == guild and guild.cell.y >= 6) else 511
 	mode = Mode.MESSAGE
 	_message(cue)
 
@@ -765,7 +791,12 @@ func _morning() -> void:
 		text += "We sold our goods for %s! " % StoryParty.coin_text(earnings)
 	match assignment:
 		Assignment.AVAILABLE:
-			text += "Let’s ask Sto|i|ca in her room, then check the board."
+			if _patricia_due():
+				text += "Ku|ro, some|one’s down|stairs! Let’s go see."
+			elif party.skills_for(StoryParty.Character.PATRICIA):
+				text += "Let’s get the girls and check the board!"
+			else:
+				text += "Let’s ask Sto|i|ca in her room, then check the board."
 		Assignment.ACTIVE:
 			match job:
 				Job.BEAR: text += "Back to Bear Cave!"
@@ -823,7 +854,7 @@ func _accept_job(selected := Job.SLIMES) -> void:
 		_guild_message("Go east in Al|der|fall Wood. Clear the low|er cave to draw out the bear!")
 	elif wolf_job:
 		_guild_message("South gate, then east in Al|der|fall Wood. Clear the pack to draw out the al|pha!")
-	elif party.is_active(StoryParty.Character.STOICA):
+	elif party.is_active(StoryParty.Character.STOICA) or party.is_active(StoryParty.Character.PATRICIA):
 		_guild_message("Job ac|cept|ed! South gate, then straight down the trail.")
 	else:
 		_guild_message("Job ac|cept|ed! I can ask Sto|i|ca in her room or head south with Ku|ro.")
@@ -838,12 +869,13 @@ func _take_manga() -> void:
 
 
 func _meet_stoica() -> void:
+	var count := "four" if party.skills_for(StoryParty.Character.PATRICIA) else "three"
 	guild_lines.assign([
 		{"text": "Sto|i|ca! Ready for our first job as a team?", "voice": Dialogue.BRIGHT},
 		{"speaker": "STOICA", "text": "I had to change the form. It on|ly had room for one name."},
 		{"text": "You made room for me?"},
-		{"speaker": "STOICA", "text": "I made room for three. Your cat signed in ink."},
-		{"speaker": "PARTY", "text": "Sto|i|ca joined the par|ty.", "recruit": true},
+		{"speaker": "STOICA", "text": "I made room for %s. Your cat signed in ink." % count},
+		{"speaker": "PARTY", "text": "Sto|i|ca joined the par|ty.", "recruit": StoryParty.Character.STOICA},
 	])
 	_next_guild_line()
 
@@ -877,6 +909,11 @@ func _meet_master() -> void:
 		return
 	if assignment == Assignment.COMPLETE:
 		guild_lines.assign([{"speaker": "GUILDMASTER", "text": "Your friends are up|stairs. Ask them in their rooms when you’re ready to head out."}])
+	elif party.skills_for(StoryParty.Character.PATRICIA):
+		guild_lines.assign([
+			{"speaker": "GUILDMASTER", "text": "Pa|tri|cia tied a rib|bon round ev|ery lunch I packed this morn|ing."},
+			{"speaker": "GUILDMASTER", "text": "Yours is the one with the lit|tle silk ros|es. She made me write that down."},
+		])
 	elif party.is_active(StoryParty.Character.STOICA):
 		guild_lines.assign([
 			{"speaker": "GUILDMASTER", "text": "Ha! The whole Beast Di|vi|sion! First time I’ve packed two lunch|es for that lot."},

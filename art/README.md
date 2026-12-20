@@ -138,6 +138,8 @@ The [Aseprite master](source/overworld/forest_tiles.aseprite) has a named slice 
 
 [Stoica’s recruitment](previews/southgate/stoica_recruitment.png) uses her existing overworld sprite and character portrait. The [bookshelf choice](previews/southgate/yui_bookshelf.png) adds the star-covered volume from [item_icons.json](source/ui/item_icons.json) to Yui’s bag if she takes it.
 
+[Patricia’s introduction](previews/southgate/patricia_recruitment.png) uses the same silk ribbon motif as the crates in [her room](previews/southgate/patricia_room.png). Look for the crown over her bed and on the left door in the [upstairs hall](previews/southgate/upstairs_hall.png). Run `python3 -B art/tools/export_patricia.py` to rebuild the [two 16 × 16 tiles](../assets/overworld/southgate/patricia.png) from the [editable grids](tools/export_patricia.py). The tiles use Patricia’s three overworld colors and transparency.
+
 ## Southgate
 
 [See the town at 2×](previews/southgate/southgate.png). Edit the 16 × 16 pixel grids in

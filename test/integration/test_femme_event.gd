@@ -28,7 +28,7 @@ func after_each() -> void:
 
 
 func _dialogue() -> void:
-	for i in 12:
+	for i in 24:
 		if story.mode != story.Mode.MESSAGE:
 			return
 		story.dialogue.finish_line()
@@ -75,10 +75,121 @@ func test_stairs_with_guest_then_reload_preserves_first_invitation() -> void:
 	assert_null(story.party.skills_for(C.STOICA))
 	_load_story()
 	assert_eq(story.femme_state, story.FemmeState.DEFEATED)
-	story.party.day = 6
+	assert_eq(story.femme_defeated_day, 5)
 	story.guild.return_to_hall()
 	assert_null(story.femme_event)
 	assert_eq(story.mode, story.Mode.WALK)
+	story.party.sleep()
+	story.guild.return_to_hall()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "PATRICIA")
+	_dialogue()
+	assert_true(story.party.is_active(C.PATRICIA))
+	assert_null(story.party.skills_for(C.STOICA))
+	story.guild._arrive(story.guild.STOICA, Vector2i(7, 5), Vector2i(7, 6), Vector2i.UP)
+	story.guild.interact()
+	_dialogue()
+	assert_true(story.party.is_active(C.STOICA))
+	assert_eq(story.guild.followers.size(), 2)
+
+
+func test_patricia_after_last_possible_win_preserves_reward_and_resting_stoica() -> void:
+	story.party.day = 7
+	story.party.invite(C.STOICA)
+	story.party.coins = 32
+	story.job = story.Job.BEAR
+	story.assignment = story.Assignment.REPORT
+	var guild = story.guild
+	guild.walk(Vector2i.DOWN)
+	_start()
+	_win()
+	guild._arrive(guild.YUI, Vector2i(3, 3), Vector2i(3, 4), Vector2i.LEFT)
+	guild.interact()
+	story.dialogue.finish_line()
+	story.get_node("Dialogue/Choices/Take").pressed.emit()
+	assert_true(await wait_until(func(): return story.mode == story.Mode.MESSAGE, 4.0))
+	_dialogue()
+	assert_eq(story.party.day, 8)
+	assert_null(story.hall_event)
+	guild._arrive(guild.HALLWAY, Vector2i(2, 4), Vector2i(1, 4), Vector2i.DOWN)
+	guild.walk(Vector2i.DOWN)
+	assert_false(guild.exploring)
+	assert_false(guild.player.visible)
+	assert_true(guild.resident.visible)
+	assert_eq(story.get_node("Dialogue/Speaker").text, "PATRICIA")
+	assert_same(story.get_node("Dialogue/Portrait").texture, preload("res://assets/blocks/patricia.png"))
+	assert_same(story.dialogue.voice.stream, story.dialogue.voices[story.dialogue.PATRICIA][0])
+	var speakers := {}
+	for i in 24:
+		if story.mode != story.Mode.MESSAGE:
+			break
+		speakers[story.get_node("Dialogue/Speaker").text] = true
+		story.dialogue.finish_line()
+		assert_lte(story.dialogue.line_label.get_line_count(), 2, story.dialogue.line_label.text)
+		story._advance()
+	for speaker in ["PATRICIA", "YUI", "STOICA", "GUILDMASTER", "PARTY"]:
+		assert_has(speakers, speaker)
+	assert_true(guild.exploring)
+	assert_true(guild.player.visible)
+	assert_true(guild.resident.visible)
+	assert_eq(guild.cell, Vector2i(2, 4))
+	assert_eq(guild.followers.size(), 1)
+	assert_true(guild.followers[0].visible)
+	assert_same(guild.followers[0].sprite_frames, guild.COMPANIONS[C.PATRICIA])
+	assert_true(story.get_node("PartyStrip").cards.has(C.PATRICIA))
+	assert_false(story.party.is_active(C.STOICA))
+	assert_eq(story.assignment, story.Assignment.REPORT)
+	assert_eq(story.job, story.Job.BEAR)
+	assert_eq(story.party.coins, 32)
+	story._meet_master()
+	assert_eq(story.party.coins, 32 + story.BEAR_REWARD)
+
+
+func test_interrupted_greeting_restarts_and_completed_greeting_never_repeats() -> void:
+	story.party.day = 6
+	story.party.invite(C.STOICA)
+	story.guild.walk(Vector2i.DOWN)
+	_start()
+	_win()
+	story.party.sleep()
+	story.guild._arrive(story.guild.HALLWAY, Vector2i(13, 4), Vector2i(14, 4), Vector2i.DOWN)
+	story.guild.walk(Vector2i.DOWN)
+	story.dialogue.finish_line()
+	story._advance()
+	assert_null(story.party.skills_for(C.PATRICIA))
+	_load_story()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "PATRICIA")
+	assert_false(story.guild.followers[0].visible)
+	_dialogue()
+	assert_true(story.party.is_active(C.STOICA))
+	assert_true(story.party.is_active(C.PATRICIA))
+	assert_eq(story.guild.followers.size(), 2)
+	_load_story()
+	assert_null(story.hall_event)
+	assert_eq(story.mode, story.Mode.WALK)
+	assert_true(story.party.is_active(C.PATRICIA))
+	story.party.skills_for(C.PATRICIA).earn(&"hp", 10)
+	story._enter_town()
+	story._return_to_hall()
+	assert_null(story.hall_event)
+	assert_false(story.party.is_active(C.PATRICIA))
+	story.party.sleep()
+	story.guild.return_to_hall()
+	assert_null(story.hall_event)
+	assert_eq(story.party.member_max_hp(C.PATRICIA), 20)
+
+
+func test_older_win_outdoors_waits_for_hall_even_if_the_morning_was_skipped() -> void:
+	story.party.day = 9
+	story.femme_state = story.FemmeState.DEFEATED
+	story._enter_town()
+	profile.story_slot(1).erase("femme_defeated_day")
+	_load_story()
+	assert_same(story.field, story.town)
+	assert_null(story.hall_event)
+	story._return_to_hall()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "PATRICIA")
+	_dialogue()
+	assert_true(story.party.is_active(C.PATRICIA))
 
 
 func test_town_return_preserves_report_and_resting_member_xp() -> void:
@@ -123,9 +234,13 @@ func test_interrupted_challenge_and_defeat_allow_retry_with_active_stoica() -> v
 	assert_eq(story.femme_state, story.FemmeState.CHALLENGED)
 	assert_true(story.party.is_active(C.STOICA))
 	assert_true(story.guild.followers[0].visible)
+	story.party.sleep()
 	story.guild.return_to_hall()
+	assert_eq(story.get_node("Dialogue/Speaker").text, "FEMME FUTILE")
+	assert_null(story.party.skills_for(C.PATRICIA))
 	_start()
 	_win()
+	assert_eq(story.femme_defeated_day, 7)
 	assert_true(story.party.is_active(C.STOICA))
 	assert_eq(story.guild.followers.size(), 1)
 

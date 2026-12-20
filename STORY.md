@@ -60,10 +60,11 @@ profiles linked below have additional notes on their voices and abilities.
 | [Patricia](agents/PATRICIA.md) | A proud noblewoman sent to the Guild by her family over her spending. The family's recent title came from a wartime feat of magical healing involving their sweat. She's as reluctant to discuss that as she is to admit her crush on Yui. |
 
 Before Yui arrives, Stoica handles the Beast Division's work single-handedly.
-Yui joins after the rescue in Alderfall Wood. Patricia joins later. Having
-companions finally lets Stoica use a spell that restores mana through kissing
-a party member. Patricia has strong opinions about the indecency of Stoica
-kissing Yui, especially when she wishes she were in Stoica's place.
+Yui joins after the rescue in Alderfall Wood. Patricia joins after the
+fight with Femme Futile. Having companions finally lets Stoica use a spell
+that restores mana through kissing a party member. Patricia has strong
+opinions about the indecency of Stoica kissing Yui, especially when she
+wishes she were in Stoica's place.
 
 ## The kingdom and the Guild
 
@@ -145,11 +146,11 @@ up, hops out of bed and tries to remember how they got there. Stoica
 brought them here offscreen. Introductions and recruitment come later.
 
 Step onto the small red mat and move down to enter the
-[upstairs hallway](art/previews/southgate/upstairs_hall.png). Face the bow door for Yui’s
-room or the moon door for [Stoica’s room](art/previews/southgate/stoica_room.png) and
-interact to enter. Both staircases lead down to the [Guild Hall](art/previews/southgate/guild_hall.png).
-The east passage upstairs leads to Patricia’s room once she’s unlocked.
-The west passages stay closed for now.
+[upstairs hallway](art/previews/southgate/upstairs_hall.png). From left to right, the
+crown marks [Patricia’s room](art/previews/southgate/patricia_room.png), the bow
+marks Yui’s and the moon marks [Stoica’s](art/previews/southgate/stoica_room.png).
+Face a door and interact to enter. The crown door unlocks when Patricia joins.
+Both staircases lead down to the [Guild Hall](art/previews/southgate/guild_hall.png).
 
 The guest book and mission notices flank the main entrance. Stand beside
 an object and face it, then click the map, press X or use the bottom face
@@ -187,13 +188,23 @@ the merchants pay for the goods on display. A completed Alderfall job is
 available again on the board. Unfinished jobs and unclaimed rewards carry
 over to the next day.
 
+### Lady Patricia’s introduction
+
+The morning after Yui and Stoica defeat Femme Futile, [Lady Patricia arrives
+at the Guild](art/previews/southgate/patricia_recruitment.png). Her parents have
+sent her to earn her own money. Patricia insists she saved a fortune on silk
+ribbons. Stoica gets the scale of the purchase out of her with one question.
+
+Patricia fixes Yui’s hair, then claims the ribbon she gave her was a freebie.
+Stoica points out that the free ones are cotton. Patricia gives herself away
+at the very thought of giving Yui anything less than silk.
+
 ## Open writing and design questions
 
 - What does Riku remember about the trip from Japan, and when does the
   audience first hear his thoughts?
 - What does Yui learn from Stoica when she wakes up, and what makes her want to join?
-- How does Patricia enter the party? Which assignment introduces the first
-  recurring antagonist?
+- Which assignment introduces the first recurring antagonist?
 - Which other spaces should open up? Ideas include a common
   room, a dining hall, dormitories, a shop, storage, and training grounds.
 - How much time should players spend on commerce, furnishing, or hiring

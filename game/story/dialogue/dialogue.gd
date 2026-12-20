@@ -1,6 +1,7 @@
 extends Panel
 
 const STOICA := preload("res://assets/audio/dialogue/stoica_babble.wav")
+const PATRICIA := preload("res://assets/audio/dialogue/patricia_babble.wav")
 const MASTER := preload("res://assets/audio/dialogue/guildmaster_babble.wav")
 const CURIOUS := preload("res://assets/audio/dialogue/yui_babble_curious.wav")
 const BRIGHT := preload("res://assets/audio/dialogue/yui_babble_bright.wav")
@@ -9,6 +10,7 @@ const MEOW := preload("res://assets/audio/dialogue/kuro_meow.ogg")
 # Onsets in the original 16-bit mono recordings. Each slice includes its quiet tail.
 const ONSETS_MS := {
 	STOICA: [0, 92, 184],
+	PATRICIA: [0, 96, 182, 304],
 	MASTER: [0, 106, 194, 284],
 	CURIOUS: [0, 87, 247, 319, 416],
 	BRIGHT: [0, 68, 162, 301, 377],

@@ -1,0 +1,25 @@
+Lady Patricia joins the Beast Division
+
+Win the fight with Femme Futile, sleep, then enter the Guild Hall.
+Patricia greets Yui, Stoica and the Guildmaster. Her parents sent her
+to earn her own money. She has a very good explanation for all those
+silk ribbons. Stoica wants to know how many she got for free.
+
+Patricia joins at the end of the conversation. Stoica appears even if
+she’s resting, and her invitation stays as you left it. The scene uses
+Patricia’s existing walk cycle and portrait, a new voice and a silk
+ribbon she insists Yui needs.
+
+Saves now record the day of the victory. Patricia waits if you skip the
+next morning. An interrupted introduction starts again, and a completed
+one stays complete even after Patricia goes upstairs. A loss still
+leaves room for a rematch through day 7.
+
+Upstairs, the crown door on the left leads to Patricia’s own room once
+she joins. Yui’s bow is in the middle and Stoica’s moon is on the right.
+The east passage no longer leads to a bedroom. Saved lantern and shutter
+settings move with the fixtures.
+
+Checked the scene and rooms in Godot 4.8. All 218 GUT tests passed,
+including the day 8 arrival, interrupted saves, invitations, unclaimed
+rewards and both sides of each bedroom door.

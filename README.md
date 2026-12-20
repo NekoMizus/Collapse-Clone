@@ -53,6 +53,12 @@ The [battle header](art/previews/battle/femme_futile.png) counts five rises per 
 
 Switching into Panic or back into Classic freezes your attacks for three seconds. Rows keep coming, so make room before the fifth rise.
 
+### Lady Patricia
+
+After beating Femme Futile, sleep in Yui’s bed and enter the Guild Hall to [meet Patricia](art/previews/southgate/patricia_recruitment.png). She joins the party at the end of the conversation. If you skip a day, she’ll wait for your next visit.
+
+When companions go upstairs, invite them back in their rooms. In the [upstairs hall](art/previews/southgate/upstairs_hall.png), Patricia’s crown door is on the left, Yui’s bow door is in the middle and Stoica’s moon door is on the right.
+
 ## Bombs
 
 In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.

@@ -39,14 +39,14 @@ const TOWN_ROOMS := [HOLT_HOUSE, BAKERY]
 const ROOMS := {
 	BAKERY: preload("res://game/story/overworld/southgate/bakery.tscn"),
 	HOLT_HOUSE: preload("res://game/story/overworld/southgate/holt_house.tscn"),
-	PATRICIA: preload("res://game/story/overworld/southgate/stoica_room.tscn"),
+	PATRICIA: preload("res://game/story/overworld/southgate/patricia_room.tscn"),
 	HALLWAY: preload("res://game/story/overworld/southgate/hallway.tscn"),
 	YUI: preload("res://game/story/overworld/southgate/yui_room.tscn"),
 	STOICA: preload("res://game/story/overworld/southgate/stoica_room.tscn"),
 	HALL: preload("res://game/story/overworld/southgate/hall.tscn"),
 }
 # Leftmost cell in each two-cell doorway and the matching bedroom mat.
-const DOORS := {YUI: Vector2i(4, 2), STOICA: Vector2i(10, 2)}
+const DOORS := {PATRICIA: Vector2i(2, 2), YUI: Vector2i(7, 2), STOICA: Vector2i(12, 2)}
 const BEDROOM_EXIT := Vector2i(6, 8)
 const HIDDEN_STOOL := Vector2i(2, 8)
 const OPEN := Vector2i(4, 0)
@@ -234,7 +234,8 @@ func _populate_room() -> void:
 
 
 func invite(character: int) -> void:
-	resident.hide()
+	if resident.sprite_frames == COMPANIONS[character]:
+		resident.hide()
 	party.invite(character)
 	changed.emit()
 
@@ -258,8 +259,6 @@ func _on_blocked(at: Vector2i) -> void:
 			_leave_hall()
 		elif room in TOWN_ROOMS:
 			exited.emit()
-		elif room == PATRICIA:
-			_arrive(HALLWAY, Vector2i(14, 3), Vector2i(14, 4), Vector2i.LEFT)
 		elif DOORS.has(room):
 			_cross_door(HALLWAY, DOORS[room], cell - BEDROOM_EXIT, Vector2i.DOWN)
 
@@ -328,8 +327,12 @@ func _inspect(at: Vector2i) -> void:
 	elif lights.has(at):
 		_toggle_light(at)
 	elif key in ["bow_door", "moon_door"]:
-		var bedroom := YUI if key == "bow_door" else STOICA
-		_cross_door(bedroom, BEDROOM_EXIT, cell - DOORS[bedroom], Vector2i.UP)
+		var left: Vector2i = anchors[at] + Vector2i(-1, 1)
+		var bedroom: String = DOORS.find_key(left)
+		if bedroom == PATRICIA and not party.skills_for(StoryParty.Character.PATRICIA):
+			inspected.emit("A crown! No name on the door yet, though. It’s locked.")
+		else:
+			_cross_door(bedroom, BEDROOM_EXIT, cell - left, Vector2i.UP)
 	elif key in ["shutters_open", "shutters_closed"]:
 		_toggle_window(anchors[at])
 	elif key == "hearth_0":
@@ -340,6 +343,8 @@ func _inspect(at: Vector2i) -> void:
 				manga_offered.emit()
 			else:
 				inspected.emit("My mag|i|cal girl man|ga. Vol|ume sev|en’s in my bag!")
+		elif room == PATRICIA:
+			inspected.emit("“House|hold Ac|counts.” The pages are still stuck to|geth|er.")
 		else:
 			inspected.emit("These books are in al|pha|bet|i|cal or|der. By spell.")
 	elif key == "table":
@@ -350,14 +355,14 @@ func _inspect(at: Vector2i) -> void:
 		var prop := layout.get_node("Details").get_cell_tile_data(top) as TileData
 		var name_on_table: String = prop.get_custom_data("name") if prop else "table"
 		inspected.emit(DESCRIPTIONS.get(name_on_table, DESCRIPTIONS.table))
-	elif key == "blue_bed" and room == PATRICIA:
+	elif key == "crate" and room == PATRICIA:
+		inspected.emit("An en|tire crate of silk rib|bons! And this one’s marked “Sam|ples.”")
+	elif key == "rose_bed" and room == PATRICIA:
 		inspected.emit("There’s a whole row of rib|bons tucked un|der the pil|low!")
 	elif key == "rose_bed" and room == YUI:
 		bed_used.emit()
 	elif key == "display_bench":
 		bench_used.emit()
-	elif room == HALLWAY and at == Vector2i(15, 3) and party.skills_for(StoryParty.Character.PATRICIA):
-		_arrive(PATRICIA, BEDROOM_EXIT, BEDROOM_EXIT + Vector2i.RIGHT, Vector2i.UP)
 	elif key.begins_with("passage_"):
 		inspected.emit("An|oth|er cor|ri|dor… Let’s leave that one for lat|er.")
 	elif room == HALL and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
@@ -407,6 +412,13 @@ func _set_fixture(anchor: Vector2i, enabled: bool) -> void:
 
 func start(saved: Dictionary) -> void:
 	fixtures = saved.get("fixtures", {}).duplicate(true)
+	# The center window and the outer two lanterns used to hang where doors are now.
+	var hall: Dictionary = fixtures.get(HALLWAY, {})
+	var moved := {Vector2i(8, 1): Vector2i(5, 1), Vector2i(3, 0): Vector2i(1, 0), Vector2i(12, 0): Vector2i(14, 0)}
+	for old in moved:
+		if hall.has(old):
+			hall[moved[old]] = hall[old]
+			hall.erase(old)
 	last_stool_day = party.pickup_day(saved, "last_stool_day", "stool_searched")
 	var title: String = saved.get("room", YUI)
 	_load_room(title if title in ROOMS else YUI)
