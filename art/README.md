@@ -101,6 +101,38 @@ aseprite -b art/source/battle/stoica_special.aseprite --sheet-type rows --sheet-
 
 ## Yui’s special attack
 
+### Five full-body takes on Petal Wish
+
+[Play the five animations](previews/battle/yui_petal/index.html) or
+[compare their poses](previews/battle/yui_petal/comparison.png). Pick a
+moment below the player, then use the arrow keys to compare it across
+takes. **Yui only** hides the effects. Switch off **Petal Wish** to see
+the transparent areas.
+
+Each [Aseprite timeline](source/battle/yui_petal/) keeps Yui at the scale
+of Stoica’s wide shot. The five openings are a twirl, a skating dash, a hop,
+a spin and a hover. All five end with a wink and a peace sign. Each frame
+lasts 80 ms. The GIFs include the sky from take 05 of the first set.
+The foreground and Yui sheets use black, white, skin `#F49A69`, pink
+`#E43D79` and transparency. These are previews for choosing an animation.
+
+Export untrimmed 224 × 92 frames in eight columns. Keep the layer filters
+before the Aseprite filename.
+
+```sh
+name=01-star-skip
+source_file="art/source/battle/yui_petal/$name.aseprite"
+out=art/previews/battle/yui_petal
+aseprite -b --ignore-layer "Petal Wish" "$source_file" \
+  --sheet-type rows --sheet-columns 8 --sheet "$out/frames/${name%%-*}.png"
+aseprite -b --ignore-layer "Petal Wish" --ignore-layer "Petals" --ignore-layer "Floor" \
+  --ignore-layer "Heart and beam" --ignore-layer "Sparkles" "$source_file" \
+  --sheet-type rows --sheet-columns 8 --sheet "$out/poses/${name%%-*}.png"
+aseprite -b "$source_file" --scale 4 --save-as "$out/$name.gif"
+```
+
+### First ten takes
+
 Open the [ten takes](previews/battle/yui_special/index.html) locally or
 [compare the three main poses](previews/battle/yui_special/comparison.png).
 Pick **Heart**, **Beam**, **Recoil**, **Peace** or **Wink** to pause at that
