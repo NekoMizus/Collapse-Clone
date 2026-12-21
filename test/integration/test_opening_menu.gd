@@ -2,6 +2,7 @@ extends GutTest
 
 const Menu := preload("res://game/menu/opening_menu.tscn")
 const Profile := preload("res://game/autoload/player_profile.gd")
+const Difficulty := StoryDifficulty.Mode
 
 var viewport: SubViewport
 var menu
@@ -82,6 +83,112 @@ func slot_card(slot: int) -> Button:
 	return menu.choices.get_child(slot - 1).get_child(0)
 
 
+func new_story(slot: int, mode := Difficulty.NORMAL) -> void:
+	await click(slot_card(slot))
+	assert_eq(menu.page, menu.Page.DIFFICULTY)
+	await click(menu.choices.get_child(mode))
+
+
+func test_difficulty_prompt_defaults_to_normal_and_back_keeps_the_slot_empty() -> void:
+	await click(menu.choices.get_child(0))
+	await click(slot_card(2))
+	assert_null(menu.game)
+	assert_eq(menu.choices.get_child_count(), 5)
+	assert_true(menu.choices.get_child(Difficulty.NORMAL).has_focus())
+	for mode in Difficulty.values():
+		var card: Button = menu.choices.get_child(mode)
+		assert_string_contains(card.accessibility_name, StoryDifficulty.NAMES[mode])
+		assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
+	await key(KEY_DOWN)
+	assert_true(menu.choices.get_child(Difficulty.HARD).has_focus())
+	await key(KEY_ESCAPE)
+	assert_true(slot_card(2).has_focus())
+	assert_eq(profile.story_slot(2), {})
+	await key(KEY_ENTER)
+	await key(KEY_ENTER)
+	assert_eq(menu.game.difficulty, Difficulty.NORMAL)
+	assert_eq(profile.story_slot(2).difficulty, Difficulty.NORMAL)
+	await click(menu.game.get_node("SaveExit"))
+	assert_string_contains(slot_card(2).accessibility_name, "Normal")
+	await click(slot_card(2))
+	assert_eq(menu.game.difficulty, Difficulty.NORMAL)
+
+
+func test_settings_changes_only_the_chosen_story_and_preserves_legacy_progress() -> void:
+	var older := {"line": 1, "party": StoryParty.new().snapshot()}
+	var other := {"line": 2, "difficulty": Difficulty.ADAPTIVE, "adaptive_rating": 4}
+	assert_true(profile.save_story(1, older))
+	assert_true(profile.save_story(3, other))
+	await click(menu.choices.get_child(2))
+	var slots := menu.choices.get_node("Difficulty") as HBoxContainer
+	assert_string_contains(slots.get_child(0).text, "Easy")
+	assert_true(slots.get_child(1).disabled)
+	assert_string_contains(slots.get_child(2).text, "Adaptive")
+	await click(slots.get_child(0))
+	assert_true(menu.choices.get_child(Difficulty.EASY).has_focus())
+	await click(menu.get_node("Page/Back"))
+	assert_true(menu.choices.get_node("Difficulty").get_child(0).has_focus())
+	assert_eq(profile.story_slot(1), older)
+	await key(KEY_ENTER)
+	await click(menu.choices.get_child(Difficulty.HARD))
+	assert_eq(menu.page, menu.Page.SETTINGS)
+	assert_string_contains(menu.choices.get_node("Difficulty").get_child(0).text, "Hard")
+	await relaunch()
+	assert_eq(profile.story_slot(1), older.merged({"difficulty": Difficulty.HARD}))
+	assert_eq(profile.story_slot(2), {})
+	assert_eq(profile.story_slot(3), other)
+	await click(menu.choices.get_child(2))
+	await click(menu.choices.get_node("Difficulty").get_child(2))
+	assert_true(menu.choices.get_child(Difficulty.ADAPTIVE).has_focus())
+	await click(menu.choices.get_child(Difficulty.SCALED))
+	await relaunch()
+	assert_eq(profile.story_slot(3), other.merged({"difficulty": Difficulty.SCALED}, true))
+	await click(menu.choices.get_child(0))
+	await click(slot_card(1))
+	assert_eq(menu.game.line, 1)
+	assert_eq(menu.game.difficulty, Difficulty.HARD)
+	var story = menu.game
+	story._explore()
+	var fern: OverworldMonster = story.forest.map.get_node("GreenSlime")
+	story._start_battle(fern)
+	story.transition.advance(story.transition.current_animation_length)
+	story.transition.advance(story.transition.current_animation_length)
+	assert_eq(story.battle.round_data.max_health, 3 * fern.health)
+	assert_eq(story.battle.round_data.settings.rise_speed, 3.0 * fern.encounter.rise_speed)
+
+
+func test_adaptive_result_reaches_the_next_battle_after_reload() -> void:
+	await click(menu.choices.get_child(0))
+	await new_story(3, Difficulty.ADAPTIVE)
+	var story = menu.game
+	story.line = story.OPENING.size()
+	story._explore()
+	story._start_battle(story.forest.map.get_node("GreenSlime"))
+	story.transition.advance(story.transition.current_animation_length)
+	story.transition.advance(story.transition.current_animation_length)
+	var fight: StoryBattleRound = story.battle.round_data
+	fight.cells.fill(StoryParty.Character.YUI)
+	var points := fight.clear_at(Vector2i.ZERO)
+	story.battle._on_clear(points, Vector2i.ZERO)
+	assert_eq(profile.story_slot(3).adaptive_rating, 0)
+	await click(story.battle.get_node("%PlayAgain"))
+	assert_gt(profile.story_slot(3).adaptive_rating, 0)
+	await relaunch()
+	await click(menu.choices.get_child(0))
+	await click(slot_card(3))
+	story = menu.game
+	assert_eq(story.difficulty, Difficulty.ADAPTIVE)
+	var dew: OverworldMonster = story.forest.map.get_node("BlueSlime")
+	var scaled := StoryDifficulty.new(Difficulty.SCALED, story.party)
+	var baseline := scaled.apply(dew.encounter.duplicate(true), dew.health)
+	story._start_battle(dew)
+	story.transition.advance(story.transition.current_animation_length)
+	story.transition.advance(story.transition.current_animation_length)
+	assert_gt(story.battle.round_data.max_health, baseline)
+	assert_eq(profile.story_slot(1), {})
+	assert_eq(profile.story_slot(2), {})
+
+
 func test_sparkle_plays_once_per_hover_and_skips_locked_levels() -> void:
 	var sparkle: AudioStreamPlayer = menu.get_node("HoverSparkle")
 	assert_eq(sparkle.bus, &"SFX")
@@ -135,7 +242,7 @@ func test_beam_counts_across_menu_pages_and_restarts_after_gameplay() -> void:
 	await wait_for_signal(timer.timeout, 1.0)
 	assert_true(beam.playing)
 	assert_gt(timer.time_left, 19.0)
-	await click(slot_card(1))
+	await new_story(1)
 	assert_true(timer.is_stopped())
 	assert_false(beam.playing)
 	assert_false(menu.get_node("HoverSparkle").playing)
@@ -278,7 +385,7 @@ func test_arcade_previews_and_clears_mixed_suits_for_points_only() -> void:
 func test_story_slots_resume_their_own_party_and_forest() -> void:
 	await click(menu.choices.get_child(0))
 	assert_eq(menu.choices.get_child_count(), 3)
-	await click(slot_card(2))
+	await new_story(2, Difficulty.EASY)
 	var story = menu.game
 	for i in story.OPENING.size():
 		story.dialogue.finish_line()
@@ -297,7 +404,7 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	var cell: Vector2i = story.forest.cell
 	await click(story.get_node("SaveExit"))
 	assert_eq(menu.page, menu.Page.SLOTS)
-	await click(slot_card(1))
+	await new_story(1)
 	assert_eq(menu.game.mode, menu.game.Mode.INTRO)
 	assert_eq(menu.game.forest.target_count(), 3)
 	await click(menu.game.get_node("SaveExit"))
@@ -331,7 +438,7 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 
 func test_ember_checkpoint_survives_interruption_and_wake_up_without_another_drop() -> void:
 	await click(menu.choices.get_child(0))
-	await click(slot_card(1))
+	await new_story(1, Difficulty.EASY)
 	var story = menu.game
 	story.line = story.OPENING.size()
 	story._explore()
@@ -561,7 +668,7 @@ func test_deleting_one_story_slot_persists_and_allows_a_new_story() -> void:
 	assert_eq(profile.levels_cleared(&"classic"), 1)
 	assert_eq(profile.volume(&"Music"), 42)
 	await click(menu.choices.get_child(0))
-	await click(slot_card(2))
+	await new_story(2)
 	assert_eq(menu.game.mode, menu.game.Mode.INTRO)
 	assert_eq(menu.game.line, 0)
 

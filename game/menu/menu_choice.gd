@@ -1,6 +1,6 @@
 extends Button
 
-enum Motif { STORY, ARCADE, SETTINGS, SLOT }
+enum Motif { STORY, ARCADE, SETTINGS, SLOT, DIFFICULTY }
 const BOOK := preload("res://assets/ui/icons/book.png")
 const INK := Color("#71566a")
 const FILLS := [Color("#fae5e8"), Color("#e0eee4"), Color("#eae5f3")]
@@ -11,6 +11,7 @@ var motif := Motif.STORY
 var accent := 0
 var slot_number := 1
 var stamp: StyleBoxFlat
+var monster: Texture2D
 
 
 static func paper(fill: Color, edge: Color, radius := 12) -> StyleBoxFlat:
@@ -44,6 +45,17 @@ func configure(heading: String, detail: String, icon_type: Motif, color_index: i
 	queue_redraw()
 
 
+func set_monster(frames: SpriteFrames) -> void:
+	monster = frames.get_frame_texture(&"idle_down", 0)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	custom_minimum_size.y = 64
+	$Heading.add_theme_font_size_override("font_size", 21)
+	$Heading.offset_top = 3
+	$Heading.offset_bottom = 34
+	$Detail.offset_top = 32
+	$Detail.offset_bottom = 56
+
+
 func _draw() -> void:
 	var center := Vector2(48, size.y * 0.5)
 	if not stamp:
@@ -66,6 +78,8 @@ func _draw() -> void:
 		Motif.SLOT:
 			draw_string(get_theme_default_font(), center + Vector2(-20, 7), "%02d" % slot_number,
 					HORIZONTAL_ALIGNMENT_CENTER, 40, 21, INK)
+		Motif.DIFFICULTY:
+			draw_texture_rect(monster, Rect2(center - Vector2(16, 16), Vector2(32, 32)), false)
 	var tip := Vector2(size.x - 27, size.y * 0.5)
 	draw_polyline(PackedVector2Array([tip - Vector2(5, 6), tip + Vector2(1, 0), tip - Vector2(5, -6)]), INK, 2.5, true)
 

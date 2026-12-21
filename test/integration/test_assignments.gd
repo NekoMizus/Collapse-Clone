@@ -9,6 +9,7 @@ var profile
 
 func load_story() -> void:
 	story = Story.instantiate()
+	story.difficulty = StoryDifficulty.Mode.EASY
 	story.profile = profile
 	story.slot_number = 1
 	add_child_autofree(story)

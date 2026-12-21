@@ -8,7 +8,29 @@ const VolumeRow := preload("res://game/menu/volume_row.tscn")
 const SELECT_CHIME := preload("res://assets/audio/menu/menu_select.wav")
 const BACK_CHIME := preload("res://assets/audio/menu/menu_back.wav")
 const VOLUME_LABELS := {&"Master": "Master", &"Music": "Music", &"SFX": "Sound effects"}
-enum Page { HOME, SLOTS, STYLES, LEVELS, SETTINGS }
+const DIFFICULTIES := {
+	StoryDifficulty.Mode.EASY: {
+		"detail": "Original enemy stats and row speed.",
+		"monster": preload("res://assets/overworld/monsters/slime_green.tres"), "accent": 1,
+	},
+	StoryDifficulty.Mode.NORMAL: {
+		"detail": "1.5× enemy HP and row speed in most battles.",
+		"monster": preload("res://assets/overworld/monsters/slime_blue.tres"), "accent": 2,
+	},
+	StoryDifficulty.Mode.HARD: {
+		"detail": "3× enemy HP and row speed in most battles.",
+		"monster": preload("res://assets/overworld/monsters/slime_red.tres"), "accent": 0,
+	},
+	StoryDifficulty.Mode.SCALED: {
+		"detail": "Foes and row speed track your team’s levels.",
+		"monster": preload("res://assets/overworld/monsters/wolf.tres"), "accent": 1,
+	},
+	StoryDifficulty.Mode.ADAPTIVE: {
+		"detail": "Scales with your team and how well you play.",
+		"monster": preload("res://assets/overworld/monsters/alpha.tres"), "accent": 2,
+	},
+}
+enum Page { HOME, SLOTS, STYLES, LEVELS, SETTINGS, DIFFICULTY }
 
 @export var styles: Array[ArcadeStyle]
 
@@ -19,6 +41,7 @@ var page := Page.HOME
 var style: ArcadeStyle
 var game: Control
 var _slot_to_delete := 0
+var _difficulty_slot := 0
 
 
 func _ready() -> void:
@@ -45,6 +68,10 @@ func _show_page(next: Page, focus_index := 0) -> void:
 	$Page/Subtitle.visible = not home
 	$Page/Title.add_theme_font_size_override("font_size", 68 if home else 54)
 	$Page/Body.offset_top = 309 if home else 260
+	var compact := page in [Page.SETTINGS, Page.DIFFICULTY]
+	if compact:
+		$Page/Body.offset_top = 232
+	choices.add_theme_constant_override("separation", 8 if compact else 14)
 	$Page/Body.scroll_vertical = 0
 	var targets: Array[Control] = []
 	match page:
@@ -54,12 +81,26 @@ func _show_page(next: Page, focus_index := 0) -> void:
 					Choice.Motif.STORY, 0, _show_page.bind(Page.SLOTS)))
 			targets.append(_choice(choices, "Arcade mode", "Clear rising rows and unlock new levels.",
 					Choice.Motif.ARCADE, 1, _show_page.bind(Page.STYLES)))
-			targets.append(_choice(choices, "Settings", "Adjust volume and manage save data.",
+			targets.append(_choice(choices, "Settings", "Adjust volume, Story difficulty and save data.",
 					Choice.Motif.SETTINGS, 2, _show_page.bind(Page.SETTINGS)))
 		Page.SLOTS:
 			_heading("Story mode", "Choose a save slot")
 			for i in profile.SLOT_COUNT:
 				targets.append(_story_slot_row(i + 1))
+		Page.DIFFICULTY:
+			var saved := profile.story_slot(_difficulty_slot)
+			focus_index = StoryDifficulty.saved_mode(saved)
+			var action := "Choose a difficulty to start" if saved.is_empty() else "Change difficulty"
+			_heading("Story difficulty", "Slot %d   ·   %s" % [_difficulty_slot, action])
+			for mode in StoryDifficulty.Mode.values():
+				var title: String = StoryDifficulty.NAMES[mode]
+				if mode == focus_index:
+					title += "  ·  Default" if saved.is_empty() else "  ·  Current"
+				var option: Dictionary = DIFFICULTIES[mode]
+				var card := _choice(choices, title, option.detail, Choice.Motif.DIFFICULTY,
+						option.accent, _select_difficulty.bind(mode))
+				card.set_monster(option.monster)
+				targets.append(card)
 		Page.STYLES:
 			_heading("Arcade mode", "Choose a game style")
 			for series in styles:
@@ -81,11 +122,13 @@ func _show_page(next: Page, focus_index := 0) -> void:
 			focus_index = mini(cleared, style.level_count - 1)
 		Page.SETTINGS:
 			_heading("Settings", "Volume and save data")
-			$Page/Body.offset_top = 238
 			for bus: StringName in VOLUME_LABELS:
 				targets.append(_volume_control(bus))
+			_difficulty_controls(targets)
 			var delete_all := DeleteButton.instantiate() as Button
 			delete_all.text = "Delete all save data"
+			delete_all.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			delete_all.custom_minimum_size.x = 226
 			delete_all.pressed.connect(_request_deletion)
 			choices.add_child(delete_all)
 			targets.append(delete_all)
@@ -123,7 +166,11 @@ func _story_slot_row(slot: int) -> Choice:
 	row.add_theme_constant_override("separation", 10)
 	choices.add_child(row)
 	var saved := profile.story_slot(slot)
-	var heading := "Start a new story" if saved.is_empty() else "Continue story"
+	var heading := "Start a new story"
+	var action := _open_difficulty.bind(slot)
+	if not saved.is_empty():
+		heading = "Continue story · " + StoryDifficulty.NAMES[StoryDifficulty.saved_mode(saved)]
+		action = _start_story.bind(slot)
 	var detail := "Empty save slot"
 	if saved.get("rescue_seen", false):
 		var guild: Dictionary = saved.get("guild", {})
@@ -145,11 +192,12 @@ func _story_slot_row(slot: int) -> Choice:
 		var cleared: int = forest.get("cleared_slimes", forest.get("defeated", []).size())
 		var total: int = forest.get("total_slimes", cleared + forest.get("enemies", {}).size())
 		detail = "Alderfall Wood  ·  %d/%d cleared" % [cleared, total]
-	var button := _choice(row, heading, detail, Choice.Motif.SLOT, slot - 1, _start_story.bind(slot))
+	var button := _choice(row, heading, detail, Choice.Motif.SLOT, slot - 1, action)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.slot_number = slot
 	button.accessibility_name = "Slot %d. %s. %s" % [slot, heading, detail]
 	if not saved.is_empty():
+		button.get_node("Heading").add_theme_font_size_override("font_size", 18)
 		var delete := DeleteButton.instantiate() as Button
 		delete.accessibility_name = "Delete story in slot %d" % slot
 		delete.pressed.connect(_request_deletion.bind(slot))
@@ -243,9 +291,63 @@ func _volume_control(bus: StringName) -> HSlider:
 	return slider
 
 
-func _start_story(slot: int) -> void:
+func _difficulty_controls(targets: Array[Control]) -> void:
+	var title := Label.new()
+	title.text = "Story difficulty"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", SERIF)
+	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_color_override("font_color", Choice.INK)
+	choices.add_child(title)
+	var slots := HBoxContainer.new()
+	slots.name = "Difficulty"
+	slots.add_theme_constant_override("separation", 10)
+	choices.add_child(slots)
+	for i in profile.SLOT_COUNT:
+		var slot := i + 1
+		var saved := profile.story_slot(slot)
+		var button := Button.new()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 46
+		button.theme_type_variation = &"RaiseButton"
+		button.disabled = saved.is_empty()
+		var label: String = "Empty" if button.disabled else StoryDifficulty.NAMES[StoryDifficulty.saved_mode(saved)]
+		button.text = "Slot %d · %s" % [slot, label]
+		button.accessibility_name = "Story difficulty, slot %d, %s" % [slot, label]
+		button.add_theme_stylebox_override("disabled", Choice.paper(Color("#eee8e6"), Color("#d7cbcd")))
+		button.add_theme_color_override("font_disabled_color", Color("#806f78"))
+		button.add_theme_stylebox_override("normal", Choice.paper(Choice.FILLS[i], Choice.BORDERS[i]))
+		button.add_theme_stylebox_override("hover", Choice.paper(Choice.FILLS[i].lightened(0.28), Choice.INK))
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			button.add_theme_color_override(state, Choice.INK)
+		if button.disabled:
+			button.focus_mode = Control.FOCUS_NONE
+		else:
+			button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			button.pressed.connect(_play_navigation_chime.bind(SELECT_CHIME))
+			button.pressed.connect(_open_difficulty.bind(slot))
+		slots.add_child(button)
+		targets.append(button)
+
+
+func _open_difficulty(slot: int) -> void:
+	_difficulty_slot = slot
+	_show_page(Page.DIFFICULTY)
+
+
+func _select_difficulty(mode: StoryDifficulty.Mode) -> void:
+	var saved := profile.story_slot(_difficulty_slot)
+	if saved.is_empty():
+		_start_story(_difficulty_slot, mode)
+		return
+	profile.save_story(_difficulty_slot, saved.merged({"difficulty": mode}, true))
+	_show_page(Page.SETTINGS, VOLUME_LABELS.size() + _difficulty_slot - 1)
+
+
+func _start_story(slot: int, mode := StoryDifficulty.Mode.NORMAL) -> void:
 	var story = load("res://game/story/story.tscn").instantiate()
 	story.slot_number = slot
+	story.difficulty = mode
 	story.profile = profile
 	story.return_requested.connect(_return_from_game.bind(Page.SLOTS, slot - 1))
 	_enter_game(story)
@@ -291,6 +393,11 @@ func _back() -> void:
 		Page.SLOTS: _show_page(Page.HOME, 0)
 		Page.STYLES: _show_page(Page.HOME, 1)
 		Page.SETTINGS: _show_page(Page.HOME, 2)
+		Page.DIFFICULTY:
+			if profile.story_slot(_difficulty_slot).is_empty():
+				_show_page(Page.SLOTS, _difficulty_slot - 1)
+			else:
+				_show_page(Page.SETTINGS, VOLUME_LABELS.size() + _difficulty_slot - 1)
 		Page.LEVELS: _show_page(Page.STYLES, styles.find(style))
 		_: return
 	_play_navigation_chime(BACK_CHIME)

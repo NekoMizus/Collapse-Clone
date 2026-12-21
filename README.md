@@ -2,7 +2,7 @@
 
 Pocket Parade combines a forest RPG with a rising-block puzzle game in Godot 4.8.
 
-Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** adjusts master, music, and sound effects volume independently and remembers each setting. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation. [Preview the opening menu](art/previews/ui/opening_menu.png).
+Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** lets you change [Story difficulty](#story-difficulty) per save and adjust master, music and sound effects volume independently. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation. [Preview the opening menu](art/previews/ui/opening_menu.png).
 
 ## Where to find things
 
@@ -44,13 +44,29 @@ To change when hidden items return, open [hidden_items.tres](game/story/items/hi
 
 [Preview the forest](art/previews/overworld/story_opening.png) · [Preview a battle](art/previews/battle/story_battle.png)
 
+### Story difficulty
+
+Pick an empty slot and choose a difficulty. **Normal** is selected by default. Backing out leaves the slot empty. To change an existing story, open **Settings** on the title screen and choose its slot under **Story difficulty**. Older saves start on Easy to preserve their original battles.
+
+| Mode | How it plays |
+| --- | --- |
+| Easy | Original enemy stats and board timing. |
+| Normal | Most enemies have 1.5× HP and timed rows rise 1.5× as fast as on Easy. |
+| Hard | Twice Normal’s HP and row speed in most battles. |
+| Scaled | Stronger active teammates face tougher enemies and faster rows. Resting companions sit out the calculation. |
+| Adaptive | Starts with Scaled. Winning with little damage raises the challenge, especially if you clear large groups. Defeats and costly wins ease it. |
+
+[Battle difficulty](game/story/battle/story_difficulty.gd) is set when the fight starts, so leveling up still helps during that fight. Adaptive remembers a rating per slot and adjusts the next battle by up to 30% above or 20% below Scaled. Escapes and fleeing enemies leave the rating unchanged.
+
+Strategy still raises one row per clear. The Giant Crab and its guards get smaller HP increases because every hit summons another guard. Femme Futile already matches the party, so her HP and clock get smaller increases too. Difficulty leaves XP per block, drops and Arcade levels unchanged.
+
 ### Stolen time
 
 Enter the [Guild Hall](art/previews/southgate/femme_futile.png) on days **5–7** to meet Femme Futile. Stoica joins this fight even if you left her upstairs. After a defeat, leave the hall and come back by the end of day 7 for a rematch. Victory ends the event for that save slot. Your assignment and any unclaimed reward carry over.
 
 The [battle header](art/previews/battle/femme_futile.png) counts five rises per style. Look above Femme’s name to see what comes next.
 
-- **Classic** raises a row every two seconds.
+- **Classic** raises a row every two seconds on Easy and faster at higher difficulties.
 - **Strategy** starts with two damaging rows in quick succession. They count toward the five. Each clear raises another row.
 - **Panic** brings back the timer and drops a block after each clear. Classic follows Panic.
 

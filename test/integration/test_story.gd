@@ -13,6 +13,7 @@ func before_each() -> void:
 	add_child_autofree(viewport)
 	viewport.notify_mouse_entered()
 	story = Story.instantiate()
+	story.difficulty = StoryDifficulty.Mode.EASY
 	viewport.add_child(story)
 	forest = story.forest
 

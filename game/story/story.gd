@@ -68,6 +68,8 @@ var mountain: Mountain
 var town: Town
 var guild: Guild
 var slot_number := 0
+var difficulty := StoryDifficulty.Mode.NORMAL
+var adaptive_rating := 0
 var profile := PlayerProfile
 var party := StoryParty.new()
 var mode := Mode.INTRO
@@ -110,11 +112,11 @@ func _ready() -> void:
 	forest.facing = Vector2i.RIGHT
 	forest.player.play(&"idle_right")
 	$SaveExit.visible = slot_number > 0
-	if slot_number > 0:
-		$Chapter.text += "     /     SLOT %d" % slot_number
 	$SaveExit.pressed.connect(_save_and_exit)
 	var saved := profile.story_slot(slot_number)
 	if not saved.is_empty():
+		difficulty = StoryDifficulty.saved_mode(saved)
+		adaptive_rating = StoryDifficulty.saved_rating(saved)
 		party.restore(saved.get("party", {}))
 		if not saved.get("rescue_seen", false):
 			forest.restore(saved.get("forest", {}))
@@ -133,6 +135,8 @@ func _ready() -> void:
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
 		rescue_seen = saved.get("rescue_seen", false)
 		_sync_marks()
+	if slot_number > 0:
+		$Chapter.text += "     /     SLOT %d   ·   %s" % [slot_number, StoryDifficulty.NAMES[difficulty].to_upper()]
 	daily_jobs = Missions.restore(saved.get("daily_jobs"), _posted_job())
 	$PartyStrip.inspect_requested.connect(_inspect_member)
 	$PartyStrip.card_input.connect(_on_map_input)
@@ -184,6 +188,7 @@ func _save_checkpoint() -> bool:
 		location = "wood"
 		outing = forest.snapshot()
 	return profile.save_story(slot_number, {
+		"difficulty": difficulty, "adaptive_rating": adaptive_rating,
 		"location": location, "assignment": assignment, "outing": outing,
 		"job": job, "mountain_outing": mountain_outing, "den_outing": den_outing,
 		"beach_outing": beach_outing, "daily_jobs": daily_jobs,
@@ -460,6 +465,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	battle.party = party
 	if femme_event:
 		femme_event.configure_battle(battle, party)
+	battle.difficulty = StoryDifficulty.new(difficulty, battle.party, adaptive_rating)
 	battle.allow_kuro_rescue = rescue_seen
 	battle.encounter = enemy.encounter
 	battle.enemy_title = enemy.title
@@ -499,6 +505,8 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 
 
 func _finish_battle(victory: bool) -> void:
+	if difficulty == StoryDifficulty.Mode.ADAPTIVE:
+		adaptive_rating = battle.difficulty.next_rating(battle.round_data)
 	if femme_event:
 		if victory:
 			femme_state = FemmeState.DEFEATED

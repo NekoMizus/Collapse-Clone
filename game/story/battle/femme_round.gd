@@ -44,8 +44,8 @@ static func prepare(enemy: OverworldMonster, team: StoryParty) -> void:
 
 
 func _init(hp: int, rules: ClassicSettings, random_seed: int, team: StoryParty,
-		first_hit := Opening.NEUTRAL, allow_rescue := true) -> void:
-	super(hp, rules, random_seed, team, first_hit, allow_rescue)
+		first_hit := Opening.NEUTRAL, allow_rescue := true, tuning := StoryDifficulty.new()) -> void:
+	super(hp, rules, random_seed, team, first_hit, allow_rescue, tuning)
 	# Scale the hit separately so a large HP pool doesn't multiply Attack XP.
 	var durability := 0
 	for character in StoryParty.ROSTER:

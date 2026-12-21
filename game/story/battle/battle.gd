@@ -11,6 +11,7 @@ var clock: FemmeRound
 var allow_kuro_rescue := false
 var transformation: Tween
 var party := StoryParty.new()
+var difficulty := StoryDifficulty.new()
 var encounter_title := "Forest encounter"
 var enemy_title := "Fern Slime"
 var enemy_health := 48
@@ -41,10 +42,10 @@ func _ready() -> void:
 func _create_round() -> ClassicRound:
 	var battle: StoryBattleRound
 	if encounter.ability == Ability.TIME:
-		clock = FemmeRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
+		clock = FemmeRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue, difficulty)
 		battle = clock
 	else:
-		battle = StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue)
+		battle = StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue, difficulty)
 	opening = StoryBattleRound.Opening.NEUTRAL
 	battle.party_member_hit.connect(_on_party_member_hit)
 	battle.poison_removed_block.connect(_on_poison_removed_block)

@@ -58,4 +58,4 @@ func show_enemy(battle: StoryBattleRound, opponent_name: String) -> void:
 		levels[skill].text = str(enemy_level)
 		if skill == &"defence":
 			levels[skill].text = str(battle.enemy_defence())
-		progress[skill].text = "× %d" % enemy_level
+		progress[skill].text = "× %d" % battle.xp_per_block(skill)

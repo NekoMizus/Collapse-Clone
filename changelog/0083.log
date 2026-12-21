@@ -1,0 +1,32 @@
+Story difficulty for each save
+
+Choose Easy, Normal, Hard, Scaled or Adaptive when starting a story.
+Normal is highlighted first. Back leaves the slot empty. Continue goes
+straight to the saved story, and older saves keep the original Easy rules.
+The slot cards and chapter heading show the selected difficulty.
+
+Open Settings and choose a slot under Story difficulty to change it.
+Each slot keeps its own choice and Adaptive rating. Deleting the slot
+clears both. The volume sliders are shorter so everything fits on screen.
+
+Normal gives most enemies 1.5 times their original HP and makes timed
+rows rise 1.5 times as fast. Hard doubles both again. Attack and Defence
+scale from level one so Yui can beat the first slime without first losing
+a battle to earn XP. The Giant Crab and its guards get smaller HP boosts
+because every extra hit on the boss brings another guard. Femme Futile
+already scales to the team, so her HP and clock get a smaller increase.
+
+Scaled uses the active party’s skill levels, maximum HP and defences to
+set enemy stats and row speed at the start of a fight. Leveling up during
+a fight still helps. Adaptive starts there and adjusts the next battle
+using the result, HP lost and average number of blocks cleared per move.
+Clean wins raise the challenge. Defeats and costly wins lower it. Escaping
+or seeing a rabbit flee leaves the rating alone.
+
+Kept XP per block and loot tied to the original encounter. The enemy
+stat sheet shows the adjusted levels alongside the actual XP rewards.
+Strategy still raises one row per clear. Arcade is unchanged.
+
+Added tests for the picker, canceling, settings, save isolation, reloading,
+combat, row timing, bosses and Adaptive results. Checked the menus in Godot
+and simulated the opening and all four mission areas at different speeds.

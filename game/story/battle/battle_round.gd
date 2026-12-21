@@ -32,6 +32,10 @@ class Bleed:
 var _bleeds: Dictionary[int, Bleed] = {}
 var last_hit_bleed := false
 var party: StoryParty
+var difficulty: StoryDifficulty
+var hp_lost := 0
+var clears := 0
+var blocks_cleared := 0
 var opening: Opening
 var last_xp := 0
 var last_xp_by_skill: Dictionary[StringName, int] = {}
@@ -72,12 +76,14 @@ var _slimed_until: Dictionary[int, int] = {}
 
 
 func _init(hp: int, encounter: ClassicSettings, random_seed := -1,
-		story_party: StoryParty = null, first_hit := Opening.NEUTRAL, allow_rescue := false) -> void:
+		story_party: StoryParty = null, first_hit := Opening.NEUTRAL, allow_rescue := false,
+		tuning := StoryDifficulty.new()) -> void:
 	super(random_seed, encounter, BlockSet.SUITS)
 	drop_on_clear = settings.battle_mode == ClassicSettings.BattleMode.PANIC
 	rise_on_clear = settings.battle_mode == ClassicSettings.BattleMode.STRATEGY
 	party = story_party if story_party else StoryParty.new()
-	max_health = maxi(1, hp)
+	difficulty = tuning
+	max_health = difficulty.apply(settings, hp)
 	health = max_health
 	_rescue_available = allow_rescue and not party.skills_for(StoryParty.Character.RIKU)
 	apply_opening(first_hit)
@@ -87,7 +93,7 @@ func apply_opening(first_hit: Opening) -> void:
 	opening = first_hit
 	if opening == Opening.AMBUSH:
 		for character in StoryParty.ROSTER:
-			party.take_damage(character, 1)
+			hp_lost += party.take_damage(character, 1)
 	if party.is_defeated():
 		_party_fainted()
 		_refresh_hint()
@@ -172,8 +178,8 @@ func _hit_enemy(damage: int) -> void:
 			_boss_max_health = max_health
 			boss_health = health
 			settings = (SAND_CRAB if _roll_one_in(2) else HERMIT_CRAB).duplicate(true)
-			health = CRAB_HP
-			max_health = CRAB_HP
+			max_health = difficulty.apply(settings, CRAB_HP, true)
+			health = max_health
 
 
 func _roll_loot() -> void:
@@ -197,6 +203,11 @@ func _roll_drop(item: StringName, percent: int) -> void:
 
 
 func enemy_level(skill: StringName) -> int:
+	return difficulty.enemy_level(settings, skill)
+
+
+# Increasing the challenge mustn't also speed up skill progression per block.
+func xp_per_block(skill: StringName) -> int:
 	return settings.enemy_level(skill)
 
 
@@ -355,6 +366,8 @@ func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 
 
 func _finish_clear() -> void:
+	clears += 1
+	blocks_cleared += last_clear_size
 	# Resolve the player's hit before a Strategy rise can trigger a counterattack.
 	var damage := 0
 	if last_cleared_kind == BLACK_KIND:
@@ -386,7 +399,7 @@ func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 			damage += 1
 		var skill := SKILL_BY_SHAPE[shape_of(block)]
 		if skills and skill != &"":
-			xp[skill] = xp.get(skill, 0) + enemy_level(skill)
+			xp[skill] = xp.get(skill, 0) + xp_per_block(skill)
 	if member_hp(kind) > 0:
 		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_defence())
 	elif guarded:
@@ -442,6 +455,7 @@ func _damage_target(damage: int, bleeding := false) -> void:
 
 func _apply_damage(character: int, damage: int) -> int:
 	var lost := party.take_damage(character, damage)
+	hp_lost += lost
 	if member_hp(character) == 0:
 		_slimed_until.erase(character)
 		_bleeds.erase(character)
