@@ -950,6 +950,22 @@ func cross_pass() -> void:
 	assert_same(story.field, story.mountain)
 
 
+func test_mountain_entrances_and_skeleton_use_the_full_artwork() -> void:
+	cross_pass()
+	var m = story.mountain
+	var rocks := m.get_node("Pass/Rocks") as TileMapLayer
+	for cell in [m.MOUTH, m.DEN_MOUTH, m.SKELETON]:
+		var atlas := rocks.tile_set.get_source(rocks.get_cell_source_id(cell)) as TileSetAtlasSource
+		var coords := rocks.get_cell_atlas_coords(cell)
+		var expected := Vector2i(16, 32) if cell == m.SKELETON else Vector2i(48, 32)
+		assert_eq(atlas.get_tile_texture_region(coords).size, expected, "Artwork at %s" % cell)
+		assert_eq(rocks.get_cell_tile_data(cell).texture_origin, Vector2i(0, 8))
+	for door in [m.MOUTH, m.DEN_MOUTH]:
+		for side in [Vector2i.LEFT, Vector2i.RIGHT]:
+			assert_eq(rocks.get_cell_source_id(door + side), -1, "Cliffs must leave the arch clear")
+			assert_false(m.can_enter(door + side))
+
+
 func test_skeleton_can_be_a_one_time_find_even_after_using_the_bandage() -> void:
 	cross_pass()
 	story.party.replenish.mountain_skeleton = 0

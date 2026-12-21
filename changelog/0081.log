@@ -1,0 +1,12 @@
+White Wolf Mountain cave entrances and skeleton
+
+Cleared the cliff tiles that covered part of the Bear Cave arch. Both
+entrances now have space for the full arch, with the same entry points
+and blocked sides as before.
+
+Restored the local tileset to the dimensions already in the repository.
+Each cave entrance uses 48 by 32 pixels and the skeleton uses 16 by 32.
+Using a single 16 by 16 tile had left only a piece of each drawing visible.
+
+Added a test for the size and alignment of all three drawings and for
+the clear, impassable sides of both arches.
