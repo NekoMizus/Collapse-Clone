@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/tide_shield.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+display_name = "Tide Shield"
+icon = ExtResource("icon")
+description = "Overlapping shells turn aside blows."
+heal_hp = 0
+gear_slot = 2
+gear_bonus = 2
+sale_price = 30

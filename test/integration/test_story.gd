@@ -1944,11 +1944,12 @@ func test_battle_mana_potion_charges_only_the_selected_member() -> void:
 func test_apothecary_controls_skip_unavailable_medicines_and_keep_the_party_still() -> void:
 	story.rescue_seen = true
 	story._enter_guild({"room": "Apothecary", "cell": Vector2i(6, 6), "cat": Vector2i(6, 7), "facing": Vector2i.UP})
+	story.party.coins = 20
 	story.party.add_item(&"gelatin", 4)
 	story.party.add_item(&"bat_wings")
 	story.party.add_item(&"feather")
 	key(KEY_X)
-	var menu = story.get_node("MedicineMenu")
+	var menu = story.get_node("CraftingMenu")
 	assert_true(menu.visible)
 	key(KEY_S)
 	var make = menu.recipes.get_node("mana_potion/Make")
@@ -1965,6 +1966,7 @@ func test_apothecary_controls_skip_unavailable_medicines_and_keep_the_party_stil
 	key(KEY_X)
 	assert_eq(story.party.item_count(&"mint_salve"), 1)
 	assert_true(menu.recipes.get_node("mint_salve/Make").has_focus())
+	assert_eq(story.party.coins, 5)
 	key(KEY_ESCAPE)
 	assert_false(menu.visible)
 	assert_true(story.guild.exploring)
@@ -1979,7 +1981,8 @@ func test_battle_star_elixir_shows_both_gains_and_skips_full_members() -> void:
 	story.party.charge_special(stoica, 100)
 	story.party.add_item(&"snake_venom")
 	story.party.add_item(&"silver_whisker")
-	assert_true(story.party.make_medicine(&"star_elixir"))
+	story.party.coins = 20
+	assert_true(story.party.craft(StoryParty.Shop.APOTHECARY, &"star_elixir"))
 	meet_fern_slime()
 	story.party.take_damage(yui, 4)
 	var battle = story.battle

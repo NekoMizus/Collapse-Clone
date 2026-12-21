@@ -50,6 +50,12 @@ The pastel cursor uses a 27 × 28 arrow and pointing glove with click points at 
 
 The [empty gear slots](previews/ui/story_gear.png) use three original 16 × 16 icons in muted plum, rose and cream. Edit the indexed grids in [export_gear_slots.py](tools/export_gear_slots.py) and run `python3 -B art/tools/export_gear_slots.py` to rebuild them. The [slot scene](../game/story/party/gear_slot.tscn) centers the icons at 3× scale and swaps in [full-color items](previews/ui/story_gear_equipped.png) when worn.
 
+## Flint’s Forge
+
+The [blacksmith’s workshop](previews/southgate/blacksmith.png) uses Southgate’s interior tiles, hearth and crossed swords. [The scene](../game/story/overworld/southgate/blacksmith.tscn) places Flint behind the anvil and hammer, with the four wearable pieces on the wall and table. Flint faces down with his feet at (8, 16).
+
+Edit the original 16 × 16 two-bit grids in [export_blacksmith.py](tools/export_blacksmith.py) and run `python3 -B art/tools/export_blacksmith.py` to rebuild all eight PNGs. Both shops share the coin icon. The [forge menu](previews/ui/forge_menu.png), bag and character sheet use the same gear icons.
+
 ## Ivy’s Apothecary
 
 [Ivy’s shop](previews/southgate/apothecary.png) uses the Southgate interior tiles with two 32 × 16 bottle shelves and a 16 × 16 mortar. Ivy faces down with her feet at (8, 16). The [counter menu](previews/ui/medicine_menu.png) and bag share the 16 × 16 Mint Salve and Star Elixir icons.

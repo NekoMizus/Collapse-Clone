@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/story/items/medicine_menu.gd" id="script"]
+[ext_resource type="Script" path="res://game/story/items/crafting_menu.gd" id="script"]
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
 [ext_resource type="Texture2D" path="res://assets/ui/bow.png" id="bow"]
-[ext_resource type="Texture2D" path="res://assets/overworld/southgate/ivy.png" id="ivy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coin.png" id="coin"]
 [ext_resource type="AudioStream" path="res://assets/audio/menu/menu_sparkle.wav" id="chime"]
 
 [sub_resource type="StyleBoxFlat" id="paper"]
@@ -52,7 +52,7 @@ Button/colors/font_focus_color = Color(0.33, 0.25, 0.31, 1)
 RaiseButton/styles/disabled = SubResource("unavailable")
 RaiseButton/colors/font_disabled_color = Color(0.46, 0.39, 0.42, 1)
 
-[node name="MedicineMenu" type="ColorRect"]
+[node name="CraftingMenu" type="ColorRect"]
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -72,16 +72,16 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -368.0
+offset_left = -410.0
 offset_top = -280.0
-offset_right = 368.0
+offset_right = 410.0
 offset_bottom = 280.0
 theme_override_styles/panel = SubResource("paper")
 
 [node name="Bow" type="TextureRect" parent="Paper"]
-offset_left = 334.0
+offset_left = 376.0
 offset_top = -21.0
-offset_right = 402.0
+offset_right = 444.0
 offset_bottom = 21.0
 texture = ExtResource("bow")
 
@@ -92,12 +92,11 @@ offset_right = 88.0
 offset_bottom = 88.0
 theme_override_styles/panel = SubResource("mint")
 
-[node name="Ivy" type="TextureRect" parent="Paper/Stamp"]
+[node name="Host" type="TextureRect" parent="Paper/Stamp"]
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 56.0
 offset_bottom = 56.0
-texture = ExtResource("ivy")
 
 [node name="Title" type="Label" parent="Paper"]
 offset_left = 104.0
@@ -107,30 +106,44 @@ theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 29
 theme_override_colors/font_shadow_color = Color(0.92, 0.74, 0.76, 1)
 theme_override_constants/shadow_offset_y = 2
-text = "Ivy’s Apothecary"
 vertical_alignment = 1
+
+[node name="Wallet" type="HBoxContainer" parent="Paper"]
+offset_left = 434.0
+offset_top = 24.0
+offset_right = 682.0
+offset_bottom = 56.0
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="Coin" type="TextureRect" parent="Paper/Wallet"]
+custom_minimum_size = Vector2(32, 32)
+texture = ExtResource("coin")
+
+[node name="Balance" type="Label" parent="Paper/Wallet"]
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 20
 
 [node name="Message" type="Label" parent="Paper"]
 offset_left = 106.0
 offset_top = 61.0
-offset_right = 609.0
+offset_right = 682.0
 offset_bottom = 85.0
 vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Paper"]
-offset_left = 620.0
+offset_left = 704.0
 offset_top = 34.0
-offset_right = 712.0
+offset_right = 796.0
 offset_bottom = 76.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"RaiseButton"
 text = "Close"
 
-[node name="Medicine" type="Label" parent="Paper"]
+[node name="Product" type="Label" parent="Paper"]
 offset_left = 38.0
 offset_top = 98.0
 theme_type_variation = &"Caption"
-text = "MEDICINE"
 
 [node name="Ingredients" type="Label" parent="Paper"]
 offset_left = 322.0
@@ -146,8 +159,16 @@ theme_type_variation = &"Caption"
 text = "HAVE / NEED"
 horizontal_alignment = 1
 
+[node name="Fee" type="Label" parent="Paper"]
+offset_left = 570.0
+offset_top = 98.0
+offset_right = 650.0
+theme_type_variation = &"Caption"
+text = "FEE"
+horizontal_alignment = 1
+
 [node name="Recipes" type="VBoxContainer" parent="Paper"]
 offset_left = 20.0
 offset_top = 124.0
-offset_right = 716.0
+offset_right = 800.0
 theme_override_constants/separation = 9

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coin.png" id="coin"]
 
 [sub_resource type="StyleBoxFlat" id="row"]
 bg_color = Color(1, 0.992, 0.965, 1)
@@ -17,8 +18,8 @@ shadow_color = Color(0.52, 0.28, 0.38, 0.16)
 shadow_size = 1
 shadow_offset = Vector2(0, 3)
 
-[node name="MedicineRow" type="Panel"]
-custom_minimum_size = Vector2(696, 96)
+[node name="CraftingRow" type="Panel"]
+custom_minimum_size = Vector2(780, 96)
 theme_override_styles/panel = SubResource("row")
 
 [node name="Icon" type="TextureRect" parent="."]
@@ -52,18 +53,32 @@ offset_right = 544.0
 offset_bottom = 90.0
 alignment = 1
 
+[node name="Price" type="HBoxContainer" parent="."]
+offset_left = 550.0
+offset_top = 32.0
+offset_right = 630.0
+offset_bottom = 64.0
+alignment = 1
+
+[node name="Coin" type="TextureRect" parent="Price"]
+size_flags_vertical = 4
+texture = ExtResource("coin")
+
+[node name="Fee" type="Label" parent="Price"]
+theme_override_font_sizes/font_size = 18
+
 [node name="Make" type="Button" parent="."]
-offset_left = 562.0
+offset_left = 646.0
 offset_top = 15.0
-offset_right = 678.0
+offset_right = 762.0
 offset_bottom = 57.0
 theme_type_variation = &"RaiseButton"
 mouse_default_cursor_shape = 2
 text = "Make one"
 
 [node name="Stock" type="Label" parent="."]
-offset_left = 552.0
+offset_left = 636.0
 offset_top = 63.0
-offset_right = 688.0
+offset_right = 772.0
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1

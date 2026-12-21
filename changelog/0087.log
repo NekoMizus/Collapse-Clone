@@ -1,0 +1,26 @@
+Flint’s Forge opens in Southgate
+
+Enter the blue-roofed building with the anvil sign on the lower street.
+Face Flint or his counter and press X. He can turn spare monster drops
+into four pieces of gear. Tap a character’s card to equip them.
+
+  Coral Axe     20 coins   2 Crab Claws                  +2 Attack
+  Tide Shield   25 coins   2 Shells and 1 Crab Claw      +2 Defence
+  Scale Mail    40 coins   2 Snake Hides and 1 Bear Hide +3 Defence
+  Frost Saber   50 coins   1 Frostfang and 1 Bear Claw   +3 Attack
+
+Ivy now charges for each dose. Mint Salve and Bandage cost 5 coins
+each, Mana Potion costs 10 and Star Elixir costs 20. Her ingredients
+and the effects of each medicine stay the same.
+
+Both shops show the party’s balance and the fee beside each recipe.
+Red numbers flag missing coins or materials. If every recipe costs
+too much, the shopkeeper explains how to earn coins at the Guild bench.
+
+Each order checks the full cost before taking anything, puts one item
+in the bag and saves immediately. Gear in use and goods on the bench
+stay put. Crafting fees are independent of Guild bench sale prices.
+
+Added original pixel art, shop previews and tests for payment, gear,
+switching shops and saving inside the forge. All 270 GUT tests passed
+in a clean copy with Godot 4.8.

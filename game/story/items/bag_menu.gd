@@ -133,7 +133,7 @@ func _refresh(preferred_target: Button = null) -> void:
 		%ItemName.text = ""
 		%Effect.text = "Your bag is empty."
 		if gear_slot != GearSlot.NONE:
-			%Effect.text = "No spares in your bag. You can find gear in battle rewards."
+			%Effect.text = "No spares in your bag. Try battles or Southgate’s blacksmith."
 		%UseOn.hide()
 		%Targets.hide()
 		if $Card/Gear/Unequip.is_visible_in_tree():
@@ -176,7 +176,7 @@ func _select_slot(index: int) -> void:
 	if item.gear_slot != GearSlot.NONE:
 		%UseOn.hide()
 		%Targets.hide()
-		%Effect.text = "%s  •  %s\n%s" % [StoryItem.SLOT_NAMES[item.gear_slot], item.bonus_text(), item.description]
+		%Effect.text = "%s\n%s" % [item.effect_text(), item.description]
 		if gear_slot != GearSlot.NONE:
 			var same := selected == party.equipped(gear_member, gear_slot)
 			$Card/Gear/Equip.disabled = same

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/frost_saber.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+display_name = "Frost Saber"
+icon = ExtResource("icon")
+description = "A fang blade that never thaws."
+heal_hp = 0
+gear_slot = 1
+gear_bonus = 3
+sale_price = 80

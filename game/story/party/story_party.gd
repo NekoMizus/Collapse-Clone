@@ -30,6 +30,10 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"frostfang": preload("res://game/story/items/definitions/frostfang.tres"),
 	&"alphafang": preload("res://game/story/items/definitions/alphafang.tres"),
 	&"silver_whisker": preload("res://game/story/items/definitions/silver_whisker.tres"),
+	&"coral_axe": preload("res://game/story/items/definitions/coral_axe.tres"),
+	&"tide_shield": preload("res://game/story/items/definitions/tide_shield.tres"),
+	&"scale_mail": preload("res://game/story/items/definitions/scale_mail.tres"),
+	&"frost_saber": preload("res://game/story/items/definitions/frost_saber.tres"),
 	&"mint_salve": preload("res://game/story/items/definitions/mint_salve.tres"),
 	&"star_elixir": preload("res://game/story/items/definitions/star_elixir.tres"),
 	&"mana_potion": preload("res://game/story/items/definitions/mana_potion.tres"),
@@ -42,12 +46,21 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"green_bomb": preload("res://game/story/items/definitions/green_bomb.tres"),
 	&"black_bomb": preload("res://game/story/items/definitions/black_bomb.tres"),
 }
-# Ingredients from the bag for one dose at Ivy's counter.
-const MEDICINES := {
-	&"mint_salve": {&"gelatin": 2},
-	&"bandage": {&"white_wolf_pelt": 1},
-	&"mana_potion": {&"bat_wings": 1, &"feather": 1},
-	&"star_elixir": {&"snake_venom": 1, &"silver_whisker": 1},
+enum Shop { APOTHECARY, BLACKSMITH }
+# Each fee pays for one item. Guild bench sale prices are independent.
+const RECIPES := {
+	Shop.APOTHECARY: {
+		&"mint_salve": {"fee": 5, "ingredients": {&"gelatin": 2}},
+		&"bandage": {"fee": 5, "ingredients": {&"white_wolf_pelt": 1}},
+		&"mana_potion": {"fee": 10, "ingredients": {&"bat_wings": 1, &"feather": 1}},
+		&"star_elixir": {"fee": 20, "ingredients": {&"snake_venom": 1, &"silver_whisker": 1}},
+	},
+	Shop.BLACKSMITH: {
+		&"coral_axe": {"fee": 20, "ingredients": {&"crab_claw": 2}},
+		&"tide_shield": {"fee": 25, "ingredients": {&"shell": 2, &"crab_claw": 1}},
+		&"scale_mail": {"fee": 40, "ingredients": {&"snake_hide": 2, &"bear_hide": 1}},
+		&"frost_saber": {"fee": 50, "ingredients": {&"frostfang": 1, &"bear_claw": 1}},
+	},
 }
 # One-based board kinds, followed by ClassicRound.BLACK_KIND.
 const DYES := {&"red_bomb": "Red", &"blue_bomb": "Blue", &"green_bomb": "Green", &"purple_bomb": "Purple"}
@@ -353,22 +366,25 @@ static func coin_text(amount: int) -> String:
 	return "1 coin" if amount == 1 else "%d coins" % amount
 
 
-func can_make_medicine(medicine: StringName) -> bool:
-	if not MEDICINES.has(medicine):
+func can_craft(shop: Shop, item: StringName) -> bool:
+	if not RECIPES.has(shop) or not RECIPES[shop].has(item):
 		return false
-	var recipe: Dictionary = MEDICINES[medicine]
-	for ingredient: StringName in recipe:
-		if item_count(ingredient) < recipe[ingredient]:
+	var recipe: Dictionary = RECIPES[shop][item]
+	if coins < recipe.fee:
+		return false
+	for ingredient: StringName in recipe.ingredients:
+		if item_count(ingredient) < recipe.ingredients[ingredient]:
 			return false
 	return true
 
 
-func make_medicine(medicine: StringName) -> bool:
-	if not can_make_medicine(medicine) or not add_item(medicine):
+func craft(shop: Shop, item: StringName) -> bool:
+	if not can_craft(shop, item) or not add_item(item):
 		return false
-	var recipe: Dictionary = MEDICINES[medicine]
-	for ingredient: StringName in recipe:
-		_remove_item(ingredient, recipe[ingredient])
+	var recipe: Dictionary = RECIPES[shop][item]
+	coins -= recipe.fee
+	for ingredient: StringName in recipe.ingredients:
+		_remove_item(ingredient, recipe.ingredients[ingredient])
 	return true
 
 

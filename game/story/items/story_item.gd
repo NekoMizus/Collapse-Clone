@@ -29,6 +29,8 @@ func bonus_text() -> String:
 
 
 func effect_text() -> String:
+	if gear_slot != GearSlot.NONE:
+		return "%s  •  %s" % [SLOT_NAMES[gear_slot], bonus_text()]
 	if heal_hp > 0 and restore_special > 0:
 		return "+%d HP and +%d%% special." % [heal_hp, restore_special]
 	if heal_hp > 0:

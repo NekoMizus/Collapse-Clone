@@ -34,15 +34,18 @@ const VISITORS := {
 }
 const HOLT_HOUSE := "Holt’s House"
 const BAKERY := "Bakery"
+const BLACKSMITH := "Blacksmith"
 const APOTHECARY := "Apothecary"
 const NORA_HOUSE := "Nora’s House"
 const BEN_HOUSE := "Ben’s House"
 # Each Southgate interior has a named Sprite2D for its host.
 const TOWN_ROOMS := {
-	HOLT_HOUSE: "Holt", BAKERY: "Baker", NORA_HOUSE: "Nora", APOTHECARY: "Ivy", BEN_HOUSE: "Ben",
+	HOLT_HOUSE: "Holt", BAKERY: "Baker", BLACKSMITH: "Flint",
+	NORA_HOUSE: "Nora", APOTHECARY: "Ivy", BEN_HOUSE: "Ben",
 }
 const ROOMS := {
 	BAKERY: preload("res://game/story/overworld/southgate/bakery.tscn"),
+	BLACKSMITH: preload("res://game/story/overworld/southgate/blacksmith.tscn"),
 	APOTHECARY: preload("res://game/story/overworld/southgate/apothecary.tscn"),
 	HOLT_HOUSE: preload("res://game/story/overworld/southgate/holt_house.tscn"),
 	NORA_HOUSE: preload("res://game/story/overworld/southgate/nora_house.tscn"),
@@ -318,8 +321,12 @@ func _inspect(at: Vector2i) -> void:
 			inspected.emit("Ku|ro, look! A %s! In|to the bag it goes." % StoryParty.ITEM_DATABASE[party.crate_bomb].display_name)
 		else:
 			inspected.emit("My bag’s full. I’ll come back for it.")
-	elif key == "host" or (room in [BAKERY, APOTHECARY] and key == "reception"):
+	elif key == "host" or (room in [BAKERY, APOTHECARY, BLACKSMITH] and key == "reception"):
 		talked_to_host.emit()
+	elif room == BLACKSMITH and key == "table":
+		inspected.emit("The scales are sewn on one by one. Ku|ro, don’t pull that thread!")
+	elif room == BLACKSMITH and key == "barrel":
+		inspected.emit("A bar|rel of wa|ter for cool|ing blades. I can see my face in it!")
 	elif room == APOTHECARY and key == "barrel":
 		inspected.emit("Mint and hon|ey! I could smell them all the way out in the street.")
 	elif room == BAKERY and key == "table":

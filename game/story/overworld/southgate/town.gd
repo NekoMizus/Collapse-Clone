@@ -11,6 +11,7 @@ const SIZE := Vector2i(46, 24)
 const GUILD := Vector2i(12, 9)
 const HOLT_HOUSE := Vector2i(4, 9)
 const BAKERY := Vector2i(22, 9)
+const BLACKSMITH := Vector2i(5, 17)
 const NORA_HOUSE := Vector2i(12, 17)
 const APOTHECARY := Vector2i(23, 17)
 const BARREL := APOTHECARY + Vector2i(3, 0)
@@ -19,6 +20,7 @@ const Guild := preload("res://game/story/overworld/southgate/guild.gd")
 const HOUSES := {
 	HOLT_HOUSE: Guild.HOLT_HOUSE,
 	BAKERY: Guild.BAKERY,
+	BLACKSMITH: Guild.BLACKSMITH,
 	NORA_HOUSE: Guild.NORA_HOUSE,
 	APOTHECARY: Guild.APOTHECARY,
 	BEN_HOUSE: Guild.BEN_HOUSE,
@@ -66,7 +68,7 @@ const SHRUB := 22
 const LAMP := 23
 const CORNER := 24
 const SHOPS := {
-	Vector2i(5, 17): "The black|smith’s forge. I can feel the heat from here!",
+	BLACKSMITH + Vector2i.LEFT: "The black|smith’s forge. I can feel the heat from here!",
 	Vector2i(29, 9): "The wiz|ard’s tow|er. How many stairs do you think that is?",
 }
 
@@ -114,7 +116,7 @@ func _ready() -> void:
 		for y in [12, 20]:
 			_put(Vector2i(x, y), SHRUB)
 	_house(GUILD, RED, CREST, 3)
-	_house(Vector2i(5, 17), BLUE, ANVIL)
+	_house(BLACKSMITH, BLUE, ANVIL)
 	_house(APOTHECARY, GREEN, FLASK)
 	var barrel := Sprite2D.new()
 	barrel.texture = preload("res://assets/overworld/southgate/guild.png")

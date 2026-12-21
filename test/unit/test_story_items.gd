@@ -1,6 +1,7 @@
 extends GutTest
 
 const GearSlot := StoryItem.GearSlot
+const Shop := StoryParty.Shop
 
 
 func test_gear_moves_one_copy_and_rejects_unavailable_or_wrong_items() -> void:
@@ -198,17 +199,19 @@ func test_mana_potion_caps_charge_and_preserves_unused_doses() -> void:
 
 func test_apothecary_checks_the_whole_recipe_and_only_uses_bag_stock() -> void:
 	var party := StoryParty.new()
+	party.coins = 10
 	party.add_item(&"gelatin")
 	party.add_item(&"bat_wings")
 	party.add_item(&"feather")
 	party.move_to_display(&"feather")
 	var before := party.snapshot()
 	for item in [&"mint_salve", &"mana_potion", &"red_bomb", &"missing"]:
-		assert_false(party.can_make_medicine(item))
-		assert_false(party.make_medicine(item))
+		assert_false(party.can_craft(Shop.APOTHECARY, item))
+		assert_false(party.craft(Shop.APOTHECARY, item))
 	assert_eq(party.snapshot(), before)
 	assert_true(party.reclaim(&"feather"))
-	assert_true(party.make_medicine(&"mana_potion"))
+	assert_true(party.craft(Shop.APOTHECARY, &"mana_potion"))
+	assert_eq(party.coins, 0)
 	assert_eq(party.item_count(&"mana_potion"), 1)
 	assert_eq(party.item_count(&"bat_wings"), 0)
 	assert_eq(party.item_count(&"feather"), 0)
@@ -217,21 +220,88 @@ func test_apothecary_checks_the_whole_recipe_and_only_uses_bag_stock() -> void:
 
 func test_apothecary_makes_one_dose_at_a_time_without_advancing_the_day() -> void:
 	var party := StoryParty.new()
+	party.coins = 40
 	party.add_item(&"gelatin", 5)
 	party.add_item(&"white_wolf_pelt")
 	party.add_item(&"silver_whisker")
 	party.add_item(&"snake_venom")
 	party.add_item(&"magical_girl_manga")
 	for medicine in [&"mint_salve", &"mint_salve", &"bandage", &"star_elixir"]:
-		assert_true(party.can_make_medicine(medicine))
-		assert_true(party.make_medicine(medicine))
-	assert_false(party.make_medicine(&"mint_salve"))
+		assert_true(party.can_craft(Shop.APOTHECARY, medicine))
+		assert_true(party.craft(Shop.APOTHECARY, medicine))
+	assert_false(party.craft(Shop.APOTHECARY, &"mint_salve"))
 	party.restore(party.snapshot())
 	assert_eq(party.snapshot().items, {
 		&"gelatin": 1, &"magical_girl_manga": 1, &"mint_salve": 2, &"bandage": 1, &"star_elixir": 1,
 	})
 	assert_eq(party.day, 1)
+	assert_eq(party.coins, 5)
+
+
+func test_each_recipe_requires_its_own_counter_and_full_fee_before_taking_anything() -> void:
+	for shop: StoryParty.Shop in StoryParty.RECIPES:
+		var other := Shop.APOTHECARY if shop == Shop.BLACKSMITH else Shop.BLACKSMITH
+		for product: StringName in StoryParty.RECIPES[shop]:
+			var recipe: Dictionary = StoryParty.RECIPES[shop][product]
+			assert_gt(recipe.fee, 0, product)
+			var party := StoryParty.new()
+			for ingredient: StringName in recipe.ingredients:
+				assert_true(party.add_item(ingredient, recipe.ingredients[ingredient]))
+			party.coins = recipe.fee - 1
+			var before := party.snapshot()
+			assert_false(party.can_craft(shop, product))
+			assert_false(party.craft(shop, product))
+			assert_eq(party.snapshot(), before)
+			party.coins += 1
+			assert_false(party.craft(other, product))
+			assert_true(party.can_craft(shop, product))
+			assert_true(party.craft(shop, product))
+			assert_eq(party.coins, 0)
+			assert_eq(party.held_items(), [product])
+			assert_eq(party.item_count(product), 1)
+
+
+func test_blacksmith_leaves_equipped_and_listed_parts_alone() -> void:
+	var party := StoryParty.new()
+	var yui := StoryParty.Character.YUI
+	party.coins = 50
+	party.add_item(&"crab_claw", 3)
+	party.change_gear(yui, GearSlot.WEAPON, &"crab_claw")
+	party.move_to_display(&"crab_claw")
+	var before := party.snapshot()
+	assert_false(party.craft(Shop.BLACKSMITH, &"coral_axe"))
+	assert_eq(party.snapshot(), before)
+	party.add_item(&"crab_claw")
+	assert_true(party.craft(Shop.BLACKSMITH, &"coral_axe"))
+	assert_eq(party.coins, 30)
+	assert_eq(party.item_count(&"crab_claw"), 0)
+	assert_eq(party.display[&"crab_claw"], 1)
+	assert_eq(party.equipped(yui, GearSlot.WEAPON), &"crab_claw")
+	assert_true(party.change_gear(yui, GearSlot.WEAPON, &"coral_axe"))
+	assert_eq(party.gear_bonus(yui, &"attack"), 2)
+
+
+func test_forged_gear_fills_all_three_slots_and_keeps_its_bonuses_on_reload() -> void:
+	var party := StoryParty.new()
+	var yui := StoryParty.Character.YUI
+	party.coins = 115
+	party.add_item(&"shell", 2)
+	party.add_item(&"crab_claw")
+	party.add_item(&"bear_hide")
+	party.add_item(&"snake_hide", 2)
+	party.add_item(&"bear_claw")
+	party.add_item(&"frostfang")
+	for item in [&"tide_shield", &"scale_mail", &"frost_saber"]:
+		assert_true(party.craft(Shop.BLACKSMITH, item))
+	assert_true(party.change_gear(yui, GearSlot.SHIELD, &"tide_shield"))
+	assert_true(party.change_gear(yui, GearSlot.ARMOR, &"scale_mail"))
+	assert_true(party.change_gear(yui, GearSlot.WEAPON, &"frost_saber"))
+	party.restore(party.snapshot())
 	assert_eq(party.coins, 0)
+	assert_eq(party.day, 1)
+	assert_true(party.held_items().is_empty())
+	assert_eq(party.gear_bonus(yui, &"defence"), 5)
+	assert_eq(party.gear_bonus(yui, &"attack"), 3)
 
 
 func test_medicines_cap_both_stats_and_preserve_a_dose_if_neither_can_improve() -> void:

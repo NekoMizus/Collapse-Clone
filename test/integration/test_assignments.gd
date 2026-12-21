@@ -1248,6 +1248,7 @@ func test_bear_job_survives_travel_and_reload_and_pays_once() -> void:
 func test_apothecary_counter_saves_immediately_and_exits_at_the_right_door() -> void:
 	var doorstep := Town.APOTHECARY + Vector2i.DOWN
 	var yui := StoryParty.Character.YUI
+	story.party.coins = 6
 	story.party.take_damage(yui, 6)
 	story.party.add_item(&"gelatin", 3)
 	story._enter_town({"cell": doorstep, "cat": doorstep + Vector2i.RIGHT, "facing": Vector2i.UP})
@@ -1260,13 +1261,15 @@ func test_apothecary_counter_saves_immediately_and_exits_at_the_right_door() -> 
 		story.guild._physics_process(story.guild.STEP_TIME)
 	assert_false(story.guild.can_enter(Vector2i(6, 5)))
 	story.guild.interact()
-	var menu = story.get_node("MedicineMenu")
+	var menu = story.get_node("CraftingMenu")
 	assert_true(menu.visible)
 	assert_false(story.guild.exploring)
 	assert_eq(story.mode, story.Mode.FIELD_MENU)
 	var row = menu.recipes.get_node("mint_salve")
 	var make: Button = row.get_node("Make")
 	assert_true(make.has_focus())
+	assert_eq(menu.get_node("Paper/Wallet/Balance").text, "6 coins")
+	assert_eq(row.get_node("Price/Fee").text, "5")
 	assert_eq(row.get_node("Ingredients/gelatin/Count").text, "3 / 2")
 	assert_true(menu.recipes.get_node("mana_potion/Make").disabled)
 	make.pressed.emit()
@@ -1274,11 +1277,14 @@ func test_apothecary_counter_saves_immediately_and_exits_at_the_right_door() -> 
 	assert_true(menu.close.has_focus())
 	assert_eq(row.get_node("Ingredients/gelatin/Count").text, "1 / 2")
 	assert_eq(row.get_node("Stock").text, "In bag  ×1")
+	assert_eq(menu.get_node("Paper/Wallet/Balance").text, "1 coin")
+	assert_eq(story.get_node("Encounters").text, "DAY 1  /  1 COIN")
 	assert_string_contains(menu.get_node("Paper/Message").text, "Mint Salve")
 	assert_eq(profile.story_slot(1).location, "house")
 	load_story()
 	assert_eq(story.guild.room, "Apothecary")
 	assert_eq(story.guild.cell, Vector2i(6, 6))
+	assert_eq(story.party.coins, 1)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.party.item_count(&"mint_salve"), 1)
 	assert_eq(story.party.member_hp(yui), 4)
@@ -1297,6 +1303,8 @@ func test_apothecary_counter_saves_immediately_and_exits_at_the_right_door() -> 
 
 func test_ivy_shows_missing_supplies_and_cancel_preserves_the_bag() -> void:
 	var doorstep := Town.APOTHECARY + Vector2i.DOWN
+	story.party.coins = 4
+	story.party.add_item(&"gelatin", 2)
 	story._enter_town({"cell": doorstep, "cat": doorstep + Vector2i.RIGHT})
 	story.town.walk(Vector2i.UP)
 	var guild = story.guild
@@ -1304,9 +1312,10 @@ func test_ivy_shows_missing_supplies_and_cancel_preserves_the_bag() -> void:
 	guild.facing = Vector2i.RIGHT
 	var before: Dictionary = story.party.snapshot()
 	guild.interact()
-	var menu = story.get_node("MedicineMenu")
+	var menu = story.get_node("CraftingMenu")
 	assert_true(menu.visible)
 	assert_true(menu.close.has_focus())
+	assert_eq(menu.recipes.get_node("mint_salve/Make").tooltip_text, "Short by 1 coin")
 	for row in menu.recipes.get_children():
 		assert_true(row.get_node("Make").disabled)
 		for entry in row.get_node("Ingredients").get_children():
@@ -1318,6 +1327,78 @@ func test_ivy_shows_missing_supplies_and_cancel_preserves_the_bag() -> void:
 	assert_false(menu.visible)
 	assert_true(guild.exploring)
 	assert_eq(story.party.snapshot(), before)
+
+
+func test_blacksmith_charges_once_and_saves_the_gear_at_the_counter() -> void:
+	var doorstep := Town.BLACKSMITH + Vector2i.DOWN
+	story.party.coins = 25
+	story.party.add_item(&"crab_claw", 4)
+	story.party.add_item(&"shell", 2)
+	story._enter_town({"cell": doorstep, "cat": doorstep + Vector2i.RIGHT})
+	story.town.walk(Vector2i.UP)
+	assert_eq(story.guild.room, "Blacksmith")
+	assert_eq(story.guild.host.name, &"Flint")
+	for step in 2:
+		assert_true(story.guild.walk(Vector2i.UP))
+		story.guild._physics_process(story.guild.STEP_TIME)
+	assert_false(story.guild.can_enter(Vector2i(6, 5)))
+	story.guild.interact()
+	var menu = story.get_node("CraftingMenu")
+	assert_true(menu.visible)
+	assert_false(story.guild.exploring)
+	assert_eq(menu.get_node("Paper/Title").text, "Flint’s Forge")
+	assert_eq(menu.get_node("Paper/Wallet/Balance").text, "25 coins")
+	var axe = menu.recipes.get_node("coral_axe")
+	var shield = menu.recipes.get_node("tide_shield")
+	assert_eq(axe.get_node("Price/Fee").text, "20")
+	assert_string_contains(axe.get_node("Effect").text, "+2 Attack")
+	assert_true(axe.get_node("Make").has_focus())
+	assert_false(shield.get_node("Make").disabled)
+	axe.get_node("Make").pressed.emit()
+	assert_eq(axe.get_node("Ingredients/crab_claw/Count").text, "2 / 2")
+	assert_eq(axe.get_node("Stock").text, "In bag  ×1")
+	assert_true(axe.get_node("Make").disabled)
+	assert_true(shield.get_node("Make").disabled)
+	assert_true(menu.close.has_focus())
+	assert_eq(menu.get_node("Paper/Wallet/Balance").text, "5 coins")
+	axe.get_node("Make").pressed.emit()
+	assert_eq(story.party.item_count(&"coral_axe"), 1)
+	assert_eq(story.party.coins, 5)
+	load_story()
+	assert_eq(story.guild.room, "Blacksmith")
+	assert_eq(story.guild.cell, Vector2i(6, 6))
+	assert_eq(story.party.coins, 5)
+	assert_eq(story.party.item_count(&"crab_claw"), 2)
+	assert_eq(story.party.item_count(&"coral_axe"), 1)
+	story.guild.place_party(Vector2i(6, 8), Vector2i(7, 8))
+	story.guild.walk(Vector2i.DOWN)
+	assert_same(story.field, story.town)
+	assert_eq(story.town.cell, doorstep)
+
+
+func test_changing_shops_shows_only_the_current_hosts_recipes() -> void:
+	var menu = story.get_node("CraftingMenu")
+	story.party.coins = 50
+	story.party.add_item(&"gelatin", 2)
+	story.party.add_item(&"crab_claw", 2)
+	story._enter_town()
+	for door in [Town.BLACKSMITH, Town.APOTHECARY, Town.BLACKSMITH]:
+		var step: Vector2i = door + Vector2i.DOWN
+		story.town.place_party(step, step + Vector2i.RIGHT)
+		story.town.facing = Vector2i.UP
+		story.town.interact()
+		story.guild.place_party(Vector2i(5, 3), Vector2i(5, 2))
+		story.guild.facing = Vector2i.RIGHT
+		story.guild.interact()
+		assert_true(menu.visible)
+		assert_eq(menu.recipes.get_child_count(), 4)
+		assert_eq(menu.recipes.has_node("coral_axe"), door == Town.BLACKSMITH)
+		assert_eq(menu.recipes.has_node("mint_salve"), door == Town.APOTHECARY)
+		assert_same(menu.get_node("Paper/Stamp/Host").texture, story.guild.host.texture)
+		menu.close.pressed.emit()
+		story.guild.place_party(Vector2i(7, 8), Vector2i(6, 8))
+		story.guild.walk(Vector2i.DOWN)
+	assert_eq(story.party.coins, 50)
 
 
 func test_apothecary_barrel_and_mana_potion() -> void:
@@ -1493,7 +1574,7 @@ func test_beach_mission_survives_town_and_pays_once_after_reporting() -> void:
 	assert_eq(story.party.coins, before + 500)
 
 
-func test_full_beach_collection_fits_bag_and_bench_after_reload() -> void:
+func test_full_item_collection_fits_bag_and_bench_after_reload() -> void:
 	for item in StoryParty.ITEM_DATABASE:
 		assert_true(story.party.add_item(item))
 	story._save_checkpoint()
@@ -1501,8 +1582,11 @@ func test_full_beach_collection_fits_bag_and_bench_after_reload() -> void:
 	var bag = story.get_node("BagMenu")
 	bag.open_for(story.party)
 	assert_eq(bag.items.size(), StoryParty.ITEM_DATABASE.size())
-	var slots = bag.get_node("%Slots")
-	assert_eq(slots.get_child_count(), 30)
+	var slots: GridContainer = bag.get_node("%Slots")
+	assert_eq(slots.get_child_count() % slots.columns, 0)
+	assert_between(slots.get_child_count() - bag.items.size(), 0, slots.columns - 1)
+	await get_tree().process_frame
+	assert_true(bag.get_node("Card").get_global_rect().encloses(slots.get_global_rect()))
 	var last: int = bag.items.size() - 1
 	slots.get_child(last).pressed.emit()
 	assert_eq(bag.selected, bag.items[last])

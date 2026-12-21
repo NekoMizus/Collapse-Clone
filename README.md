@@ -50,18 +50,33 @@ To change when hidden items return, open [hidden_items.tres](game/story/items/hi
 
 [Preview the forest](art/previews/overworld/story_opening.png) · [Preview a battle](art/previews/battle/story_battle.png)
 
+### Crafting in Southgate
+
+On the lower street, enter either shop and face the shopkeeper or counter. Press **X** to see your coins, each recipe’s fee and where to find the materials. Red numbers show what you’re short of. To earn coins overnight, leave spare items on the Guild bench before bed.
+
+**Make one** and **Forge one** each spend the listed coins and materials, put one item in your bag and save immediately. Equipped gear and goods on the bench stay put. To tune fees independently of resale prices, edit `RECIPES` in [story_party.gd](game/story/party/story_party.gd).
+
+### Flint’s Forge
+
+The [blacksmith](art/previews/southgate/blacksmith.png) works under the blue roof with the anvil sign. The [forge menu](art/previews/ui/forge_menu.png) shows the slot and bonus for each piece. Tap a character’s card to equip it.
+
+| Gear | Materials | Coins | Slot and bonus |
+| --- | --- | ---: | --- |
+| Coral Axe | 2 Crab Claws | 20 | Weapon, +2 Attack |
+| Tide Shield | 2 Shells and 1 Crab Claw | 25 | Shield, +2 Defence |
+| Scale Mail | 2 Snake Hides and 1 Bear Hide | 40 | Armor, +3 Defence |
+| Frost Saber | 1 Frostfang and 1 Bear Claw | 50 | Weapon, +3 Attack |
+
 ### Ivy’s Apothecary
 
-Look for the green roof and flask sign on Southgate’s lower street. Inside [Ivy’s shop](art/previews/southgate/apothecary.png), face her or the counter and press **X**. The [recipe menu](art/previews/ui/medicine_menu.png) shows what’s in your bag, how much you need and which monsters drop each ingredient.
+Look for the green roof and flask sign above [Ivy’s shop](art/previews/southgate/apothecary.png). Her [recipe menu](art/previews/ui/medicine_menu.png) lists the effect of each dose.
 
-| Medicine | Ingredients for one dose | Effect on one ally |
-| --- | --- | --- |
-| Mint Salve | 2 Gelatin | Restores 10 HP. |
-| Bandage | 1 White Wolf Pelt | Stops bleeding in battle. |
-| Mana Potion | 1 pair of Bat Wings and 1 Feather | Adds 25 points of special charge. |
-| Star Elixir | 1 Snake Venom and 1 Silver Whisker | Restores 20 HP and adds 50 points of special charge. |
-
-Choose **Make one** to trade the listed ingredients for one dose. Ivy works for free, and the medicine goes straight into your bag. Each trade saves immediately. Items on the Guild bench stay there.
+| Medicine | Ingredients for one dose | Coins | Effect on one ally |
+| --- | --- | ---: | --- |
+| Mint Salve | 2 Gelatin | 5 | Restores 10 HP. |
+| Bandage | 1 White Wolf Pelt | 5 | Stops bleeding in battle. |
+| Mana Potion | 1 pair of Bat Wings and 1 Feather | 10 | Adds 25 points of special charge. |
+| Star Elixir | 1 Snake Venom and 1 Silver Whisker | 20 | Restores 20 HP and adds 50 points of special charge. |
 
 Use the salve, potion and elixir from your bag while exploring or fighting. The elixir works when either HP or special charge is low. If both are full, you keep the dose.
 
