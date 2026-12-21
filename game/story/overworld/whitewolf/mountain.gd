@@ -44,6 +44,8 @@ const PACK := [Vector2i(9, 28), Vector2i(19, 27), Vector2i(16, 20),
 const RABBITS := [Vector2i(6, 26), Vector2i(11, 19), Vector2i(16, 14)]
 const MOUTH := Vector2i(15, 10)
 const DEN_MOUTH := Vector2i(9, 24)
+const ARCH_REGION := Rect2(48, 32, 48, 32)
+const SKELETON_REGION := Rect2(128, 32, 16, 32)
 # Keep the room outside the pass camera limits so saves use ordinary field coordinates.
 const CAVE := Vector2i(38, 1)
 const EXIT := CAVE + Vector2i(5, 7)
@@ -85,8 +87,8 @@ func _ready() -> void:
 				$Pass/Rocks.set_cell(at, 0, atlas)
 			if tile not in [".", "s", "p"]:
 				blocked[at] = true
-	$Pass/Rocks.set_cell(MOUTH, 0, Vector2i(3, 2))
-	$Pass/Rocks.set_cell(DEN_MOUTH, 0, Vector2i(3, 2))
+	_place_scenery(&"CaveEntrance", MOUTH, ARCH_REGION)
+	_place_scenery(&"DenEntrance", DEN_MOUTH, ARCH_REGION)
 	_build_cave()
 	boss = $Pass/AlphaWolf
 	boss_spawn = Vector2i(13, 5)
@@ -101,6 +103,19 @@ func _ready() -> void:
 	setup_encounters()
 	arrive_from_wood()
 	$HowlTimer.timeout.connect(_howl)
+
+
+# Keep these multi-cell drawings intact even if the tileset is saved as single cells.
+func _place_scenery(node_name: StringName, at: Vector2i, region: Rect2) -> void:
+	var sprite := Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = preload("res://assets/overworld/whitewolf/terrain.png")
+	sprite.material = $Pass/Rocks.material
+	sprite.region_enabled = true
+	sprite.region_rect = region
+	sprite.position = _feet(at)
+	sprite.offset.y = -region.size.y / 2
+	map.add_child(sprite)
 
 
 func _build_cave() -> void:
@@ -121,7 +136,7 @@ func _build_cave() -> void:
 			elif tile != " ":
 				ground.set_cell(at, 0, CAVE_TILES[tile])
 				blocked[at] = true
-	$Pass/Rocks.set_cell(SKELETON, 0, Vector2i(8, 2))
+	_place_scenery(&"Skeleton", SKELETON, SKELETON_REGION)
 	$Pass/Rocks.set_cell(BAG, 0, Vector2i(9, 2))
 	blocked[SKELETON] = true
 	blocked[BAG] = true

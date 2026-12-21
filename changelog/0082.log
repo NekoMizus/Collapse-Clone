@@ -1,0 +1,13 @@
+Keep the mountain cave entrances and skeleton from getting clipped again
+
+The tileset lost the sizes for the cave arch and skeleton a second time.
+That left only the top-left 16 by 16 pixels of each drawing visible.
+
+White Wolf Mountain now draws both arches and the skeleton directly from
+fixed regions of the existing terrain image. Removed their unused tileset
+entries. The drawings keep their original positions and colors. Cave travel,
+blocked cells and the Bandage pickup are unchanged.
+
+Updated the mountain test to check the image, region, displayed size and
+alignment of each sprite. Verified the artwork with the broken tileset
+and with the old entries removed.
