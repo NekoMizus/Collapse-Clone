@@ -9,4 +9,5 @@ display_name = "Shell"
 icon = ExtResource("icon")
 description = "A pearly shell with a pink rim."
 heal_hp = 0
+gear_slot = 2
 sale_price = 8

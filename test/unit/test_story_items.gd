@@ -1,5 +1,65 @@
 extends GutTest
 
+const GearSlot := StoryItem.GearSlot
+
+
+func test_gear_moves_one_copy_and_rejects_unavailable_or_wrong_items() -> void:
+	var party := StoryParty.new()
+	var yui := StoryParty.Character.YUI
+	var stoica := StoryParty.Character.STOICA
+	party.add_item(&"crab_claw", 2)
+	party.add_item(&"bear_claw")
+	party.add_item(&"gelatin")
+	party.add_item(&"shell")
+	assert_false(party.change_gear(stoica, GearSlot.WEAPON, &"bear_claw"))
+	party.invite(stoica)
+	assert_true(party.change_gear(stoica, GearSlot.WEAPON, &"crab_claw"))
+	assert_eq(party.item_count(&"crab_claw"), 1)
+	assert_true(party.move_to_display(&"bear_claw"))
+	assert_eq(party.available_gear(GearSlot.WEAPON), [&"crab_claw"])
+	assert_false(party.change_gear(stoica, GearSlot.WEAPON, &"bear_claw"))
+	assert_false(party.change_gear(stoica, GearSlot.WEAPON, &"gelatin"))
+	assert_false(party.change_gear(stoica, GearSlot.WEAPON, &"shell"))
+	assert_false(party.change_gear(stoica, GearSlot.NONE, &"gelatin"))
+	assert_eq(party.equipped(stoica, GearSlot.WEAPON), &"crab_claw")
+	assert_true(party.change_gear(yui, GearSlot.WEAPON, &"crab_claw"))
+	assert_true(party.available_gear(GearSlot.WEAPON).is_empty())
+	assert_false(party.move_to_display(&"crab_claw"))
+	assert_true(party.reclaim(&"bear_claw"))
+	assert_true(party.change_gear(stoica, GearSlot.WEAPON, &"bear_claw"))
+	assert_eq(party.item_count(&"crab_claw"), 1)
+	assert_eq(party.item_count(&"bear_claw"), 0)
+	assert_false(party.change_gear(yui, GearSlot.WEAPON, &"bear_claw"))
+	assert_true(party.change_gear(stoica, GearSlot.WEAPON))
+	assert_false(party.change_gear(stoica, GearSlot.WEAPON))
+	assert_eq(party.item_count(&"bear_claw"), 1)
+	assert_eq(party.equipped(yui, GearSlot.WEAPON), &"crab_claw")
+
+
+func test_gear_survives_rest_and_reload_without_copying_or_leaking_between_saves() -> void:
+	var party := StoryParty.new()
+	var stoica := StoryParty.Character.STOICA
+	party.invite(stoica)
+	party.add_item(&"bear_hide")
+	party.change_gear(stoica, GearSlot.ARMOR, &"bear_hide")
+	party.dismiss_companions()
+	var saved := party.snapshot()
+	party.invite(stoica)
+	party.change_gear(stoica, GearSlot.ARMOR)
+	party.restore(saved)
+	assert_false(party.is_active(stoica))
+	assert_eq(party.item_count(&"bear_hide"), 0)
+	party.invite(stoica)
+	assert_eq(party.equipped(stoica, GearSlot.ARMOR), &"bear_hide")
+	assert_eq(party.gear_bonus(stoica, &"defence"), 2)
+	saved.members[stoica].gear = {GearSlot.WEAPON: &"shell", GearSlot.ARMOR: &"missing", GearSlot.SHIELD: 4}
+	party.restore(saved)
+	assert_eq(party.gear_bonus(stoica, &"defence"), 0)
+	assert_eq(party.equipped(stoica, GearSlot.WEAPON), &"")
+	party.restore({"items": {&"shell": 1}})
+	assert_eq(party.equipped(StoryParty.Character.YUI, GearSlot.SHIELD), &"")
+	assert_eq(party.available_gear(GearSlot.SHIELD), [&"shell"])
+
 
 func test_gelatin_stacks_caps_healing_and_consumes_only_on_success() -> void:
 	var party := StoryParty.new()

@@ -7,6 +7,7 @@
 script = ExtResource("item")
 display_name = "Royal Carapace"
 icon = ExtResource("icon")
-description = "Shield • +1 party defence while carried. Does not stack."
+description = "Also grants +1 party Defence while carried or equipped. Does not stack."
 heal_hp = 0
+gear_slot = 2
 sale_price = 200

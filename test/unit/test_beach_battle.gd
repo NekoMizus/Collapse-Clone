@@ -136,6 +136,27 @@ func test_royal_carapace_protects_only_while_carried_and_does_not_stack() -> voi
 	assert_eq(battle._incoming_damage(YUI, 4), 4)
 
 
+func test_gear_bonuses_apply_to_the_wearer_without_changing_levels_or_xp() -> void:
+	var battle := Battle.new(42, SAND, 6)
+	var party := battle.party
+	party.invite(STOICA)
+	for item in [&"crab_claw", &"shell", &"rabbit_hide"]:
+		party.add_item(item)
+		party.change_gear(YUI, StoryParty.ITEM_DATABASE[item].gear_slot, item)
+	var blocks := PackedByteArray([ClassicRound.shaped_block(YUI, ClassicRound.Shape.SPADE)])
+	assert_eq(battle._resolve_blocks(YUI, blocks), 2)
+	assert_eq(party.skills_for(YUI).level(&"attack"), 1)
+	assert_eq(party.skills_for(YUI).experience(&"attack"), 1)
+	assert_eq(battle._incoming_damage(YUI, 6), 2)
+	assert_eq(battle._incoming_damage(STOICA, 6), 6)
+	party.add_item(&"royal_carapace", 2)
+	party.change_gear(YUI, StoryItem.GearSlot.SHIELD, &"royal_carapace")
+	assert_eq(battle._incoming_damage(STOICA, 6), 3)
+	party.move_to_display(&"royal_carapace")
+	assert_eq(battle._incoming_damage(STOICA, 6), 3)
+	assert_eq(battle._incoming_damage(YUI, 8), 2)
+
+
 func test_beach_drops_and_mimic_pool() -> void:
 	assert_eq(SAND.extra_drop_percent, {&"bucket_of_sand": 50})
 	assert_eq(HERMIT.extra_drop_percent, {&"shell": 50})

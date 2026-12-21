@@ -9,4 +9,5 @@ display_name = "Crab Claw"
 icon = ExtResource("icon")
 description = "A coral-red pincer from the beach."
 heal_hp = 0
+gear_slot = 1
 sale_price = 9

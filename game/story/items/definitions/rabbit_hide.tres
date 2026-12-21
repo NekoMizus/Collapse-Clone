@@ -9,4 +9,5 @@ display_name = "Rabbit Hide"
 icon = ExtResource("icon")
 description = "A small hide with soft white fur."
 heal_hp = 0
+gear_slot = 3
 sale_price = 4

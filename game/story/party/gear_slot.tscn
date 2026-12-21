@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="slot"]
+bg_color = Color(0.969, 0.927, 0.89, 1)
+border_color = Color(0.835, 0.761, 0.729, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.969, 0.886, 0.89, 1)
+border_color = Color(0.733, 0.502, 0.584, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="GearSlot" type="Button"]
+custom_minimum_size = Vector2(322, 46)
+theme_type_variation = &"RaiseButton"
+theme_override_styles/normal = SubResource("slot")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+mouse_default_cursor_shape = 2
+
+[node name="Category" type="Label" parent="."]
+offset_left = 12.0
+offset_right = 83.0
+anchor_bottom = 1.0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.345, 0.263, 0.322, 1)
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_left = 84.0
+offset_right = 116.0
+offset_top = 7.0
+offset_bottom = 39.0
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Item" type="Label" parent="."]
+offset_left = 124.0
+offset_right = 255.0
+anchor_bottom = 1.0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.345, 0.263, 0.322, 1)
+
+[node name="Bonus" type="Label" parent="."]
+offset_left = 256.0
+offset_right = 290.0
+anchor_bottom = 1.0
+horizontal_alignment = 2
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.21, 0.35, 0.29, 1)
+
+[node name="Arrow" type="Label" parent="."]
+offset_left = 295.0
+offset_right = 318.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+text = "›"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.6, 0.36, 0.45, 1)

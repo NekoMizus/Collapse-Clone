@@ -1452,6 +1452,80 @@ func test_party_card_opens_member_stats_and_resumes_exploration() -> void:
 	assert_true(forest.exploring)
 
 
+func test_gear_picker_filters_each_slot_and_returns_to_the_inspected_member() -> void:
+	open_trail()
+	var stoica := StoryParty.Character.STOICA
+	story.party.invite(stoica)
+	for item in [&"gelatin", &"crab_claw", &"shell", &"bear_claw", &"bear_hide", &"black_bomb"]:
+		story.party.add_item(item)
+	var overlay = story.get_node("MemberStats")
+	var bag = story.get_node("BagMenu")
+	var card: Button = story.get_node("PartyStrip/Stoica/Inspect")
+	var weapon: Button = overlay.get_node("Sheet/Gear/Weapon")
+	var equip: Button = bag.get_node("Card/Gear/Equip")
+	await get_tree().process_frame
+	click_button(card)
+	await get_tree().process_frame
+	assert_eq(overlay.get_node("Sheet/Gear").get_child_count(), 3)
+	click_button(weapon)
+	await get_tree().process_frame
+	assert_true(bag.visible)
+	assert_false(forest.can_process())
+	assert_eq(bag.items, [&"crab_claw", &"bear_claw"])
+	assert_false(bag.get_node("%Targets").is_visible_in_tree())
+	click_button(bag.get_node("%Slots").get_child(1))
+	assert_string_contains(bag.get_node("%Effect").text, "+2 Attack")
+	click_button(equip)
+	assert_true(overlay.visible)
+	assert_true(weapon.has_focus())
+	assert_eq(weapon.get_node("Item").text, "Bear Claw")
+	assert_eq(overlay.get_node("Sheet").levels[&"attack"].text, "1 +2")
+	assert_eq(story.party.gear_bonus(StoryParty.Character.YUI, &"attack"), 0)
+	click_button(weapon)
+	assert_eq(bag.items, [&"crab_claw"])
+	click_button(equip)
+	assert_eq(story.party.item_count(&"bear_claw"), 1)
+	assert_eq(weapon.get_node("Item").text, "Crab Claw")
+	click_button(overlay.get_node("Sheet/Gear/Shield"))
+	assert_eq(bag.items, [&"shell"])
+	key(KEY_ESCAPE)
+	assert_true(overlay.visible)
+	assert_false(forest.can_process())
+	assert_eq(story.party.item_count(&"shell"), 1)
+	var armor: Button = overlay.get_node("Sheet/Gear/Armor")
+	click_button(armor)
+	assert_eq(bag.items, [&"bear_hide"])
+	click_button(equip)
+	click_button(armor)
+	assert_true(bag.items.is_empty())
+	assert_false(equip.is_visible_in_tree())
+	assert_true(bag.get_node("Card/Gear/Unequip").has_focus())
+	key(KEY_ENTER)
+	assert_eq(armor.get_node("Item").text, "Empty")
+	assert_eq(story.party.item_count(&"bear_hide"), 1)
+	key(KEY_ESCAPE)
+	assert_true(forest.exploring)
+	assert_true(card.has_focus())
+	key(KEY_I)
+	assert_eq(bag.items, story.party.held_items())
+	assert_false(bag.get_node("Card/Gear").visible)
+	assert_true(bag.get_node("%Targets").is_visible_in_tree())
+
+
+func test_battle_shows_gear_bonuses_without_equipment_controls() -> void:
+	story.party.add_item(&"shell", 2)
+	story.party.change_gear(StoryParty.Character.YUI, StoryItem.GearSlot.SHIELD, &"shell")
+	meet_fern_slime()
+	var sheet = story.battle.get_node("Stats/Sheet")
+	assert_false(sheet.has_node("Gear"))
+	assert_eq(sheet.levels[&"defence"].text, "1 +1")
+	click_button(story.battle.get_node("%Bag"))
+	var bag = story.battle.get_node("BagMenu")
+	assert_eq(bag.selected, &"shell")
+	assert_false(bag.get_node("Card/Gear").visible)
+	assert_false(bag.get_node("%Targets").visible)
+
+
 func test_member_stats_preserve_opening_dialogue() -> void:
 	await get_tree().process_frame
 	click_button(story.get_node("PartyStrip/Yui/Inspect"))

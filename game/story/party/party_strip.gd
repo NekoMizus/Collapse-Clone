@@ -54,9 +54,9 @@ func _update_card(character: int) -> void:
 	var poisoned := party.poison_timers.has(character)
 	if poisoned:
 		card.get_node("Special").text = "Poison"
-	card.get_node("Inspect").tooltip_text = "Poisoned • Heal to cure" if poisoned else "View %s’s stats" % card.name
+	card.get_node("Inspect").tooltip_text = "Poisoned • Heal to cure" if poisoned else "View %s’s stats and gear" % card.name
 	card.modulate = Color.WHITE if hp > 0 else Color("#bcb3bb")
-	card.get_node("Inspect").accessibility_name = "View stats for %s, %d of %d HP, special attack %d%%" % [
+	card.get_node("Inspect").accessibility_name = "View stats and gear for %s, %d of %d HP, special attack %d%%" % [
 			card.name, hp, maximum, charge]
 	if poisoned:
 		card.get_node("Inspect").accessibility_name += ", poisoned"

@@ -2,16 +2,20 @@ extends ColorRect
 
 signal bomb_requested(item: StringName, cell: Vector2i)
 signal display_changed
+signal gear_changed
 signal close_requested
 signal item_used(message: String)
 
 const Slot := preload("res://game/story/items/bag_slot.tscn")
 const BoardView := preload("res://game/board/board.gd")
+const GearSlot := StoryItem.GearSlot
 
 var board: BoardView
 var aiming := false
 var backdrop_alpha: float
 var at_bench := false
+var gear_slot := GearSlot.NONE
+var gear_member: int
 var party: StoryParty
 var items: Array[StringName] = []
 var selected: StringName
@@ -19,6 +23,8 @@ var targets: Dictionary[int, Button] = {}
 
 
 func _ready() -> void:
+	$Card/Gear/Equip.pressed.connect(_change_gear.bind(false))
+	$Card/Gear/Unequip.pressed.connect(_change_gear.bind(true))
 	$Card/Sale/List.pressed.connect(_transfer.bind(true))
 	$Card/Sale/Reclaim.pressed.connect(_transfer.bind(false))
 	$Card/Bomb.pressed.connect(_use_bomb)
@@ -36,19 +42,51 @@ func _ready() -> void:
 
 
 func open_for(story_party: StoryParty, selling := false) -> void:
+	gear_slot = GearSlot.NONE
+	$Card/Gear.hide()
 	at_bench = selling
 	$Card/Title.text = "Bench" if at_bench else "Bag"
+	%Close.text = "Close"
+	%Recovery.text = StoryParty.coin_text(story_party.coins) if story_party.coins else ""
+	_open(story_party)
+
+
+func open_gear(story_party: StoryParty, character: int, slot: GearSlot) -> void:
+	at_bench = false
+	gear_member = character
+	gear_slot = slot
+	$Card/Title.text = "Gear"
+	%Close.text = "Back"
+	%Recovery.text = "%s    •    %s" % [StoryParty.NAMES[character], StoryItem.SLOT_NAMES[slot]]
+	var worn := story_party.equipped(character, slot)
+	$Card/Gear.show()
+	$Card/Gear/Current.text = "Empty"
+	$Card/Gear/Unequip.visible = worn != &""
+	if worn != &"":
+		var gear := StoryParty.ITEM_DATABASE[worn]
+		$Card/Gear/Current.text = "%s   •   %s" % [gear.display_name, gear.bonus_text()]
+	_open(story_party)
+
+
+func _open(story_party: StoryParty) -> void:
 	$Card/Sale.hide()
 	party = story_party
 	selected = &""
-	%Recovery.text = StoryParty.coin_text(party.coins) if party.coins else ""
 	show()
 	_refresh()
 
 
+func _change_gear(remove: bool) -> void:
+	if not visible or gear_slot == GearSlot.NONE:
+		return
+	if party.change_gear(gear_member, gear_slot, &"" if remove else selected):
+		gear_changed.emit()
+		close_requested.emit()
+
+
 func _fit_slots() -> void:
-	# Keep the compact five-row bag until a collection needs more room.
-	var rows := maxi(5, ceili(float(items.size()) / %Slots.columns))
+	var minimum := 2 if gear_slot != GearSlot.NONE else 5
+	var rows := maxi(minimum, ceili(float(items.size()) / %Slots.columns))
 	var count: int = rows * %Slots.columns
 	while %Slots.get_child_count() > count:
 		%Slots.get_child(-1).free()
@@ -57,13 +95,14 @@ func _fit_slots() -> void:
 		slot.set_drag_forwarding(_drag_bomb.bind(index), Callable(), Callable())
 		slot.pressed.connect(_select_slot.bind(index))
 		%Slots.add_child(slot)
-	$Card.offset_top = -186 - (rows - 5) * 27
+	$Card.offset_top = (-159 if gear_slot != GearSlot.NONE else -186) - (rows - minimum) * 27
 	$Card.offset_bottom = -$Card.offset_top
 
 
 func _refresh(preferred_target: Button = null) -> void:
 	$Card/Bomb.hide()
-	items = party.held_items()
+	items = party.available_gear(gear_slot) if gear_slot != GearSlot.NONE else party.held_items()
+	$Card/Gear/Equip.visible = not items.is_empty()
 	if at_bench:
 		for item in party.display:
 			if item not in items:
@@ -93,9 +132,14 @@ func _refresh(preferred_target: Button = null) -> void:
 		%ItemIcon.texture = null
 		%ItemName.text = ""
 		%Effect.text = "Your bag is empty."
+		if gear_slot != GearSlot.NONE:
+			%Effect.text = "No spares in your bag. You can find gear in battle rewards."
 		%UseOn.hide()
 		%Targets.hide()
-		%Close.grab_focus()
+		if $Card/Gear/Unequip.is_visible_in_tree():
+			$Card/Gear/Unequip.grab_focus()
+		else:
+			%Close.grab_focus()
 	else:
 		var index := items.find(selected)
 		_select_slot(maxi(0, index))
@@ -128,6 +172,17 @@ func _select_slot(index: int) -> void:
 		$Card/Sale/Stock.text = "Bag  %d     •     On display  %d" % [count, listed]
 		$Card/Sale/List.disabled = count == 0 or item.key_item
 		$Card/Sale/Reclaim.disabled = listed == 0
+		return
+	if item.gear_slot != GearSlot.NONE:
+		%UseOn.hide()
+		%Targets.hide()
+		%Effect.text = "%s  •  %s\n%s" % [StoryItem.SLOT_NAMES[item.gear_slot], item.bonus_text(), item.description]
+		if gear_slot != GearSlot.NONE:
+			var same := selected == party.equipped(gear_member, gear_slot)
+			$Card/Gear/Equip.disabled = same
+			$Card/Gear/Equip.text = "Already equipped" if same else "Equip"
+		else:
+			%Effect.text += "\n\nTap a character’s card outside battle to equip."
 		return
 	var bandage := selected == &"bandage" and board != null
 	var special := item.restore_special > 0

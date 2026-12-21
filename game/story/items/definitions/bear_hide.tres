@@ -9,4 +9,6 @@ display_name = "Bear Hide"
 icon = ExtResource("icon")
 description = "Thick fur that keeps out the mountain chill."
 heal_hp = 0
+gear_slot = 3
+gear_bonus = 2
 sale_price = 25

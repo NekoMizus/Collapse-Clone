@@ -38,6 +38,10 @@ Once Stoica joins, inspect the [mission board](art/previews/ui/mission_board.png
 
 Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls. Face an adjacent object and press **X**, click the map or use the controller’s bottom face button to inspect it. You can also search the tile underfoot for hidden items.
 
+Outside battle, tap a [character’s card](art/previews/ui/story_gear.png) at the bottom of the screen and choose **Weapon**, **Shield** or **Armor**. Pick a [matching item](art/previews/ui/story_gear_picker.png) from the bag and press **Equip**. Replacing gear or choosing **Unequip** returns it to the bag. Each change saves immediately.
+
+Claws raise Attack. Shields and hides raise Defence. The Royal Carapace also grants the party +1 Defence while in the bag or worn by an active member. This extra bonus applies once across all copies. To make a drop wearable, set its **Gear Slot** and **Gear Bonus** under **Gear** in the item’s Inspector.
+
 To change an item’s price, open its `.tres` file in [item definitions](game/story/items/definitions/) and expand **Guild Bench** in Godot’s Inspector. Set **Sale Price** to the number of coins paid per copy and save. The default is 5 coins. Enable **Key Item** to prevent sales at any price. Only the Magical Girl Manga has this enabled.
 
 To change when hidden items return, open [hidden_items.tres](game/story/items/hidden_items.tres) in Godot. Under **Replenish** in the Inspector, set the number of nights each spot takes to refill after collection. Use **0** for a one-time find or **1** for the next morning. By default, the forest boulder and guild stool give Gelatin once. The guild crate and bag beside the skeleton in the mountain cave refill daily.

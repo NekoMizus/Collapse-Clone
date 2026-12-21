@@ -401,7 +401,8 @@ func _resolve_blocks(kind: int, blocks: PackedByteArray) -> int:
 		if skills and skill != &"":
 			xp[skill] = xp.get(skill, 0) + xp_per_block(skill)
 	if member_hp(kind) > 0:
-		damage = attack_damage(damage, skills.level(StorySkills.ATTACK), enemy_defence())
+		var attack := skills.level(StorySkills.ATTACK) + party.gear_bonus(kind, StorySkills.ATTACK)
+		damage = attack_damage(damage, attack, enemy_defence())
 	elif guarded:
 		damage = attack_damage(damage, 1, 2)
 	if xp.is_empty():
@@ -533,7 +534,7 @@ func _pinch_horde(target: int) -> void:
 
 
 func _incoming_damage(target: int, power: int) -> int:
-	var defence := party.skills_for(target).level(&"defence") + party.shield_bonus()
+	var defence := party.skills_for(target).level(&"defence") + party.gear_bonus(target, &"defence")
 	var damage := attack_damage(1, power, defence)
 	return damage * 2 if enemy_critical else damage
 

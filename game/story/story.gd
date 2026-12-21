@@ -104,6 +104,7 @@ func _ready() -> void:
 	$WalkInput.gui_input.connect(_on_map_input)
 	$Bag.pressed.connect(_open_field_menu.bind($BagMenu))
 	$BagMenu.close_requested.connect(_close_field_menu)
+	$BagMenu.gear_changed.connect(_save_checkpoint)
 	$BagMenu.item_used.connect(_save_checkpoint.unbind(1))
 	$Help.pressed.connect(_open_field_menu.bind($Controls))
 	$Controls/Card/Close.pressed.connect(_close_field_menu)
@@ -140,6 +141,7 @@ func _ready() -> void:
 	daily_jobs = Missions.restore(saved.get("daily_jobs"), _posted_job())
 	$PartyStrip.inspect_requested.connect(_inspect_member)
 	$PartyStrip.card_input.connect(_on_map_input)
+	$MemberStats.slot_requested.connect(_open_gear)
 	$MemberStats/Close.pressed.connect(_close_field_menu)
 	$MemberStats.gui_input.connect(_on_stats_backdrop)
 	$PartyStrip.setup(party)
@@ -304,8 +306,13 @@ func _on_map_input(event: InputEvent, character := StoryParty.Character.NEUTRAL)
 func _inspect_member(character: int) -> void:
 	if mode not in [Mode.WALK, Mode.INTRO, Mode.MESSAGE]:
 		return
-	$MemberStats/Sheet.show_member(party, character)
 	_open_field_menu($MemberStats)
+	$MemberStats.open_for(party, character)
+
+
+func _open_gear(character: int, slot: StoryItem.GearSlot) -> void:
+	$MemberStats.hide()
+	$BagMenu.open_gear(party, character, slot)
 
 
 func _on_stats_backdrop(event: InputEvent) -> void:
@@ -333,12 +340,13 @@ func _open_field_menu(menu: Control, selling := false) -> void:
 		menu_opener = $Help
 		$Controls.show()
 		$Controls/Card/Close.grab_focus()
-	else:
-		$MemberStats.show()
-		$MemberStats/Close.grab_focus()
 
 
 func _close_field_menu() -> void:
+	if $BagMenu.visible and $BagMenu.gear_slot != StoryItem.GearSlot.NONE:
+		$BagMenu.hide()
+		$MemberStats.open_for(party, $BagMenu.gear_member, $BagMenu.gear_slot)
+		return
 	$BagMenu.hide()
 	$MissionBoard.hide()
 	$Controls.hide()

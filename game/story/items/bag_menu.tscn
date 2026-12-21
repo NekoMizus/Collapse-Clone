@@ -213,3 +213,44 @@ offset_right = 540.0
 offset_bottom = 240.0
 theme_type_variation = &"ItemSlot"
 mouse_default_cursor_shape = 2
+
+[node name="Gear" type="Control" parent="Card"]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -116.0
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Card/Gear"]
+offset_left = 24.0
+offset_right = 290.0
+offset_bottom = 18.0
+text = "Currently equipped"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.5, 0.42, 0.46, 1)
+
+[node name="Current" type="Label" parent="Card/Gear"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 290.0
+offset_bottom = 44.0
+theme_override_font_sizes/font_size = 15
+
+[node name="Unequip" type="Button" parent="Card/Gear"]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 290.0
+offset_bottom = 94.0
+theme_type_variation = &"ItemSlot"
+text = "Unequip"
+mouse_default_cursor_shape = 2
+
+[node name="Equip" type="Button" parent="Card/Gear"]
+offset_left = 316.0
+offset_top = 52.0
+offset_right = 540.0
+offset_bottom = 94.0
+theme_type_variation = &"ItemSlot"
+text = "Equip"
+mouse_default_cursor_shape = 2

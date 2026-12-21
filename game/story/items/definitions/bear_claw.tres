@@ -9,4 +9,6 @@ display_name = "Bear Claw"
 icon = ExtResource("icon")
 description = "A curved claw worn smooth from digging."
 heal_hp = 0
+gear_slot = 1
+gear_bonus = 2
 sale_price = 35

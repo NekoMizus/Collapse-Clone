@@ -42,8 +42,9 @@ func show_member(party: StoryParty, character: int, in_battle := false) -> void:
 	progress_heading.text = "Experience"
 	for skill in StorySkills.NAMES:
 		levels[skill].text = str(skills.level(skill))
-		if skill == &"defence" and party.shield_bonus():
-			levels[skill].text += " +1"
+		var bonus := party.gear_bonus(character, skill)
+		if bonus:
+			levels[skill].text += " +%d" % bonus
 		progress[skill].text = "%d / %d" % [skills.experience(skill), skills.next_level_cost(skill)]
 
 

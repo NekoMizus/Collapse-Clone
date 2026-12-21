@@ -1,0 +1,27 @@
+Gear for each Story character
+
+Tap a character’s card at the bottom of the screen outside battle.
+Choose Weapon, Shield or Armor to open a smaller version of the bag.
+It shows the matching items you have to spare, the piece worn now
+and the bonus each one gives. Back and Escape return to the same slot.
+The map stays paused until you close the character sheet.
+
+Six existing drops can now be worn. Their drop rates and prices stay
+the same, and copies you already own work in older saves.
+
+  Weapon   Crab Claw +1 Attack       Bear Claw +2 Attack
+  Shield   Shell +1 Defence          Royal Carapace +1 Defence
+  Armor    Rabbit Hide +1 Defence    Bear Hide +2 Defence
+
+The Royal Carapace keeps its extra +1 party Defence while in the bag
+or worn by an active member. Extra copies still grant that bonus only
+once. The character sheet lists it separately to explain the total.
+Battle stats include worn gear. Training levels and XP stay unchanged.
+
+Equipping takes one copy out of the bag so nobody else can wear or
+sell it. Swapping or removing gear returns the old piece. Changes save
+right away, and companions keep their gear while resting at the Guild.
+
+Added tests for filtering, swaps, empty slots, combat, saving, loading
+and returning to the field. Checked the menus in Godot 4.8 and added
+screenshots to the README.

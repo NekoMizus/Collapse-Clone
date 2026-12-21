@@ -44,6 +44,7 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 const DYES := {&"red_bomb": "Red", &"blue_bomb": "Blue", &"green_bomb": "Green", &"purple_bomb": "Purple"}
 const BOMBS: Array[StringName] = [&"red_bomb", &"purple_bomb", &"blue_bomb", &"green_bomb", &"black_bomb"]
 const Character := ClassicSettings.Favor
+const GearSlot := StoryItem.GearSlot
 const COMPANIONS := [Character.STOICA, Character.PATRICIA]
 const ROSTER: Array[int] = [Character.YUI, Character.PATRICIA, Character.RIKU, Character.STOICA]
 const NAMES := {
@@ -75,6 +76,8 @@ var crate_empty: bool:
 	get:
 		return not hidden_item_ready(last_crate_day, replenish.guild_crate)
 var _items: Dictionary[StringName, int] = {}
+# Worn copies leave the bag, so the bench and other members only see spares.
+var _gear: Dictionary[int, Dictionary] = {}
 
 
 func _init() -> void:
@@ -83,7 +86,7 @@ func _init() -> void:
 
 func unlock(character: int) -> void:
 	if NAMES.has(character) and not _members.has(character):
-		_create_skills(character)
+		_create_member(character)
 		_hp[character] = member_max_hp(character)
 		_special[character] = 0
 		roster_changed.emit()
@@ -132,9 +135,10 @@ func invite(character: int) -> void:
 		unlock(character)
 
 
-func _create_skills(character: int) -> void:
+func _create_member(character: int) -> void:
 	var skills := StorySkills.new()
 	_members[character] = skills
+	_gear[character] = {}
 	skills.hp_leveled_up.connect(_on_hp_leveled_up.bind(character))
 
 
@@ -245,7 +249,7 @@ func steal_consumable(rng: RandomNumberGenerator) -> StringName:
 	var choices: Array[StringName] = []
 	for item in _items:
 		var definition := ITEM_DATABASE[item]
-		if definition.key_item:
+		if definition.key_item or definition.gear_slot != GearSlot.NONE:
 			continue
 		if definition.heal_hp > 0 or definition.restore_special > 0 or item == &"bandage" or item in BOMBS:
 			choices.append(item)
@@ -256,8 +260,60 @@ func steal_consumable(rng: RandomNumberGenerator) -> StringName:
 	return stolen
 
 
+func equipped(character: int, slot: GearSlot) -> StringName:
+	return _gear[character].get(slot, &"") if _gear.has(character) else &""
+
+
+func available_gear(slot: GearSlot) -> Array[StringName]:
+	var choices: Array[StringName] = []
+	if slot in StoryItem.SLOT_NAMES:
+		for item in _items:
+			if ITEM_DATABASE[item].gear_slot == slot:
+				choices.append(item)
+	return choices
+
+
+func change_gear(character: int, slot: GearSlot, item: StringName = &"") -> bool:
+	# Riku's temporary battle form has no persistent equipment.
+	if not is_active(character) or not _gear.has(character) or slot not in StoryItem.SLOT_NAMES:
+		return false
+	var previous := equipped(character, slot)
+	if item == previous:
+		return false
+	if item != &"":
+		if item_count(item) == 0 or ITEM_DATABASE[item].gear_slot != slot:
+			return false
+		_remove_item(item)
+		_gear[character][slot] = item
+	else:
+		_gear[character].erase(slot)
+	if previous != &"":
+		add_item(previous)
+	return true
+
+
+func _slot_bonus(character: int, slot: GearSlot) -> int:
+	var item := equipped(character, slot)
+	return ITEM_DATABASE[item].gear_bonus if item != &"" else 0
+
+
 func shield_bonus() -> int:
-	return int(item_count(&"royal_carapace") > 0)
+	# The original party bonus still applies once, even with several shields.
+	if item_count(&"royal_carapace") > 0:
+		return 1
+	for character in _gear:
+		if is_active(character) and equipped(character, GearSlot.SHIELD) == &"royal_carapace":
+			return 1
+	return 0
+
+
+func gear_bonus(character: int, skill: StringName) -> int:
+	match skill:
+		&"attack":
+			return _slot_bonus(character, GearSlot.WEAPON)
+		&"defence":
+			return _slot_bonus(character, GearSlot.SHIELD) + _slot_bonus(character, GearSlot.ARMOR) + shield_bonus()
+	return 0
 
 
 func move_to_display(item: StringName) -> bool:
@@ -349,7 +405,7 @@ func sleep() -> int:
 
 
 func item_recovery(item: StringName, character: int) -> int:
-	if item_count(item) == 0 or not is_active(character):
+	if item_count(item) == 0 or not is_active(character) or ITEM_DATABASE[item].gear_slot != GearSlot.NONE:
 		return 0
 	var special := ITEM_DATABASE[item].restore_special
 	if special > 0:
@@ -410,6 +466,7 @@ func snapshot() -> Dictionary:
 		members[character] = {
 			"hp": member_hp(character), "skills": _members[character].snapshot(),
 			"special": special_charge(character), "active": is_active(character),
+			"gear": _gear[character].duplicate(),
 		}
 		if poison_timers.has(character):
 			members[character]["poison"] = poison_timers[character]
@@ -427,6 +484,7 @@ func restore(saved: Dictionary) -> void:
 	for character: int in _members:
 		_members[character].hp_leveled_up.disconnect(_on_hp_leveled_up.bind(character))
 	_members.clear()
+	_gear.clear()
 	kuro_transformed = false
 	_kuro_skills.restore(saved.get("kuro_skills", {}))
 	_resting.clear()
@@ -454,8 +512,16 @@ func restore(saved: Dictionary) -> void:
 			var member: Dictionary = members.get(character, {})
 			if character in COMPANIONS and not member.get("active", true):
 				_resting.append(character)
-			_create_skills(character)
+			_create_member(character)
 			_members[character].restore(member.get("skills", {}))
+			var gear: Variant = member.get("gear")
+			if gear is Dictionary:
+				for slot in StoryItem.SLOT_NAMES:
+					var item: Variant = gear.get(slot)
+					if not (item is StringName or item is String):
+						continue
+					if ITEM_DATABASE.has(item) and ITEM_DATABASE[item].gear_slot == slot:
+						_gear[character][slot] = item
 			var max_hp := member_max_hp(character)
 			_hp[character] = clampi(member.get("hp", max_hp), 0, max_hp)
 			if member.has("poison"):

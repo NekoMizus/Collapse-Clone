@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://game/story/party/stat_sheet.tscn" id="sheet"]
+[ext_resource type="Script" path="res://game/story/party/member_stats.gd" id="member_stats"]
 [ext_resource type="Script" path="res://game/story/party/party_strip.gd" id="strip"]
 [ext_resource type="Script" path="res://game/story/story.gd" id="script"]
 [ext_resource type="PackedScene" path="res://game/story/dialogue/dialogue.tscn" id="dialogue"]
@@ -276,6 +277,7 @@ theme_override_styles/hover = ExtResource("hover")
 [node name="MissionBoard" parent="." instance=ExtResource("mission_board")]
 
 [node name="MemberStats" type="ColorRect" parent="."]
+script = ExtResource("member_stats")
 visible = false
 focus_behavior_recursive = 2
 anchors_preset = 15
@@ -285,16 +287,53 @@ color = Color(0.1, 0.16, 0.12, 0.55)
 
 [node name="Sheet" parent="MemberStats" instance=ExtResource("sheet")]
 offset_left = 271.0
-offset_top = 204.0
+offset_top = 102.0
 offset_right = 625.0
-offset_bottom = 460.0
+offset_bottom = 566.0
 mouse_filter = 0
+
+[node name="GearTitle" type="Label" parent="MemberStats/Sheet"]
+offset_left = 16.0
+offset_top = 255.0
+offset_right = 80.0
+offset_bottom = 285.0
+vertical_alignment = 1
+text = "Gear"
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.349, 0.259, 0.329, 1)
+
+[node name="GearRule" type="ColorRect" parent="MemberStats/Sheet"]
+offset_left = 76.0
+offset_top = 271.0
+offset_right = 338.0
+offset_bottom = 272.0
+color = Color(0.8745, 0.8157, 0.7765, 1)
+mouse_filter = 2
+
+[node name="Carapace" type="Label" parent="MemberStats/Sheet"]
+visible = false
+offset_left = 76.0
+offset_top = 255.0
+offset_right = 338.0
+offset_bottom = 285.0
+vertical_alignment = 1
+horizontal_alignment = 2
+text = "Royal Carapace   +1 party Defence"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.21, 0.35, 0.29, 1)
+
+[node name="Gear" type="VBoxContainer" parent="MemberStats/Sheet"]
+offset_left = 16.0
+offset_top = 294.0
+offset_right = 338.0
+theme_override_constants/separation = 7
 
 [node name="Close" type="Button" parent="MemberStats"]
 offset_left = 505.0
-offset_top = 472.0
+offset_top = 578.0
 offset_right = 625.0
-offset_bottom = 512.0
+offset_bottom = 618.0
 text = "Close"
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = ExtResource("button")

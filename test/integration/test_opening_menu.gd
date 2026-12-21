@@ -436,6 +436,31 @@ func test_story_slots_resume_their_own_party_and_forest() -> void:
 	assert_eq(menu.game.mode, menu.game.Mode.WALK)
 
 
+func test_gear_saves_immediately_and_back_keeps_the_opening_dialogue() -> void:
+	await click(menu.choices.get_child(0))
+	await new_story(2)
+	var story = menu.game
+	var bag = story.get_node("BagMenu")
+	var shield = story.get_node("MemberStats/Sheet/Gear/Shield")
+	await click(story.get_node("PartyStrip/Yui/Inspect"))
+	await click(shield)
+	assert_true(bag.items.is_empty())
+	assert_true(bag.get_node("%Close").has_focus())
+	await click(bag.get_node("%Close"))
+	assert_true(shield.has_focus())
+	story.party.add_item(&"shell")
+	await click(shield)
+	await click(bag.get_node("Card/Gear/Equip"))
+	await relaunch()
+	await click(menu.choices.get_child(0))
+	await click(slot_card(2))
+	story = menu.game
+	assert_eq(story.party.equipped(StoryParty.Character.YUI, StoryItem.GearSlot.SHIELD), &"shell")
+	assert_eq(story.party.item_count(&"shell"), 0)
+	assert_eq(story.mode, story.Mode.INTRO)
+	assert_true(story.dialogue.visible)
+
+
 func test_ember_checkpoint_survives_interruption_and_wake_up_without_another_drop() -> void:
 	await click(menu.choices.get_child(0))
 	await new_story(1, Difficulty.EASY)
