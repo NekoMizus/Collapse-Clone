@@ -101,6 +101,21 @@ aseprite -b art/source/battle/stoica_special.aseprite --sheet-type rows --sheet-
 
 ## Yui’s special attack
 
+### Star Skip revisions
+
+[Compare the five revisions](previews/battle/yui_star_skip/index.html)
+with the selected Star Skip or [view the pose sheet](previews/battle/yui_star_skip/comparison.png).
+The viewer opens on frame 13. Choose a frame under **Takeoff**, **Landing**
+or **Peace sign**, then press **1–5** to switch versions or **0** to see
+the original. **Replay** plays the full attack from frame 1.
+
+In the [layered timelines](source/battle/yui_star_skip/), frames 9, 11–13
+and 34–35 change Yui’s legs and skates. Frames 42–48 shorten the fingers
+around her winking eye. The other 35 frames match the original. Each
+version runs for 3.84 seconds on the same Petal Wish background.
+Use the export commands below with `yui_star_skip` in both paths and
+the matching filename, such as `01-soft-glide`.
+
 ### Five full-body takes on Petal Wish
 
 [Play the five animations](previews/battle/yui_petal/index.html) or

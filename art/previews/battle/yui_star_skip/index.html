@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Skip · Yui’s special</title>
+<style>
+:root {color-scheme:dark; --ink:#211c34; --card:#2c2644; --line:#504469; --pink:#ffabc1; --paper:#fff3dc; --faint:#cfc6e4}
+* {box-sizing:border-box}
+body {margin:0; min-height:100vh; background:radial-gradient(ellipse at 40% -20%,#433564,transparent 70%),#191629; color:var(--paper); font:15px/1.45 system-ui,sans-serif}
+main {width:min(1192px,96%); margin:auto; padding:22px 0}
+header,.brand,.current,.controls,.seek,.links,.checks {display:flex; align-items:center; gap:10px}
+header {justify-content:space-between; margin-bottom:19px}
+h1,h2 {margin:0; font:700 24px/1.2 Georgia,'DejaVu Serif',serif}
+h1 {font-size:31px}
+small {font-size:11px; text-transform:uppercase; letter-spacing:1.8px; font-weight:750; color:var(--pink)}
+button,a,input,label {cursor:pointer; touch-action:manipulation}
+button,a {color:inherit; background:#3c3159; border:1px solid var(--line); border-radius:8px; font:650 14px/1.25 system-ui,sans-serif; padding:8px 11px; text-decoration:none}
+button:hover,a:hover {background:#4c3e6c; border-color:var(--pink)}
+:focus-visible {outline:3px solid #ffdc6c; outline-offset:2px}
+button[aria-pressed=true],#play {color:var(--ink); background:#ffc4d2; border-color:var(--pink)}
+canvas {display:block; width:100%; image-rendering:pixelated}
+#logo {width:39px}
+#choices {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:18px}
+#choices button {padding:4px 4px 10px; background:var(--card); border-radius:12px; font-size:14px; white-space:nowrap}
+#choices canvas {border-radius:8px; margin-bottom:10px}
+#choices button[aria-pressed=true] {background:#ffc4d2}
+#choices span,#number {color:var(--pink); font:700 13px ui-monospace,monospace; margin-right:6px}
+#choices button[aria-pressed=true] span {color:#a33060}
+#choices button:first-child {border-style:dashed}
+.layout {display:grid; grid-template-columns:minmax(0,896px) minmax(254px,1fr); gap:18px; align-items:start}
+.player,aside {background:var(--card); border-radius:14px; box-shadow:0 10px 32px #100b243b; outline:1px solid var(--line)}
+.current {padding:13px 16px; flex-wrap:wrap}
+#number {background:#493055; padding:6px 8px; border-radius:6px; margin:0}
+.current h2 {font-size:20px}
+.links {margin-left:auto; gap:14px}
+.links a {padding:0; color:var(--faint); background:none; border:none; font-size:13px}
+.links a:hover {color:var(--pink); text-decoration:underline}
+#gif {color:var(--pink)}
+#screen {cursor:pointer; background:var(--ink)}
+#screen.checker {background:conic-gradient(#44395e 25%,#392f50 0 50%,#44395e 0 75%,#392f50 0) 0/24px 24px}
+.seek {padding:12px 16px 7px}
+output {white-space:nowrap; font:13px ui-monospace,monospace; color:var(--faint)}
+input {accent-color:var(--pink)}
+#timeline {flex:1; min-width:42px}
+.controls {padding:5px 16px 15px; flex-wrap:wrap; gap:6px}
+.controls button {font-size:13px; min-height:34px}
+#play {min-width:69px}
+.checks {margin-left:auto; gap:10px}
+label {display:flex; align-items:center; gap:3px; font-size:13px; color:var(--faint)}
+label input {width:16px; height:16px}
+aside {padding:18px}
+aside h2 {font-size:19px}
+p {color:var(--faint); font-size:13px; line-height:1.55; margin:9px 0 0}
+h3 {margin:16px 0 7px; font-size:13px; color:var(--paper)}
+.frames {display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+.frames button {padding:8px 0; font:600 14px/1.25 ui-monospace,monospace}
+.caption {border-top:1px solid var(--line); margin-top:18px; padding-top:14px}
+.caption small {letter-spacing:1px}
+.caption p {margin:4px 0}
+.hint {text-align:center; margin-top:15px}
+@media(min-width:821px) and (max-height:855px) {
+  main {max-width:1100px; padding:10px 0}
+  header {margin-bottom:10px}
+  h1 {font-size:26px}
+  #choices {margin-bottom:12px}
+  #choices canvas {width:76%; margin:0 auto 6px}
+  #choices button {padding-bottom:6px}
+  .current {padding:9px 14px}
+  .controls {padding-bottom:9px}
+  .seek {padding-top:6px}
+  aside {padding:14px}
+  h3,.caption {margin-top:11px}
+  .hint {margin-top:10px}
+}
+@media(max-width:1020px) {
+  #choices button {font-size:12px}
+  #choices span {font-size:11px; margin-right:3px}
+  .layout {gap:14px}
+  .controls button {padding:7px}
+  .checks {gap:4px}
+  .links {gap:10px}
+  .links a {font-size:12px}
+  aside {padding:14px}
+}
+@media(max-width:820px) {
+  main {width:min(96%,700px); padding-top:12px}
+  #choices {grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:12px}
+  #choices button {display:flex; align-items:center; justify-content:flex-start; padding:4px}
+  #choices canvas {margin:0 7px 0 0; width:32%}
+  .layout {display:block}
+  aside {margin-top:14px}
+  .frames {display:flex; flex-wrap:wrap}
+  .frames button {width:40px}
+  .hint {display:none}
+}
+@media(max-width:600px) {
+  header {margin-bottom:12px}
+  header a {font-size:12px; padding:7px}
+  h1 {font-size:24px}
+  small {font-size:10px; letter-spacing:1px}
+  #logo {display:none}
+  .current {padding:10px 12px; gap:7px}
+  .current h2 {font-size:16px}
+  .links {width:100%; gap:13px}
+  .checks {margin-left:0; flex-basis:100%; margin-top:4px}
+  .controls,.seek {padding-left:10px; padding-right:10px}
+  #choices button {display:block; font-size:12px; padding:3px 3px 6px}
+  #choices canvas {width:100%; margin-bottom:6px}
+  #choices span {font-size:10px}
+  output {font-size:12px}
+  .frames button {width:11.8%}
+}
+@media(max-width:380px) {
+  #choices span {display:none}
+  .controls button {font-size:12px; padding:6px}
+  #play {min-width:54px}
+  small {font-size:9px}
+}
+</style>
+<main>
+ <header>
+  <div class="brand">
+   <canvas id="logo" width="13" height="12" aria-hidden="true"></canvas>
+   <div><small>Yui’s special · Petal Wish</small><h1>Star Skip</h1></div>
+  </div>
+  <a href="comparison.png" target="_blank" rel="noopener">Compare poses ↗</a>
+ </header>
+ <div id="choices" role="group" aria-label="Compare the original and five variations at the same frame"></div>
+ <div class="layout">
+  <section class="player" aria-label="Animation preview">
+   <div class="current">
+    <span id="number"></span>
+    <h2 id="title" aria-live="polite"></h2>
+    <div class="links">
+     <a id="gif" target="_blank" rel="noopener">Open GIF ↗</a>
+     <a id="source" download>Aseprite ↓</a>
+     <a id="sheet" download>Sprite sheet ↓</a>
+     <a id="figure" download>Yui only ↓</a>
+    </div>
+   </div>
+   <canvas id="screen" width="224" height="92" aria-label="Yui jumps, fires a heart beam and makes a peace sign around her eye." title="Play or pause"></canvas>
+   <div class="seek">
+    <input id="timeline" type="range" min="1" max="48" step="1" value="13" aria-label="Animation frame">
+    <output id="time" for="timeline"></output>
+   </div>
+   <div class="controls">
+    <button id="play">Play</button>
+    <button id="replay">Replay</button>
+    <button id="prev" title="Previous frame" aria-label="Previous frame">◂|</button>
+    <button id="next" title="Next frame" aria-label="Next frame">|▸</button>
+    <button id="slow" aria-pressed="false">½ speed</button>
+    <div class="checks">
+     <label><input type="checkbox" id="actor">Yui only</label>
+     <label><input type="checkbox" id="sky" checked>Petal Wish</label>
+    </div>
+   </div>
+  </section>
+  <aside>
+   <h2>Edited frames</h2>
+   <p>Pick a frame to pause all six views. Choose a version above to see the full animation.</p>
+   <h3>Takeoff</h3>
+   <div class="frames" id="takeoff"></div>
+   <h3>Landing</h3>
+   <div class="frames" id="landing"></div>
+   <h3>Peace sign</h3>
+   <div class="frames" id="peace"></div>
+   <div class="caption"><small id="label"></small><p id="note"></p></div>
+  </aside>
+ </div>
+ <p class="hint">Press 1–5 to switch versions or 0 for the original. Use ← and → to step through frames and Space to play or pause.</p>
+</main>
+<script>
+const get = id => document.getElementById(id)
+const number = n => String(n).padStart(2,'0')
+const takes = [
+ ['Original', 'The selected Star Skip from the previous set, included for comparison.'],
+ ['Soft Glide', 'Both skates stay flat through a gentle push and landing. The shorter V sits upright around the wink.'],
+ ['Wide Stance', 'Yui rolls her skates farther apart and straightens both legs. She finishes with a low, open V.'],
+ ['Toe Push', 'The back heel lifts as she pushes off the front wheels. She turns the peace sign sideways.'],
+ ['Heel Roll', 'The leading skate tips up before takeoff and rolls onto the heel on landing. Her V tilts toward her hair clip.'],
+ ['Quick Step', 'Both knees track forward over a closer stance. A small peace sign tucks just below her eye.']
+]
+const original = '../yui_petal/'
+const sources = '../../../source/battle/'
+const stops = new Map()
+const choices = []
+const screenCanvas = get('screen')
+const logo = get('logo').getContext('2d')
+const heart = ['..000...000..','.01110001110.','0122210122110','0123321222210','0123222222210','0122222222110','.01222222110.','..012222110..','...0122110...','....01110....','.....010.....','......0......']
+heart.forEach((row,y)=>Array.from(row).forEach((px,x)=>{
+ if (px==='.') return
+ logo.fillStyle=['#180f2a','#e83369','#ff90a0','#fff'][px]
+ logo.fillRect(x,y,1,1)
+}))
+
+// Use the same one-based frame number as the Aseprite timeline.
+const duration = 80
+const count = 48
+let current=1, frame=13, playing=false, speed=1, elapsed=0, last=0
+
+function load(path) {
+ const image=new Image()
+ image.onload=paint
+ image.src=path
+ return image
+}
+const sky=load(original+'stage.png')
+
+function draw(canvas,i) {
+ const full=canvas===screenCanvas
+ const ctx=canvas.getContext('2d')
+ const x=full ? 0 : 51
+ const y=full ? 0 : 7
+ const {width,height}=canvas
+ const {poses,frames}=choices[i]
+ const image=full && !get('actor').checked ? frames : poses
+ ctx.clearRect(0,0,width,height)
+ if (sky.naturalWidth && (get('sky').checked || !full)) ctx.drawImage(sky,-x,6-y)
+ if (image.naturalWidth) {
+  const sx=(frame-1)%8*224+x
+  const sy=Math.floor((frame-1)/8)*92+y
+  ctx.drawImage(image,sx,sy,width,height,0,0,width,height)
+ }
+}
+function paint() {
+ choices.forEach(({canvas},i)=>draw(canvas,i))
+ draw(screenCanvas,current)
+ get('timeline').value=frame
+ get('time').textContent=number(frame)+' / 48 · '+((frame-1)*duration/1000).toFixed(2)+' s'
+ stops.forEach((b,n)=>b.setAttribute('aria-pressed',frame===n))
+}
+function select(i) {
+ current=i
+ const [name,description]=takes[i]
+ get('title').textContent=name
+ get('label').textContent=name
+ get('number').textContent=number(i)
+ get('note').textContent=description
+ const {base,frames,poses}=choices[i]
+ get('gif').href=(i ? '' : original)+base+'.gif'
+ get('source').href=sources+(i ? 'yui_star_skip/' : 'yui_petal/')+base+'.aseprite'
+ get('sheet').href=frames.src
+ get('figure').href=poses.src
+ choices.forEach(({button},j)=>button.setAttribute('aria-pressed',i===j))
+ paint()
+}
+function run(active) {
+ playing=active
+ elapsed=0
+ last=performance.now()
+ get('play').textContent=playing ? 'Pause' : 'Play'
+}
+function stopAt(n) {
+ run(false)
+ frame=1+(n-1+count)%count
+ paint()
+}
+function tick(now) {
+ if (playing && !document.hidden) {
+  elapsed+=Math.max(0,Math.min(200,now-last))*speed
+  if (elapsed>=duration) {
+   frame=1+(frame-1+Math.floor(elapsed/duration))%count
+   elapsed%=duration
+   paint()
+  }
+ }
+ last=now
+ requestAnimationFrame(tick)
+}
+takes.forEach(([name],i)=>{
+ const button=document.createElement('button')
+ const canvas=document.createElement('canvas')
+ canvas.width=84
+ canvas.height=74
+ canvas.setAttribute('aria-hidden','true')
+ const badge=document.createElement('span')
+ badge.textContent=number(i)
+ button.append(canvas,badge,name)
+ button.onclick=()=>select(i)
+ get('choices').append(button)
+ const base=i ? number(i)+'-'+name.toLowerCase().replaceAll(' ','-') : '01-star-skip'
+ const path=i ? '' : original
+ const sheet=number(i || 1)+'.png'
+ choices.push({button,canvas,base,frames:load(path+'frames/'+sheet),poses:load(path+'poses/'+sheet)})
+})
+const groups={takeoff:[9,11,12,13],landing:[34,35],peace:[42,43,44,45,46,47,48]}
+for (const [group,numbers] of Object.entries(groups)) {
+ numbers.forEach(n=>{
+  const b=document.createElement('button')
+  b.textContent=number(n)
+  b.setAttribute('aria-label','Frame '+n)
+  b.onclick=()=>stopAt(n)
+  stops.set(n,b)
+  get(group).append(b)
+ })
+}
+get('timeline').oninput=event=>stopAt(Number(event.target.value))
+get('actor').onchange=paint
+get('sky').onchange=()=>{
+ screenCanvas.classList.toggle('checker',!get('sky').checked)
+ paint()
+}
+get('play').onclick=screenCanvas.onclick=()=>run(!playing)
+get('replay').onclick=()=>{frame=1;paint();run(true)}
+get('prev').onclick=()=>stopAt(frame-1)
+get('next').onclick=()=>stopAt(frame+1)
+get('slow').onclick=()=>{
+ speed=speed===1 ? .5 : 1
+ get('slow').setAttribute('aria-pressed',speed===.5)
+}
+document.addEventListener('keydown',event=>{
+ if (event.ctrlKey || event.altKey || event.metaKey || event.target.tagName==='INPUT') return
+ if (/^[0-5]$/.test(event.key)) select(Number(event.key))
+ else if (event.key==='ArrowLeft') stopAt(frame-1)
+ else if (event.key==='ArrowRight') stopAt(frame+1)
+ else if (event.code==='Space') run(!playing)
+ else return
+ event.preventDefault()
+})
+select(1)
+requestAnimationFrame(tick)
+</script>
+</html>
