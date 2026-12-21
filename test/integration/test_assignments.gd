@@ -687,7 +687,8 @@ func test_visiting_southgate_neighbors_and_returning_to_their_doorsteps() -> voi
 	story.party.take_damage(StoryParty.Character.YUI, 3)
 	story.assignment = story.Assignment.REPORT
 	var visits := [
-		{"name": "Nora", "door": Town.NORA_HOUSE, "last_step": Vector2i.UP, "lines": ["fern"]},
+		{"name": "Nora", "door": Town.NORA_HOUSE, "last_step": Vector2i.UP,
+			"lines": ["fern", "My husband Theo plays ball with the kids out front"]},
 		{"name": "Ben", "door": Town.BEN_HOUSE, "last_step": Vector2i.RIGHT,
 			"lines": ["Guild got so popular, adventurers have been pouring into town", "at dawn"]},
 	]
@@ -724,6 +725,63 @@ func test_visiting_southgate_neighbors_and_returning_to_their_doorsteps() -> voi
 		story.guild.walk(Vector2i.DOWN)
 		assert_same(story.field, story.town)
 		assert_eq(story.town.cell, doorstep)
+
+
+func test_noras_family_can_be_greeted_from_the_lower_street() -> void:
+	story._enter_town()
+	var town: Town = story.town
+	var before: Dictionary = story.party.snapshot()
+	for x in range(-2, 3):
+		for y in [1, 2]:
+			assert_true(town.can_enter(Town.NORA_HOUSE + Vector2i(x, y)))
+	var names := {Town.POPPY: "POPPY", Town.THEO: "THEO", Town.MILO: "MILO"}
+	for at: Vector2i in names:
+		var approach := at + Vector2i.UP
+		town.place_party(approach, approach + Vector2i.UP)
+		assert_false(town.walk(Vector2i.DOWN))
+		town.interact()
+		assert_eq(story.mode, story.Mode.MESSAGE)
+		assert_eq(story.get_node("Dialogue/Speaker").text, names[at])
+		assert_same(story.get_node("Dialogue/Portrait").texture, town.family[at].texture)
+		story.dialogue.finish_line()
+		assert_string_contains(story.dialogue.line_label.text, "Nora" if at == Town.THEO else "Dad")
+		var paused := town.ball.position
+		town._physics_process(0.5)
+		assert_eq(town.ball.position, paused)
+		story._advance()
+		assert_true(town.exploring)
+	assert_eq(story.party.snapshot(), before)
+
+
+func test_poppy_and_milo_toss_the_ball_over_theo_and_back() -> void:
+	story._enter_town()
+	var town: Town = story.town
+	var start := town.ball.position
+	var dad := town.family[Town.THEO]
+	assert_lt(start.distance_to(town.family[Town.POPPY].position), 16.0)
+	town._physics_process(Town.PASS_SECONDS / 2)
+	assert_eq(town.ball.position.x, dad.position.x)
+	assert_lt(dad.offset.y, 0.0)
+	assert_lt(town.ball.position.y + 4, dad.position.y + dad.offset.y - 8)
+	town._physics_process(Town.PASS_SECONDS / 2)
+	assert_lt(town.ball.position.distance_to(town.family[Town.MILO].position), 16.0)
+	assert_eq(dad.offset.y, 0.0)
+	town._physics_process(Town.PASS_SECONDS)
+	assert_eq(town.ball.position, start)
+
+
+func test_older_southgate_saves_keep_the_party_clear_of_noras_family() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	# Yui, Kuro or the first companion could have saved on the grass.
+	for at in [Town.THEO, Town.POPPY + Vector2i.UP, Town.MILO + 2 * Vector2i.UP]:
+		var cat: Vector2i = at + Vector2i.DOWN
+		var follower := cat + (Vector2i.RIGHT if at == Town.THEO else Vector2i.DOWN)
+		story._enter_town({"cell": at, "cat": cat, "followers": [follower]})
+		var town: Town = story.town
+		assert_eq(town.followers.size(), 2)
+		for tile in [town.cell, town.cat_cell] + town.follower_cells():
+			assert_true(town.can_enter(tile))
+			assert_false(Town.FAMILY.has(tile))
 
 
 func test_bakery_order_survives_reload_and_pays_once_after_sleep() -> void:

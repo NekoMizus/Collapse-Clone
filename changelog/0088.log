@@ -1,0 +1,17 @@
+Keep-away outside Nora’s house
+
+Nora’s husband Theo and their children Poppy and Milo play on the grass
+in front of their red-roofed house in Southgate. The kids toss a striped
+ball over Theo’s head. He keeps jumping a little too late.
+
+Face any of them and press X to chat. The game pauses while you talk
+and picks up where it left off. Inside, Nora still tells you about her
+first fern and now explains why the family plays ball outside.
+
+Moved the flowers back a tile to leave room for the game. Both lanes of
+the street and the doorstep stay open. Older saves that put Yui or Kuro
+on a family member now resume on the nearby street.
+
+Added original 16 × 16 sprites and an animated preview. Checked the
+conversations, throws, return from the house and older saves in Godot
+4.8. All 273 GUT tests passed in a clean copy.

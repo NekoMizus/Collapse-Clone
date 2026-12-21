@@ -174,10 +174,15 @@ flower and tree tiles under the buildings. Each house uses its door as the
 anchor. The street layer is walkable and building tiles block movement.
 
 On the lower street, [Nora](previews/southgate/nora_house.png) keeps ferns
-by her open windows. [Ben](previews/southgate/ben_house.png) keeps his
-shutters closed against the morning noise. Both use their 16 × 16 sprites
-as dialogue portraits. Run `python3 -B art/tools/export_neighbors.py` to
-rebuild the two 2-bit PNGs from the [editable grids](tools/export_neighbors.py).
+by her open windows. Outside, [Poppy and Milo play keep-away with their
+dad, Theo](previews/southgate/noras_family.gif). [Ben](previews/southgate/ben_house.png)
+keeps his shutters closed against the morning noise.
+
+Run `python3 -B art/tools/export_neighbors.py` to rebuild the five neighbors
+and their ball from the [editable grids](tools/export_neighbors.py). Each
+16 × 16 character doubles as a dialogue portrait. Feet sit at (8, 16) and
+the ball is centered at (8, 8). In [town.gd](../game/story/overworld/southgate/town.gd),
+`PASS_SECONDS` sets the time for one throw. Two throws complete the loop.
 
 Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/southgate/sparring.tres). [Preview the training grounds](previews/southgate/sparring_grounds.png).
 

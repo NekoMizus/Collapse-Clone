@@ -1,7 +1,7 @@
 extends "res://game/story/overworld/field.gd"
 
 signal talked_to_bram
-signal adventurer_met(speaker: String, text: String, portrait: Texture2D)
+signal townsperson_met(speaker: String, text: String, portrait: Texture2D)
 signal entered_guild
 signal entered_house(title: String)
 signal left_kingdom
@@ -29,6 +29,18 @@ const GATE := 16
 const BRAM_HOME := Vector2i(17, 11)
 const BRAM_RADIUS := 3
 const BRAM_STEP := 0.32
+const POPPY := NORA_HOUSE + Vector2i(-2, 3)
+const THEO := NORA_HOUSE + Vector2i(0, 3)
+const MILO := NORA_HOUSE + Vector2i(2, 3)
+const FAMILY := {
+	POPPY: {"name": "POPPY", "portrait": preload("res://assets/overworld/southgate/poppy.png"),
+		"line": "A lit|tle low|er, Mi|lo! I want Dad to think he’s got a chance."},
+	THEO: {"name": "THEO", "portrait": preload("res://assets/overworld/southgate/theo.png"),
+		"line": "My wife No|ra thinks I’m let|ting the kids win. I haven’t touched that ball since lunch!"},
+	MILO: {"name": "MILO", "portrait": preload("res://assets/overworld/southgate/milo.png"),
+		"line": "High|er, Pop|py! Dad’s got his tall boots on!"},
+}
+const PASS_SECONDS := 1.4
 const SPARRING := preload("res://assets/overworld/southgate/sparring.tres")
 const DRILL := {
 	# Red flag
@@ -76,6 +88,9 @@ var bram: AnimatedSprite2D
 var bram_cell := BRAM_HOME
 var _bram_from := BRAM_HOME
 var _bram_wait := 1.5
+var family: Dictionary[Vector2i, Sprite2D] = {}
+var ball := Sprite2D.new()
+var _play_time := 0.0
 var streets := TileMapLayer.new()
 var buildings := TileMapLayer.new()
 var camera := Camera2D.new()
@@ -141,6 +156,7 @@ func _ready() -> void:
 	buildings.add_child(loaf)
 	_house(NORA_HOUSE, RED)
 	_house(BEN_HOUSE, BLUE)
+	_set_up_family()
 	bram = _actor(preload("res://assets/overworld/southgate/bram.tres"))
 	cat = _actor(preload("res://assets/overworld/party/cat.tres"))
 	player = _actor(preload("res://assets/overworld/party/yui.tres"))
@@ -152,6 +168,11 @@ func _ready() -> void:
 
 
 func place_party(yui_at: Vector2i, cat_at: Vector2i, trail: Array = []) -> void:
+	# Move old saves on the family's lawn to the street in front of Nora's house.
+	if FAMILY.has(yui_at) or FAMILY.has(cat_at):
+		yui_at = NORA_HOUSE + 2 * Vector2i.DOWN
+		cat_at = yui_at + Vector2i.RIGHT
+		trail = []
 	# Older saves could put the party on a new runner or flag.
 	if DRILL.has(yui_at) or DRILL.has(cat_at):
 		yui_at = Vector2i(yui_at.x, 10)
@@ -185,6 +206,7 @@ func _stop_bram(at: Vector2i, direction: Vector2i) -> void:
 
 
 func _advance_world(delta: float, _player_before: Vector2) -> void:
+	_play_keep_away(delta)
 	if bram_cell != _bram_from:
 		bram.position = bram.position.move_toward(_feet(bram_cell), 16.0 * delta / BRAM_STEP)
 		if bram.position == _feet(bram_cell):
@@ -205,6 +227,49 @@ func _advance_world(delta: float, _player_before: Vector2) -> void:
 		bram.play("walk_" + FACING[direction])
 		return
 	_bram_wait = 0.5
+
+
+func _set_up_family() -> void:
+	for at: Vector2i in FAMILY:
+		var member := Sprite2D.new()
+		member.texture = FAMILY[at].portrait
+		member.position = ground.map_to_local(at)
+		add_child(member)
+		family[at] = member
+		blocked[at] = true
+	ball.texture = preload("res://assets/overworld/southgate/ball.png")
+	add_child(ball)
+	_play_keep_away(0.0)
+
+
+func _play_keep_away(delta: float) -> void:
+	const RELEASE := 0.15
+	const CATCH := 1.0 - RELEASE
+	const HOP_HEIGHT := 3.0
+	_play_time = fmod(_play_time + delta, 2.0 * PASS_SECONDS)
+	var phase := fmod(_play_time, PASS_SECONDS) / PASS_SECONDS
+	var from_left := _play_time < PASS_SECONDS
+	var thrower := family[POPPY if from_left else MILO]
+	var catcher := family[MILO if from_left else POPPY]
+	# Each child hops to throw or catch. Theo jumps just too late.
+	thrower.offset.y = -_arc_height(phase, RELEASE, RELEASE, HOP_HEIGHT)
+	catcher.offset.y = -_arc_height(phase, CATCH, RELEASE, HOP_HEIGHT)
+	family[THEO].offset.y = -_arc_height(phase, 0.56, 0.19, 6)
+	var hand := Vector2(10 if from_left else -10, 0)
+	var t := clampf(inverse_lerp(RELEASE, CATCH, phase), 0.0, 1.0)
+	ball.position = (thrower.position + hand).lerp(catcher.position - hand, t)
+	if phase < RELEASE:
+		ball.position.y += thrower.offset.y
+	elif phase > CATCH:
+		ball.position.y += catcher.offset.y
+	else:
+		ball.position.y -= HOP_HEIGHT + _arc_height(t, 0.5, 0.5, 17)
+	ball.position = ball.position.round()
+
+
+func _arc_height(phase: float, peak: float, radius: float, height: float) -> float:
+	var t := (phase - peak) / radius
+	return roundf(height * maxf(0.0, 1.0 - t * t))
 
 
 func _sparring_grounds() -> void:
@@ -254,7 +319,8 @@ func _gardens() -> void:
 		blocked[tree] = true
 		blocked[tree + Vector2i.RIGHT] = true
 	for x in [1, 5, 10, 12, 21, 23, 28]:
-		for y in [12, 20]:
+		# Keep the flowers along the edge of the children's play area.
+		for y in [12, 21 if x in [10, 12] else 20]:
 			garden.set_cell(Vector2i(x, y), 4, Vector2i(1, 0))
 			garden.set_cell(Vector2i(x + 1, y), 4, Vector2i(2, 0))
 
@@ -317,11 +383,14 @@ func _inspect(at: Vector2i) -> void:
 	if at == bram_cell or at == _bram_from:
 		_stop_bram(at, -facing)
 		talked_to_bram.emit()
+	elif FAMILY.has(at):
+		var member: Dictionary = FAMILY[at]
+		townsperson_met.emit(member.name, member.line, member.portrait)
 	elif DRILL.has(at):
 		var participant: Dictionary = DRILL[at]
 		if participant.has("line"):
 			var portrait := SPARRING.get_frame_texture(participant.pose, 0)
-			adventurer_met.emit(participant.name, participant.line, portrait)
+			townsperson_met.emit(participant.name, participant.line, portrait)
 		else:
 			inspected.emit("Cap|ture the flag! The ad|ven|tur|ers are prac|tic|ing in teams.")
 	elif at == BARREL:

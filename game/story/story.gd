@@ -834,7 +834,11 @@ func _meet_host() -> void:
 				complaint = "Slimes gone? Good. Now help me pry my axe off my boot."
 			_meet_visitor("HOLT", complaint, portrait)
 		Guild.NORA_HOUSE:
-			_meet_visitor("NORA", "It all start|ed with one lit|tle fern. Now I’m run|ning out of win|dow|sills!", portrait)
+			guild_lines.assign([
+				{"speaker": "NORA", "portrait": portrait, "text": "It all start|ed with one lit|tle fern. Now I’m run|ning out of win|dow|sills!"},
+				{"speaker": "NORA", "portrait": portrait, "text": "My hus|band The|o plays ball with the kids out front now. See that bent frond? That’s why."},
+			])
+			_next_guild_line()
 		Guild.BEN_HOUSE:
 			guild_lines.assign([
 				{"speaker": "BEN", "portrait": portrait, "text": "Ev|er since the Guild got so pop|u|lar, ad|ven|tur|ers have been pour|ing in|to town."},
@@ -1126,7 +1130,7 @@ func _enter_town(saved := {}) -> void:
 		town.left_kingdom.connect(_enter_wood)
 		town.inspected.connect(_guild_message)
 		town.talked_to_bram.connect(_meet_bram)
-		town.adventurer_met.connect(_meet_visitor)
+		town.townsperson_met.connect(_meet_visitor)
 		$Window/View.add_child(town)
 	var door := Town.GUILD
 	if field == guild and guild.room in Guild.TOWN_ROOMS:
