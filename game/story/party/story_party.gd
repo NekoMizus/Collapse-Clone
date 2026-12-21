@@ -30,6 +30,8 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"frostfang": preload("res://game/story/items/definitions/frostfang.tres"),
 	&"alphafang": preload("res://game/story/items/definitions/alphafang.tres"),
 	&"silver_whisker": preload("res://game/story/items/definitions/silver_whisker.tres"),
+	&"mint_salve": preload("res://game/story/items/definitions/mint_salve.tres"),
+	&"star_elixir": preload("res://game/story/items/definitions/star_elixir.tres"),
 	&"mana_potion": preload("res://game/story/items/definitions/mana_potion.tres"),
 	&"bandage": preload("res://game/story/items/definitions/bandage.tres"),
 	&"gelatin": preload("res://game/story/items/definitions/gelatin.tres"),
@@ -39,6 +41,13 @@ const ITEM_DATABASE: Dictionary[StringName, StoryItem] = {
 	&"blue_bomb": preload("res://game/story/items/definitions/blue_bomb.tres"),
 	&"green_bomb": preload("res://game/story/items/definitions/green_bomb.tres"),
 	&"black_bomb": preload("res://game/story/items/definitions/black_bomb.tres"),
+}
+# Ingredients from the bag for one dose at Ivy's counter.
+const MEDICINES := {
+	&"mint_salve": {&"gelatin": 2},
+	&"bandage": {&"white_wolf_pelt": 1},
+	&"mana_potion": {&"bat_wings": 1, &"feather": 1},
+	&"star_elixir": {&"snake_venom": 1, &"silver_whisker": 1},
 }
 # One-based board kinds, followed by ClassicRound.BLACK_KIND.
 const DYES := {&"red_bomb": "Red", &"blue_bomb": "Blue", &"green_bomb": "Green", &"purple_bomb": "Purple"}
@@ -239,8 +248,8 @@ func add_item(item: StringName, quantity := 1) -> bool:
 	return true
 
 
-func _remove_item(item: StringName) -> void:
-	_items[item] -= 1
+func _remove_item(item: StringName, quantity := 1) -> void:
+	_items[item] -= quantity
 	if _items[item] == 0:
 		_items.erase(item)
 
@@ -344,6 +353,25 @@ static func coin_text(amount: int) -> String:
 	return "1 coin" if amount == 1 else "%d coins" % amount
 
 
+func can_make_medicine(medicine: StringName) -> bool:
+	if not MEDICINES.has(medicine):
+		return false
+	var recipe: Dictionary = MEDICINES[medicine]
+	for ingredient: StringName in recipe:
+		if item_count(ingredient) < recipe[ingredient]:
+			return false
+	return true
+
+
+func make_medicine(medicine: StringName) -> bool:
+	if not can_make_medicine(medicine) or not add_item(medicine):
+		return false
+	var recipe: Dictionary = MEDICINES[medicine]
+	for ingredient: StringName in recipe:
+		_remove_item(ingredient, recipe[ingredient])
+	return true
+
+
 func order_jelly(dye: StringName) -> bool:
 	if bakery_order != &"" or dye not in DYES or item_count(&"gelatin") == 0:
 		return false
@@ -404,25 +432,28 @@ func sleep() -> int:
 	return earnings
 
 
-func item_recovery(item: StringName, character: int) -> int:
+# HP and special charge are capped independently for mixed remedies.
+func item_recovery(item: StringName, character: int) -> Vector2i:
 	if item_count(item) == 0 or not is_active(character) or ITEM_DATABASE[item].gear_slot != GearSlot.NONE:
-		return 0
-	var special := ITEM_DATABASE[item].restore_special
-	if special > 0:
-		return mini(special, SPECIAL_MAX - special_charge(character))
-	return mini(ITEM_DATABASE[item].heal_hp, member_max_hp(character) - member_hp(character))
+		return Vector2i.ZERO
+	var definition := ITEM_DATABASE[item]
+	return Vector2i(
+		mini(definition.heal_hp, member_max_hp(character) - member_hp(character)),
+		mini(definition.restore_special, SPECIAL_MAX - special_charge(character))
+	)
 
 
 func use_item(item: StringName, character: int) -> int:
-	var amount := item_recovery(item, character)
-	if amount == 0:
+	var gain := item_recovery(item, character)
+	if gain == Vector2i.ZERO:
 		return 0
-	if ITEM_DATABASE[item].restore_special > 0:
-		charge_special(character, amount)
-	else:
-		_heal_to(character, member_hp(character) + amount)
 	_remove_item(item)
-	return amount
+	if gain.x > 0:
+		_heal_to(character, member_hp(character) + gain.x)
+	if gain.y > 0:
+		charge_special(character, gain.y)
+	# Single-stat items return their actual gain. HP takes priority for elixirs.
+	return gain.x if gain.x > 0 else gain.y
 
 
 func take_damage(character: int, amount: int) -> int:

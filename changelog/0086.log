@@ -1,0 +1,25 @@
+Ivy’s Apothecary opens in Southgate
+
+Enter the green-roofed shop with the flask sign on the lower street.
+Talk to Ivy or inspect her counter to see four recipes. Each one shows
+the effect, the ingredients you have and need, and where to find them.
+
+Ivy makes one dose at a time for free. Each recipe gives monster drops
+a use on the next outing.
+
+  2 Gelatin                         Mint Salve restores 10 HP.
+  1 White Wolf Pelt                 Bandage stops bleeding in battle.
+  Bat Wings and a Feather           Mana Potion adds 25% special charge.
+  Snake Venom and a Silver Whisker  Star Elixir adds 20 HP and 50% charge.
+
+The counter checks the whole recipe before taking anything from the bag.
+The new dose goes straight into the bag and the trade saves immediately.
+Goods on the Guild bench and the Mana Potion hidden outside stay put.
+
+Star Elixir restores HP and special charge independently. The bag shows
+both values for each ally and keeps the dose if both are already full.
+
+Added original pixel art for Ivy, her shelves, mortar and two new
+medicines. Added tests for recipes, controls, saving inside the shop,
+returning to the street and using medicine in the field and in battle.
+All 265 GUT tests passed in a clean copy with Godot 4.8.

@@ -1245,6 +1245,81 @@ func test_bear_job_survives_travel_and_reload_and_pays_once() -> void:
 	assert_eq(story.party.coins, 500)
 
 
+func test_apothecary_counter_saves_immediately_and_exits_at_the_right_door() -> void:
+	var doorstep := Town.APOTHECARY + Vector2i.DOWN
+	var yui := StoryParty.Character.YUI
+	story.party.take_damage(yui, 6)
+	story.party.add_item(&"gelatin", 3)
+	story._enter_town({"cell": doorstep, "cat": doorstep + Vector2i.RIGHT, "facing": Vector2i.UP})
+	story.town.interact()
+	assert_eq(story.guild.room, "Apothecary")
+	assert_eq(story.guild.host.name, &"Ivy")
+	assert_eq(story.guild.cell, Vector2i(6, 8))
+	for step in 2:
+		assert_true(story.guild.walk(Vector2i.UP))
+		story.guild._physics_process(story.guild.STEP_TIME)
+	assert_false(story.guild.can_enter(Vector2i(6, 5)))
+	story.guild.interact()
+	var menu = story.get_node("MedicineMenu")
+	assert_true(menu.visible)
+	assert_false(story.guild.exploring)
+	assert_eq(story.mode, story.Mode.FIELD_MENU)
+	var row = menu.recipes.get_node("mint_salve")
+	var make: Button = row.get_node("Make")
+	assert_true(make.has_focus())
+	assert_eq(row.get_node("Ingredients/gelatin/Count").text, "3 / 2")
+	assert_true(menu.recipes.get_node("mana_potion/Make").disabled)
+	make.pressed.emit()
+	assert_true(make.disabled)
+	assert_true(menu.close.has_focus())
+	assert_eq(row.get_node("Ingredients/gelatin/Count").text, "1 / 2")
+	assert_eq(row.get_node("Stock").text, "In bag  ×1")
+	assert_string_contains(menu.get_node("Paper/Message").text, "Mint Salve")
+	assert_eq(profile.story_slot(1).location, "house")
+	load_story()
+	assert_eq(story.guild.room, "Apothecary")
+	assert_eq(story.guild.cell, Vector2i(6, 6))
+	assert_eq(story.party.item_count(&"gelatin"), 1)
+	assert_eq(story.party.item_count(&"mint_salve"), 1)
+	assert_eq(story.party.member_hp(yui), 4)
+	var bag = story.get_node("BagMenu")
+	story.get_node("Bag").pressed.emit()
+	bag._select_slot(bag.items.find(&"mint_salve"))
+	bag.targets[yui].pressed.emit()
+	assert_eq(story.party.member_hp(yui), 10)
+	assert_eq(story.party.item_count(&"mint_salve"), 0)
+	bag.close_requested.emit()
+	story.guild.place_party(Vector2i(7, 8), Vector2i(6, 8))
+	story.guild.walk(Vector2i.DOWN)
+	assert_same(story.field, story.town)
+	assert_eq(story.town.cell, doorstep)
+
+
+func test_ivy_shows_missing_supplies_and_cancel_preserves_the_bag() -> void:
+	var doorstep := Town.APOTHECARY + Vector2i.DOWN
+	story._enter_town({"cell": doorstep, "cat": doorstep + Vector2i.RIGHT})
+	story.town.walk(Vector2i.UP)
+	var guild = story.guild
+	guild.place_party(Vector2i(5, 3), Vector2i(4, 3))
+	guild.facing = Vector2i.RIGHT
+	var before: Dictionary = story.party.snapshot()
+	guild.interact()
+	var menu = story.get_node("MedicineMenu")
+	assert_true(menu.visible)
+	assert_true(menu.close.has_focus())
+	for row in menu.recipes.get_children():
+		assert_true(row.get_node("Make").disabled)
+		for entry in row.get_node("Ingredients").get_children():
+			assert_false(entry.get_node("Source").text.is_empty())
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	story._input(key)
+	assert_false(menu.visible)
+	assert_true(guild.exploring)
+	assert_eq(story.party.snapshot(), before)
+
+
 func test_apothecary_barrel_and_mana_potion() -> void:
 	var yui := StoryParty.Character.YUI
 	story.party.spend_special(yui)

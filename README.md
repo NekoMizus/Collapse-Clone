@@ -50,6 +50,21 @@ To change when hidden items return, open [hidden_items.tres](game/story/items/hi
 
 [Preview the forest](art/previews/overworld/story_opening.png) · [Preview a battle](art/previews/battle/story_battle.png)
 
+### Ivy’s Apothecary
+
+Look for the green roof and flask sign on Southgate’s lower street. Inside [Ivy’s shop](art/previews/southgate/apothecary.png), face her or the counter and press **X**. The [recipe menu](art/previews/ui/medicine_menu.png) shows what’s in your bag, how much you need and which monsters drop each ingredient.
+
+| Medicine | Ingredients for one dose | Effect on one ally |
+| --- | --- | --- |
+| Mint Salve | 2 Gelatin | Restores 10 HP. |
+| Bandage | 1 White Wolf Pelt | Stops bleeding in battle. |
+| Mana Potion | 1 pair of Bat Wings and 1 Feather | Adds 25 points of special charge. |
+| Star Elixir | 1 Snake Venom and 1 Silver Whisker | Restores 20 HP and adds 50 points of special charge. |
+
+Choose **Make one** to trade the listed ingredients for one dose. Ivy works for free, and the medicine goes straight into your bag. Each trade saves immediately. Items on the Guild bench stay there.
+
+Use the salve, potion and elixir from your bag while exploring or fighting. The elixir works when either HP or special charge is low. If both are full, you keep the dose.
+
 ### Story difficulty
 
 Pick an empty slot and choose a difficulty. **Normal** is selected by default. Backing out leaves the slot empty. To change an existing story, open **Settings** on the title screen and choose its slot under **Story difficulty**. Older saves start on Easy to preserve their original battles.

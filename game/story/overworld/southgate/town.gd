@@ -20,6 +20,7 @@ const HOUSES := {
 	HOLT_HOUSE: Guild.HOLT_HOUSE,
 	BAKERY: Guild.BAKERY,
 	NORA_HOUSE: Guild.NORA_HOUSE,
+	APOTHECARY: Guild.APOTHECARY,
 	BEN_HOUSE: Guild.BEN_HOUSE,
 }
 const GATE := 16
@@ -66,7 +67,6 @@ const LAMP := 23
 const CORNER := 24
 const SHOPS := {
 	Vector2i(5, 17): "The black|smith’s forge. I can feel the heat from here!",
-	APOTHECARY: "The a|poth|e|car|y. Smells like mint and hon|ey.",
 	Vector2i(29, 9): "The wiz|ard’s tow|er. How many stairs do you think that is?",
 }
 

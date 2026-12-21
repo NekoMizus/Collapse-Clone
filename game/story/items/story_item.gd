@@ -26,3 +26,13 @@ const SLOT_NAMES := {
 
 func bonus_text() -> String:
 	return "+%d %s" % [gear_bonus, "Attack" if gear_slot == GearSlot.WEAPON else "Defence"]
+
+
+func effect_text() -> String:
+	if heal_hp > 0 and restore_special > 0:
+		return "+%d HP and +%d%% special." % [heal_hp, restore_special]
+	if heal_hp > 0:
+		return "Restores %d HP." % heal_hp
+	if restore_special > 0:
+		return "Special attack +%d%%." % restore_special
+	return description

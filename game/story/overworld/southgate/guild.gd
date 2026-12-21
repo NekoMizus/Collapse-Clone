@@ -34,12 +34,16 @@ const VISITORS := {
 }
 const HOLT_HOUSE := "Holt’s House"
 const BAKERY := "Bakery"
+const APOTHECARY := "Apothecary"
 const NORA_HOUSE := "Nora’s House"
 const BEN_HOUSE := "Ben’s House"
 # Each Southgate interior has a named Sprite2D for its host.
-const TOWN_ROOMS := {HOLT_HOUSE: "Holt", BAKERY: "Baker", NORA_HOUSE: "Nora", BEN_HOUSE: "Ben"}
+const TOWN_ROOMS := {
+	HOLT_HOUSE: "Holt", BAKERY: "Baker", NORA_HOUSE: "Nora", APOTHECARY: "Ivy", BEN_HOUSE: "Ben",
+}
 const ROOMS := {
 	BAKERY: preload("res://game/story/overworld/southgate/bakery.tscn"),
+	APOTHECARY: preload("res://game/story/overworld/southgate/apothecary.tscn"),
 	HOLT_HOUSE: preload("res://game/story/overworld/southgate/holt_house.tscn"),
 	NORA_HOUSE: preload("res://game/story/overworld/southgate/nora_house.tscn"),
 	BEN_HOUSE: preload("res://game/story/overworld/southgate/ben_house.tscn"),
@@ -314,8 +318,10 @@ func _inspect(at: Vector2i) -> void:
 			inspected.emit("Ku|ro, look! A %s! In|to the bag it goes." % StoryParty.ITEM_DATABASE[party.crate_bomb].display_name)
 		else:
 			inspected.emit("My bag’s full. I’ll come back for it.")
-	elif key == "host" or (room == BAKERY and key == "reception"):
+	elif key == "host" or (room in [BAKERY, APOTHECARY] and key == "reception"):
 		talked_to_host.emit()
+	elif room == APOTHECARY and key == "barrel":
+		inspected.emit("Mint and hon|ey! I could smell them all the way out in the street.")
 	elif room == BAKERY and key == "table":
 		inspected.emit("The bread smells great. Why’s it tick|ing?")
 	elif room in TOWN_ROOMS and (_is_threshold(at) or (_is_threshold(cell) and facing == Vector2i.DOWN)):
@@ -356,7 +362,12 @@ func _inspect(at: Vector2i) -> void:
 			return
 		var prop := layout.get_node("Details").get_cell_tile_data(top) as TileData
 		var name_on_table: String = prop.get_custom_data("name") if prop else "table"
-		inspected.emit(DESCRIPTIONS.get(name_on_table, DESCRIPTIONS.table))
+		if room == APOTHECARY and name_on_table in ["ledger", "ink"]:
+			inspected.emit("I|vy’s notes say to stir un|til the stars come out. In the sky or in the bot|tle?")
+		elif room == APOTHECARY:
+			inspected.emit("The pur|ple one’s full of tiny stars! How did she get them in there?")
+		else:
+			inspected.emit(DESCRIPTIONS.get(name_on_table, DESCRIPTIONS.table))
 	elif key == "crate" and room == PATRICIA:
 		inspected.emit("An en|tire crate of silk rib|bons! And this one’s marked “Sam|ples.”")
 	elif key == "rose_bed" and room == PATRICIA:

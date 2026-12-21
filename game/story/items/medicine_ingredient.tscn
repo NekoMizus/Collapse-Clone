@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[node name="Ingredient" type="Control"]
+custom_minimum_size = Vector2(242, 40)
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_top = 4.0
+offset_right = 32.0
+offset_bottom = 36.0
+expand_mode = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 40.0
+offset_top = -1.0
+
+[node name="Source" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 20.0
+theme_type_variation = &"Caption"
+
+[node name="Count" type="Label" parent="."]
+offset_left = 154.0
+offset_right = 242.0
+offset_bottom = 40.0
+horizontal_alignment = 1
+vertical_alignment = 1

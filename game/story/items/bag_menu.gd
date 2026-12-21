@@ -202,27 +202,32 @@ func _select_slot(index: int) -> void:
 		%UseOn.hide()
 		%Targets.hide()
 		return
-	%Effect.text = item.description if bandage or special else "Restores %d HP." % item.heal_hp
+	%Effect.text = item.effect_text()
+	var mixed := special and item.heal_hp > 0
 	var can_use := false
 	for character in StoryParty.ROSTER:
 		var button := targets[character]
 		button.visible = party.is_active(character)
 		if button.visible:
-			var value := party.special_charge(character) if special else party.member_hp(character)
-			var stat := "%d%%" % value if special else "♥ %d" % value
+			var hp := party.member_hp(character)
+			var charge := party.special_charge(character)
+			var stat := "%d%%" % charge if special else "♥ %d" % hp
+			var status := "special attack " + stat if special else "%d HP" % hp
+			if mixed:
+				stat = "♥ %d   %d%%" % [hp, charge]
+				status = "%d HP, special attack %d%%" % [hp, charge]
 			button.text = "%s   %s" % [StoryParty.NAMES[character], stat]
 			if bandage:
 				button.disabled = (board.round_data as StoryBattleRound).bleed_ticks(character) == 0
 			else:
-				button.disabled = party.item_recovery(selected, character) == 0
+				button.disabled = party.item_recovery(selected, character) == Vector2i.ZERO
 			button.focus_mode = FOCUS_NONE if button.disabled else FOCUS_ALL
 			button.mouse_default_cursor_shape = CURSOR_ARROW if button.disabled else CURSOR_POINTING_HAND
-			var status := "special attack " + stat if special else "%d HP" % value
 			button.accessibility_name = "Use %s on %s, %s" % [item.display_name, StoryParty.NAMES[character], status]
 			can_use = can_use or not button.disabled
 	%UseOn.text = "Use on" if can_use else ("No bleeding" if bandage else "Party at full HP")
 	if special and not can_use:
-		%UseOn.text = "Special bars full"
+		%UseOn.text = "HP and special bars full" if mixed else "Special bars full"
 	%UseOn.show()
 	%Targets.show()
 
@@ -233,11 +238,13 @@ func _use_on(character: int) -> void:
 			if (board.round_data as StoryBattleRound).use_bandage(character):
 				item_used.emit("%s stopped bleeding." % StoryParty.NAMES[character])
 			return
-		var amount := party.use_item(selected, character)
-		if amount > 0:
-			var message := "%s recovered %d HP." % [StoryParty.NAMES[character], amount]
-			if StoryParty.ITEM_DATABASE[selected].restore_special > 0:
-				message = "%s • Special +%d%%" % [StoryParty.NAMES[character], amount]
+		var gain := party.item_recovery(selected, character)
+		if party.use_item(selected, character) > 0:
+			var message := "%s recovered %d HP." % [StoryParty.NAMES[character], gain.x]
+			if gain.x and gain.y:
+				message = "%s • +%d HP, +%d%% special" % [StoryParty.NAMES[character], gain.x, gain.y]
+			elif gain.y:
+				message = "%s • Special +%d%%" % [StoryParty.NAMES[character], gain.y]
 			item_used.emit(message)
 			if visible:
 				_refresh(targets[character])

@@ -1939,3 +1939,60 @@ func test_battle_mana_potion_charges_only_the_selected_member() -> void:
 	assert_eq(story.party.special_charge(yui), 25)
 	assert_eq(story.party.item_count(&"mana_potion"), 0)
 	assert_string_contains(battle.get_node("Stats/PartyStatus").text, "25%")
+
+
+func test_apothecary_controls_skip_unavailable_medicines_and_keep_the_party_still() -> void:
+	story.rescue_seen = true
+	story._enter_guild({"room": "Apothecary", "cell": Vector2i(6, 6), "cat": Vector2i(6, 7), "facing": Vector2i.UP})
+	story.party.add_item(&"gelatin", 4)
+	story.party.add_item(&"bat_wings")
+	story.party.add_item(&"feather")
+	key(KEY_X)
+	var menu = story.get_node("MedicineMenu")
+	assert_true(menu.visible)
+	key(KEY_S)
+	var make = menu.recipes.get_node("mana_potion/Make")
+	assert_true(make.has_focus())
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	story.get_viewport().push_input(pad, true)
+	assert_eq(story.party.item_count(&"mana_potion"), 1)
+	assert_true(make.disabled)
+	assert_true(menu.close.has_focus())
+	pad.button_index = JOY_BUTTON_DPAD_DOWN
+	story.get_viewport().push_input(pad, true)
+	key(KEY_X)
+	assert_eq(story.party.item_count(&"mint_salve"), 1)
+	assert_true(menu.recipes.get_node("mint_salve/Make").has_focus())
+	key(KEY_ESCAPE)
+	assert_false(menu.visible)
+	assert_true(story.guild.exploring)
+	assert_eq(story.guild.cell, Vector2i(6, 6))
+	assert_true(story.guild.held.is_empty())
+
+
+func test_battle_star_elixir_shows_both_gains_and_skips_full_members() -> void:
+	var yui := StoryParty.Character.YUI
+	var stoica := StoryParty.Character.STOICA
+	story.party.unlock(stoica)
+	story.party.charge_special(stoica, 100)
+	story.party.add_item(&"snake_venom")
+	story.party.add_item(&"silver_whisker")
+	assert_true(story.party.make_medicine(&"star_elixir"))
+	meet_fern_slime()
+	story.party.take_damage(yui, 4)
+	var battle = story.battle
+	var bag = battle.get_node("BagMenu")
+	battle._open_bag()
+	bag._select_slot(bag.items.find(&"star_elixir"))
+	assert_true(bag.targets[stoica].disabled)
+	assert_false(bag.targets[yui].disabled)
+	assert_string_contains(bag.targets[yui].text, "12%")
+	bag.targets[yui].pressed.emit()
+	assert_false(bag.visible)
+	assert_eq(story.party.item_count(&"star_elixir"), 0)
+	assert_eq(story.party.member_hp(yui), 10)
+	assert_eq(story.party.special_charge(yui), 62)
+	assert_eq(story.party.special_charge(stoica), 100)
+	assert_string_contains(battle.get_node("Stats/PartyStatus").text, "+4 HP, +50%")

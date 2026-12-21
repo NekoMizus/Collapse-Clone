@@ -194,3 +194,67 @@ func test_mana_potion_caps_charge_and_preserves_unused_doses() -> void:
 	assert_true(party.special_ready(yui))
 	assert_eq(party.use_item(potion, yui), 0)
 	assert_eq(party.item_count(potion), 1)
+
+
+func test_apothecary_checks_the_whole_recipe_and_only_uses_bag_stock() -> void:
+	var party := StoryParty.new()
+	party.add_item(&"gelatin")
+	party.add_item(&"bat_wings")
+	party.add_item(&"feather")
+	party.move_to_display(&"feather")
+	var before := party.snapshot()
+	for item in [&"mint_salve", &"mana_potion", &"red_bomb", &"missing"]:
+		assert_false(party.can_make_medicine(item))
+		assert_false(party.make_medicine(item))
+	assert_eq(party.snapshot(), before)
+	assert_true(party.reclaim(&"feather"))
+	assert_true(party.make_medicine(&"mana_potion"))
+	assert_eq(party.item_count(&"mana_potion"), 1)
+	assert_eq(party.item_count(&"bat_wings"), 0)
+	assert_eq(party.item_count(&"feather"), 0)
+	assert_eq(party.item_count(&"gelatin"), 1)
+
+
+func test_apothecary_makes_one_dose_at_a_time_without_advancing_the_day() -> void:
+	var party := StoryParty.new()
+	party.add_item(&"gelatin", 5)
+	party.add_item(&"white_wolf_pelt")
+	party.add_item(&"silver_whisker")
+	party.add_item(&"snake_venom")
+	party.add_item(&"magical_girl_manga")
+	for medicine in [&"mint_salve", &"mint_salve", &"bandage", &"star_elixir"]:
+		assert_true(party.can_make_medicine(medicine))
+		assert_true(party.make_medicine(medicine))
+	assert_false(party.make_medicine(&"mint_salve"))
+	party.restore(party.snapshot())
+	assert_eq(party.snapshot().items, {
+		&"gelatin": 1, &"magical_girl_manga": 1, &"mint_salve": 2, &"bandage": 1, &"star_elixir": 1,
+	})
+	assert_eq(party.day, 1)
+	assert_eq(party.coins, 0)
+
+
+func test_medicines_cap_both_stats_and_preserve_a_dose_if_neither_can_improve() -> void:
+	var party := StoryParty.new()
+	var yui := StoryParty.Character.YUI
+	party.skills_for(yui).earn(&"hp", 60)
+	party.add_item(&"mint_salve")
+	party.add_item(&"star_elixir", 4)
+	assert_eq(party.use_item(&"star_elixir", StoryParty.Character.STOICA), 0)
+	assert_eq(party.use_item(&"mint_salve", yui), 0)
+	party.take_damage(yui, 32)
+	party.inflict_poison(yui)
+	assert_eq(party.use_item(&"mint_salve", yui), 10)
+	assert_false(party.poison_timers.has(yui))
+	assert_eq(party.item_recovery(&"star_elixir", yui), Vector2i(20, 4))
+	party.use_item(&"star_elixir", yui)
+	assert_eq(party.member_hp(yui), 38)
+	assert_eq(party.special_charge(yui), 100)
+	party.use_item(&"star_elixir", yui)
+	assert_eq(party.member_hp(yui), 40)
+	assert_eq(party.use_item(&"star_elixir", yui), 0)
+	assert_eq(party.item_count(&"star_elixir"), 2)
+	party.spend_special(yui)
+	party.use_item(&"star_elixir", yui)
+	assert_eq(party.special_charge(yui), 50)
+	assert_eq(party.item_count(&"star_elixir"), 1)

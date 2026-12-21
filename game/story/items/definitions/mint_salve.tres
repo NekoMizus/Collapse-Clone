@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryItem" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/mint_salve.png" id="icon"]
+[ext_resource type="Script" path="res://game/story/items/story_item.gd" id="item"]
+
+[resource]
+script = ExtResource("item")
+display_name = "Mint Salve"
+icon = ExtResource("icon")
+heal_hp = 10
+sale_price = 12

@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/items/medicine_menu.gd" id="script"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/ui/bow.png" id="bow"]
+[ext_resource type="Texture2D" path="res://assets/overworld/southgate/ivy.png" id="ivy"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/menu_sparkle.wav" id="chime"]
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.988, 0.927, 0.906, 1)
+border_color = Color(0.79, 0.58, 0.64, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+shadow_color = Color(0.22, 0.15, 0.2, 0.3)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="mint"]
+bg_color = Color(0.84, 0.95, 0.87, 1)
+border_color = Color(0.5, 0.69, 0.6, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[sub_resource type="StyleBoxFlat" id="unavailable"]
+bg_color = Color(0.938, 0.892, 0.875, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="Theme" id="theme"]
+Label/colors/font_color = Color(0.33, 0.25, 0.31, 1)
+Caption/base_type = &"Label"
+Caption/font_sizes/font_size = 13
+Caption/colors/font_color = Color(0.49, 0.31, 0.4, 1)
+Button/colors/font_color = Color(0.33, 0.25, 0.31, 1)
+Button/colors/font_hover_color = Color(0.33, 0.25, 0.31, 1)
+Button/colors/font_pressed_color = Color(0.33, 0.25, 0.31, 1)
+Button/colors/font_focus_color = Color(0.33, 0.25, 0.31, 1)
+RaiseButton/styles/disabled = SubResource("unavailable")
+RaiseButton/colors/font_disabled_color = Color(0.46, 0.39, 0.42, 1)
+
+[node name="MedicineMenu" type="ColorRect"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+z_index = 5
+focus_behavior_recursive = 2
+color = Color(0.22, 0.15, 0.24, 0.69)
+theme = SubResource("theme")
+script = ExtResource("script")
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("chime")
+volume_db = -12.0
+bus = &"SFX"
+
+[node name="Paper" type="Panel" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -368.0
+offset_top = -280.0
+offset_right = 368.0
+offset_bottom = 280.0
+theme_override_styles/panel = SubResource("paper")
+
+[node name="Bow" type="TextureRect" parent="Paper"]
+offset_left = 334.0
+offset_top = -21.0
+offset_right = 402.0
+offset_bottom = 21.0
+texture = ExtResource("bow")
+
+[node name="Stamp" type="Panel" parent="Paper"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 88.0
+offset_bottom = 88.0
+theme_override_styles/panel = SubResource("mint")
+
+[node name="Ivy" type="TextureRect" parent="Paper/Stamp"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 56.0
+offset_bottom = 56.0
+texture = ExtResource("ivy")
+
+[node name="Title" type="Label" parent="Paper"]
+offset_left = 104.0
+offset_top = 17.0
+offset_bottom = 62.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_shadow_color = Color(0.92, 0.74, 0.76, 1)
+theme_override_constants/shadow_offset_y = 2
+text = "Ivy’s Apothecary"
+vertical_alignment = 1
+
+[node name="Message" type="Label" parent="Paper"]
+offset_left = 106.0
+offset_top = 61.0
+offset_right = 609.0
+offset_bottom = 85.0
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Paper"]
+offset_left = 620.0
+offset_top = 34.0
+offset_right = 712.0
+offset_bottom = 76.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+text = "Close"
+
+[node name="Medicine" type="Label" parent="Paper"]
+offset_left = 38.0
+offset_top = 98.0
+theme_type_variation = &"Caption"
+text = "MEDICINE"
+
+[node name="Ingredients" type="Label" parent="Paper"]
+offset_left = 322.0
+offset_top = 98.0
+theme_type_variation = &"Caption"
+text = "INGREDIENTS"
+
+[node name="Needed" type="Label" parent="Paper"]
+offset_left = 475.0
+offset_top = 98.0
+offset_right = 564.0
+theme_type_variation = &"Caption"
+text = "HAVE / NEED"
+horizontal_alignment = 1
+
+[node name="Recipes" type="VBoxContainer" parent="Paper"]
+offset_left = 20.0
+offset_top = 124.0
+offset_right = 716.0
+theme_override_constants/separation = 9

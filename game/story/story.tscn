@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/story/dialogue/dialogue.tscn" id="dialogue"]
 [ext_resource type="PackedScene" path="res://game/story/overworld/alderfall/forest.tscn" id="forest"]
 [ext_resource type="PackedScene" path="res://game/story/items/bag_menu.tscn" id="bag_menu"]
+[ext_resource type="PackedScene" path="res://game/story/items/medicine_menu.tscn" id="medicine_menu"]
 [ext_resource type="PackedScene" path="res://game/story/missions/mission_board.tscn" id="mission_board"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/bag.png" id="bag_icon"]
 [ext_resource type="Theme" path="res://assets/ui/pastel.tres" id="theme"]
@@ -273,6 +274,8 @@ theme_override_styles/normal = ExtResource("button")
 theme_override_styles/hover = ExtResource("hover")
 
 [node name="BagMenu" parent="." instance=ExtResource("bag_menu")]
+
+[node name="MedicineMenu" parent="." instance=ExtResource("medicine_menu")]
 
 [node name="MissionBoard" parent="." instance=ExtResource("mission_board")]
 

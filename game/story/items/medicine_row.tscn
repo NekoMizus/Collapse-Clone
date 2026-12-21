@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+
+[sub_resource type="StyleBoxFlat" id="row"]
+bg_color = Color(1, 0.992, 0.965, 1)
+border_color = Color(0.817, 0.692, 0.692, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0.52, 0.28, 0.38, 0.16)
+shadow_size = 1
+shadow_offset = Vector2(0, 3)
+
+[node name="MedicineRow" type="Panel"]
+custom_minimum_size = Vector2(696, 96)
+theme_override_styles/panel = SubResource("row")
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_left = 16.0
+offset_top = 24.0
+offset_right = 64.0
+offset_bottom = 72.0
+expand_mode = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 76.0
+offset_top = 18.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 20
+
+[node name="Effect" type="Label" parent="."]
+offset_left = 76.0
+offset_top = 51.0
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 282.0
+offset_top = 14.0
+offset_right = 283.0
+offset_bottom = 82.0
+color = Color(0.89, 0.8, 0.78, 1)
+
+[node name="Ingredients" type="VBoxContainer" parent="."]
+offset_left = 302.0
+offset_top = 6.0
+offset_right = 544.0
+offset_bottom = 90.0
+alignment = 1
+
+[node name="Make" type="Button" parent="."]
+offset_left = 562.0
+offset_top = 15.0
+offset_right = 678.0
+offset_bottom = 57.0
+theme_type_variation = &"RaiseButton"
+mouse_default_cursor_shape = 2
+text = "Make one"
+
+[node name="Stock" type="Label" parent="."]
+offset_left = 552.0
+offset_top = 63.0
+offset_right = 688.0
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1

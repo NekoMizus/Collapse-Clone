@@ -106,6 +106,8 @@ func _ready() -> void:
 	$BagMenu.close_requested.connect(_close_field_menu)
 	$BagMenu.gear_changed.connect(_save_checkpoint)
 	$BagMenu.item_used.connect(_save_checkpoint.unbind(1))
+	$MedicineMenu.close_requested.connect(_close_field_menu)
+	$MedicineMenu.medicine_made.connect(_save_checkpoint)
 	$Help.pressed.connect(_open_field_menu.bind($Controls))
 	$Controls/Card/Close.pressed.connect(_close_field_menu)
 	$MissionBoard.close_requested.connect(_close_field_menu)
@@ -334,6 +336,8 @@ func _open_field_menu(menu: Control, selling := false) -> void:
 	if menu == $BagMenu:
 		menu_opener = $Bag
 		$BagMenu.open_for(party, selling)
+	elif menu == $MedicineMenu:
+		$MedicineMenu.open_for(party)
 	elif menu == $MissionBoard:
 		$MissionBoard.open_for(party.day, daily_jobs, assignment, job)
 	elif menu == $Controls:
@@ -348,6 +352,7 @@ func _close_field_menu() -> void:
 		$MemberStats.open_for(party, $BagMenu.gear_member, $BagMenu.gear_slot)
 		return
 	$BagMenu.hide()
+	$MedicineMenu.hide()
 	$MissionBoard.hide()
 	$Controls.hide()
 	$MemberStats.hide()
@@ -371,6 +376,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif $MissionBoard.visible:
 			$MissionBoard.handle_input(event)
+		elif $MedicineMenu.visible:
+			$MedicineMenu.handle_input(event)
 		return
 	if mode == Mode.MESSAGE and $Dialogue/Choices.visible:
 		_choice_input(event)
@@ -813,6 +820,8 @@ func _meet_host() -> void:
 	match guild.room:
 		Guild.BAKERY:
 			_meet_baker()
+		Guild.APOTHECARY:
+			_open_field_menu($MedicineMenu)
 		Guild.HOLT_HOUSE:
 			var complaint := "Blast those Al|der|fall slimes! A lum|ber|jack shouldn’t have to peel his logs a|part!"
 			if job == Job.SLIMES and assignment in [Assignment.REPORT, Assignment.COMPLETE]:
