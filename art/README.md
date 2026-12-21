@@ -258,6 +258,39 @@ The [Aseprite master](source/overworld/forest_tiles.aseprite) has a named slice 
 
 [Patricia’s introduction](previews/southgate/patricia_recruitment.png) uses the same silk ribbon motif as the crates in [her room](previews/southgate/patricia_room.png). Look for the crown over her bed and on the left door in the [upstairs hall](previews/southgate/upstairs_hall.png). Run `python3 -B art/tools/export_patricia.py` to rebuild the [two 16 × 16 tiles](../assets/overworld/southgate/patricia.png) from the [editable grids](tools/export_patricia.py). The tiles use Patricia’s three overworld colors and transparency.
 
+## Editing overworld maps in Tiled
+
+Open a source map in Tiled 1.12.2. The embedded tilesets reference the game's PNGs.
+Godot applies the final colors with shaders. The game loads the saved scenes directly.
+
+| Source | Godot scene | Layers that block movement |
+| --- | --- | --- |
+| [town.tmj](source/maps/town.tmj) | [Southgate](../game/story/overworld/southgate/town.tscn) | Buildings and the bases of Trees |
+| [beach.tmj](source/maps/beach.tmj) | [Shellbell Beach](../game/story/overworld/beach/beach.tscn) | Water, Dunes and Palms |
+| [mountain.tmj](source/maps/mountain.tmj) | [White Wolf Mountain and its side cave](../game/story/overworld/whitewolf/mountain.tscn) | Rocks and CaveWalls |
+| [den.tmj](source/maps/den.tmj) | [Bear Cave](../game/story/overworld/whitewolf/den.tscn) | Walls and Crystals |
+
+After saving in Tiled, close the corresponding scene in Godot and run the following
+from the repository root. Replace `town` with `beach`, `mountain` or `den` as needed.
+On a fresh checkout, run `godot --headless --import` once first.
+
+```sh
+godot --headless --script art/tools/import_maps.gd -- town
+```
+
+The [importer](tools/import_maps.gd) replaces the painted cells in matching
+TileMapLayer nodes and updates existing named props and spawn positions. Commit
+both the TMJ and TSCN. Reimporting overwrites Godot edits to those placements.
+Keep the finite 16 × 16 grid, uncompressed CSV tile data, embedded tilesets
+and layer names. Use horizontal or vertical flips. Choose the full scenery
+pieces for multi-cell trees and the summit den.
+
+Enable **Spawns** in Tiled to see placement points. Keep node names in sync
+with Godot. Materials, animations, cameras and the training pitch live in
+the scenes. Doors, gates, interactive props and NPC dialogue have matching
+cells in the field scripts. Update those coordinates too if moving them.
+Alderfall and the indoor rooms are edited directly in Godot.
+
 ## Southgate
 
 [See the town at 2×](previews/southgate/southgate.png). Edit the 16 × 16 pixel grids in
@@ -267,9 +300,9 @@ and [Godot TileSet](../assets/overworld/southgate/town.tres). Each tile has thre
 ink colors and transparency. The rows contain street and wall pieces, roofs,
 signs and props, then paired roof corners. Flip the corners for right eaves.
 
-[The layout](../game/story/overworld/southgate/town.gd) uses the project's Alderfall meadow,
-flower and tree tiles under the buildings. Each house uses its door as the
-anchor. The street layer is walkable and building tiles block movement.
+[The layout](source/maps/town.tmj) uses Alderfall meadow, flower and tree tiles.
+The Guild overlooks a cobbled plaza. Bram follows the Streets layer near
+the crossroads.
 
 On the lower street, [Nora](previews/southgate/nora_house.png) keeps ferns
 by her open windows. Outside, [Poppy and Milo play keep-away with their
@@ -287,20 +320,20 @@ the ball, the dormer, the wisteria, the album and the heart rug from the
 the ball is centered at (8, 8). In [town.gd](../game/story/overworld/southgate/town.gd),
 `PASS_SECONDS` sets the time for one throw. Two throws complete the loop.
 
-Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/southgate/sparring.tres). The [training grounds](previews/southgate/sparring_grounds.png) sit one tile below the north wall towers. In `town.gd`, the chalk lines, flags and runners all use `PITCH` as their origin.
+Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/southgate/sparring.tres). The [training grounds](previews/southgate/sparring_grounds.png) sit one tile below the north wall towers. The [town scene](../game/story/overworld/southgate/town.tscn) contains the chalk lines, flags and runners. Their dialogue cells are relative to `PITCH` in `town.gd`.
 
 ## White Wolf Mountain
 
 [See the alpha at the summit](previews/overworld/white_wolf_mountain.png). Run
 `python3 art/tools/export_mountain.py` to rebuild the indexed sheets, animation
-resources and item icons from their pixel grids. The [pass layout](../game/story/overworld/whitewolf/mountain.gd)
+resources and item icons from their pixel grids. The [pass layout](source/maps/mountain.tmj)
 uses 16-pixel cells. The [mountain shader](../game/story/overworld/whitewolf/mountain_ink.tres)
 maps the three inks to snow, stone and fir colors by atlas column.
 
 [See the lower cave](previews/overworld/bear_cave.png). Edit the 16 × 16 grids in
 [export_cave.py](tools/export_cave.py) and run `python3 art/tools/export_cave.py`
 to rebuild the cave monsters, loot, crystals and paw prints. Each monster
-uses the same two-frame loops in the field and in battle. The [cave map](../game/story/overworld/whitewolf/den.gd)
+uses the same two-frame loops in the field and in battle. The [cave map](source/maps/den.tmj)
 places the new details over the mountain’s existing rock and floor tiles.
 
 ## Shellbell Beach
@@ -312,7 +345,7 @@ sandcastle block. The four smaller enemies use 16 × 16 icons. The Giant
 Crab uses 32 × 32. Each keeps one pose with a bottom-center field anchor
 and a centered battle portrait.
 
-The [map](../game/story/overworld/beach/beach.gd) places sand and surf
+The [map](source/maps/beach.tmj) places sand and surf
 beneath shells, starfish and dunes. Palms and the parasol sort by their
 bases. The [terrain shader](../game/story/overworld/beach/beach_ink.tres)
 maps the three inks by column of the [16-tile strip](../assets/overworld/beach/shore.png).

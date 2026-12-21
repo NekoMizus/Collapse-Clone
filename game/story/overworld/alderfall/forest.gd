@@ -29,8 +29,7 @@ func _ready() -> void:
 		boss = $Alderfall/RedSlime
 		boss_spawn = Vector2i(15, 35)
 		alternate_spawn = Vector2i(13, 33)
-		_open_pass()
-		_open_beach_path()
+		_open_routes()
 		for x in [12, 14]:
 			$Alderfall/Boulders.erase_cell(Vector2i(x, 4))
 		for i in EXTRA_SLIMES.size():
@@ -41,11 +40,7 @@ func _ready() -> void:
 			map.add_child(slime)
 	spawn_rabbits(RABBITS)
 	for layer: TileMapLayer in [map.get_node("Canopy"), map.get_node("Woods"), map.get_node("Boulders")]:
-		for anchor in layer.get_used_cells():
-			var source := layer.tile_set.get_source(layer.get_cell_source_id(anchor)) as TileSetAtlasSource
-			var width := source.get_tile_size_in_atlas(layer.get_cell_atlas_coords(anchor)).x
-			for x in width:
-				blocked[anchor + Vector2i(x, 0)] = true
+		_block_tiles(layer, true)
 	setup_encounters()
 	_initial_slimes = target_count()
 	if revisit:
@@ -69,18 +64,17 @@ func _on_blocked(at: Vector2i) -> void:
 		reached_beach.emit()
 
 
-func _open_beach_path() -> void:
+func _open_routes() -> void:
+	$Alderfall/OpenRoutes.show()
+	for sign: Sprite2D in $Alderfall/OpenRoutes.get_children():
+		blocked[ground.local_to_map(sign.position)] = true
+	# Clear the old trail ends and the trees covering the two routes.
+	$Alderfall/Trails.erase_cell(Vector2i(14, 37))
+	$Alderfall/Trails.erase_cell(Vector2i(21, 9))
 	for x in [13, 15]:
 		$Alderfall/Thickets.erase_cell(Vector2i(x, 39))
 	for x in [13, 14, 15]:
 		$Alderfall/Canopy.erase_cell(Vector2i(x, 39))
-	for y in [37, 38, 39]:
-		$Alderfall/Trails.set_cell(Vector2i(14, y), 1, Vector2i(5, 0))
-	_add_sign(Vector2i(16, 39), preload("res://assets/overworld/beach/south.png"))
-
-
-func _open_pass() -> void:
-	# Extend the east fork through the trees once the opening is over.
 	$Alderfall/Woods.erase_cell(Vector2i(21, 10))
 	$Alderfall/Woods.erase_cell(Vector2i(24, 9))
 	for x in range(21, 30):
@@ -89,17 +83,6 @@ func _open_pass() -> void:
 			$Alderfall/Thickets.erase_cell(at)
 			$Alderfall/Canopy.erase_cell(at)
 			$Alderfall/Meadow.erase_cell(at)
-		$Alderfall/Trails.set_cell(Vector2i(x, 10), 1, Vector2i(2, 1))
-	$Alderfall/Trails.erase_cell(Vector2i(21, 9))
-	_add_sign(Vector2i(23, 9), preload("res://assets/overworld/whitewolf/sign.png"))
-
-
-func _add_sign(at: Vector2i, texture: Texture2D) -> void:
-	var sign := Sprite2D.new()
-	sign.texture = texture
-	sign.position = ground.map_to_local(at)
-	map.add_child(sign)
-	blocked[at] = true
 
 
 func _inspect(next: Vector2i) -> void:

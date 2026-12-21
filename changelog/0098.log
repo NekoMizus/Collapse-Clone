@@ -1,0 +1,20 @@
+Save Southgate and the outdoor adventure maps as Godot scenes
+
+Southgate has a taller Guild entrance, a wider cobbled plaza, garden
+lanes and new planting along the walls. Doors and the south gate stay
+in place. Every walkable cell connects to the Guild so older saves can
+still get out from behind the shops.
+
+Southgate, Shellbell Beach, White Wolf Mountain with its side cave, and
+Bear Cave now load painted TileMapLayer nodes. The game no longer builds
+their terrain or places scenery tile by tile at startup. Alderfall already
+had a saved map. Its two later trails and signs now live in the forest
+scene and appear when the story opens the paths.
+
+Edit the four maps in art/source/maps with Tiled. The command in
+art/README.md updates their Godot scenes before play. Tiled is only
+needed for editing.
+
+Checked the converted scenes in Godot 4.8. The beach, mountain and cave
+kept their walkable cells, obstacles and monster starts. Added tests for
+saved layers and Southgate access. All 281 GUT tests passed.

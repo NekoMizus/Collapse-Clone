@@ -132,6 +132,17 @@ func _pose(walking: bool) -> void:
 		actor.play(action + FACING[actor.facing])
 
 
+# Only the bottom row of a tree blocks walking. Its canopy can overlap a path.
+func _block_tiles(layer: TileMapLayer, full_width := false) -> void:
+	for at in layer.get_used_cells():
+		blocked[at] = true
+		if full_width:
+			var source := layer.tile_set.get_source(layer.get_cell_source_id(at)) as TileSetAtlasSource
+			var width := source.get_tile_size_in_atlas(layer.get_cell_atlas_coords(at)).x
+			for x in range(1, width):
+				blocked[at + Vector2i(x, 0)] = true
+
+
 func can_enter(at: Vector2i) -> bool:
 	return ground.get_cell_source_id(at) >= 0 and not blocked.has(at)
 

@@ -13,6 +13,7 @@ const EMBER := &"RedSlime"
 const GuildScene := preload("res://game/story/overworld/southgate/guild.tscn")
 const Guild := preload("res://game/story/overworld/southgate/guild.gd")
 const Field := preload("res://game/story/overworld/field.gd")
+const TownScene := preload("res://game/story/overworld/southgate/town.tscn")
 const Town := preload("res://game/story/overworld/southgate/town.gd")
 const EncounterField := preload("res://game/story/overworld/encounter_field.gd")
 const Den := preload("res://game/story/overworld/whitewolf/den.gd")
@@ -1130,7 +1131,7 @@ func _enter_town(saved := {}) -> void:
 			mountain.queue_free()
 			mountain = null
 	if not town:
-		town = Town.new()
+		town = TownScene.instantiate()
 		town.party = party
 		town.entered_house.connect(_visit_house)
 		town.entered_guild.connect(_return_to_hall)
