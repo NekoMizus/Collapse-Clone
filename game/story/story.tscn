@@ -287,9 +287,9 @@ color = Color(0.1, 0.16, 0.12, 0.55)
 
 [node name="Sheet" parent="MemberStats" instance=ExtResource("sheet")]
 offset_left = 271.0
-offset_top = 102.0
+offset_top = 136.0
 offset_right = 625.0
-offset_bottom = 566.0
+offset_bottom = 532.0
 mouse_filter = 0
 
 [node name="GearTitle" type="Label" parent="MemberStats/Sheet"]
@@ -323,17 +323,18 @@ text = "Royal Carapace   +1 party Defence"
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.21, 0.35, 0.29, 1)
 
-[node name="Gear" type="VBoxContainer" parent="MemberStats/Sheet"]
+[node name="Gear" type="HBoxContainer" parent="MemberStats/Sheet"]
 offset_left = 16.0
 offset_top = 294.0
 offset_right = 338.0
-theme_override_constants/separation = 7
+alignment = 1
+theme_override_constants/separation = 18
 
 [node name="Close" type="Button" parent="MemberStats"]
 offset_left = 505.0
-offset_top = 578.0
+offset_top = 544.0
 offset_right = 625.0
-offset_bottom = 618.0
+offset_bottom = 584.0
 text = "Close"
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = ExtResource("button")

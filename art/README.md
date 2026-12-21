@@ -46,6 +46,10 @@ Assign [pastel.tres](../assets/ui/pastel.tres) to a parent Control. Use the **Bo
 
 The pastel cursor uses a 27 × 28 arrow and pointing glove with click points at (1, 1) and (8, 1). A separate 11 × 11 star takes its color from the particle emitter. The three named slices export directly to the UI textures. [Aseprite source](source/ui/pastel_cursor.aseprite) · [Idle star rain preview](previews/ui/cursor_preview.gif)
 
+## Story gear
+
+The [empty gear slots](previews/ui/story_gear.png) use three original 16 × 16 icons in muted plum, rose and cream. Edit the indexed grids in [export_gear_slots.py](tools/export_gear_slots.py) and run `python3 -B art/tools/export_gear_slots.py` to rebuild them. The [slot scene](../game/story/party/gear_slot.tscn) centers the icons at 3× scale and swaps in [full-color items](previews/ui/story_gear_equipped.png) when worn.
+
 ## Mission board
 
 The [Guild notices](previews/ui/mission_board.png) show the boss’s existing overworld portrait over a 76 × 32 landscape at 3× scale. Each landscape uses three inks and transparency over the destination’s sky color. Edit the pixel grids in [export_missions.py](tools/export_missions.py) and run `python3 -B art/tools/export_missions.py` to rebuild the [four backgrounds](../assets/ui/missions/). The [card scene](../game/story/missions/mission_card.tscn) keeps the portrait, labels and controls separate.

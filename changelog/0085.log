@@ -1,0 +1,14 @@
+Square gear slots on the character sheet
+
+Replaced the three long rows with one row of square buttons and
+shortened the overlay. Empty slots show a sword, a heart shield and
+a breastplate. These original 16 × 16 icons use muted colors so the
+items you equip stand out.
+
+Hover over a square to see the slot name, equipped item and stat bonus.
+The bonus also appears in the corner of the square. Removing an item
+restores the original icon. The filtered bag and battle screens are
+unchanged.
+
+Added checks for square buttons, icons and accessible names. Updated
+the menu previews and documented how to edit the pixel grids.

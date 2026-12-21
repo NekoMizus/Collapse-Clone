@@ -38,7 +38,9 @@ Once Stoica joins, inspect the [mission board](art/previews/ui/mission_board.png
 
 Choose a save slot to start or continue. While exploring, press **Esc** or tap **?** to see the controls. Face an adjacent object and press **X**, click the map or use the controller’s bottom face button to inspect it. You can also search the tile underfoot for hidden items.
 
-Outside battle, tap a [character’s card](art/previews/ui/story_gear.png) at the bottom of the screen and choose **Weapon**, **Shield** or **Armor**. Pick a [matching item](art/previews/ui/story_gear_picker.png) from the bag and press **Equip**. Replacing gear or choosing **Unequip** returns it to the bag. Each change saves immediately.
+Outside battle, tap a character’s card at the bottom of the screen. The [empty gear slots](art/previews/ui/story_gear.png) show a sword, shield and breastplate for **Weapon**, **Shield** and **Armor**. Hover over a square to see the slot name. If you’ve [equipped an item](art/previews/ui/story_gear_equipped.png), the tooltip also shows its name and bonus.
+
+Tap a square, pick a [matching item](art/previews/ui/story_gear_picker.png) from the bag and press **Equip**. Replacing gear or choosing **Unequip** returns it to the bag. Each change saves immediately.
 
 Claws raise Attack. Shields and hides raise Defence. The Royal Carapace also grants the party +1 Defence while in the bag or worn by an active member. This extra bonus applies once across all copies. To make a drop wearable, set its **Gear Slot** and **Gear Bonus** under **Gear** in the item’s Inspector.
 

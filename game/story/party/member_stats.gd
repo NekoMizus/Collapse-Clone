@@ -3,6 +3,11 @@ extends ColorRect
 signal slot_requested(character: int, slot: StoryItem.GearSlot)
 
 const GearButton := preload("res://game/story/party/gear_slot.tscn")
+const EMPTY_ICONS := {
+	StoryItem.GearSlot.WEAPON: preload("res://assets/ui/icons/weapon_slot.png"),
+	StoryItem.GearSlot.SHIELD: preload("res://assets/ui/icons/shield_slot.png"),
+	StoryItem.GearSlot.ARMOR: preload("res://assets/ui/icons/armor_slot.png"),
+}
 
 var character: int
 var slots: Dictionary[int, Button] = {}
@@ -12,7 +17,6 @@ func _ready() -> void:
 	for slot in StoryItem.SLOT_NAMES:
 		var button: Button = GearButton.instantiate()
 		button.name = StoryItem.SLOT_NAMES[slot]
-		button.get_node("Category").text = button.name
 		button.pressed.connect(_request_slot.bind(slot))
 		$Sheet/Gear.add_child(button)
 		slots[slot] = button
@@ -31,13 +35,11 @@ func open_for(party: StoryParty, member: int, focus_slot := StoryItem.GearSlot.N
 		var button := slots[slot]
 		var item := party.equipped(character, slot)
 		var gear := StoryParty.ITEM_DATABASE.get(item) as StoryItem
-		button.get_node("Icon").texture = gear.icon if gear else null
-		button.get_node("Item").text = gear.display_name if gear else "Empty"
+		button.get_node("Icon").texture = gear.icon if gear else EMPTY_ICONS[slot]
 		button.get_node("Bonus").text = "+%d" % gear.gear_bonus if gear else ""
-		button.tooltip_text = "Change %s" % button.name.to_lower()
-		if gear:
-			button.tooltip_text += " • " + gear.bonus_text()
-		button.accessibility_name = "%s, %s" % [button.tooltip_text, button.get_node("Item").text]
+		var details := "%s  •  %s" % [gear.display_name, gear.bonus_text()] if gear else "Empty"
+		button.tooltip_text = "%s\n%s" % [button.name, details]
+		button.accessibility_name = "Change %s, %s" % [button.name.to_lower(), details]
 	show()
 	if slots.has(focus_slot):
 		slots[focus_slot].grab_focus()

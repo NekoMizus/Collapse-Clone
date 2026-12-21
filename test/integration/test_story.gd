@@ -1452,6 +1452,27 @@ func test_party_card_opens_member_stats_and_resumes_exploration() -> void:
 	assert_true(forest.exploring)
 
 
+func test_empty_gear_slots_are_squares_with_icons_and_accessible_names() -> void:
+	open_trail()
+	await get_tree().process_frame
+	click_button(story.get_node("PartyStrip/Yui/Inspect"))
+	await get_tree().process_frame
+	var row: HBoxContainer = story.get_node("MemberStats/Sheet/Gear")
+	var icons := {
+		"Weapon": preload("res://assets/ui/icons/weapon_slot.png"),
+		"Shield": preload("res://assets/ui/icons/shield_slot.png"),
+		"Armor": preload("res://assets/ui/icons/armor_slot.png"),
+	}
+	for slot in icons:
+		var button: Button = row.get_node(slot)
+		assert_eq(button.size.x, button.size.y)
+		assert_true(row.get_global_rect().encloses(button.get_global_rect()))
+		assert_same(button.get_node("Icon").texture, icons[slot])
+		assert_string_contains(button.tooltip_text, slot)
+		assert_string_contains(button.accessibility_name, slot.to_lower())
+		assert_string_contains(button.accessibility_name, "Empty")
+
+
 func test_gear_picker_filters_each_slot_and_returns_to_the_inspected_member() -> void:
 	open_trail()
 	var stoica := StoryParty.Character.STOICA
@@ -1478,14 +1499,16 @@ func test_gear_picker_filters_each_slot_and_returns_to_the_inspected_member() ->
 	click_button(equip)
 	assert_true(overlay.visible)
 	assert_true(weapon.has_focus())
-	assert_eq(weapon.get_node("Item").text, "Bear Claw")
+	assert_same(weapon.get_node("Icon").texture, StoryParty.ITEM_DATABASE[&"bear_claw"].icon)
+	assert_string_contains(weapon.tooltip_text, "Bear Claw")
+	assert_string_contains(weapon.tooltip_text, "+2 Attack")
 	assert_eq(overlay.get_node("Sheet").levels[&"attack"].text, "1 +2")
 	assert_eq(story.party.gear_bonus(StoryParty.Character.YUI, &"attack"), 0)
 	click_button(weapon)
 	assert_eq(bag.items, [&"crab_claw"])
 	click_button(equip)
 	assert_eq(story.party.item_count(&"bear_claw"), 1)
-	assert_eq(weapon.get_node("Item").text, "Crab Claw")
+	assert_same(weapon.get_node("Icon").texture, StoryParty.ITEM_DATABASE[&"crab_claw"].icon)
 	click_button(overlay.get_node("Sheet/Gear/Shield"))
 	assert_eq(bag.items, [&"shell"])
 	key(KEY_ESCAPE)
@@ -1501,7 +1524,9 @@ func test_gear_picker_filters_each_slot_and_returns_to_the_inspected_member() ->
 	assert_false(equip.is_visible_in_tree())
 	assert_true(bag.get_node("Card/Gear/Unequip").has_focus())
 	key(KEY_ENTER)
-	assert_eq(armor.get_node("Item").text, "Empty")
+	assert_same(armor.get_node("Icon").texture, preload("res://assets/ui/icons/armor_slot.png"))
+	assert_eq(armor.get_node("Bonus").text, "")
+	assert_string_contains(armor.tooltip_text, "Empty")
 	assert_eq(story.party.item_count(&"bear_hide"), 1)
 	key(KEY_ESCAPE)
 	assert_true(forest.exploring)
