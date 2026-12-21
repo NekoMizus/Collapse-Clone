@@ -64,7 +64,7 @@ When companions go upstairs, invite them back in their rooms. In the [upstairs h
 
 ## Bombs
 
-In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap one on its own or include it in a match to destroy every block of that color on the board. Hover to see which blocks will go. The incoming row stays out of the blast.
+In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap the bomb itself to destroy every block of its color on the board. Tapping a regular block in the same horde clears the horde and consumes the bomb without detonating it. Hover to see which blocks will go. The incoming row stays out of the blast.
 
 A blast counts as one clear. In Story, slime locks bombs of the affected color. Bombs deal damage and charge specials like squares, and cleared suits earn their usual XP.
 

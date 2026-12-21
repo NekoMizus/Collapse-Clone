@@ -375,7 +375,22 @@ func test_bomb_targets_disconnected_blocks_once_and_preserves_the_tray() -> void
 	assert_eq(game.bumps, 0)
 
 
-func test_strategy_matching_a_bomb_sweeps_then_raises_once() -> void:
+func test_matching_a_horde_consumes_its_bomb_without_detonating_it() -> void:
+	game.cells.fill(0)
+	var bomb := 1 | ClassicRound.BOMB_FLAG
+	put(0, 15, 1)
+	put(1, 15, bomb)
+	put(2, 15, 1)
+	put(9, 15, 1)
+	game._refresh_hint()
+	assert_eq(game.group_at(Vector2i(0, 15)).size(), 3)
+	assert_eq(game.group_at(Vector2i(1, 15)).size(), 4)
+	assert_eq(game.clear_at(Vector2i(0, 15)), 300)
+	assert_eq(game.cells.count(bomb), 0)
+	assert_eq(game.cells.count(1), 1)
+
+
+func test_strategy_tapping_a_bomb_sweeps_then_raises_once() -> void:
 	game.rise_on_clear = true
 	game.cells.fill(0)
 	put(0, 15, 1)
@@ -383,7 +398,7 @@ func test_strategy_matching_a_bomb_sweeps_then_raises_once() -> void:
 	put(2, 15, 1 | ClassicRound.BOMB_FLAG)
 	put(9, 15, 1)
 	var tray := game.incoming.duplicate()
-	assert_eq(game.clear_at(Vector2i(0, 15)), 1400)
+	assert_eq(game.clear_at(Vector2i(2, 15)), 1400)
 	assert_eq(game.bumps, 1)
 	assert_eq(game.cells.slice(-tray.size()), tray)
 

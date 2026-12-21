@@ -161,17 +161,13 @@ func group_at(cell: Vector2i) -> PackedInt32Array:
 	var start := cell.y * settings.grid_x + cell.x
 	if cells[start] == BLACK_BOMB:
 		return _blast_at(start)
+	if is_bomb(cells[start]):
+		var kind := block_kind(cells[start])
+		return _all_of_kind(kind) if _can_clear_kind(kind) else PackedInt32Array()
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
 	var group := _group_from(start, seen)
-	if group.is_empty():
-		return group
-	if group.size() < MIN_GROUP and not is_bomb(cells[start]):
-		return PackedInt32Array()
-	for index in group:
-		if is_bomb(cells[index]):
-			return _all_of_kind(block_kind(cells[start]))
-	return group
+	return group if group.size() >= MIN_GROUP else PackedInt32Array()
 
 
 func _can_clear_kind(_kind: int) -> bool:

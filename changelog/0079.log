@@ -1,0 +1,12 @@
+Color bombs activate only on a direct click
+
+Clicking a regular block clears its connected horde. Color bombs still
+count toward the minimum of three and disappear with the horde, leaving
+disconnected blocks of the same color alone.
+
+Hovering previews the move for the specific block under the pointer.
+Click the bomb itself to clear its color across the board. The shared
+board now checks which block was clicked before looking for a horde.
+
+Updated the README and added regression coverage for a bomb connecting
+two matching blocks and a direct bomb click in Strategy.
