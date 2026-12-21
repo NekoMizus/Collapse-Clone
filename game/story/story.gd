@@ -1,8 +1,10 @@
 extends Control
 
 signal return_requested
+signal boss_dialogue_finished
 
 const Battle := preload("res://game/story/battle/battle.tscn")
+const MissionBoss := preload("res://game/story/cutscenes/mission_boss.gd")
 const HallEvent := preload("res://game/story/cutscenes/hall_event.gd")
 const FemmeEvent := preload("res://game/story/cutscenes/femme_futile.gd")
 const PatriciaEvent := preload("res://game/story/cutscenes/patricia.gd")
@@ -89,6 +91,7 @@ var swipe_start := Vector2.INF
 func _ready() -> void:
 	_connect_forest()
 	$Dialogue/Next.pressed.connect(_advance)
+	$BossShade.gui_input.connect(_on_boss_input)
 	var choices := $Dialogue/Choices as GridContainer
 	for i in 2:
 		var extra := $Dialogue/Choices/Take.duplicate() as Button
@@ -161,7 +164,7 @@ func _ready() -> void:
 
 
 func _save_checkpoint() -> bool:
-	if slot_number == 0 or mode in [Mode.ENCOUNTER, Mode.BATTLE, Mode.SLEEP]:
+	if slot_number == 0 or battle or mode in [Mode.ENCOUNTER, Mode.SLEEP]:
 		return true
 	var location := "guild" if rescue_seen else "opening"
 	if field == guild and guild and guild.room in Guild.TOWN_ROOMS:
@@ -237,6 +240,10 @@ func _advance() -> void:
 				return
 			if not guild_lines.is_empty():
 				_next_guild_line()
+			elif battle:
+				dialogue.hide()
+				$BossShade.hide()
+				boss_dialogue_finished.emit()
 			elif femme_event and not femme_event.resolved:
 				femme_state = FemmeState.CHALLENGED
 				mode = Mode.WALK
@@ -417,6 +424,17 @@ func _on_found_gelatin() -> void:
 	_save_checkpoint()
 
 
+func _on_boss_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_advance()
+
+
+func _is_mission_boss() -> bool:
+	var area := field as EncounterField
+	# The Giant Crab also appears on free trips and during other jobs.
+	return area and opponent == area.boss and assignment == Assignment.ACTIVE and (area != beach or job == Job.BEACH)
+
+
 func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.NEUTRAL) -> void:
 	if mode != Mode.WALK:
 		return
@@ -453,17 +471,29 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 		battle.encounter_title = "Beach encounter"
 	battle.ends_opening = not forest.revisit and enemy.name == EMBER
 	battle.enemy_health = enemy.health
-	battle.opening = opening
+	var has_intro := false
+	if _is_mission_boss():
+		guild_lines = MissionBoss.intro(job, enemy, party)
+		has_intro = not guild_lines.is_empty()
+	if not has_intro:
+		battle.opening = opening
 	battle.enemy_frames = enemy.battler
 	battle.finished.connect(_finish_battle, CONNECT_ONE_SHOT)
 	$Window.hide()
 	dialogue.hide()
 	$Help.hide()
 	add_child(battle)
+	if has_intro:
+		move_child(battle, $BossShade.get_index())
 	transition.play(&"reveal")
 	await transition.animation_finished
 	transition.queue_free()
 	transition = null
+	if has_intro:
+		$BossShade.show()
+		_next_guild_line()
+		await boss_dialogue_finished
+		battle.finish_intro(opening)
 	battle.process_mode = Node.PROCESS_MODE_INHERIT
 	mode = Mode.BATTLE
 
@@ -492,8 +522,7 @@ func _finish_battle(victory: bool) -> void:
 	if victory or rescue or battle.round_data.state == ClassicRound.State.FLED:
 		area.remove_enemy(opponent)
 		if forest.revisit:
-			# The Giant Crab also appears on free trips and during other jobs.
-			if opponent == area.boss and assignment == Assignment.ACTIVE and (area != beach or job == Job.BEACH):
+			if _is_mission_boss():
 				assignment = Assignment.REPORT
 				notice = "That’s the last one! Let’s tell the Guild|mas|ter."
 			elif area.reveal_boss():

@@ -243,6 +243,28 @@ func test_old_hidden_item_flags_start_the_wait_on_the_saved_day() -> void:
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 
 
+func play_boss_intro(boss: OverworldMonster, opening := StoryBattleRound.Opening.NEUTRAL) -> void:
+	var hp: int = story.party.member_hp(StoryParty.Character.YUI)
+	story._start_battle(boss, opening)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.MESSAGE, 3.0))
+	assert_true(story.dialogue.visible)
+	assert_true(story.get_node("BossShade").visible)
+	assert_false(story.battle.can_process())
+	assert_eq(story.battle.active_title, boss.title)
+	assert_eq(story.battle.round_data.health, boss.health)
+	assert_eq(story.party.member_hp(StoryParty.Character.YUI), hp)
+	assert_gte(story.guild_lines.size(), 1)
+	for i in story.guild_lines.size() + 1:
+		story.dialogue.finish_line()
+		story.get_node("Dialogue/Next").pressed.emit()
+	assert_eq(story.mode, story.Mode.BATTLE)
+	assert_false(story.dialogue.visible)
+	assert_false(story.get_node("BossShade").visible)
+	assert_true(story.battle.can_process())
+	if opening == StoryBattleRound.Opening.AMBUSH:
+		assert_eq(story.party.member_hp(StoryParty.Character.YUI), hp - 1)
+
+
 func test_boss_victory_and_one_payment() -> void:
 	take_job()
 	story._enter_town()
@@ -258,8 +280,7 @@ func test_boss_victory_and_one_payment() -> void:
 	assert_eq(wood.enemies.size(), 4)
 	story.dialogue.finish_line()
 	story._advance()
-	story._start_battle(wood.boss)
-	await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0)
+	await play_boss_intro(wood.boss, StoryBattleRound.Opening.AMBUSH)
 	assert_false(story.battle.ends_opening)
 	story.battle.finished.emit(true)
 	assert_eq(story.assignment, story.Assignment.REPORT)
@@ -1065,8 +1086,7 @@ func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	assert_eq(story.get_node("Encounters").text, "DEFEAT THE ALPHA WOLF")
 	assert_true(m.boss.visible)
 	story.party.add_item(&"bandage")
-	story._start_battle(m.boss)
-	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	await play_boss_intro(m.boss)
 	assert_false(m.get_node("Wind").playing)
 	var scene = story.battle
 	var battle: StoryBattleRound = scene.round_data
@@ -1182,8 +1202,7 @@ func test_bear_job_survives_travel_and_reload_and_pays_once() -> void:
 	assert_eq(story.get_node("Encounters").text, "DEFEAT THE BEAR")
 	assert_eq(den.enemies.size(), 1)
 	assert_has(den.enemies, den.boss)
-	story._start_battle(den.boss)
-	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	await play_boss_intro(den.boss)
 	story.battle.round_data._hit_enemy(999)
 	story.battle._play_again()
 	assert_eq(story.assignment, story.Assignment.REPORT)
@@ -1346,8 +1365,9 @@ func test_beach_mission_survives_town_and_pays_once_after_reporting() -> void:
 	for enemy in story.beach.enemies.duplicate():
 		story.beach.remove_enemy(enemy)
 	assert_true(story.beach.reveal_boss())
-	story._start_battle(story.beach.boss)
-	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	await play_boss_intro(story.beach.boss, StoryBattleRound.Opening.PLAYER_FIRST)
+	assert_eq(story.battle.round_data.boss_health, story.beach.boss.health - 1)
+	story.battle.round_data._hit_enemy(999)
 	story.battle.round_data._hit_enemy(999)
 	story.battle._play_again()
 	assert_eq(story.assignment, story.Assignment.REPORT)

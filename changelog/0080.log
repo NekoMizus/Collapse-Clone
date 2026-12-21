@@ -1,0 +1,18 @@
+Party dialogue before Guild mission bosses
+
+Added four introductions each for the Ember Slime, Alpha Wolf, Bear and
+Giant Crab. Yui tries her luck at romance, Stoica proposes a quick end to
+the fight, and Patricia looks out for the animals. Each scene uses the
+companions traveling with Yui. Fainted characters stay quiet, and if Yui
+is down her companions cover for her.
+
+The dialogue appears over the dimmed battle screen. Use the usual story
+controls or tap to finish a line and advance. The board stays still until
+the last line ends. Ambushes and first strikes wait too, so the Giant Crab
+gets its introduction before a guard can take its place.
+
+Only the active mission's boss gets a scene. Ordinary fights, the opening
+rescue and trips to the beach on other jobs keep their existing flow.
+
+Added tests for all 16 party and boss combinations, fainted speakers,
+battle timing, opening damage and the Giant Crab's first guard.

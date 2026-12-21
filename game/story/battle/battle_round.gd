@@ -80,6 +80,10 @@ func _init(hp: int, encounter: ClassicSettings, random_seed := -1,
 	max_health = maxi(1, hp)
 	health = max_health
 	_rescue_available = allow_rescue and not party.skills_for(StoryParty.Character.RIKU)
+	apply_opening(first_hit)
+
+
+func apply_opening(first_hit: Opening) -> void:
 	opening = first_hit
 	if opening == Opening.AMBUSH:
 		for character in StoryParty.ROSTER:

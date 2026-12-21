@@ -52,6 +52,15 @@ func _create_round() -> ClassicRound:
 	return battle
 
 
+func finish_intro(first_hit: StoryBattleRound.Opening) -> void:
+	# Keep the boss on screen through the last line, even if a first hit summons a guard.
+	if first_hit != StoryBattleRound.Opening.NEUTRAL:
+		(round_data as StoryBattleRound).apply_opening(first_hit)
+		_sync_hud()
+		$Stats.refresh_health()
+		_sync_controls()
+
+
 func _layout_board() -> void:
 	super._layout_board()
 	%Bag.position.y = %Hint.position.y
