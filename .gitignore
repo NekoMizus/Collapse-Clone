@@ -9,6 +9,7 @@
 
 # Tiled session state and editor backups
 *.tiled-session
+/.tiledmcp/
 *~
 
 # Desktop metadata

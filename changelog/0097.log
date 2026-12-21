@@ -1,0 +1,13 @@
+Set up Tiled map editing for Codex
+
+Installed a desktop launcher and the tiled and tmxrasterizer commands
+for the existing Tiled 1.12.2 AppImage. Registered tiled-mcp-pro with
+Codex on this machine and limited its map operations to Pocket Parade.
+The server works on map files even when the editor is closed.
+
+Git now ignores the server's local checkpoints in .tiledmcp so they
+stay out of game commits. The installation lives outside the repository.
+
+Verified that the server could create, read and validate a temporary
+8 by 6 map with 16-pixel tiles. Tiled exported it to TMX and rendered
+a 128 by 96 pixel PNG.
