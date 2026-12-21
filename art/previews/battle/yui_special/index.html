@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yui’s special · Pocket Parade</title>
+<style>
+:root {color-scheme:dark; --paper:#fff3dc; --pink:#ffabc1; --faint:#c0b9d6; --line:#4a4066; --plum:#2c2644; --ink:#211c34}
+* {box-sizing:border-box}
+body {margin:0; background:radial-gradient(ellipse at 40% -15%,#392e56,transparent 68%),#191629; color:var(--paper); font:15px/1.4 system-ui,sans-serif; min-height:100vh}
+main {width:min(calc(100% - 44px),clamp(906px,calc(124.45vh - 44px),1224px)); margin:auto; padding:20px 0}
+header,.toolbar,.current,.picks,.strip,.bar {display:flex; align-items:center; gap:10px}
+header {justify-content:space-between; margin-bottom:17px}
+header>div {display:flex; gap:14px; align-items:center}
+.brand {display:grid; gap:1px}
+h1,h2 {margin:0; font-family:Georgia,'DejaVu Serif',serif; line-height:1.15}
+h1 {font-size:clamp(25px,3vw,31px)}
+h2 {font-size:19px}
+a,button {text-decoration:none; color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; cursor:pointer}
+button,.link {border:1px solid var(--line); border-radius:9px; background:#392f55; font-size:14px; font-weight:650; padding:7px 12px}
+button:hover,.link:hover {background:#4d3c6c; border-color:#b995be}
+:focus-visible {outline:3px solid #ffdc6c; outline-offset:2px}
+small,.eyebrow {font-weight:750; text-transform:uppercase; letter-spacing:2px; font-size:11px; color:var(--pink)}
+.layout {display:grid; grid-template-columns:minmax(0,896px) 304px; gap:24px; align-items:start}
+.viewer {background:var(--plum); border-radius:15px; overflow:hidden; box-shadow:0 10px 32px #100b243b; outline:1px solid var(--line)}
+.current {padding:12px 16px}
+#id {font:700 14px ui-monospace,monospace; color:var(--pink); background:#452f50; border-radius:6px; padding:5px 8px}
+#source {margin-left:auto; font-size:13px; color:var(--pink)}
+#direct { font-size:13px; color:var(--faint)}
+#source:hover,#direct:hover {text-decoration:underline}
+#stage {position:relative; width:100%; aspect-ratio:896/720; display:grid; place-items:center; background:conic-gradient(#44395e 25%,#392f50 0 50%,#44395e 0 75%,#392f50 0) 0/24px 24px; cursor:pointer}
+#stage.battle {background:url("../story_battle.png") center/cover no-repeat}
+#shade {position:absolute; inset:0; background:#1f0f3b; pointer-events:none}
+#stage:not(.battle) #shade {display:none}
+canvas {image-rendering:pixelated}
+#screen {width:100%; display:block; position:relative}
+.panel {padding:10px 16px 15px}
+.strip {gap:13px; margin-bottom:8px}
+#time {font:13px ui-monospace,monospace; color:var(--faint); white-space:nowrap}
+input {accent-color:var(--pink);cursor:pointer}
+#timeline {width:100%;min-width:42px}
+.toolbar {gap:6px; flex-wrap:wrap}
+.toolbar button {padding:6px 10px; font-size:13px; min-height:34px}
+#play {color:var(--ink); background:var(--pink); border-color:transparent; min-width:70px}
+#play:hover {background:#ffd2d9}
+#play svg {margin-right:5px; vertical-align:-1px}
+#slow {margin-left:5px}
+#slow[aria-pressed=true] {background:var(--paper);color:var(--ink)}
+label {margin-left:auto; font-size:13px; color:#e0d7f2; cursor:pointer; display:flex; align-items:center;gap:4px}
+label input {height:16px;width:16px}
+.picks {margin:14px 0 0; gap:8px; flex-wrap:wrap}
+.picks button {font-size:13px; color:#ddd4ef; background:transparent; padding:4px 11px; border-radius:20px}
+.picks button:hover,.picks button[aria-pressed=true] {border-color:var(--pink); color:var(--pink)}
+.picks .eyebrow {margin-right:5px; font-size:10px; color:var(--faint)}
+.bar {height:29px; justify-content:space-between; margin-bottom:11px}
+.bar small {color:var(--faint); font-size:10px}
+#list {display:grid; gap:7px}
+.choice {display:flex; gap:10px; align-items:center; text-align:left; background:var(--plum); width:100%; padding:7px; box-shadow:0 3px 3px #0f0c220f}
+.choice .num {font:700 13px ui-monospace,monospace; margin-left:5px; color:var(--pink)}
+.choice .name {font-size:14px; flex:1; white-space:nowrap}
+.choice canvas {border-radius:4px; width:104px; height:auto}
+.choice[aria-pressed=true] {color:#301b38; background:#ffd1d5; border-color:var(--pink)}
+.choice[aria-pressed=true] .num {color:#a43b68}
+.hint {color:var(--faint); font-size:13px; line-height:1.6; margin:13px 0 0}
+@media(min-height:880px) and (min-width:1001px){#list{gap:9px}.choice{padding:10px 8px}.choice canvas{width:112px}}
+@media(max-height:759px) and (min-width:1001px){main{padding:10px 0}header{margin-bottom:12px}.picks{margin-top:10px}.current{padding:8px 16px}.panel{padding-bottom:10px}.hint{margin-top:8px}}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 243px;gap:16px}.choice canvas{width:63px}.choice{gap:7px}.toolbar button{font-size:12px;padding:5px 8px}.bar small{display:none}}
+@media(max-width:785px){main{width:min(96%,590px);padding:11px 0}.layout{display:block}.bar{margin:15px 0 5px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{gap:6px}.choice .num{margin:0}.choice .name{font-size:13px}.choice canvas{width:60px}.brand small{font-size:9px}.toolbar{gap:4px}h2{font-size:17px}#direct,#source{font-size:12px}h1{font-size:22px}.panel{padding:10px}.toolbar label{font-size:12px}header{gap:5px}header>div{gap:7px}header a{font-size:12px!important;padding:6px!important}#logo{width:28px}.picks{gap:5px}.picks button{padding:5px 8px;font-size:12px}.hint{display:none}#slow{margin-left:0}}
+@media(max-width:490px){.choice canvas{display:none}.choice{padding:10px 8px}#title{font-size:15px}.current{gap:6px}#source{font-size:11px}#direct{font-size:11px}header .link{max-width:99px; text-align:center}.picks .eyebrow{display:none}#logo{display:none}.toolbar label{width:100%;margin-top:3px}.current{padding:11px}.toolbar #slow{margin-left:auto}}
+</style>
+<main>
+<header>
+ <div>
+  <canvas id="logo" width="13" height="12" style="width:39px" aria-hidden="true"></canvas>
+  <div class="brand"><small>Pocket Parade</small><h1>Yui’s special</h1></div>
+ </div>
+ <a class="link" href="comparison.png" target="_blank" rel="noopener">Compare frames ↗</a>
+</header>
+<div class="layout">
+ <section aria-label="Animation preview">
+  <div class="viewer">
+   <div class="current" aria-live="polite"><span id="id"></span><h2 id="title"></h2><a id="source" download>Aseprite ↓</a><a id="direct" target="_blank" rel="noopener">Open GIF ↗</a></div>
+   <div id="stage" class="battle" title="Play or pause">
+    <div id="shade"></div>
+    <canvas id="screen" width="224" height="92" aria-label="Yui jumps with both legs forward, fires a heart beam with both hands and flashes a peace sign around her eye."></canvas>
+   </div>
+   <div class="panel">
+    <div class="strip"><input type="range" id="timeline" min="0" step="1" value="0" aria-label="Frame"><output id="time"></output></div>
+    <div class="toolbar">
+      <button id="play">Pause</button><button id="restart">Replay</button>
+      <button id="back" aria-label="Previous frame" title="Previous frame">◂|</button>
+      <button id="next" aria-label="Next frame" title="Next frame">|▸</button>
+      <button id="slow" aria-pressed="false" title="Half speed">½ speed</button>
+      <label><input type="checkbox" id="toggle" checked>Battle backdrop</label>
+    </div>
+   </div>
+  </div>
+  <div class="picks">
+    <span class="eyebrow">Freeze on</span>
+    <button>Heart</button><button>Beam</button><button>Recoil</button><button>Peace</button><button>Wink</button>
+  </div>
+ </section>
+ <aside>
+   <div class="bar"><h2>Ten takes</h2><small>Choose 01–10</small></div>
+   <div id="list"></div>
+   <p class="hint">Use ← and → to switch takes. Press Space to pause. Freeze on a pose to compare it across all ten. Turn off the backdrop to check transparency.</p>
+ </aside>
+</div>
+</main>
+<script>
+// Name, frame count, then zero-based frames for Heart, Beam, Recoil, Peace and Wink.
+const takes = [
+  ["Valentine",80,22,30,26,58,65],
+  ["Roller Rush",80,21,29,25,59,68],
+  ["Double Beat",90,26,43,39,68,75],
+  ["Ribbon Reel",90,25,33,29,64,71],
+  ["Petal Wish",100,28,36,32,69,77],
+  ["Star Seal",90,27,35,31,66,73],
+  ["Flash Kick",70,18,24,28,52,59],
+  ["Bubble Pop",90,24,32,28,65,78],
+  ["Moonbeam",100,30,38,34,73,81],
+  ["Cupid Wings",100,28,36,32,73,80]
+]
+const el = id => document.getElementById(id)
+const freeze = Array.from(document.querySelectorAll('.picks button'))
+const screenCanvas = el('screen')
+const number = i => String(i+1).padStart(2,'0')
+const images = [], choices = []
+let index = 0, frame = 0, beat = -1, speed = 1, elapsed = 0
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches
+let last = performance.now()
+const backgrounds = new Image()
+function draw(canvas,i,f) {
+ const pic = images[i]
+ const ctx = canvas.getContext('2d')
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ if (!pic.naturalWidth) return
+ const inset = canvas === screenCanvas ? 0 : 10
+ if (backgrounds.naturalWidth && (inset || el('toggle').checked)) {
+   const u = Math.max(0,Math.min(1,f/4,(takes[i][1]-1-f)/5))
+   const h = Math.floor(40*u*u*(3-2*u))
+   if (h) ctx.drawImage(backgrounds,0,i*80+40-h,224,h*2,0,46-h-inset,224,h*2)
+ }
+ ctx.drawImage(pic,(f%10)*224,Math.floor(f/10)*92+inset,224,92-inset*2,0,0,canvas.width,canvas.height)
+}
+function paint() {
+ const count = takes[index][1]
+ draw(screenCanvas,index,frame)
+ el('time').textContent = (frame/20).toFixed(2)+' / '+(count/20).toFixed(2)+' s'
+ el('timeline').value = frame
+ el('timeline').setAttribute('aria-valuetext','Frame '+(frame+1)+' of '+count)
+ el('shade').style.opacity = 0.55*Math.max(0,Math.min(1,frame/4,(count-1-frame)/5))
+}
+function state() {
+ el('play').textContent = running ? 'Pause' : 'Play'
+ freeze.forEach((node,i)=>node.setAttribute('aria-pressed',i===beat))
+ elapsed = 0
+ last = performance.now()
+ paint()
+}
+function toggle() {
+ running = !running
+ if (running) beat=-1
+ state()
+}
+function select(i) {
+ index = (i+takes.length)%takes.length
+ const [name,count] = takes[index]
+ el('title').textContent = name
+ el('id').textContent = number(index)
+ el('timeline').max = count-1
+ const base = number(index)+'-'+name.toLowerCase().replaceAll(' ','-')
+ el('direct').href = base+'.gif'
+ el('source').href = '../../../source/battle/yui_special/'+base+'.aseprite'
+ choices.forEach((node,j)=>node.setAttribute('aria-pressed',index===j))
+ frame = beat>=0 ? takes[index][beat+2] : (running ? 0 : takes[index][3])
+ state()
+}
+function stopAt(f,b=-1) {
+ const count = takes[index][1]
+ frame = (f+count)%count
+ beat = b
+ running = false
+ state()
+}
+function loop(now) {
+ if (running && images[index].naturalWidth && !document.hidden) {
+   elapsed += Math.max(0,Math.min(150,now-last))*speed
+   if (elapsed>=50) {
+     frame=(frame+Math.floor(elapsed/50))%takes[index][1]
+     elapsed%=50
+     paint()
+   }
+ }
+ last=now
+ requestAnimationFrame(loop)
+}
+const logo = el('logo').getContext('2d')
+const motif = ['..000...000..','.01110001110.','0122210122110','0123321222210','0123222222210','0122222222110','.01222222110.','..012222110..','...0122110...','....01110....','.....010.....','......0......']
+motif.forEach((row,y)=>Array.from(row).forEach((px,x)=>{
+ if (px==='.') return
+ logo.fillStyle=['#180f2a','#e83369','#ff90a0','#fff'][px]
+ logo.fillRect(x,y,1,1)
+}))
+takes.forEach(([name,,,shot],i)=>{
+ const button=document.createElement('button')
+ button.className='choice'
+ button.innerHTML='<span class="num">'+number(i)+'</span><span class="name">'+name+'</span><canvas width="224" height="72" aria-hidden="true"></canvas>'
+ button.onclick=()=>select(i)
+ choices.push(button)
+ el('list').append(button)
+ const pic=new Image()
+ images.push(pic)
+ pic.onload=()=>{
+   draw(button.querySelector('canvas'),i,shot)
+   if (index===i) paint()
+ }
+ pic.src='frames/'+number(i)+'.png'
+})
+backgrounds.onload=()=>{
+ choices.forEach((button,i)=>draw(button.querySelector('canvas'),i,takes[i][3]))
+ paint()
+}
+backgrounds.src='backdrops.png'
+freeze.forEach((button,i)=>button.onclick=()=>stopAt(takes[index][i+2],i))
+el('timeline').oninput=event=>stopAt(Number(event.target.value))
+el('play').onclick=el('stage').onclick=toggle
+el('restart').onclick=()=>{running=true;beat=-1;frame=0;state()}
+el('next').onclick=()=>stopAt(frame+1)
+el('back').onclick=()=>stopAt(frame-1)
+el('slow').onclick=()=>{speed=speed===1 ? .5 : 1;el('slow').setAttribute('aria-pressed',speed===.5)}
+el('toggle').onchange=()=>{
+ el('stage').classList.toggle('battle',el('toggle').checked)
+ paint()
+}
+document.addEventListener('keydown',event=>{
+ if (event.ctrlKey||event.altKey||event.metaKey||event.target.tagName==='INPUT') return
+ if (event.key==='ArrowLeft'||event.key==='ArrowRight') select(index+(event.key==='ArrowRight'?1:-1))
+ else if (event.code==='Space') toggle()
+ else if (/^[0-9]$/.test(event.key)) select(Number(event.key)-1)
+ else return
+ event.preventDefault()
+})
+select(0)
+requestAnimationFrame(loop)
+</script>
+</html>

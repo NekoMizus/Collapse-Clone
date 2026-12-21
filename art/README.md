@@ -99,6 +99,33 @@ Export the [transparent sheet](../assets/effects/stoica_special.png) in eight co
 aseprite -b art/source/battle/stoica_special.aseprite --sheet-type rows --sheet-columns 8 --sheet assets/effects/stoica_special.png
 ```
 
+## Yui’s special attack
+
+Open the [ten takes](previews/battle/yui_special/index.html) locally or
+[compare the three main poses](previews/battle/yui_special/comparison.png).
+Pick **Heart**, **Beam**, **Recoil**, **Peace** or **Wink** to pause at that
+moment. Use the arrow keys to compare it across takes. Turn off **Battle
+backdrop** to see the transparent areas. The battle and colored bands appear
+only in the viewer and comparison sheet.
+
+The [Aseprite timelines](source/battle/yui_special/) reuse Yui’s proportions,
+skates and backpack from Stoica’s cut-in. Each take plays once at 20 fps.
+The GIF previews loop at 4× scale. The drawings and spells share black,
+white, skin `#F49A69` and pink `#E43D79`, with a separate transparent index.
+The game does not load these alternatives.
+
+To re-export a take, use ten columns of 224 × 92 pixels. Keep the center at
+(112, 46) and include both empty end frames. If you change the timing,
+update the frame count and pause positions in the viewer’s `takes` list.
+
+```sh
+name=01-valentine
+source_file="art/source/battle/yui_special/$name.aseprite"
+out=art/previews/battle/yui_special
+aseprite -b "$source_file" --sheet-type rows --sheet-columns 10 --sheet "$out/frames/${name%%-*}.png"
+aseprite -b "$source_file" --scale 4 --save-as "$out/$name.gif"
+```
+
 ## Overworld slimes
 
 Each slime has a 48 × 64 sheet of 16 × 16 cells. Rows face down, up, left and right. The three columns show the resting, squashed and stretched poses, held for 160, 200 and 160 ms. The base stays at the bottom-center anchor (8, 16) throughout the loop. [Preview the three slimes in motion](previews/overworld/slime_bounce.gif).
