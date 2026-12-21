@@ -89,9 +89,15 @@ Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and wal
 
 ## Stoica’s special attack
 
-[Watch the battle cut-in](previews/battle/stoica_special.gif). Stoica spends the last of her mana on a spell. Yui skates over, they kiss, and Stoica’s wand lights up again.
+[Watch the battle cut-in](previews/battle/stoica_special.gif). Stoica fires a beam to the right and doubles over as the last of her mana fades. Yui skates over. The camera cuts in for their kiss, then pulls back as Stoica’s wand lights up again.
 
-The [2.85-second animation](../game/story/battle/stoica_cut_in.gd) pairs the rescue sheet above with [Yui’s skating frames](../assets/overworld/party/yui.tres). Both use a bottom-center anchor at 12× scale. Stoica takes a tired step as Yui leans in using the mirrored second rescue pose. [Kuro and Stoica share the moving backdrop](../game/story/battle/battle_cut_in.gd).
+The [Aseprite timeline](source/battle/stoica_special.aseprite) keeps the backdrop, Stoica, Yui and magic on separate layers. Each character uses black, white, a skin tone and one accent plus transparency. The figures fit 56 × 56 cells in the wide shot and double in size for the close-up. The [battle overlay](../game/story/battle/stoica_cut_in.gd) plays 80 frames at 20 fps. The chime starts on frame 46, the first frame of the kiss.
+
+Export the [transparent sheet](../assets/effects/stoica_special.png) in eight columns with no trimming or padding. Keep the opening blank frame so the sound stays in sync.
+
+```sh
+aseprite -b art/source/battle/stoica_special.aseprite --sheet-type rows --sheet-columns 8 --sheet assets/effects/stoica_special.png
+```
 
 ## Overworld slimes
 

@@ -1,6 +1,7 @@
 extends GutTest
 
 const Story := preload("res://game/story/story.tscn")
+const StoicaCutIn := preload("res://game/story/battle/stoica_cut_in.gd")
 const Shape := StoryBattleRound.Shape
 
 var story
@@ -1130,7 +1131,10 @@ func test_stoica_special_holds_the_battle_until_the_kiss_then_clears_once() -> v
 	assert_not_null(motion)
 	assert_eq(battle.state, ClassicRound.State.PAUSED)
 	assert_false(enemy.is_playing())
-	motion.custom_step(1.9)
+	var close_up := StoicaCutIn.DURATION * StoicaCutIn.KISS + 0.1
+	motion.custom_step(close_up)
+	var cut_in := scene.get_child(-1) as StoicaCutIn
+	assert_eq(cut_in.sound.stream, StoicaCutIn.CHIME)
 	key(KEY_P)
 	key(KEY_SPACE)
 	click_button(scene.get_node("%Bag"))
@@ -1141,7 +1145,7 @@ func test_stoica_special_holds_the_battle_until_the_kiss_then_clears_once() -> v
 	assert_eq(battle.elapsed, elapsed)
 	assert_eq(battle.cells, board)
 	assert_eq(battle.health, health)
-	motion.custom_step(1.1)
+	motion.custom_step(StoicaCutIn.DURATION - close_up + 0.01)
 	assert_null(scene.transformation)
 	assert_true(enemy.is_playing())
 	assert_true(portrait.has_focus())
@@ -1164,7 +1168,7 @@ func test_stoica_finishing_blow_waits_for_the_cut_in_before_results() -> void:
 	battle.cells[-1] = STOICA
 	scene.get_node("Stats").portraits[STOICA].pressed.emit()
 	assert_false(scene.overlay.visible)
-	scene.transformation.custom_step(3.0)
+	scene.transformation.custom_step(StoicaCutIn.DURATION + 0.01)
 	assert_eq(battle.state, ClassicRound.State.WON)
 	assert_true(scene.overlay.visible)
 	assert_eq(battle.clears, 1)
@@ -1188,7 +1192,7 @@ func test_stoica_strategy_counter_can_start_kuros_rescue_after_the_kiss() -> voi
 	battle.cells[-1] = CHAR.STOICA
 	scene.get_node("Stats").portraits[CHAR.STOICA].pressed.emit()
 	assert_eq(battle.bumps, 0)
-	scene.transformation.custom_step(3.0)
+	scene.transformation.custom_step(StoicaCutIn.DURATION + 0.01)
 	assert_eq(battle.bumps, 1)
 	assert_true(battle.rescue_pending)
 	assert_false(scene.overlay.visible)

@@ -29,6 +29,10 @@ func _advance(value: float) -> void:
 	queue_redraw()
 
 
+func _dim_battle(reveal: float) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.06, 0.23, 0.46 * reveal))
+
+
 func _draw_backdrop(bands: Array, travel: float, streak: Color) -> bool:
 	var t := progress
 	var center_y := roundf(size.y * 0.5)
@@ -36,7 +40,7 @@ func _draw_backdrop(bands: Array, travel: float, streak: Color) -> bool:
 	var height := roundf(124 * reveal)
 	if height < 1:
 		return false
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.06, 0.23, 0.46 * reveal))
+	_dim_battle(reveal)
 	for i in bands.size():
 		var h := roundf(height * BAND_HEIGHTS[i])
 		draw_rect(Rect2(0, center_y - h, size.x, h * 2), bands[i])

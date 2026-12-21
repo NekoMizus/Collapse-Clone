@@ -1,0 +1,17 @@
+Stoica’s special attack gets a close-up
+
+Stoica now fires a blue beam to the right, runs out of mana and takes
+a tired step toward Yui. The starry background turns from blue to rose
+as the camera moves in for the kiss. A chime marks the close-up.
+
+Redrew Yui with a higher backpack, shoulder straps and a zip pocket.
+Her skirt follows her hips, her knees bend over her skates and her
+arms stay close as she catches Stoica’s hand.
+
+The four-second overlay uses a transparent sprite sheet with 80 frames.
+The new poses replace the small overworld sprites in this attack.
+The original rescue scene and Kuro’s transformation still play as before.
+The battle waits for the cut-in to finish before clearing Stoica’s blocks.
+
+Watch art/previews/battle/stoica_special.gif or edit the four layers
+in art/source/battle/stoica_special.aseprite. Export steps are in art/README.md.
