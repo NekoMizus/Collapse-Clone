@@ -17,7 +17,7 @@ const Den := preload("res://game/story/overworld/whitewolf/den.gd")
 const DenScene := preload("res://game/story/overworld/whitewolf/den.tscn")
 const Beach := preload("res://game/story/overworld/beach/beach.gd")
 const BeachScene := preload("res://game/story/overworld/beach/beach.tscn")
-const BEAR_REWARD := 500
+const Missions := preload("res://game/story/missions/missions.gd")
 const Mountain := preload("res://game/story/overworld/whitewolf/mountain.gd")
 const MountainScene := preload("res://game/story/overworld/whitewolf/mountain.tscn")
 const ForestScene := preload("res://game/story/overworld/alderfall/forest.tscn")
@@ -40,8 +40,9 @@ const PAD_DIRECTIONS := {
 	JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN,
 	JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT,
 }
-enum Job { SLIMES, WOLVES, BEAR }
-enum Assignment { AVAILABLE, ACTIVE, REPORT, COMPLETE }
+const Job := Missions.Job
+const Assignment := Missions.Assignment
+const BEAR_REWARD: int = Missions.JOBS[Job.BEAR].gold
 enum FemmeState { UNSEEN, INTRO, CHALLENGED, DEFEATED }
 enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE, SLEEP }
 @onready var forest: Forest = $Window/View/Forest
@@ -49,6 +50,7 @@ enum Mode { INTRO, WALK, MESSAGE, ENCOUNTER, BATTLE, FIELD_MENU, RESCUE, WAKE, S
 @onready var dialogue: Dialogue = $Dialogue
 @onready var field: Field = forest
 var assignment := Assignment.AVAILABLE
+var daily_jobs: Array[int]
 var choice_actions: Array[Callable] = []
 var outing := {}
 var job := Job.SLIMES
@@ -100,6 +102,8 @@ func _ready() -> void:
 	$BagMenu.item_used.connect(_save_checkpoint.unbind(1))
 	$Help.pressed.connect(_open_field_menu.bind($Controls))
 	$Controls/Card/Close.pressed.connect(_close_field_menu)
+	$MissionBoard.close_requested.connect(_close_field_menu)
+	$MissionBoard.accepted.connect(_accept_job)
 	forest.facing = Vector2i.RIGHT
 	forest.player.play(&"idle_right")
 	$SaveExit.visible = slot_number > 0
@@ -126,6 +130,7 @@ func _ready() -> void:
 		line = clampi(saved.get("line", 0), 0, OPENING.size())
 		rescue_seen = saved.get("rescue_seen", false)
 		_sync_marks()
+	daily_jobs = Missions.restore(saved.get("daily_jobs"), _posted_job())
 	$PartyStrip.inspect_requested.connect(_inspect_member)
 	$PartyStrip.card_input.connect(_on_map_input)
 	$MemberStats/Close.pressed.connect(_close_field_menu)
@@ -178,7 +183,7 @@ func _save_checkpoint() -> bool:
 	return profile.save_story(slot_number, {
 		"location": location, "assignment": assignment, "outing": outing,
 		"job": job, "mountain_outing": mountain_outing, "den_outing": den_outing,
-		"beach_outing": beach_outing,
+		"beach_outing": beach_outing, "daily_jobs": daily_jobs,
 		"town": {"cell": town.cell, "cat": town.cat_cell, "facing": town.facing, "followers": town.follower_cells()} if field == town else {},
 		"line": line, "party": party.snapshot(),
 		"forest": {"last_gelatin_day": forest.last_gelatin_day} if rescue_seen else forest.snapshot(),
@@ -310,6 +315,8 @@ func _open_field_menu(menu: Control, selling := false) -> void:
 	if menu == $BagMenu:
 		menu_opener = $Bag
 		$BagMenu.open_for(party, selling)
+	elif menu == $MissionBoard:
+		$MissionBoard.open_for(party.day, daily_jobs, assignment, job)
 	elif menu == $Controls:
 		menu_opener = $Help
 		$Controls.show()
@@ -321,6 +328,7 @@ func _open_field_menu(menu: Control, selling := false) -> void:
 
 func _close_field_menu() -> void:
 	$BagMenu.hide()
+	$MissionBoard.hide()
 	$Controls.hide()
 	$MemberStats.hide()
 	focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
@@ -341,6 +349,8 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"ui_cancel") or ($BagMenu.visible and bag_shortcut):
 			_close_field_menu()
 			get_viewport().set_input_as_handled()
+		elif $MissionBoard.visible:
+			$MissionBoard.handle_input(event)
 		return
 	if mode == Mode.MESSAGE and $Dialogue/Choices.visible:
 		_choice_input(event)
@@ -481,19 +491,20 @@ func _finish_battle(victory: bool) -> void:
 			party.add_item(item, battle.round_data.drops[item])
 	if victory or rescue or battle.round_data.state == ClassicRound.State.FLED:
 		area.remove_enemy(opponent)
-		if area == beach:
-			if opponent != area.boss and area.reveal_boss():
-				notice = "Ku|ro, look at those claws! A gi|ant crab just came a|shore!"
-			_update_objective()
-		elif forest.revisit:
-			if opponent == area.boss:
+		if forest.revisit:
+			# The Giant Crab also appears on free trips and during other jobs.
+			if opponent == area.boss and assignment == Assignment.ACTIVE and (area != beach or job == Job.BEACH):
 				assignment = Assignment.REPORT
 				notice = "That’s the last one! Let’s tell the Guild|mas|ter."
 			elif area.reveal_boss():
-				match job:
-					Job.BEAR: notice = "Hear that growl? The bear’s at the back of the cave!"
-					Job.WOLVES: notice = "An al|pha wolf! Up by the den!"
-					Job.SLIMES: notice = "Ku|ro, look! A red slime in the south clear|ing!"
+				if area == beach:
+					notice = "Ku|ro, look at those claws! A gi|ant crab just came a|shore!"
+				elif area == den:
+					notice = "Hear that growl? The bear’s at the back of the cave!"
+				elif area == mountain:
+					notice = "An al|pha wolf! Up by the den!"
+				else:
+					notice = "Ku|ro, look! A red slime in the south clear|ing!"
 			_update_objective()
 		else:
 			_sync_marks()
@@ -809,10 +820,12 @@ func _morning() -> void:
 	if assignment == Assignment.COMPLETE:
 		assignment = Assignment.AVAILABLE
 		job = Job.SLIMES
+		beach_outing = {}
 		den_outing = {}
 		mountain_outing = {}
 		outing = {}
 		guild.market_open = false
+	daily_jobs = Missions.draw(daily_jobs, _posted_job())
 	_on_room_changed(guild.room)
 	var text := "Day %d • " % party.day
 	if earnings:
@@ -828,6 +841,7 @@ func _morning() -> void:
 		Assignment.ACTIVE:
 			match job:
 				Job.BEAR: text += "Back to Bear Cave!"
+				Job.BEACH: text += "Back to Shell|bell Beach!"
 				Job.WOLVES: text += "Back to White Wolf Moun|tain!"
 				Job.SLIMES: text += "Back to Al|der|fall Wood!"
 		Assignment.REPORT:
@@ -871,14 +885,24 @@ func _select_choice(index: int) -> void:
 		action.call()
 
 
-func _accept_job(selected := Job.SLIMES) -> void:
+func _posted_job() -> int:
+	return -1 if assignment == Assignment.AVAILABLE else job
+
+
+func _accept_job(selected: int) -> void:
+	if not $MissionBoard.visible or assignment != Assignment.AVAILABLE or selected not in daily_jobs:
+		return
+	_close_field_menu()
 	job = selected
+	beach_outing = {}
 	den_outing = {}
 	mountain_outing = {}
 	assignment = Assignment.ACTIVE
 	outing = {}
 	_save_checkpoint()
-	if job == Job.BEAR:
+	if job == Job.BEACH:
+		_guild_message("Head south through Al|der|fall Wood. Clear the beach to draw out the Gi|ant Crab!")
+	elif job == Job.BEAR:
 		_guild_message("Go east in Al|der|fall Wood. Clear the low|er cave to draw out the bear!")
 	elif wolf_job:
 		_guild_message("South gate, then east in Al|der|fall Wood. Clear the pack to draw out the al|pha!")
@@ -913,6 +937,8 @@ func _meet_master() -> void:
 		var hint := "Take the south gate to Al|der|fall. Watch out for the red one!"
 		if job == Job.BEAR:
 			hint = "Poi|son eats your blocks! Take Gel|a|tin to the low|er cave to cure it."
+		elif job == Job.BEACH:
+			hint = "Head south through Al|der|fall. Watch your bag when the sea|gulls swoop!"
 		elif wolf_job:
 			hint = "Head east in Al|der|fall. If a wolf draws blood, use a Ban|dage!"
 		guild_lines.assign([{"speaker": "GUILDMASTER", "text": hint}])
@@ -920,10 +946,12 @@ func _meet_master() -> void:
 		return
 	if assignment == Assignment.REPORT:
 		var result := "Make room in your bag for two Gel|a|tin, then come see me."
-		if job == Job.BEAR:
-			party.coins += BEAR_REWARD
-			result = "The cave is safe! Here’s your %d gold. Sleep for a new job." % BEAR_REWARD
-		elif party.add_item(&"gelatin", 2):
+		var gold: int = Missions.JOBS[job].get("gold", 0)
+		if gold:
+			party.coins += gold
+			var place := "beach" if job == Job.BEACH else "cave"
+			result = "The %s is safe! Here’s your %d gold. Sleep for a new job." % [place, gold]
+		elif party.add_item(&"gelatin", Missions.GELATIN):
 			result = "Two Gel|a|tin! Sell them on the bench by the win|dow, or keep them. Sleep for a new job."
 		else:
 			guild_lines.assign([{"speaker": "GUILDMASTER", "text": result}])
@@ -959,23 +987,7 @@ func _read_board() -> void:
 	if not party.skills_for(StoryParty.Character.STOICA):
 		_guild_message("A lost hen… and slimes! I’ll get Sto|i|ca from her room up|stairs.")
 		return
-	match assignment:
-		Assignment.AVAILABLE:
-			_show_choices({"text": "Slimes or wolves for 2 Gel|a|tin, or clear Bear Cave for %d gold?" % BEAR_REWARD},
-					["Slimes", "Later", "Wolves", "Bear Cave"],
-					[_accept_job, _explore, _accept_job.bind(Job.WOLVES), _accept_job.bind(Job.BEAR)])
-		Assignment.ACTIVE:
-			if job == Job.BEAR:
-				_guild_message("Low|er cave • Two bats, two snakes, one frog. Beat the bear for %d gold." % BEAR_REWARD)
-				return
-			if wolf_job:
-				_guild_message("White Wolf Moun|tain • Head east in Al|der|fall Wood. Clear the pack, then beat the al|pha.")
-				return
-			_guild_message("Al|der|fall Wood • Take the south gate. Clear the slimes to draw out the red one.")
-		Assignment.REPORT:
-			_guild_message("Job done! Let’s re|port to the Guild|mas|ter.")
-		Assignment.COMPLETE:
-			_guild_message("Job done! Sleep in your bed up|stairs for to|mor|row’s job.")
+	_open_field_menu($MissionBoard)
 
 
 func _connect_forest() -> void:
@@ -1030,7 +1042,8 @@ func _play_field_music() -> void:
 func _enter_town(saved := {}) -> void:
 	var from_wood := field == forest
 	if from_wood:
-		beach_outing = {}
+		if assignment != Assignment.ACTIVE or job != Job.BEACH:
+			beach_outing = {}
 		if beach:
 			beach.queue_free()
 			beach = null
@@ -1218,15 +1231,15 @@ func _leave_den() -> void:
 
 
 func _update_objective() -> void:
-	if field == beach:
+	if assignment == Assignment.REPORT and (field != beach or job == Job.BEACH):
+		$Encounters.text = "REPORT TO GUILDMASTER"
+	elif field == beach:
 		if beach.boss in beach.enemies:
 			$Encounters.text = "DEFEAT THE GIANT CRAB"
 		elif beach.enemies.is_empty():
 			$Encounters.text = "BEACH CLEAR  /  WOOD NORTH"
 		else:
 			$Encounters.text = "MONSTERS LEFT  /  %d" % beach.target_count()
-	elif assignment == Assignment.REPORT:
-		$Encounters.text = "REPORT TO GUILDMASTER"
 	elif field == den:
 		if den.boss in den.enemies:
 			$Encounters.text = "DEFEAT THE BEAR"
@@ -1240,7 +1253,9 @@ func _update_objective() -> void:
 		else:
 			$Encounters.text = "WOLVES LEFT  /  %d" % mountain.target_count()
 	elif assignment == Assignment.ACTIVE:
-		if job != Job.SLIMES and field == forest:
+		if job == Job.BEACH and field == forest:
+			$Encounters.text = "SHELLBELL BEACH  /  SOUTH"
+		elif job != Job.SLIMES and field == forest:
 			$Encounters.text = "WHITE WOLF MT.  /  EAST"
 		elif field == town:
 			$Encounters.text = "ALDERFALL  /  SOUTH GATE"

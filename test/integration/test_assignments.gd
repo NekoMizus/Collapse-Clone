@@ -1,6 +1,7 @@
 extends GutTest
 
 const Story := preload("res://game/story/story.tscn")
+const Missions := preload("res://game/story/missions/missions.gd")
 const Town := preload("res://game/story/overworld/southgate/town.gd")
 var story
 var profile
@@ -28,14 +29,21 @@ func after_each() -> void:
 	DirAccess.remove_absolute(profile.save_path)
 
 
-func take_job() -> void:
+func take_job(job := Missions.Job.SLIMES) -> void:
+	# These travel and battle tests need a specific destination on the board.
+	if job not in story.daily_jobs:
+		story.daily_jobs = Missions.draw([], job)
 	story.guild.interact()
-	story.dialogue.finish_line()
-	assert_true(story.get_node("Dialogue/Choices").visible)
-	story.get_node("Dialogue/Choices/Take").pressed.emit()
+	var board = story.get_node("MissionBoard")
+	assert_true(board.visible)
+	var card = board.cards.get_child(story.daily_jobs.find(job))
+	assert_eq(card.get_node("Location").text, Missions.JOBS[job].location)
+	card.accept.pressed.emit()
+	assert_false(board.visible)
 	story.dialogue.finish_line()
 	story._advance()
 	assert_eq(story.assignment, story.Assignment.ACTIVE)
+	assert_eq(story.job, job)
 
 
 func test_southgate_round_trip_without_job() -> void:
@@ -79,6 +87,81 @@ func test_southgate_round_trip_without_job() -> void:
 	assert_same(music.stream, village)
 	assert_same(music.get_stream_playback(), playback)
 	assert_true(story.guild.exploring)
+
+
+func test_mission_details_match_the_four_fields() -> void:
+	story._enter_town()
+	story._enter_wood()
+	story._enter_beach()
+	story._return_from_beach()
+	story._enter_mountain()
+	story._enter_den()
+	var areas := {
+		Missions.Job.SLIMES: story.forest, Missions.Job.WOLVES: story.mountain,
+		Missions.Job.BEAR: story.den, Missions.Job.BEACH: story.beach,
+	}
+	for id in areas:
+		var area = areas[id]
+		var mission: Dictionary = Missions.JOBS[id]
+		assert_same(mission.icon, area.boss.sprite_frames)
+		assert_eq(mission.boss, area.boss.title)
+		var styles := ClassicSettings.BattleMode.keys()
+		assert_eq(mission.style, styles[area.boss.encounter.battle_mode].capitalize())
+		var total := 0
+		for enemy in mission.enemies:
+			var count := 0
+			for monster in area.enemies:
+				if monster.title != enemy.name:
+					continue
+				count += 1
+				assert_same(enemy.icon, monster.sprite_frames)
+				assert_eq(monster.assignment_target, not enemy.get("optional", false))
+				if monster.assignment_target:
+					assert_eq(enemy.get("style", mission.style), styles[monster.encounter.battle_mode].capitalize())
+			assert_eq(count, enemy.count)
+			total += count
+		assert_eq(total, area.enemies.size())
+
+
+func test_new_morning_changes_one_location_and_keeps_the_active_mission() -> void:
+	var today: Array = story.daily_jobs.duplicate()
+	assert_eq(today.size(), 3)
+	assert_ne(today[0], today[1])
+	assert_ne(today[1], today[2])
+	assert_ne(today[2], today[0])
+	take_job(today[1])
+	await sleep_until_morning()
+	var tomorrow: Array = story.daily_jobs.duplicate()
+	assert_eq(tomorrow.size(), 3)
+	assert_has(tomorrow, today[1])
+	for id in Missions.JOBS:
+		assert_true(id in today or id in tomorrow)
+	load_story()
+	assert_eq(story.daily_jobs, tomorrow)
+	story.guild._arrive(story.guild.HALL, Vector2i(10, 8), Vector2i(10, 9), Vector2i.UP)
+	story.guild.interact()
+	var board = story.get_node("MissionBoard")
+	assert_eq(board.get_node("Paper/Day").text, "Day 2")
+	for card in board.cards.get_children():
+		assert_false(card.accept.visible)
+	var current = board.cards.get_child(tomorrow.find(today[1]))
+	assert_eq(current.get_node("Status").text, "In progress")
+	assert_true(current.get_node("Status").visible)
+	board.accepted.emit(today[0])
+	assert_eq(story.job, today[1])
+	assert_true(board.visible)
+
+
+func test_old_wolf_job_is_posted_even_without_a_saved_board() -> void:
+	var saved: Dictionary = profile.story_slot(1)
+	saved.erase("job")
+	saved.erase("daily_jobs")
+	saved.wolf_job = true
+	saved.assignment = story.Assignment.ACTIVE
+	load_story()
+	assert_eq(story.job, Missions.Job.WOLVES)
+	assert_has(story.daily_jobs, Missions.Job.WOLVES)
+	assert_eq(story.daily_jobs.size(), 3)
 
 
 func test_partial_clear_and_boss_survive_travel_and_reload() -> void:
@@ -191,8 +274,7 @@ func test_boss_victory_and_one_payment() -> void:
 
 func test_declining_job_and_revisiting_after_a_free_clear() -> void:
 	story.guild.interact()
-	story.dialogue.finish_line()
-	story.get_node("Dialogue/Choices/Leave").pressed.emit()
+	story.get_node("MissionBoard/Paper/Close").pressed.emit()
 	assert_eq(story.assignment, story.Assignment.AVAILABLE)
 	story._enter_town()
 	story._enter_wood()
@@ -957,9 +1039,7 @@ func test_mountain_rabbit_victory_preserves_the_pack_and_forest_rabbits() -> voi
 
 
 func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
-	story.guild.interact()
-	story.dialogue.finish_line()
-	story.get_node("Dialogue/Choices").get_child(2).pressed.emit()
+	take_job(Missions.Job.WOLVES)
 	assert_true(story.wolf_job)
 	cross_pass()
 	assert_false(story.forest.on_assignment)
@@ -1069,12 +1149,7 @@ func test_free_cave_exploration_has_five_reachable_monsters_and_no_bear() -> voi
 
 
 func test_bear_job_survives_travel_and_reload_and_pays_once() -> void:
-	story.guild.interact()
-	story.dialogue.finish_line()
-	var choice := story.get_node("Dialogue/Choices").get_child(3) as Button
-	assert_eq(choice.text, "Bear Cave")
-	choice.pressed.emit()
-	assert_eq(story.job, story.Job.BEAR)
+	take_job(Missions.Job.BEAR)
 	cross_pass()
 	assert_false(story.forest.on_assignment)
 	assert_false(story.mountain.on_assignment)
@@ -1252,6 +1327,53 @@ func test_beach_boss_guard_rewards_and_outing_reset() -> void:
 	story._enter_wood()
 	story._enter_beach()
 	assert_eq(story.beach.target_count(), 7)
+
+
+func test_beach_mission_survives_town_and_pays_once_after_reporting() -> void:
+	take_job(Missions.Job.BEACH)
+	story._enter_town()
+	story._enter_wood()
+	assert_eq(story.get_node("Encounters").text, "SHELLBELL BEACH  /  SOUTH")
+	assert_false(story.forest.on_assignment)
+	story._enter_beach()
+	story.beach.remove_enemy(story.beach.enemies[0])
+	story._return_from_beach()
+	story._enter_town()
+	load_story()
+	story._enter_wood()
+	story._enter_beach()
+	assert_eq(story.beach.target_count(), 6)
+	for enemy in story.beach.enemies.duplicate():
+		story.beach.remove_enemy(enemy)
+	assert_true(story.beach.reveal_boss())
+	story._start_battle(story.beach.boss)
+	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+	story.battle.round_data._hit_enemy(999)
+	story.battle._play_again()
+	assert_eq(story.assignment, story.Assignment.REPORT)
+	assert_eq(story.get_node("Encounters").text, "REPORT TO GUILDMASTER")
+	assert_eq(story.party.item_count(&"royal_carapace"), 1)
+	story._return_from_beach()
+	story._enter_town()
+	story._return_to_hall()
+	load_story()
+	story._read_board()
+	var board = story.get_node("MissionBoard")
+	var card = board.cards.get_child(story.daily_jobs.find(Missions.Job.BEACH))
+	assert_eq(card.get_node("Reward").text, "500 gold")
+	assert_eq(card.get_node("Status").text, "Ready to report")
+	assert_false(card.accept.visible)
+	board.close.pressed.emit()
+	var before: int = story.party.coins
+	story._meet_master()
+	assert_eq(story.assignment, story.Assignment.COMPLETE)
+	story._explore()
+	story._read_board()
+	assert_eq(card.get_node("Status").text, "Completed")
+	assert_false(card.accept.visible)
+	load_story()
+	story._meet_master()
+	assert_eq(story.party.coins, before + 500)
 
 
 func test_full_beach_collection_fits_bag_and_bench_after_reload() -> void:

@@ -157,19 +157,27 @@ an object and face it, then click the map, press X or use the bottom face
 button on a controller. Try the [shutters](art/previews/southgate/shutters.gif), lanterns,
 candles and fireplace. The Guild remembers how Yui left them.
 
-### Assignment 1 of 10 • Slimes in Alderfall Wood
+### Daily Guild missions
 
-Once Stoica joins, read the board to the right of the Guild Hall entrance.
-Accept the job or leave it for later. Walk south through the hall doors,
-follow the cobblestones east to the main road and turn south.
+Once Stoica joins, read the [board](art/previews/ui/mission_board.png) to
+the right of the Guild Hall entrance. The Guild posts three random jobs
+each day. Reopening the board or loading a save keeps the same choices.
+Pick one or close the board to decide later.
 
-On assignment, defeat all six Fern and Dew Slimes to draw Ember Slime
-into the southern clearing. You can head back north to town at any time.
-Defeated slimes stay gone while the job is active. After beating Ember,
-report to the Guildmaster for two Gelatin.
+Walk south through the hall doors, follow the cobblestones east to the
+main road and turn south. The gate leads to Alderfall Wood.
 
-Without the job, each trip starts with six ordinary slimes. Ember stays
-away. The original encounter that leads to Yui’s rescue is unchanged.
+| Destination | Route and objective | Guild reward |
+| --- | --- | --- |
+| Alderfall Wood | Clear six Fern and Dew Slimes to draw Ember Slime into the southern clearing. | 2 Gelatin |
+| White Wolf Mountain | Take the east fork in the wood. Clear seven White Wolves and beat the Alpha Wolf. | 2 Gelatin |
+| Bear Cave | Enter the lower cave on White Wolf Mountain. Clear two bats, two snakes and a frog to draw out the Bear. | 500 gold |
+| Shellbell Beach | Follow the south trail through the wood. Clear seven monsters on the sand, then defeat the Giant Crab. | 500 gold |
+
+Wood Rabbits are optional. Defeated targets stay gone while their job
+is active, even if you return to town. Visit the board again for directions
+or report to the Guildmaster after beating the boss. The Giant Crab also
+appears on free trips. Beating it during another job leaves that job intact.
 
 ### Evenings at the Guild
 
@@ -177,16 +185,16 @@ When the party returns from town, Stoica and Patricia go upstairs. Visit
 their rooms to invite them back. Yui and Kuro can also head out together
 after Stoica’s first introduction.
 
-After clearing Alderfall, visit the [Guild Hall](art/previews/southgate/guild_market.png). Meet
+After clearing a mission, visit the [Guild Hall](art/previews/southgate/guild_market.png). Meet
 the scout and knight by the table and the
 merchants near the east stairs. Face the wooden bench beside the hearth
 to see prices and put any regular item up for sale. Take items back any
 time before bed. Key items like Yui’s Magical Girl Manga stay in the bag.
 
 Face the pink bed in Yui’s room and choose **Sleep**. In the morning,
-the merchants pay for the goods on display. A completed Alderfall job is
-available again on the board. Unfinished jobs and unclaimed rewards carry
-over to the next day.
+the merchants pay for the goods on display and at least one new location
+appears on the board. Unfinished jobs and unclaimed rewards stay on the
+board. After collecting a reward, sleep before accepting another job.
 
 ### Lady Patricia’s introduction
 

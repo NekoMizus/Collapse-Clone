@@ -19,7 +19,7 @@ def chunk(key, data):
     return struct.pack('>I', len(data)) + key + data + struct.pack('>I', zlib.crc32(key + data))
 
 
-def write(path, rows, accent=WHITE):
+def write(path, rows, accent=WHITE, *, ink=INK, shade=SKIN):
     w, h = len(rows[0]), len(rows)
     assert w % 4 == h % 16 == 0, (path,w,h)
     raw = bytearray()
@@ -28,7 +28,7 @@ def write(path, rows, accent=WHITE):
         raw.append(0)
         for i in range(0, w, 4):
             raw.append(sum('.#ow'.index(row[i+j]) << (6-j*2) for j in range(4)))
-    palette = bytes.fromhex('000000' + INK + SKIN + accent)
+    palette = bytes.fromhex('000000' + ink + shade + accent)
     path.write_bytes(b'\x89PNG\r\n\x1a\n' +
                      chunk(b'IHDR', struct.pack('>II5B', w, h, 2, 3, 0, 0, 0)) +
                      chunk(b'PLTE', palette) + chunk(b'tRNS', b'\0') +

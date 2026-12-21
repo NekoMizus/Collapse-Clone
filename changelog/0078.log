@@ -1,0 +1,26 @@
+Three daily missions on the Guild Hall board
+
+After meeting Stoica, inspect the notices beside the entrance. The old
+dialogue choices now open three illustrated postings side by side.
+Compare the boss, enemies and counts, main battle style, difficulty and
+reward. Each card marks optional rabbits and any required enemies that
+use a different style. Choose with the mouse, keyboard or controller.
+
+Each story slot saves three distinct jobs from Alderfall Wood, White
+Wolf Mountain, Bear Cave and Shellbell Beach. Reopening the board keeps
+the same choices in the same order. Each morning brings at least one
+new location. Unfinished jobs and unclaimed rewards stay on the board,
+including when loading a save from before the board existed.
+
+Follow the south trail through Alderfall for the new beach mission.
+Defeat the Giant Crab and report to the Guildmaster for 500 gold.
+Beach progress survives trips to town while the mission is active.
+Free visits still reset in town and never complete another job.
+
+The four landscape illustrations have editable two-bit grids in
+art/tools/export_missions.py. The cards reuse the monsters’ field
+sprites so players can recognize their targets before setting out.
+
+Checked the overlay at 896 × 720 in Godot 4.8. All 238 GUT tests
+passed in a clean checkout, including daily selection, controls, saves,
+enemy lists and the beach payout.

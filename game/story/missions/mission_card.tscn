@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/missions/mission_card.gd" id="script"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+
+[sub_resource type="StyleBoxFlat" id="notice"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.992, 0.965, 1)
+border_color = Color(0.817, 0.692, 0.692, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0.52, 0.28, 0.38, 0.16)
+shadow_size = 1
+shadow_offset = Vector2(0, 4)
+
+[node name="MissionCard" type="Panel"]
+custom_minimum_size = Vector2(252, 448)
+theme_override_styles/panel = SubResource("notice")
+script = ExtResource("script")
+
+[node name="Sky" type="ColorRect" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 240.0
+offset_bottom = 108.0
+
+[node name="Landscape" type="TextureRect" parent="Sky"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Sky"]
+offset_left = 82.0
+offset_top = 16.0
+offset_right = 146.0
+offset_bottom = 80.0
+mouse_filter = 2
+
+[node name="Location" type="Label" parent="."]
+offset_top = 112.0
+offset_right = 252.0
+offset_bottom = 142.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Goal" type="Label" parent="."]
+offset_top = 141.0
+offset_right = 252.0
+offset_bottom = 164.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MainStyle" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 179.0
+offset_right = 126.0
+theme_type_variation = &"Caption"
+text = "MAIN STYLE"
+horizontal_alignment = 1
+
+[node name="Style" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 196.0
+offset_right = 126.0
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="DifficultyTitle" type="Label" parent="."]
+offset_left = 126.0
+offset_top = 179.0
+offset_right = 242.0
+theme_type_variation = &"Caption"
+text = "DIFFICULTY"
+horizontal_alignment = 1
+
+[node name="Difficulty" type="Label" parent="."]
+offset_left = 126.0
+offset_top = 196.0
+offset_right = 242.0
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Enemies" type="Label" parent="."]
+offset_left = 18.0
+offset_top = 233.0
+theme_type_variation = &"Caption"
+text = "ENEMIES"
+
+[node name="Roster" type="VBoxContainer" parent="."]
+offset_left = 18.0
+offset_top = 254.0
+offset_right = 234.0
+theme_override_constants/separation = 3
+
+[node name="RewardTitle" type="Label" parent="."]
+offset_left = 18.0
+offset_top = 368.0
+theme_type_variation = &"Caption"
+text = "REWARD"
+
+[node name="Reward" type="Label" parent="."]
+offset_left = 86.0
+offset_top = 364.0
+offset_right = 234.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+
+[node name="Accept" type="Button" parent="."]
+offset_left = 16.0
+offset_top = 393.0
+offset_right = 236.0
+offset_bottom = 433.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RaiseButton"
+text = "Accept mission"
+
+[node name="Status" type="Label" parent="."]
+visible = false
+offset_left = 16.0
+offset_top = 393.0
+offset_right = 236.0
+offset_bottom = 433.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.23, 0.41, 0.36, 1)

@@ -46,6 +46,10 @@ Assign [pastel.tres](../assets/ui/pastel.tres) to a parent Control. Use the **Bo
 
 The pastel cursor uses a 27 × 28 arrow and pointing glove with click points at (1, 1) and (8, 1). A separate 11 × 11 star takes its color from the particle emitter. The three named slices export directly to the UI textures. [Aseprite source](source/ui/pastel_cursor.aseprite) · [Idle star rain preview](previews/ui/cursor_preview.gif)
 
+## Mission board
+
+The [Guild notices](previews/ui/mission_board.png) show the boss’s existing overworld portrait over a 76 × 32 landscape at 3× scale. Each landscape uses three inks and transparency over the destination’s sky color. Edit the pixel grids in [export_missions.py](tools/export_missions.py) and run `python3 -B art/tools/export_missions.py` to rebuild the [four backgrounds](../assets/ui/missions/). The [card scene](../game/story/missions/mission_card.tscn) keeps the portrait, labels and controls separate.
+
 ## Overworld party
 
 [Preview the four walk cycles](previews/overworld/overworld_preview.gif). Each character has a 48 × 64 indexed PNG with 16 × 16 cells. The rows face down, up, left and right. Each row contains the standing pose and two steps. The walking loop plays columns 1, 2, 1, 3 at 160 ms per frame. The feet share a bottom-center anchor at (8, 16).
