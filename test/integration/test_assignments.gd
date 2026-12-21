@@ -690,7 +690,9 @@ func test_visiting_southgate_neighbors_and_returning_to_their_doorsteps() -> voi
 		{"name": "Nora", "door": Town.NORA_HOUSE, "last_step": Vector2i.UP,
 			"lines": ["fern", "My husband Theo plays ball with the kids out front"]},
 		{"name": "Ben", "door": Town.BEN_HOUSE, "last_step": Vector2i.RIGHT,
-			"lines": ["Guild got so popular, adventurers have been pouring into town", "at dawn"]},
+			"lines": ["Guild got so popular, adventurers have been pouring into town", "at dawn", "ask Iris out for breakfast"]},
+		{"name": "Iris", "door": Town.IRIS_HOUSE, "last_step": Vector2i.LEFT,
+			"lines": ["Ben and I have been friends since we were kids", "heart-shaped one in his book"]},
 	]
 	for visit in visits:
 		var doorstep: Vector2i = visit.door + Vector2i.DOWN
@@ -725,6 +727,47 @@ func test_visiting_southgate_neighbors_and_returning_to_their_doorsteps() -> voi
 		story.guild.walk(Vector2i.DOWN)
 		assert_same(story.field, story.town)
 		assert_eq(story.town.cell, doorstep)
+
+
+func test_walk_from_bens_door_to_iris_and_read_their_album() -> void:
+	story._enter_town()
+	var town: Town = story.town
+	var start := Town.BEN_HOUSE + Vector2i.DOWN
+	town.place_party(start, start + Vector2i.LEFT)
+	for x in range(start.x, Town.IRIS_HOUSE.x):
+		assert_true(town.walk(Vector2i.RIGHT))
+		town._physics_process(town.STEP_TIME)
+		assert_eq(town.streets.get_cell_source_id(town.cell), 0)
+	assert_true(town.walk(Vector2i.UP))
+	town._physics_process(town.STEP_TIME)
+	assert_eq(town.cell, Town.IRIS_HOUSE + Vector2i.DOWN)
+	town.walk(Vector2i.UP)
+	assert_same(story.field, story.guild)
+	assert_eq(story.guild.room, "Iris’s House")
+	for direction in [Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.LEFT]:
+		assert_true(story.guild.walk(direction))
+		story.guild._physics_process(story.guild.STEP_TIME)
+	assert_false(story.guild.walk(Vector2i.LEFT))
+	story.guild.interact()
+	story.dialogue.finish_line()
+	assert_string_contains(story.dialogue.line_label.text, "Ben, age six. Iris, age six.")
+	story._advance()
+	assert_true(story.guild.exploring)
+
+
+func test_older_southgate_saves_clear_the_moved_game_and_new_house() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	for obstacle in [Town.PITCH + Vector2i(1, 2), Town.IRIS_HOUSE, Town.IRIS_HOUSE + Vector2i(4, 0)]:
+		# Load with Yui, Kuro or a companion on the old lawn.
+		for distance in 3:
+			var at: Vector2i = obstacle + distance * Vector2i.DOWN
+			story._enter_town({"cell": at, "cat": at + Vector2i.UP, "followers": [at + 2 * Vector2i.UP]})
+			var town: Town = story.town
+			assert_false(town.can_enter(obstacle))
+			assert_eq(town.followers.size(), 2)
+			for tile in [town.cell, town.cat_cell] + town.follower_cells():
+				assert_true(town.can_enter(tile))
+			assert_eq(town.cell.distance_squared_to(town.cat_cell), 1)
 
 
 func test_noras_family_can_be_greeted_from_the_lower_street() -> void:
@@ -884,9 +927,19 @@ func test_sparring_teams_jog_in_place_and_leave_the_street_open() -> void:
 	assert_eq(runners.size(), 10)
 	for x in range(32, Town.SIZE.x):
 		assert_true(town.can_enter(Vector2i(x, 10)))
-	town.place_party(Vector2i(38, 9), Vector2i(37, 9))
-	assert_true(town.can_enter(town.cell))
-	assert_true(town.can_enter(town.cat_cell))
+	assert_eq(Town.PITCH.y, 4)
+	for x in range(Town.PITCH.x, Town.SIZE.x):
+		assert_true(town.can_enter(Vector2i(x, 3)))
+		assert_true(town.can_enter(Vector2i(x, 12)))
+	for at: Vector2i in Town.DRILL:
+		assert_true(at.y >= 4 and at.y < 12)
+		if Town.DRILL[at].pose.ends_with("flag"):
+			town.place_party(at + Vector2i.DOWN, at + 2 * Vector2i.DOWN)
+			town.facing = Vector2i.UP
+			town.interact()
+			story.dialogue.finish_line()
+			assert_string_contains(story.dialogue.line_label.text, "Capture the flag!")
+			story._advance()
 	await wait_seconds(0.25)
 	for actor in runners:
 		assert_eq(actor.position, runners[actor])

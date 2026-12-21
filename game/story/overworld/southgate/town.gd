@@ -16,6 +16,7 @@ const NORA_HOUSE := Vector2i(12, 17)
 const APOTHECARY := Vector2i(23, 17)
 const BARREL := APOTHECARY + Vector2i(3, 0)
 const BEN_HOUSE := Vector2i(30, 17)
+const IRIS_HOUSE := Vector2i(38, 16)
 const Guild := preload("res://game/story/overworld/southgate/guild.gd")
 const HOUSES := {
 	HOLT_HOUSE: Guild.HOLT_HOUSE,
@@ -24,6 +25,7 @@ const HOUSES := {
 	NORA_HOUSE: Guild.NORA_HOUSE,
 	APOTHECARY: Guild.APOTHECARY,
 	BEN_HOUSE: Guild.BEN_HOUSE,
+	IRIS_HOUSE: Guild.IRIS_HOUSE,
 }
 const GATE := 16
 const BRAM_HOME := Vector2i(17, 11)
@@ -42,22 +44,23 @@ const FAMILY := {
 }
 const PASS_SECONDS := 1.4
 const SPARRING := preload("res://assets/overworld/southgate/sparring.tres")
+const PITCH := Vector2i(33, 4)
 const DRILL := {
 	# Red flag
-	Vector2i(34, 9): {"pose": "red_flag"},
-	Vector2i(35, 9): {"pose": "red_knight", "name": "PIP", "line": "I can hold off one of you! Wait, where’s your mage?"},
-	Vector2i(36, 9): {"pose": "blue_scout", "name": "KIT", "line": "Keep your eyes on me, Pip. That’s it…"},
-	Vector2i(35, 8): {"pose": "blue_mage", "name": "NELL", "line": "Shh! One more step and that red flag’s mine."},
+	PITCH + Vector2i(1, 2): {"pose": "red_flag"},
+	PITCH + Vector2i(2, 2): {"pose": "red_knight", "name": "PIP", "line": "I can hold off one of you! Wait, where’s your mage?"},
+	PITCH + Vector2i(3, 2): {"pose": "blue_scout", "name": "KIT", "line": "Keep your eyes on me, Pip. That’s it…"},
+	PITCH + Vector2i(2, 1): {"pose": "blue_mage", "name": "NELL", "line": "Shh! One more step and that red flag’s mine."},
 	# Midfield
-	Vector2i(38, 9): {"pose": "red_knight", "name": "BRYN", "line": "Ha! Got you right on the el|bow!"},
-	Vector2i(39, 9): {"pose": "blue_knight", "name": "OTIS", "line": "That was my sleeve! Cloth doesn’t count!"},
-	Vector2i(39, 11): {"pose": "red_scout", "name": "TESS", "line": "Bet I can slip past you on the left."},
-	Vector2i(40, 11): {"pose": "blue_scout", "name": "FINN", "line": "My left or your— Hey! Get back here!"},
+	PITCH + Vector2i(5, 2): {"pose": "red_knight", "name": "BRYN", "line": "Ha! Got you right on the el|bow!"},
+	PITCH + Vector2i(6, 2): {"pose": "blue_knight", "name": "OTIS", "line": "That was my sleeve! Cloth doesn’t count!"},
+	PITCH + Vector2i(6, 4): {"pose": "red_scout", "name": "TESS", "line": "Bet I can slip past you on the left."},
+	PITCH + Vector2i(7, 4): {"pose": "blue_scout", "name": "FINN", "line": "My left or your— Hey! Get back here!"},
 	# Blue flag
-	Vector2i(44, 11): {"pose": "blue_flag"},
-	Vector2i(43, 11): {"pose": "blue_knight", "name": "GUS", "line": "Two on one? Good thing I brought both fists!"},
-	Vector2i(42, 11): {"pose": "red_scout", "name": "ROOK", "line": "I’ll keep him bus|y! Go, Bea, go!"},
-	Vector2i(43, 12): {"pose": "red_mage", "name": "BEA", "line": "I could just float the flag o|ver here… Is that cheat|ing?"},
+	PITCH + Vector2i(11, 4): {"pose": "blue_flag"},
+	PITCH + Vector2i(10, 4): {"pose": "blue_knight", "name": "GUS", "line": "Two on one? Good thing I brought both fists!"},
+	PITCH + Vector2i(9, 4): {"pose": "red_scout", "name": "ROOK", "line": "I’ll keep him bus|y! Go, Bea, go!"},
+	PITCH + Vector2i(10, 5): {"pose": "red_mage", "name": "BEA", "line": "I could just float the flag o|ver here… Is that cheat|ing?"},
 }
 const COBBLE := 0
 const BATTLEMENT := 1
@@ -110,7 +113,8 @@ func _ready() -> void:
 			var seed_value := absi(hash(at))
 			var grass := 1 + seed_value % 3 if seed_value % 8 == 0 else 0
 			ground.set_cell(at, 0, Vector2i(grass, 0))
-			if x in [GATE, GATE + 1] or (x >= 3 and x <= 31 and y in [10, 11, 18, 19]):
+			if x in [GATE, GATE + 1] or (x >= 3 and x <= 31 and y in [10, 11]) \
+					or (x >= 3 and x <= IRIS_HOUSE.x + 1 and y in [18, 19]):
 				_put(at, COBBLE)
 		for y in [0, SIZE.y - 2]:
 			if x in [GATE, GATE + 1] and y > 0:
@@ -156,6 +160,7 @@ func _ready() -> void:
 	buildings.add_child(loaf)
 	_house(NORA_HOUSE, RED)
 	_house(BEN_HOUSE, BLUE)
+	_iris_house()
 	_set_up_family()
 	bram = _actor(preload("res://assets/overworld/southgate/bram.tres"))
 	cat = _actor(preload("res://assets/overworld/party/cat.tres"))
@@ -173,12 +178,13 @@ func place_party(yui_at: Vector2i, cat_at: Vector2i, trail: Array = []) -> void:
 		yui_at = NORA_HOUSE + 2 * Vector2i.DOWN
 		cat_at = yui_at + Vector2i.RIGHT
 		trail = []
-	# Older saves could put the party on a new runner or flag.
-	if DRILL.has(yui_at) or DRILL.has(cat_at):
-		yui_at = Vector2i(yui_at.x, 10)
-		cat_at = yui_at + Vector2i.LEFT
-	if yui_at == BARREL or cat_at == BARREL or BARREL in trail:
+	elif yui_at == BARREL or cat_at == BARREL or BARREL in trail:
 		yui_at = BARREL + Vector2i.DOWN
+		cat_at = yui_at + Vector2i.LEFT
+		trail = []
+	# Move old saves on a player, tree or cottage to a clear lane with room for Kuro.
+	elif blocked.has(yui_at) or blocked.has(cat_at):
+		yui_at = Vector2i(clampi(yui_at.x, 1, SIZE.x - 1), 10 if yui_at.y <= 12 else 18)
 		cat_at = yui_at + Vector2i.LEFT
 		trail = []
 	super.place_party(yui_at, cat_at, trail)
@@ -274,11 +280,13 @@ func _arc_height(phase: float, peak: float, radius: float, height: float) -> flo
 
 func _sparring_grounds() -> void:
 	var chalk := Node2D.new()
+	# Inset the sidelines by half a tile. Leave a full tile below the wall towers.
+	chalk.position = Vector2(PITCH * 16) + Vector2(8, 0)
 	chalk.draw.connect(func():
 		var color := Color("fff4ca99")
-		chalk.draw_rect(Rect2(536, 104, 192, 128), color, false, 1)
-		chalk.draw_dashed_line(Vector2(632, 104), Vector2(632, 232), color, 1, 4)
-		chalk.draw_arc(Vector2(632, 168), 16, 0, TAU, 32, color, 1)
+		chalk.draw_rect(Rect2(0, 0, 192, 128), color, false, 1)
+		chalk.draw_dashed_line(Vector2(96, 0), Vector2(96, 128), color, 1, 4)
+		chalk.draw_arc(Vector2(96, 64), 16, 0, TAU, 32, color, 1)
 	)
 	add_child(chalk)
 	for at: Vector2i in DRILL:
@@ -313,16 +321,40 @@ func _gardens() -> void:
 	garden.material = ground.material
 	add_child(garden)
 	for tree in [Vector2i(1, 9), Vector2i(4, 4), Vector2i(7, 5), Vector2i(10, 4),
-			Vector2i(20, 4), Vector2i(25, 4), Vector2i(26, 8), Vector2i(32, 7),
-			Vector2i(1, 16), Vector2i(9, 15), Vector2i(19, 16), Vector2i(27, 15)]:
+			Vector2i(20, 4), Vector2i(25, 4), Vector2i(26, 8), Vector2i(31, 7),
+			Vector2i(1, 16), Vector2i(9, 15), Vector2i(19, 16), Vector2i(27, 15),
+			IRIS_HOUSE + Vector2i(4, 0)]:
 		garden.set_cell(tree, 2, Vector2i.ZERO)
 		blocked[tree] = true
 		blocked[tree + Vector2i.RIGHT] = true
 	for x in [1, 5, 10, 12, 21, 23, 28]:
 		# Keep the flowers along the edge of the children's play area.
 		for y in [12, 21 if x in [10, 12] else 20]:
-			garden.set_cell(Vector2i(x, y), 4, Vector2i(1, 0))
-			garden.set_cell(Vector2i(x + 1, y), 4, Vector2i(2, 0))
+			_plant_flowers(garden, Vector2i(x, y))
+	for offset in [Vector2i(-3, 1), Vector2i(2, 1), Vector2i(3, 2), Vector2i(-2, 4)]:
+		_plant_flowers(garden, IRIS_HOUSE + offset)
+
+
+func _plant_flowers(garden: TileMapLayer, at: Vector2i) -> void:
+	garden.set_cell(at, 4, Vector2i(1, 0))
+	garden.set_cell(at + Vector2i.RIGHT, 4, Vector2i(2, 0))
+
+
+func _iris_house() -> void:
+	_house(IRIS_HOUSE, PURPLE)
+	_put(IRIS_HOUSE + Vector2i.DOWN, COBBLE)
+	_put(IRIS_HOUSE + Vector2i.ONE, COBBLE)
+	var door := buildings.map_to_local(IRIS_HOUSE)
+	var dormer := Sprite2D.new()
+	dormer.texture = preload("res://assets/overworld/southgate/dormer.png")
+	dormer.position = door + Vector2(-12, -40)
+	buildings.add_child(dormer)
+	for side in [-1, 1]:
+		var flowers := Sprite2D.new()
+		flowers.texture = preload("res://assets/overworld/southgate/wisteria.png")
+		flowers.flip_h = side > 0
+		flowers.position = door + Vector2(side * 24, -18)
+		buildings.add_child(flowers)
 
 
 func _actor(frames: SpriteFrames) -> AnimatedSprite2D:

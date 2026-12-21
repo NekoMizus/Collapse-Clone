@@ -843,6 +843,13 @@ func _meet_host() -> void:
 			guild_lines.assign([
 				{"speaker": "BEN", "portrait": portrait, "text": "Ev|er since the Guild got so pop|u|lar, ad|ven|tur|ers have been pour|ing in|to town."},
 				{"speaker": "BEN", "portrait": portrait, "text": "Do they all have to clank past my win|dow at dawn?"},
+				{"speaker": "BEN", "portrait": portrait, "text": "Well… as long as I’m up, I could ask I|ris out for break|fast."},
+			])
+			_next_guild_line()
+		Guild.IRIS_HOUSE:
+			guild_lines.assign([
+				{"speaker": "IRIS", "portrait": portrait, "text": "Ben and I have been friends since we were kids. We used to trade pressed leaves."},
+				{"speaker": "IRIS", "portrait": portrait, "text": "I tucked a heart-shaped one in his book this time. Too sub|tle?"},
 			])
 			_next_guild_line()
 

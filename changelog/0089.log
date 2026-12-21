@@ -1,0 +1,21 @@
+Iris moves in next door to Ben
+
+The adventurers now play capture the flag one tile below Southgate’s
+north wall towers. The chalk lines, flags and teams share a starting
+point so they move together. A tree beside the field moved west to
+keep the sideline clear.
+
+Follow the lower street east from Ben’s blue roof. Iris’s purple-roofed
+cottage sits one tile farther back, with a round dormer, wisteria and
+a flower garden. Inside, two chairs face an album on a lilac heart rug.
+
+Iris and Ben have traded pressed leaves since childhood. Talk to both
+neighbors, look through her album and check the bookmark in his house
+for a hint of how they feel about each other.
+
+You can save inside and leave through the front door like at the other
+houses. Older saves on a new obstacle resume in a clear lane nearby.
+
+Added original two-bit artwork and refreshed the town and field previews.
+Checked the rooms and dialogue in Godot 4.8. All 275 GUT tests passed,
+including the walk between houses, the album, both flags and older saves.

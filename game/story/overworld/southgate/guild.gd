@@ -38,10 +38,11 @@ const BLACKSMITH := "Blacksmith"
 const APOTHECARY := "Apothecary"
 const NORA_HOUSE := "Nora’s House"
 const BEN_HOUSE := "Ben’s House"
+const IRIS_HOUSE := "Iris’s House"
 # Each Southgate interior has a named Sprite2D for its host.
 const TOWN_ROOMS := {
 	HOLT_HOUSE: "Holt", BAKERY: "Baker", BLACKSMITH: "Flint",
-	NORA_HOUSE: "Nora", APOTHECARY: "Ivy", BEN_HOUSE: "Ben",
+	NORA_HOUSE: "Nora", APOTHECARY: "Ivy", BEN_HOUSE: "Ben", IRIS_HOUSE: "Iris",
 }
 const ROOMS := {
 	BAKERY: preload("res://game/story/overworld/southgate/bakery.tscn"),
@@ -50,6 +51,7 @@ const ROOMS := {
 	HOLT_HOUSE: preload("res://game/story/overworld/southgate/holt_house.tscn"),
 	NORA_HOUSE: preload("res://game/story/overworld/southgate/nora_house.tscn"),
 	BEN_HOUSE: preload("res://game/story/overworld/southgate/ben_house.tscn"),
+	IRIS_HOUSE: preload("res://game/story/overworld/southgate/iris_house.tscn"),
 	PATRICIA: preload("res://game/story/overworld/southgate/patricia_room.tscn"),
 	HALLWAY: preload("res://game/story/overworld/southgate/hallway.tscn"),
 	YUI: preload("res://game/story/overworld/southgate/yui_room.tscn"),
@@ -359,9 +361,13 @@ func _inspect(at: Vector2i) -> void:
 		elif room == PATRICIA:
 			inspected.emit("“House|hold Ac|counts.” The pages are still stuck to|geth|er.")
 		elif room == BEN_HOUSE:
-			inspected.emit("A row of well-worn books. There’s a pressed leaf mark|ing the page.")
+			inspected.emit("A pressed leaf marks the page. It’s shaped like a heart!")
+		elif room == IRIS_HOUSE:
+			inspected.emit("“Trees of Al|der|fall.” There’s a leaf tucked in be|side each pic|ture.")
 		else:
 			inspected.emit("These books are in al|pha|bet|i|cal or|der. By spell.")
+	elif room == IRIS_HOUSE and key == "table":
+		inspected.emit("Two tiny hand|prints in the al|bum. “Ben, age six. I|ris, age six.”")
 	elif key == "table":
 		var top := Vector2i(at.x, anchors[at].y - 1)
 		if lights.has(top):
@@ -383,6 +389,8 @@ func _inspect(at: Vector2i) -> void:
 		bed_used.emit()
 	elif key == "rose_bed" and room == NORA_HOUSE:
 		inspected.emit("Lit|tle green leaves are stitched all a|long the hem.")
+	elif key == "rose_bed" and room == IRIS_HOUSE:
+		inspected.emit("The pil|low smells like the flow|ers out front.")
 	elif key == "display_bench":
 		bench_used.emit()
 	elif key.begins_with("passage_"):
