@@ -1,0 +1,19 @@
+Stoica’s special attack
+
+Stoica fires her spell and doubles over as the light fades. Yui skates
+in, they kiss under a pink heart, and Stoica lifts her glowing wand.
+The scene plays over the battle for 2.85 seconds using the same moving
+bands and stars as Kuro’s transformation.
+
+The board, enemy and battle timers wait until the scene ends. Stoica
+then clears her blocks once, with the usual damage, XP and special
+charge. If there are no Stoica blocks, the meter stays full and the
+scene skips. Other characters’ specials still resolve immediately.
+
+Reused the Ember rescue poses, Yui’s skating frames and the existing
+cast and sparkle sounds. Watch the silent preview in
+art/previews/battle/stoica_special.gif.
+
+All 278 GUT tests passed in Godot 4.8. New tests cover blocked input
+during the scene, a finishing blow and a Strategy counterattack that
+triggers Kuro’s rescue.

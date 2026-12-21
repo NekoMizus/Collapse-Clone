@@ -327,6 +327,13 @@ func _tick_bleeding(step: float) -> void:
 		_damage_target(1, true)
 
 
+func has_special_target(character: int) -> bool:
+	for block in cells:
+		if block_kind(block) == character:
+			return true
+	return false
+
+
 func use_special(character: int) -> int:
 	if state != State.PLAYING:
 		return 0

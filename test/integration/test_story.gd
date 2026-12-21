@@ -1100,6 +1100,102 @@ func test_flaming_portrait_activates_the_selected_characters_special() -> void:
 	assert_eq(data.cells.count(yui), 0)
 	assert_eq(data.cells.count(riku), 1)
 	assert_eq(story.party.special_charge(riku), 17)
+	assert_null(battle.transformation)
+
+
+func test_stoica_special_holds_the_battle_until_the_kiss_then_clears_once() -> void:
+	const STOICA := StoryParty.Character.STOICA
+	story.party.unlock(STOICA)
+	story.party.charge_special(STOICA, 100)
+	meet_fern_slime()
+	await get_tree().process_frame
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	var portrait: BattlePortrait = scene.get_node("Stats").portraits[STOICA]
+	var enemy: AnimatedSprite2D = scene.get_node("Enemy")
+	battle.cells.fill(0)
+	battle.cells[-2] = StoryParty.Character.YUI
+	click_button(portrait)
+	assert_null(scene.transformation)
+	assert_true(story.party.special_ready(STOICA))
+	assert_string_contains(scene.get_node("Stats/PartyStatus").text, "No Stoica blocks")
+
+	battle.cells[-1] = ClassicRound.shaped_block(STOICA, Shape.SPADE)
+	battle.cells[-3] = STOICA | ClassicRound.BOMB_FLAG
+	var board := battle.cells.duplicate()
+	var elapsed := battle.elapsed
+	var health := battle.health
+	click_button(portrait)
+	var motion: Tween = scene.transformation
+	assert_not_null(motion)
+	assert_eq(battle.state, ClassicRound.State.PAUSED)
+	assert_false(enemy.is_playing())
+	motion.custom_step(1.9)
+	key(KEY_P)
+	key(KEY_SPACE)
+	click_button(scene.get_node("%Bag"))
+	click_button(portrait)
+	battle.advance(10.0)
+	assert_same(scene.transformation, motion)
+	assert_false(scene.get_node("BagMenu").visible)
+	assert_eq(battle.elapsed, elapsed)
+	assert_eq(battle.cells, board)
+	assert_eq(battle.health, health)
+	motion.custom_step(1.1)
+	assert_null(scene.transformation)
+	assert_true(enemy.is_playing())
+	assert_true(portrait.has_focus())
+	assert_eq(battle.state, ClassicRound.State.PLAYING)
+	assert_eq(battle.clears, 1)
+	assert_lt(battle.health, health)
+	assert_eq(battle.last_xp_by_skill, {&"attack": 1})
+	assert_eq(story.party.special_charge(STOICA), 2)
+	assert_eq(battle.cells.count(StoryParty.Character.YUI), 1)
+
+
+func test_stoica_finishing_blow_waits_for_the_cut_in_before_results() -> void:
+	const STOICA := StoryParty.Character.STOICA
+	story.party.unlock(STOICA)
+	story.party.charge_special(STOICA, 100)
+	meet_fern_slime()
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	battle.health = 1
+	battle.cells[-1] = STOICA
+	scene.get_node("Stats").portraits[STOICA].pressed.emit()
+	assert_false(scene.overlay.visible)
+	scene.transformation.custom_step(3.0)
+	assert_eq(battle.state, ClassicRound.State.WON)
+	assert_true(scene.overlay.visible)
+	assert_eq(battle.clears, 1)
+
+
+func test_stoica_strategy_counter_can_start_kuros_rescue_after_the_kiss() -> void:
+	const CHAR := StoryParty.Character
+	open_trail()
+	story.rescue_seen = true
+	story.party.unlock(CHAR.STOICA)
+	story.party.take_damage(CHAR.YUI, 10)
+	story.party.take_damage(CHAR.STOICA, 9)
+	story.party.charge_special(CHAR.STOICA, 100)
+	var enemy: OverworldMonster = forest.map.get_node("GreenSlime")
+	enemy.encounter = preload("res://game/story/battle/encounters/hermit_crab_encounter.tres")
+	story._start_battle(enemy)
+	finish_transition()
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	battle.cells.fill(0)
+	battle.cells[-1] = CHAR.STOICA
+	scene.get_node("Stats").portraits[CHAR.STOICA].pressed.emit()
+	assert_eq(battle.bumps, 0)
+	scene.transformation.custom_step(3.0)
+	assert_eq(battle.bumps, 1)
+	assert_true(battle.rescue_pending)
+	assert_false(scene.overlay.visible)
+	scene.transformation.custom_step(3.0)
+	assert_null(scene.transformation)
+	assert_true(story.party.kuro_transformed)
+	assert_eq(battle.state, ClassicRound.State.PLAYING)
 
 
 func test_player_critical_clear_shakes_the_battle_and_settles_at_the_origin() -> void:

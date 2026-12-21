@@ -3,7 +3,9 @@ extends "res://game/board/classic.gd"
 signal finished(victory: bool)
 
 const Ability := ClassicSettings.Ability
+const BattleCutIn := preload("res://game/story/battle/battle_cut_in.gd")
 const KuroCutIn := preload("res://game/story/battle/kuro_cut_in.gd")
+const StoicaCutIn := preload("res://game/story/battle/stoica_cut_in.gd")
 const FemmeRound := preload("res://game/story/battle/femme_round.gd")
 const BattleBoard := preload("res://game/story/battle/battle_board.gd")
 
@@ -301,11 +303,17 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 
 
 func _use_special(character: int) -> void:
-	if clock and clock.locked:
+	if transformation or (clock and clock.locked) or round_data.state != ClassicRound.State.PLAYING:
+		return
+	if not party.is_active(character) or not party.special_ready(character):
 		return
 	var battle := round_data as StoryBattleRound
-	if battle.state != ClassicRound.State.PLAYING or not party.special_ready(character):
-		return
+	if character == StoryParty.Character.STOICA and battle.has_special_target(character):
+		# Resolve the clear afterwards so even a victory or Strategy counter waits.
+		battle.toggle_pause()
+		await _play_cut_in(StoicaCutIn.new())
+		battle.toggle_pause()
+		$Stats.portraits[character].grab_focus()
 	var points := battle.use_special(character)
 	if points == 0:
 		$Stats/PartyStatus.text = "No %s blocks on the board." % StoryParty.NAMES[character]
@@ -316,21 +324,20 @@ func _use_special(character: int) -> void:
 	_on_clear(points, center)
 
 
-func _transform(returning: bool, done: Callable) -> void:
-	var cut_in := KuroCutIn.new()
+func _play_cut_in(cut_in: BattleCutIn) -> void:
 	add_child(cut_in)
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	$Enemy.pause()
-	transformation = cut_in.play(returning)
-	transformation.tween_callback(func() -> void:
-		transformation = null
-		focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
-		$Enemy.play()
-		done.call()
-	)
+	transformation = cut_in.play()
+	await transformation.finished
+	transformation = null
+	cut_in.queue_free()
+	focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
+	$Enemy.play()
 
 
 func _join_battle() -> void:
+	await _play_cut_in(KuroCutIn.new(false))
 	(round_data as StoryBattleRound).finish_rescue()
 	$Stats.inspect(StoryParty.Character.RIKU)
 	$Stats/PartyStatus.text = "Riku takes over!"
@@ -350,7 +357,7 @@ func _sync_controls() -> void:
 			%TrayButton.disabled = true
 		_update_clock()
 	if (round_data as StoryBattleRound).rescue_pending and not transformation:
-		_transform(false, _join_battle)
+		_join_battle()
 	%Bag.disabled = overlay.visible or guide.visible or $BagMenu.visible
 	$Toolbar.visible = not overlay.visible
 	if overlay.visible:
@@ -405,7 +412,8 @@ func _on_ally_awake() -> void:
 		resume_after_bag = round_data.state == ClassicRound.State.PLAYING
 		if resume_after_bag:
 			_toggle_pause()
-	_transform(true, _close_bag)
+	await _play_cut_in(KuroCutIn.new(true))
+	_close_bag()
 
 
 func _on_item_used(message: String) -> void:
@@ -436,9 +444,8 @@ func _play_again() -> void:
 	$BattleMusic.stop()
 	if party.kuro_transformed:
 		overlay.hide()
-		_transform(true, _return_to_forest)
-	else:
-		_return_to_forest()
+		await _play_cut_in(KuroCutIn.new(true))
+	_return_to_forest()
 
 
 func _return_to_forest() -> void:

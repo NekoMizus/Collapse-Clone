@@ -87,6 +87,12 @@ Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and wal
 
 [Watch the rescue](previews/overworld/ember_rescue.gif) or play [the scene](../game/story/cutscenes/ember_rescue.tscn) with **F6** in Godot. The [Aseprite file](source/overworld/ember_rescue.aseprite) uses the same pixel scale as the walk cycles, with extra space for the fall and raised wand. Export the [sheet](../assets/overworld/alderfall/ember_rescue.png) in five columns without trimming. Each 24 × 20 pose has a bottom-center anchor at (12, 20). Frames 1–6 show Yui falling, 7–10 cover Stoica’s cast, 11–14 show the kiss, and 15 is the floating heart. Frames 16–18 show Stoica sagging after the spell and 19–23 show her tired steps to the right and down toward Yui’s skates. Godot draws the spell separately.
 
+## Stoica’s special attack
+
+[Watch the battle cut-in](previews/battle/stoica_special.gif). Stoica spends the last of her mana on a spell. Yui skates over, they kiss, and Stoica’s wand lights up again.
+
+The [2.85-second animation](../game/story/battle/stoica_cut_in.gd) pairs the rescue sheet above with [Yui’s skating frames](../assets/overworld/party/yui.tres). Both use a bottom-center anchor at 12× scale. Stoica takes a tired step as Yui leans in using the mirrored second rescue pose. [Kuro and Stoica share the moving backdrop](../game/story/battle/battle_cut_in.gd).
+
 ## Overworld slimes
 
 Each slime has a 48 × 64 sheet of 16 × 16 cells. Rows face down, up, left and right. The three columns show the resting, squashed and stretched poses, held for 160, 200 and 160 ms. The base stays at the bottom-center anchor (8, 16) throughout the loop. [Preview the three slimes in motion](previews/overworld/slime_bounce.gif).
