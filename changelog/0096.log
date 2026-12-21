@@ -1,0 +1,11 @@
+Skip battle animations with a click
+
+Left-click anywhere to skip Yui’s or Stoica’s special attack animation
+or either of Kuro’s transformations. Each animation takes its own click.
+
+The click stops the animation and its sound, then the battle continues
+as it would after normal playback. The attack or rescue happens once.
+The same click can’t open the bag, clear blocks or dismiss the results.
+
+Added the control to the Story guide and tested skips during a charge,
+a finishing blow and a special that triggers Kuro’s rescue.

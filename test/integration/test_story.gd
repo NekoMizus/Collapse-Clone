@@ -1108,7 +1108,7 @@ func test_flaming_portrait_activates_the_selected_characters_special() -> void:
 	assert_eq(cut_in.sound.stream, YuiCutIn.CHARGE)
 	motion.custom_step(0.8)
 	assert_eq(cut_in.sound.stream, YuiCutIn.BEAM)
-	click_button(portrait)
+	key(KEY_ENTER)
 	key(KEY_P)
 	motion.custom_step(1.7)
 	assert_eq(cut_in.sound.stream, YuiCutIn.CHIME)
@@ -1125,6 +1125,31 @@ func test_flaming_portrait_activates_the_selected_characters_special() -> void:
 	assert_eq(data.cells.count(riku), 1)
 	assert_eq(story.party.special_charge(riku), 17)
 	assert_null(battle.transformation)
+
+
+func test_clicking_over_the_bag_skips_yuis_special_without_opening_it() -> void:
+	const YUI := StoryParty.Character.YUI
+	story.party.charge_special(YUI, 100)
+	meet_fern_slime()
+	await get_tree().process_frame
+	var scene = story.battle
+	var battle: StoryBattleRound = scene.round_data
+	battle.cells.fill(0)
+	battle.cells[-1] = YUI
+	var portrait: BattlePortrait = scene.get_node("Stats").portraits[YUI]
+	click_button(portrait)
+	var cut_in := scene.get_child(-1) as YuiCutIn
+	scene.transformation.custom_step(0.85)
+	click_button(scene.get_node("%Bag"))
+	assert_null(scene.transformation)
+	assert_false(cut_in.sound.playing)
+	assert_eq(cut_in.sound.stream, YuiCutIn.CHARGE)
+	assert_false(scene.get_node("BagMenu").visible)
+	assert_true(portrait.has_focus())
+	assert_true(scene.get_node("Enemy").is_playing())
+	assert_eq(battle.state, ClassicRound.State.PLAYING)
+	assert_eq(battle.clears, 1)
+	assert_eq(story.party.special_charge(YUI), 1)
 
 
 func test_stoica_special_holds_the_battle_until_the_kiss_then_clears_once() -> void:
@@ -1160,11 +1185,9 @@ func test_stoica_special_holds_the_battle_until_the_kiss_then_clears_once() -> v
 	assert_eq(cut_in.sound.stream, StoicaCutIn.CHIME)
 	key(KEY_P)
 	key(KEY_SPACE)
-	click_button(scene.get_node("%Bag"))
-	click_button(portrait)
+	click_at(portrait.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	battle.advance(10.0)
 	assert_same(scene.transformation, motion)
-	assert_false(scene.get_node("BagMenu").visible)
 	assert_eq(battle.elapsed, elapsed)
 	assert_eq(battle.cells, board)
 	assert_eq(battle.health, health)
@@ -1180,7 +1203,7 @@ func test_stoica_special_holds_the_battle_until_the_kiss_then_clears_once() -> v
 	assert_eq(battle.cells.count(StoryParty.Character.YUI), 1)
 
 
-func test_stoica_finishing_blow_waits_for_the_cut_in_before_results() -> void:
+func test_skipping_stoicas_finishing_blow_leaves_the_results_open() -> void:
 	const STOICA := StoryParty.Character.STOICA
 	story.party.unlock(STOICA)
 	story.party.charge_special(STOICA, 100)
@@ -1191,13 +1214,14 @@ func test_stoica_finishing_blow_waits_for_the_cut_in_before_results() -> void:
 	battle.cells[-1] = STOICA
 	scene.get_node("Stats").portraits[STOICA].pressed.emit()
 	assert_false(scene.overlay.visible)
-	scene.transformation.custom_step(StoicaCutIn.DURATION + 0.01)
+	click_at(Vector2(30, 30))
+	assert_same(story.battle, scene)
 	assert_eq(battle.state, ClassicRound.State.WON)
 	assert_true(scene.overlay.visible)
 	assert_eq(battle.clears, 1)
 
 
-func test_stoica_strategy_counter_can_start_kuros_rescue_after_the_kiss() -> void:
+func test_stoicas_special_and_kuros_rescue_each_take_a_separate_click_to_skip() -> void:
 	const CHAR := StoryParty.Character
 	open_trail()
 	story.rescue_seen = true
@@ -1215,11 +1239,11 @@ func test_stoica_strategy_counter_can_start_kuros_rescue_after_the_kiss() -> voi
 	battle.cells[-1] = CHAR.STOICA
 	scene.get_node("Stats").portraits[CHAR.STOICA].pressed.emit()
 	assert_eq(battle.bumps, 0)
-	scene.transformation.custom_step(StoicaCutIn.DURATION + 0.01)
+	click_at(Vector2(400, 350))
 	assert_eq(battle.bumps, 1)
 	assert_true(battle.rescue_pending)
 	assert_false(scene.overlay.visible)
-	scene.transformation.custom_step(3.0)
+	click_at(Vector2(400, 350))
 	assert_null(scene.transformation)
 	assert_true(story.party.kuro_transformed)
 	assert_eq(battle.state, ClassicRound.State.PLAYING)
@@ -1339,12 +1363,12 @@ func click_button(button: Button) -> void:
 	click_at(button.get_global_rect().get_center())
 
 
-func click_at(point: Vector2) -> void:
+func click_at(point: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	for pressed in [true, false]:
 		var click := InputEventMouseButton.new()
 		click.position = point
 		click.global_position = click.position
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = pressed
 		story.get_viewport().push_input(click, true)
 

@@ -1,6 +1,7 @@
 extends "res://game/board/classic.gd"
 
 signal finished(victory: bool)
+signal cut_in_finished
 
 const Ability := ClassicSettings.Ability
 const BattleCutIn := preload("res://game/story/battle/battle_cut_in.gd")
@@ -332,8 +333,11 @@ func _play_cut_in(cut_in: BattleCutIn) -> void:
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	$Enemy.pause()
 	transformation = cut_in.play()
-	await transformation.finished
+	transformation.finished.connect(cut_in_finished.emit, CONNECT_ONE_SHOT)
+	await cut_in_finished
 	transformation = null
+	cut_in.sound.stop()
+	cut_in.hide()
 	cut_in.queue_free()
 	focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
 	$Enemy.play()
@@ -429,7 +433,14 @@ func _on_item_used(message: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if transformation or (defeat_fade and defeat_fade.is_running()):
+	if transformation:
+		get_viewport().set_input_as_handled()
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			# Cancel pending sound cues and resume the same battle action as normal playback.
+			transformation.kill()
+			cut_in_finished.emit()
+		return
+	if defeat_fade and defeat_fade.is_running():
 		get_viewport().set_input_as_handled()
 		return
 	if overlay.visible:
