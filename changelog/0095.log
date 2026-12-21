@@ -1,0 +1,14 @@
+Yui’s Heel Roll special
+
+Story battles now play revision 04 of Star Skip when Yui uses her
+charged special. The full-body animation keeps the Petal Wish sky,
+the heart beam and the peace sign. The gallery opens on Heel Roll.
+
+Yui and Stoica share the same battle pause and sprite sheet drawing
+code. Yui’s attack plays for 3.84 seconds, then clears her blocks once.
+If there are no Yui blocks, the animation skips and her meter stays full.
+Existing sounds mark the heart charge, beam and wink.
+
+The integration test checks that the board stays put until the animation
+finishes, repeated input cannot spend a second charge and focus returns
+to Yui. Verified all 48 frames against the selected GIF.

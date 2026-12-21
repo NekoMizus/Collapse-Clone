@@ -5,7 +5,10 @@ signal finished(victory: bool)
 const Ability := ClassicSettings.Ability
 const BattleCutIn := preload("res://game/story/battle/battle_cut_in.gd")
 const KuroCutIn := preload("res://game/story/battle/kuro_cut_in.gd")
-const StoicaCutIn := preload("res://game/story/battle/stoica_cut_in.gd")
+const SPECIAL_CUT_INS := {
+	StoryParty.Character.YUI: preload("res://game/story/battle/yui_cut_in.gd"),
+	StoryParty.Character.STOICA: preload("res://game/story/battle/stoica_cut_in.gd"),
+}
 const FemmeRound := preload("res://game/story/battle/femme_round.gd")
 const BattleBoard := preload("res://game/story/battle/battle_board.gd")
 
@@ -308,10 +311,10 @@ func _use_special(character: int) -> void:
 	if not party.is_active(character) or not party.special_ready(character):
 		return
 	var battle := round_data as StoryBattleRound
-	if character == StoryParty.Character.STOICA and battle.has_special_target(character):
+	if SPECIAL_CUT_INS.has(character) and battle.has_special_target(character):
 		# Resolve the clear afterwards so even a victory or Strategy counter waits.
 		battle.toggle_pause()
-		await _play_cut_in(StoicaCutIn.new())
+		await _play_cut_in(SPECIAL_CUT_INS[character].new())
 		battle.toggle_pause()
 		$Stats.portraits[character].grab_focus()
 	var points := battle.use_special(character)

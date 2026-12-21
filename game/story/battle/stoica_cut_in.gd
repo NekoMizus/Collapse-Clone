@@ -25,10 +25,4 @@ func _draw() -> void:
 		return
 	# Follow the four-frame opening and six-frame closing of the star border.
 	_dim_battle(smoothstep(0.0, 1.0, minf(time / 4.0, (FRAME_COUNT - time) / 6.0)))
-	var frame := floori(time)
-	@warning_ignore("integer_division")
-	var cell := Vector2(frame % GRID.x, frame / GRID.x)
-	var frame_size := SHEET.get_size() / Vector2(GRID)
-	var extent := (frame_size * (size.x / frame_size.x)).round()
-	var target := Rect2(((size - extent) * 0.5).round(), extent)
-	draw_texture_rect_region(SHEET, target, Rect2(cell * frame_size, frame_size))
+	_draw_sheet_frame(SHEET, GRID, floori(time))

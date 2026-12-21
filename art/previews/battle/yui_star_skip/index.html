@@ -177,7 +177,7 @@ const takes = [
  ['Soft Glide', 'Both skates stay flat through a gentle push and landing. The shorter V sits upright around the wink.'],
  ['Wide Stance', 'Yui rolls her skates farther apart and straightens both legs. She finishes with a low, open V.'],
  ['Toe Push', 'The back heel lifts as she pushes off the front wheels. She turns the peace sign sideways.'],
- ['Heel Roll', 'The leading skate tips up before takeoff and rolls onto the heel on landing. Her V tilts toward her hair clip.'],
+ ['Heel Roll', 'Selected for battle. The leading skate tips up before takeoff and rolls onto the heel on landing. Her V tilts toward her hair clip.'],
  ['Quick Step', 'Both knees track forward over a closer stance. A small peace sign tucks just below her eye.']
 ]
 const original = '../yui_petal/'
@@ -196,7 +196,7 @@ heart.forEach((row,y)=>Array.from(row).forEach((px,x)=>{
 // Use the same one-based frame number as the Aseprite timeline.
 const duration = 80
 const count = 48
-let current=1, frame=13, playing=false, speed=1, elapsed=0, last=0
+let current=4, frame=13, playing=false, speed=1, elapsed=0, last=0
 
 function load(path) {
  const image=new Image()
@@ -317,7 +317,7 @@ document.addEventListener('keydown',event=>{
  else return
  event.preventDefault()
 })
-select(1)
+select(current)
 requestAnimationFrame(tick)
 </script>
 </html>

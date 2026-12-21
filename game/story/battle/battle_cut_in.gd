@@ -33,6 +33,15 @@ func _dim_battle(reveal: float) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.06, 0.23, 0.46 * reveal))
 
 
+func _draw_sheet_frame(sheet: Texture2D, grid: Vector2i, frame: int) -> void:
+	@warning_ignore("integer_division")
+	var cell := Vector2(frame % grid.x, frame / grid.x)
+	var frame_size := sheet.get_size() / Vector2(grid)
+	var extent := (frame_size * (size.x / frame_size.x)).round()
+	var target := Rect2(((size - extent) * 0.5).round(), extent)
+	draw_texture_rect_region(sheet, target, Rect2(cell * frame_size, frame_size))
+
+
 func _draw_backdrop(bands: Array, travel: float, streak: Color) -> bool:
 	var t := progress
 	var center_y := roundf(size.y * 0.5)

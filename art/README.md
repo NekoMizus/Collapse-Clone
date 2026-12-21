@@ -101,11 +101,23 @@ aseprite -b art/source/battle/stoica_special.aseprite --sheet-type rows --sheet-
 
 ## Yui’s special attack
 
+[04 Heel Roll](previews/battle/yui_star_skip/04-heel-roll.gif) is Yui’s
+[battle cut-in](../game/story/battle/yui_cut_in.gd). Her heart charges on
+frame 11, the beam fires on frame 21 and the peace sign starts on frame 42.
+The board waits until the 48th frame finishes before clearing Yui’s blocks.
+
+Export the [selected Aseprite timeline](source/battle/yui_star_skip/04-heel-roll.aseprite)
+with the Petal Wish layer visible for the [game sheet](../assets/effects/yui_special.png).
+
+```sh
+aseprite -b art/source/battle/yui_star_skip/04-heel-roll.aseprite --sheet-type rows --sheet-columns 8 --sheet assets/effects/yui_special.png
+```
+
 ### Star Skip revisions
 
 [Compare the five revisions](previews/battle/yui_star_skip/index.html)
-with the selected Star Skip or [view the pose sheet](previews/battle/yui_star_skip/comparison.png).
-The viewer opens on frame 13. Choose a frame under **Takeoff**, **Landing**
+with the original Star Skip or [view the pose sheet](previews/battle/yui_star_skip/comparison.png).
+The viewer opens on frame 13 of Heel Roll. Choose a frame under **Takeoff**, **Landing**
 or **Peace sign**, then press **1–5** to switch versions or **0** to see
 the original. **Replay** plays the full attack from frame 1.
 

@@ -1,6 +1,7 @@
 extends GutTest
 
 const Story := preload("res://game/story/story.tscn")
+const YuiCutIn := preload("res://game/story/battle/yui_cut_in.gd")
 const StoicaCutIn := preload("res://game/story/battle/stoica_cut_in.gd")
 const Shape := StoryBattleRound.Shape
 
@@ -1082,6 +1083,7 @@ func test_flaming_portrait_activates_the_selected_characters_special() -> void:
 	await get_tree().process_frame
 	click_button(portrait)
 	assert_string_contains(stats.get_node("PartyStatus").text, "No Yui blocks")
+	assert_null(battle.transformation)
 	assert_eq(meter.value, 100.0)
 	click_button(battle.get_node("EnemyInspect"))
 	assert_false(meter.is_visible_in_tree())
@@ -1095,7 +1097,28 @@ func test_flaming_portrait_activates_the_selected_characters_special() -> void:
 	assert_eq(meter.value, 100.0)
 	click_button(battle.get_node("%Pause"))
 	portrait.grab_focus()
+	var before := data.cells.duplicate()
+	var clears := data.clears
 	key(KEY_ENTER)
+	var motion: Tween = battle.transformation
+	var cut_in := battle.get_child(-1) as YuiCutIn
+	assert_not_null(cut_in)
+	assert_eq(data.state, ClassicRound.State.PAUSED)
+	motion.custom_step(0.85)
+	assert_eq(cut_in.sound.stream, YuiCutIn.CHARGE)
+	motion.custom_step(0.8)
+	assert_eq(cut_in.sound.stream, YuiCutIn.BEAM)
+	click_button(portrait)
+	key(KEY_P)
+	motion.custom_step(1.7)
+	assert_eq(cut_in.sound.stream, YuiCutIn.CHIME)
+	assert_same(battle.transformation, motion)
+	assert_eq(data.cells, before)
+	assert_eq(meter.value, 100.0)
+	motion.custom_step(0.5)
+	assert_eq(data.clears, clears + 1)
+	assert_eq(data.state, ClassicRound.State.PLAYING)
+	assert_true(portrait.has_focus())
 	assert_eq(meter.value, 2.0)
 	assert_false(flame.visible)
 	assert_eq(data.cells.count(yui), 0)
