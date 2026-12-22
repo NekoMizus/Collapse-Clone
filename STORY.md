@@ -176,7 +176,12 @@ for Alderfall Wood.
 | Bear Cave | Enter the lower cave on White Wolf Mountain. Clear two bats, two snakes and a frog to draw out the Bear. | 500 gold |
 | Shellbell Beach | Follow the south trail through the wood. Clear seven monsters on the sand, then defeat the Giant Crab. | 500 gold |
 
-Wood Rabbits are optional. Defeated targets stay gone while their job
+Wood Rabbits and foxes are optional. When you return to Alderfall Wood,
+look for a Red Fox near the east trail. A Snow Fox roams the lower pass
+on White Wolf Mountain. Both foxes can flee on a row rise. Defeat one
+before it escapes to get a Mint Salve.
+
+Defeated targets stay gone while their job
 is active, even if you return to town. Visit the board again for directions
 or report to the Guildmaster after beating the boss. The Giant Crab also
 appears on free trips. Beating it during another job leaves that job intact.

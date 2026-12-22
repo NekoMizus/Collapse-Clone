@@ -662,7 +662,7 @@ func test_dew_chases_and_hits_a_stationary_party_from_behind() -> void:
 			break
 	assert_true(forest.can_enter(dew.destination))
 	assert_eq(story.opponent, dew)
-	assert_eq(dew.animation, &"idle_left")
+	assert_eq(dew.animation, &"walk_left")
 	finish_transition()
 	var battle = story.battle
 	assert_eq(battle.round_data.health, 60)

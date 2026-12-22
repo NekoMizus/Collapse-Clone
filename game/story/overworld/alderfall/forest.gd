@@ -7,6 +7,7 @@ signal returned_to_town
 signal reached_rockfall
 signal found_gelatin
 
+const Fox := preload("res://game/story/overworld/fox.tscn")
 const RABBITS := [Vector2i(19, 31), Vector2i(12, 22), Vector2i(18, 13)]
 const EXTRA_SLIMES := [Vector2i(10, 10), Vector2i(21, 14), Vector2i(16, 19), Vector2i(14, 26)]
 const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
@@ -39,6 +40,10 @@ func _ready() -> void:
 			slime.position = _feet(EXTRA_SLIMES[i])
 			map.add_child(slime)
 	spawn_rabbits(RABBITS)
+	if revisit:
+		var fox := Fox.instantiate() as OverworldMonster
+		fox.position = _feet(Vector2i(19, 7))
+		map.add_child(fox)
 	for layer: TileMapLayer in [map.get_node("Canopy"), map.get_node("Woods"), map.get_node("Boulders")]:
 		_block_tiles(layer, true)
 	setup_encounters()

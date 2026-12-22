@@ -1,5 +1,10 @@
 [gd_scene format=4]
 
+[ext_resource type="SpriteFrames" path="res://assets/battlers/giant_crab.tres" id="battle_giant_crab"]
+[ext_resource type="SpriteFrames" path="res://assets/battlers/hermit_crab.tres" id="battle_hermit_crab"]
+[ext_resource type="SpriteFrames" path="res://assets/battlers/sandcastle_mimic.tres" id="battle_sandcastle_mimic"]
+[ext_resource type="SpriteFrames" path="res://assets/battlers/sand_crab.tres" id="battle_sand_crab"]
+[ext_resource type="SpriteFrames" path="res://assets/battlers/seagull.tres" id="battle_seagull"]
 [ext_resource type="Script" path="res://game/story/overworld/beach/beach.gd" id="beach"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
@@ -141,10 +146,11 @@ offset = Vector2(0, -8)
 position = Vector2(200, 96)
 sprite_frames = ExtResource("sand_crab")
 animation = &"idle_down"
+autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Sand Crab"
-battler = ExtResource("sand_crab")
+battler = ExtResource("battle_sand_crab")
 encounter = ExtResource("sand_crab_rules")
 roam_radius = 2
 
@@ -152,21 +158,23 @@ roam_radius = 2
 position = Vector2(392, 112)
 sprite_frames = ExtResource("hermit_crab")
 animation = &"idle_down"
+autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Hermit Crab"
-battler = ExtResource("hermit_crab")
+battler = ExtResource("battle_hermit_crab")
 encounter = ExtResource("hermit_crab_rules")
 roam_radius = 2
 
 [node name="Seagull" type="AnimatedSprite2D" parent="Shore" unique_id=493618844]
 position = Vector2(88, 80)
 sprite_frames = ExtResource("seagull")
-animation = &"idle_down"
+animation = &"idle_left"
+autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Seagull"
-battler = ExtResource("seagull")
+battler = ExtResource("battle_seagull")
 health = 40
 encounter = ExtResource("seagull_rules")
 movement = 3
@@ -176,10 +184,11 @@ patrol_offsets = Array[Vector2i]([Vector2i(9, 1), Vector2i(0, 0)])
 position = Vector2(520, 80)
 sprite_frames = ExtResource("sandcastle_mimic")
 animation = &"idle_down"
+autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Sandcastle Mimic"
-battler = ExtResource("sandcastle_mimic")
+battler = ExtResource("battle_sandcastle_mimic")
 health = 54
 encounter = ExtResource("sandcastle_mimic_rules")
 pursues = false
@@ -187,12 +196,14 @@ movement = 1
 
 [node name="GiantCrab" type="AnimatedSprite2D" parent="Shore" unique_id=665154057]
 position = Vector2(280, 112)
+scale = Vector2(2, 2)
 sprite_frames = ExtResource("giant_crab")
 animation = &"idle_down"
-offset = Vector2(0, -16)
+autoplay = "idle_down"
+offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Giant Crab"
-battler = ExtResource("giant_crab")
+battler = ExtResource("battle_giant_crab")
 health = 42
 encounter = ExtResource("giant_crab_rules")
 roam_radius = 2
@@ -201,10 +212,11 @@ roam_radius = 2
 position = Vector2(472, 144)
 sprite_frames = ExtResource("sand_crab")
 animation = &"idle_down"
+autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Sand Crab"
-battler = ExtResource("sand_crab")
+battler = ExtResource("battle_sand_crab")
 encounter = ExtResource("sand_crab_rules")
 roam_radius = 2
 
@@ -212,21 +224,23 @@ roam_radius = 2
 position = Vector2(88, 160)
 sprite_frames = ExtResource("hermit_crab")
 animation = &"idle_down"
+autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Hermit Crab"
-battler = ExtResource("hermit_crab")
+battler = ExtResource("battle_hermit_crab")
 encounter = ExtResource("hermit_crab_rules")
 roam_radius = 2
 
 [node name="Seagull2" type="AnimatedSprite2D" parent="Shore" unique_id=1063042534]
 position = Vector2(440, 64)
 sprite_frames = ExtResource("seagull")
-animation = &"idle_down"
+animation = &"idle_left"
+autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
 title = "Seagull"
-battler = ExtResource("seagull")
+battler = ExtResource("battle_seagull")
 health = 40
 encounter = ExtResource("seagull_rules")
 movement = 3

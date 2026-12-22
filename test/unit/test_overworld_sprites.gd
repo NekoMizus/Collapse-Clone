@@ -3,6 +3,13 @@ extends GutTest
 const ACCENTS := {
 	"cat": "e88f98", "patricia": "f83808", "riku": "686868", "stoica": "5048f8", "yui": "f39bae"
 }
+const MONSTERS := {
+	"slime_green": "38b818", "slime_blue": "5048f8", "slime_red": "f83808",
+	"rabbit": "f8f8f8", "wolf": "fffefd", "alpha": "fffefd",
+	"fox_red": "e34425", "fox_snow": "fff9f5", "seagull": "fffdf1",
+	"sand_crab": "ed454d", "hermit_crab": "ad8ce4", "giant_crab": "d63058",
+	"sandcastle_mimic": "ffe29a",
+}
 
 
 func test_native_sheets_and_godot_animations_match() -> void:
@@ -45,54 +52,57 @@ func test_native_sheets_and_godot_animations_match() -> void:
 				assert_eq(used, palette, label)
 
 
-func test_slime_cycles_have_three_grounded_poses_per_direction() -> void:
-	_assert_slime_cycles("res://assets/overworld/monsters", 16,
-			[&"idle_down", &"idle_up", &"idle_left", &"idle_right"])
+func test_monster_idles_and_walks_share_two_grounded_poses_per_direction() -> void:
+	for actor: String in MONSTERS:
+		_assert_monster_sheet(actor, "res://assets/overworld/monsters/", 16, ["down", "up", "left", "right"])
 
 
-func test_battlers_have_one_down_facing_cycle_with_three_grounded_poses() -> void:
-	_assert_slime_cycles("res://assets/battlers", 56, [&"idle_down"])
+func test_battlers_use_two_full_size_poses() -> void:
+	for actor: String in MONSTERS:
+		_assert_monster_sheet(actor, "res://assets/battlers/", 56, ["down"])
 
 
-func _assert_slime_cycles(folder: String, size: int, clips: Array[StringName]) -> void:
-	var accents := {"green": "38b818", "blue": "5048f8", "red": "f83808"}
-	var cell := Vector2i(size, size)
-	for shade: String in accents:
-		var path := folder.path_join("slime_" + shade)
-		var sheet_path := path + "_bounce.png"
-		var encoded := FileAccess.get_file_as_bytes(sheet_path)
-		assert_eq(encoded[24], 2, shade + " PNG bit depth")
-		assert_eq(encoded[25], 3, shade + " PNG indexed color type")
-		var sheet := Image.new()
-		assert_eq(sheet.load_png_from_buffer(encoded), OK)
-		assert_eq(sheet.get_size(), Vector2i(3, clips.size()) * size)
-		var still := Image.new()
-		assert_eq(still.load_png_from_buffer(FileAccess.get_file_as_bytes(path + ".png")), OK)
-		assert_eq(still.get_size(), cell)
-		assert_eq(sheet.get_region(Rect2i(Vector2i.ZERO, cell)).get_data(), still.get_data())
-		var frames := load(path + ".tres") as SpriteFrames
-		assert_not_null(frames)
-		assert_eq(frames.get_animation_names().size(), clips.size())
-		for row in clips.size():
-			var clip := clips[row]
-			assert_true(frames.get_animation_loop(clip))
-			assert_eq(frames.get_frame_count(clip), 3)
-			var poses := []
-			for column in 3:
-				var tile := frames.get_frame_texture(clip, column) as AtlasTexture
-				var region := Rect2i(Vector2i(column, row) * size, cell)
-				assert_eq(tile.atlas.resource_path, sheet_path)
-				assert_eq(tile.region, Rect2(region))
-				var pose := sheet.get_region(region)
-				var center := floori(size * 0.5)
-				for x in [center - 1, center]:
-					assert_eq(pose.get_pixel(x, size - 1).a, 1.0, "%s %s ground contact" % [shade, clip])
-				var used := {}
-				for y in size:
-					for x in size:
-						used[pose.get_pixel(x, y).to_html()] = true
-				assert_eq(used, {"00000000": true, "000000ff": true, "f89850ff": true,
-						accents[shade] + "ff": true})
-				var pixels := pose.get_data()
-				assert_false(poses.has(pixels), "%s %s pose %d repeats" % [shade, clip, column])
-				poses.append(pixels)
+func _assert_monster_sheet(actor: String, folder: String, size: int, directions: Array[String]) -> void:
+	var path := folder + actor
+	var encoded := FileAccess.get_file_as_bytes(path + ".png")
+	assert_eq(encoded[24], 2, actor + " PNG bit depth")
+	assert_eq(encoded[25], 3, actor + " PNG indexed color type")
+	var sheet := Image.new()
+	assert_eq(sheet.load_png_from_buffer(encoded), OK)
+	assert_eq(sheet.get_size(), Vector2i(2, directions.size()) * size)
+	var ink := "000000ff" if actor.begins_with("slime_") else "000001ff"
+	var palette := {"00000000": true, ink: true, "f89850ff": true, MONSTERS[actor] + "ff": true}
+	var frames := load(path + ".tres") as SpriteFrames
+	assert_eq(frames.get_animation_names().size(), 8 if size == 16 else 1)
+	for row in directions.size():
+		var idle := "idle_" + directions[row]
+		var walk := "walk_" + directions[row]
+		_assert_cycle(frames, idle, [320, 240] if size == 16 else [640, 320])
+		if size == 16:
+			_assert_cycle(frames, walk, [160, 160])
+		var poses := []
+		for column in 2:
+			var label := "%s %s pose %d" % [actor, idle, column]
+			var tile := frames.get_frame_texture(idle, column) as AtlasTexture
+			var region := Rect2i(column * size, row * size, size, size)
+			assert_eq(tile.atlas.resource_path, path + ".png", label)
+			assert_eq(tile.region, Rect2(region), label)
+			var pose := sheet.get_region(region)
+			if size == 16:
+				assert_same(frames.get_frame_texture(walk, column), tile, label)
+				assert_eq(pose.get_used_rect().end.y, size, label + " ground contact")
+			var used := {}
+			for y in size:
+				for x in size:
+					used[pose.get_pixel(x, y).to_html()] = true
+			assert_eq(used, palette, label)
+			assert_false(poses.has(pose.get_data()), label + " repeats")
+			poses.append(pose.get_data())
+
+
+func _assert_cycle(frames: SpriteFrames, clip: String, durations_ms: Array) -> void:
+	assert_true(frames.get_animation_loop(clip), clip)
+	assert_eq(frames.get_frame_count(clip), 2, clip)
+	for i in 2:
+		var seconds := frames.get_frame_duration(clip, i) / frames.get_animation_speed(clip)
+		assert_eq(roundi(seconds * 1000), durations_ms[i], clip)

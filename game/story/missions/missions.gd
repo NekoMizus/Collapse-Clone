@@ -19,6 +19,7 @@ const JOBS := {
 			{"name": "Fern Slime", "count": 3, "icon": preload("res://assets/overworld/monsters/slime_green.tres")},
 			{"name": "Dew Slime", "count": 3, "icon": preload("res://assets/overworld/monsters/slime_blue.tres")},
 			RABBIT,
+			{"name": "Red Fox", "count": 1, "optional": true, "icon": preload("res://assets/overworld/monsters/fox_red.tres")},
 		],
 	},
 	Job.WOLVES: {
@@ -29,6 +30,7 @@ const JOBS := {
 		"enemies": [
 			{"name": "White Wolf", "count": 7, "icon": preload("res://assets/overworld/monsters/wolf.tres")},
 			RABBIT,
+			{"name": "Snow Fox", "count": 1, "optional": true, "icon": preload("res://assets/overworld/monsters/fox_snow.tres")},
 		],
 	},
 	Job.BEAR: {
@@ -50,7 +52,8 @@ const JOBS := {
 		"enemies": [
 			{"name": "Sand Crab", "count": 2, "icon": preload("res://assets/overworld/monsters/sand_crab.tres")},
 			{"name": "Hermit Crab", "count": 2, "icon": preload("res://assets/overworld/monsters/hermit_crab.tres")},
-			{"name": "Seagull", "count": 2, "style": "Panic", "icon": preload("res://assets/overworld/monsters/seagull.tres")},
+			{"name": "Seagull", "count": 2, "style": "Panic", "pose": &"idle_left",
+				"icon": preload("res://assets/overworld/monsters/seagull.tres")},
 			{"name": "Sandcastle Mimic", "count": 1, "icon": preload("res://assets/overworld/monsters/sandcastle_mimic.tres")},
 		],
 	},

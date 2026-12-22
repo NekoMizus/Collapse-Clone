@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://g1qisr5jmyl2" path="res://assets/battlers/sand_crab.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="down0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 56, 56)
+
+[sub_resource type="AtlasTexture" id="down1"]
+atlas = ExtResource("sheet")
+region = Rect2(56, 0, 56, 56)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 4.0,
+"texture": SubResource("down0")
+}, {
+"duration": 2.0,
+"texture": SubResource("down1")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 6.25
+}]

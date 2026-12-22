@@ -303,9 +303,9 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("score")
 
 [node name="EnemyRole" type="Label" parent="Ticket"]
-offset_left = 118.0
+offset_left = 129.0
 offset_top = 10.0
-offset_right = 318.0
+offset_right = 329.0
 offset_bottom = 32.0
 mouse_filter = 2
 text = "OPPONENT"
@@ -315,7 +315,7 @@ vertical_alignment = 1
 horizontal_alignment = 0
 
 [node name="EnemyName" type="Label" parent="."]
-offset_left = 607.0
+offset_left = 618.0
 offset_top = 136.0
 offset_right = 830.0
 offset_bottom = 172.0
@@ -328,9 +328,9 @@ horizontal_alignment = 0
 theme_override_fonts/font = ExtResource("serif")
 
 [node name="BumpsTitle" type="Label" parent="Ticket"]
-offset_left = 118.0
+offset_left = 129.0
 offset_top = 72.0
-offset_right = 169.0
+offset_right = 180.0
 offset_bottom = 94.0
 mouse_filter = 2
 text = "HP"
@@ -341,7 +341,7 @@ horizontal_alignment = 0
 theme_override_fonts/font = ExtResource("serif")
 
 [node name="Bumps" type="Label" parent="Ticket"]
-offset_left = 178.0
+offset_left = 189.0
 offset_top = 72.0
 offset_right = 334.0
 offset_bottom = 94.0
@@ -354,7 +354,7 @@ horizontal_alignment = 2
 unique_name_in_owner = true
 
 [node name="Pips" type="Control" parent="Ticket"]
-offset_left = 118.0
+offset_left = 129.0
 offset_top = 100.0
 offset_right = 333.0
 offset_bottom = 109.0
@@ -363,8 +363,8 @@ mouse_filter = 2
 script = ExtResource("pips")
 
 [node name="Enemy" type="AnimatedSprite2D" parent="."]
-position = Vector2(547, 158)
-scale = Vector2(1.75, 1.75)
+texture_filter = 1
+position = Vector2(554, 167)
 
 [node name="EnemyInspect" type="Button" parent="."]
 offset_left = 490.0

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/fox_red.tres" id="fox"]
+[ext_resource type="SpriteFrames" path="res://assets/battlers/fox_red.tres" id="battler"]
+[ext_resource type="Resource" path="res://game/story/battle/encounters/fox_encounter.tres" id="rules"]
+
+[node name="RedFox" type="AnimatedSprite2D"]
+offset = Vector2(0, -8)
+sprite_frames = ExtResource("fox")
+animation = &"idle_down"
+autoplay = "idle_down"
+script = ExtResource("enemy")
+title = "Red Fox"
+assignment_target = false
+battler = ExtResource("battler")
+health = 32
+encounter = ExtResource("rules")
+pursues = false
+roam_radius = 2

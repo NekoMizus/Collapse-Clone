@@ -1,12 +1,12 @@
 extends ColorRect
 
 
-func show_results(battle: StoryBattleRound, ends_opening: bool) -> void:
+func show_results(battle: StoryBattleRound, ends_opening: bool, opponent: String) -> void:
 	var won := battle.state == ClassicRound.State.WON
 	%ModalTitle.text = "Victory!" if won else "Overwhelmed!"
 	var fled := battle.state == ClassicRound.State.FLED
 	if fled:
-		%ModalTitle.text = "Rabbit fled!"
+		%ModalTitle.text = "%s fled!" % opponent.trim_prefix("Wood ")
 	# The opening Ember fight leads into Stoica's rescue instead of a retreat.
 	%ModalBody.visible = not won and not fled and not ends_opening
 	if %ModalBody.visible:

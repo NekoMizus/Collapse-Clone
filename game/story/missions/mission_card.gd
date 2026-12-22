@@ -59,7 +59,7 @@ func _add_enemy(enemy: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var icon := TextureRect.new()
-	icon.texture = enemy.icon.get_frame_texture(&"idle_down", 0)
+	icon.texture = enemy.icon.get_frame_texture(enemy.get("pose", &"idle_down"), 0)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	row.add_child(icon)
 	var title := Label.new()

@@ -371,6 +371,19 @@
                  "width":0,
                  "x":280,
                  "y":112
+                },
+                {
+                 "height":0,
+                 "id":15,
+                 "name":"SnowFox",
+                 "opacity":1,
+                 "point":true,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":216,
+                 "y":448
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -379,7 +392,7 @@
          "y":0
         }],
  "nextlayerid":7,
- "nextobjectid":15,
+ "nextobjectid":16,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

@@ -150,19 +150,16 @@ func restore(saved: Dictionary) -> void:
 	elif reveal_boss():
 		paths.set_point_solid(boss.cell, false)
 	var positions: Dictionary = saved.get("enemies", {})
+	var new_animals: Array[OverworldMonster] = []
 	for enemy in enemies:
+		if not enemy.assignment_target and not positions.has(enemy.name):
+			new_animals.append(enemy)
+			continue
 		# Older saves contain just the tile.
 		var state: Variant = positions.get(enemy.name, enemy.home)
 		if state is Vector2i:
 			state = {"cell": state}
 		var at: Vector2i = state.get("cell", enemy.home)
-		# A save from before rabbits existed may already use their spawn tiles.
-		if not enemy.assignment_target and not positions.has(enemy.name):
-			for offset: Vector2i in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
-				var candidate := enemy.home + offset
-				if can_enter(candidate) and not paths.is_point_solid(candidate) and candidate != saved.get("cell", cell):
-					at = candidate
-					break
 		var direction: Vector2i = state.get("facing", enemy.facing)
 		if direction in FACING:
 			enemy.facing = direction
@@ -178,3 +175,21 @@ func restore(saved: Dictionary) -> void:
 		cat_facing = saved.get("cat_facing", cat_facing)
 		place_party(at, follower, saved.get("followers", []))
 		previous_cat_cell = saved.get("previous_cat", follower)
+	# Older saves can put a follower or an enemy on a new rabbit or fox spawn.
+	for animal in new_animals:
+		_place_new_animal(animal)
+
+
+func _place_new_animal(animal: OverworldMonster) -> void:
+	var tiles: Array[Vector2i] = [animal.home]
+	for at in tiles:
+		if not party_occupies(at) and not paths.is_point_solid(at):
+			animal.cell = at
+			animal.destination = at
+			animal.break_off_chase(paths)
+			paths.set_point_solid(at)
+			return
+		for step: Vector2i in FACING:
+			var next := at + step
+			if can_enter(next) and next not in tiles:
+				tiles.append(next)

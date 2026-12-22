@@ -1,0 +1,126 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://t5yp0xdnjm6o" path="res://assets/overworld/monsters/fox_red.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="down0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="down1"]
+atlas = ExtResource("sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="left0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="left1"]
+atlas = ExtResource("sheet")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="right0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="right1"]
+atlas = ExtResource("sheet")
+region = Rect2(16, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="up0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="up1"]
+atlas = ExtResource("sheet")
+region = Rect2(16, 16, 16, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("down0")
+}, {
+"duration": 1.5,
+"texture": SubResource("down1")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("left0")
+}, {
+"duration": 1.5,
+"texture": SubResource("left1")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("right0")
+}, {
+"duration": 1.5,
+"texture": SubResource("right1")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("up0")
+}, {
+"duration": 1.5,
+"texture": SubResource("up1")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("down0")
+}, {
+"duration": 1.0,
+"texture": SubResource("down1")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("left0")
+}, {
+"duration": 1.0,
+"texture": SubResource("left1")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("right0")
+}, {
+"duration": 1.0,
+"texture": SubResource("right1")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 6.25
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("up0")
+}, {
+"duration": 1.0,
+"texture": SubResource("up1")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 6.25
+}]

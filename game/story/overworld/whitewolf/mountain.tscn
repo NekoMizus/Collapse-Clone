@@ -6,12 +6,15 @@
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/wolf_howl_distant.ogg" id="distant"]
 [ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
+[ext_resource type="PackedScene" path="res://game/story/overworld/fox.tscn" id="fox"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/wolf_howl.ogg" id="howl"]
 [ext_resource type="Material" path="res://game/story/overworld/whitewolf/mountain_ink.tres" id="ink"]
 [ext_resource type="SpriteFrames" path="res://assets/battlers/alpha.tres" id="leader"]
 [ext_resource type="Script" path="res://game/story/overworld/whitewolf/mountain.gd" id="mountain"]
 [ext_resource type="PackedScene" path="res://game/story/overworld/rabbit.tscn" id="rabbit"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/wolf_howl_rising.ogg" id="rising"]
+[ext_resource type="SpriteFrames" path="res://assets/battlers/fox_snow.tres" id="snow_battler"]
+[ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/fox_snow.tres" id="snow_fox"]
 [ext_resource type="Texture2D" path="res://assets/overworld/whitewolf/terrain.png" id="terrain"]
 [ext_resource type="TileSet" path="res://assets/overworld/whitewolf/tiles.tres" id="tiles"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/mountain_wind.ogg" id="wind"]
@@ -113,7 +116,7 @@ encounter = ExtResource("wolf_rules")
 [node name="AlphaWolf" type="AnimatedSprite2D" parent="Pass" unique_id=1297404064]
 texture_filter = 1
 position = Vector2(216, 96)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(2, 2)
 sprite_frames = ExtResource("alpha")
 animation = &"idle_down"
 autoplay = "idle_down"
@@ -223,6 +226,12 @@ position = Vector2(184, 320)
 
 [node name="Rabbit2" parent="Pass" unique_id=2107000511 instance=ExtResource("rabbit")]
 position = Vector2(264, 240)
+
+[node name="SnowFox" parent="Pass" unique_id=25101724 instance=ExtResource("fox")]
+position = Vector2(216, 448)
+sprite_frames = ExtResource("snow_fox")
+title = "Snow Fox"
+battler = ExtResource("snow_battler")
 
 [node name="Wind" type="AudioStreamPlayer" parent="." unique_id=1524796445]
 stream = ExtResource("wind")

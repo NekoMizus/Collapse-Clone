@@ -186,17 +186,23 @@ aseprite -b "$source_file" --sheet-type rows --sheet-columns 10 --sheet "$out/fr
 aseprite -b "$source_file" --scale 4 --save-as "$out/$name.gif"
 ```
 
-## Overworld slimes
+## Bestiary
 
-Each slime has a 48 × 64 sheet of 16 × 16 cells. Rows face down, up, left and right. The three columns show the resting, squashed and stretched poses, held for 160, 200 and 160 ms. The base stays at the bottom-center anchor (8, 16) throughout the loop. [Preview the three slimes in motion](previews/overworld/slime_bounce.gif).
+[Watch the four walk cycles](previews/overworld/bestiary.gif) · [Compare field and battle idles](previews/battle/bestiary.gif) · [See a battle](previews/battle/story_battle.png)
 
-Assign the [green](../assets/overworld/monsters/slime_green.tres), [blue](../assets/overworld/monsters/slime_blue.tres) or [red](../assets/overworld/monsters/slime_red.tres) SpriteFrames to an AnimatedSprite2D and play `idle_down`, `idle_up`, `idle_left` or `idle_right`. The editable source has a three-frame tag for each color and facing. [Open in Aseprite](source/overworld/overworld_slimes.aseprite).
+The three slimes, two wolves, two foxes, rabbit, three crabs, seagull and sandcastle mimic each have two sheets. The same filename pairs a creature’s [overworld animations](../assets/overworld/monsters/) with its [battler](../assets/battlers/). The king crab design plays the Giant Crab in Shellbell Beach and uses the filename `giant_crab`.
 
-## Slime battlers
+| Aseprite source | PNG layout | Godot animation | Time per pose |
+| --- | --- | --- | --- |
+| [Overworld](source/overworld/monsters/) | 32 × 64, two 16 × 16 cells per row | `idle_down`, `idle_up`, `idle_left`, `idle_right` | 320 ms, 240 ms |
+| Same sheet | Down, up, left, right from top to bottom | `walk_down`, `walk_up`, `walk_left`, `walk_right` | 160 ms each |
+| [Battle](source/battle/monsters/) | 112 × 56, two 56 × 56 cells | `idle_down` | 640 ms, 320 ms |
 
-Each down-facing battler has a 56 × 56 still and a three-frame horizontal strip. The body squashes and stretches two pixels at the crown while its base stays at (28, 56). The loop uses the overworld timing of 160, 200 and 160 ms. [Preview the battle idles](previews/battle/slime_battlers.gif).
+Export each timeline in two columns with no trimming or padding. Preserve the 2-bit palette order of transparency, ink, warm light and creature color. Godot shares the two poses between idle and walk. The overworld foot anchor is (8, 16). The Alpha Wolf and Giant Crab use double scale. For menu icons, take the first frame of `idle_down` or the seagull’s `idle_left`.
 
-Play `idle_down` on the [green](../assets/battlers/slime_green.tres), [blue](../assets/battlers/slime_blue.tres) or [red](../assets/battlers/slime_red.tres) SpriteFrames. The [Aseprite source](source/battle/slime_battlers.aseprite) has a tag for each battler and separate layers for the body, reflections, expression and head ornament.
+Original creature artwork and animation by Codex for Pocket Parade, using the project’s palettes and the GSC pixel-art skill.
+
+## Portrait damage
 
 The opponent’s slash plays once over the struck party portrait. Its five 32 × 32 cells share a center pivot at (16, 16) and run for 285 ms. The portrait animation controls the shake and damage number separately. [In-game preview](previews/battle/portrait_hit.gif) · [Editable Aseprite source](source/battle/slash.aseprite) · [Godot sprite sheet](../assets/effects/slash.png)
 
@@ -330,8 +336,8 @@ Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild
 ## White Wolf Mountain
 
 [See the alpha at the summit](previews/overworld/white_wolf_mountain.png). Run
-`python3 art/tools/export_mountain.py` to rebuild the indexed sheets, animation
-resources and item icons from their pixel grids. The [pass layout](source/maps/mountain.tmj)
+`python3 art/tools/export_mountain.py` to rebuild the terrain, sign and
+item icons from their pixel grids. The [pass layout](source/maps/mountain.tmj)
 uses 16-pixel cells. The [mountain shader](../game/story/overworld/whitewolf/mountain_ink.tres)
 maps the three inks to snow, stone and fir colors by atlas column.
 
@@ -345,10 +351,9 @@ places the new details over the mountain’s existing rock and floor tiles.
 
 [Preview the beach entrance at 3×](previews/overworld/shellbell_beach.png).
 Run `python3 -B art/tools/export_beach.py` to rebuild the original
-[2-bit grids](tools/export_beach.py) for the coast, residents, drops and
-sandcastle block. The four smaller enemies use 16 × 16 icons. The Giant
-Crab uses 32 × 32. Each keeps one pose with a bottom-center field anchor
-and a centered battle portrait.
+[2-bit grids](tools/export_beach.py) for the coast, drops and
+sandcastle block. The five beach creatures and summoned guards use the
+[bestiary sheets](#bestiary).
 
 The [map](source/maps/beach.tmj) places sand and surf
 beneath shells, starfish and dunes. Palms and the parasol sort by their

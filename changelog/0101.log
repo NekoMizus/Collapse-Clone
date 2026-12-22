@@ -1,0 +1,21 @@
+Animated bestiary
+
+All 13 selected creatures now have two-frame idles, four walking directions
+and separate battle portraits. The map sprites share 16 × 16 cells. Battles
+show the 56 × 56 art at double size, with room for the name and HP bar.
+The king crab design appears as the Giant Crab, including when it returns
+after a guard fight. Both summoned guards use their own battle art.
+
+One Red Fox roams Alderfall Wood after the opening. One Snow Fox roams
+White Wolf Mountain. Both are optional Strategy encounters that can flee
+and drop a Mint Salve on victory. They leave mission targets unchanged.
+Older saves place new animals on the nearest free tile after restoring
+the party and existing enemies.
+
+Updated the mission board, location icons, previews and editable Aseprite
+sources. Removed the old three-frame slime sheets and retired the wolf and
+crab drawings in the terrain exporters so an export keeps the new art.
+
+Checked the palette, frame timing and scene assignments for all 13 pairs.
+Reimported the mountain and beach maps twice. All 288 GUT tests passed
+in a clean copy.

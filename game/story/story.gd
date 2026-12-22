@@ -1190,7 +1190,7 @@ func _enter_wood(resuming := false) -> void:
 
 func _show_wood() -> void:
 	_switch_field(forest)
-	$Woodcut/Fir.texture = preload("res://assets/overworld/monsters/slime_green.png")
+	$Woodcut/Fir.texture = preload("res://assets/overworld/monsters/slime_green.tres").get_frame_texture(&"idle_down", 0)
 	$Title.add_theme_font_size_override("font_size", 36)
 	$Title.text = "Alderfall Wood"
 	_update_objective()
@@ -1210,7 +1210,7 @@ func _enter_beach(resuming := false) -> void:
 	if not resuming:
 		beach.arrive()
 	_switch_field(beach)
-	$Woodcut/Fir.texture = preload("res://assets/overworld/monsters/sand_crab.png")
+	$Woodcut/Fir.texture = preload("res://assets/overworld/monsters/sand_crab.tres").get_frame_texture(&"idle_down", 0)
 	$Title.add_theme_font_size_override("font_size", 32)
 	$Title.text = "Shellbell Beach"
 	_update_objective()

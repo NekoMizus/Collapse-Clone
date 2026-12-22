@@ -207,6 +207,23 @@ func test_mission_details_match_the_four_fields() -> void:
 		assert_eq(total, area.enemies.size())
 
 
+func test_bestiary_encounters_pair_each_map_sprite_with_its_own_battler() -> void:
+	cross_pass()
+	story._return_from_mountain()
+	story._enter_beach()
+	var seen := {}
+	for area in [story.forest, story.mountain, story.beach]:
+		for monster: OverworldMonster in area.enemies + [area.boss]:
+			var sheet := monster.sprite_frames.resource_path.get_file()
+			assert_eq(monster.battler.resource_path, "res://assets/battlers/" + sheet, monster.title)
+			assert_eq(monster.offset, Vector2(0, -8), monster.title)
+			assert_true(monster.is_playing(), monster.title)
+			seen[sheet] = true
+	assert_eq(seen.size(), 13)
+	assert_eq(story.beach.map.get_node("Seagull").animation, &"idle_left")
+	assert_eq(story.get_node("Woodcut/Fir").texture.get_size(), Vector2(16, 16))
+
+
 func test_new_morning_changes_one_location_and_keeps_the_active_mission() -> void:
 	var today: Array = story.daily_jobs.duplicate()
 	assert_eq(today.size(), 3)
@@ -361,7 +378,7 @@ func test_boss_victory_and_one_payment() -> void:
 	story.battle.finished.emit(true)
 	assert_eq(wood.target_count(), 1)
 	assert_has(wood.enemies, wood.boss)
-	assert_eq(wood.enemies.size(), 4)
+	assert_eq(wood.enemies.size(), 5)
 	story.dialogue.finish_line()
 	story._advance()
 	await play_boss_intro(wood.boss, StoryBattleRound.Opening.AMBUSH)
@@ -1206,7 +1223,7 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 				reachable[next] = true
 				todo.append(next)
 	assert_eq(m.target_count(), 7)
-	assert_eq(m.enemies.size(), 10)
+	assert_eq(m.enemies.size(), 11)
 	for enemy in m.enemies.duplicate():
 		assert_true(reachable.has(enemy.cell))
 		m.remove_enemy(enemy)
@@ -1254,6 +1271,61 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	assert_eq(story.forest.cell, Vector2i(26, 10))
 
 
+func test_new_foxes_on_old_saves_yield_to_party_and_existing_monsters() -> void:
+	cross_pass()
+	for area in [story.forest, story.mountain]:
+		var fox: OverworldMonster = area.map.get_node("RedFox" if area == story.forest else "SnowFox")
+		var saved: Dictionary = area.snapshot()
+		saved.enemies.erase(fox.name)
+		saved.cell = fox.home + Vector2i.LEFT
+		saved.cat = fox.home
+		saved.followers = [fox.home + Vector2i.RIGHT]
+		saved.enemies.Rabbit0.cell = fox.home + Vector2i.DOWN
+		area.restore(saved)
+		assert_false(area.party_occupies(fox.cell))
+		assert_ne(fox.cell, saved.enemies.Rabbit0.cell)
+		assert_true(area.can_enter(fox.cell))
+		assert_true(area.paths.is_point_solid(fox.cell))
+		assert_eq(fox.position, area._feet(fox.cell))
+
+
+func test_fox_battles_use_their_own_art_and_leave_both_mission_counts_alone() -> void:
+	take_job()
+	story._enter_town()
+	story._enter_wood()
+	var salves: int = story.party.item_count(&"mint_salve")
+	for is_snow in [false, true]:
+		if is_snow:
+			story._enter_mountain()
+		var area = story.field
+		var fox: OverworldMonster = area.map.get_node("SnowFox" if is_snow else "RedFox")
+		var key := "fox_snow" if is_snow else "fox_red"
+		assert_same(fox.sprite_frames, load("res://assets/overworld/monsters/%s.tres" % key))
+		assert_true(fox.is_playing())
+		assert_false(fox.pursues)
+		assert_false(fox.assignment_target)
+		assert_false(area.paths.get_id_path(area.cell, fox.cell + Vector2i.LEFT).is_empty())
+		story._start_battle(fox)
+		assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
+		var fight = story.battle
+		var sprite: AnimatedSprite2D = fight.get_node("Enemy")
+		assert_same(sprite.sprite_frames, load("res://assets/battlers/%s.tres" % key))
+		assert_true(sprite.is_playing())
+		if is_snow:
+			fight.round_data._rng.seed = 3
+			fight._raise_row()
+			assert_eq(fight.get_node("%ModalTitle").text, "Snow Fox fled!")
+		else:
+			fight.round_data._hit_enemy(999)
+		fight._play_again()
+		assert_false(fox in area.enemies)
+		assert_eq(story.party.item_count(&"mint_salve"), salves + 1)
+		assert_eq(area.target_count(), 7 if is_snow else 6)
+	load_story()
+	assert_has(story.mountain.defeated, "SnowFox")
+	assert_has(story.forest.defeated, "RedFox")
+
+
 func test_mountain_rabbit_victory_preserves_the_pack_and_forest_rabbits() -> void:
 	cross_pass()
 	var m = story.mountain
@@ -1271,7 +1343,7 @@ func test_mountain_rabbit_victory_preserves_the_pack_and_forest_rabbits() -> voi
 	assert_eq(story.get_node("Encounters").text, "WOLVES LEFT  /  7")
 	assert_true(m.get_node("Wind").playing)
 	load_story()
-	assert_eq(story.mountain.enemies.size(), 9)
+	assert_eq(story.mountain.enemies.size(), 10)
 	assert_eq(story.mountain.target_count(), 7)
 	assert_eq(story.party.item_count(&"raw_rabbit_meat"), 1)
 	assert_eq(story.party.item_count(&"rabbit_hide"), 1)
@@ -1328,7 +1400,7 @@ func test_wolf_job_boss_battle_bandage_and_reward_survive_reload() -> void:
 	assert_true(m.get_node("Wind").playing)
 	load_story()
 	assert_eq(story.mountain.target_count(), 0)
-	assert_eq(story.mountain.enemies.size(), 3)
+	assert_eq(story.mountain.enemies.size(), 4)
 	for item in battle.drops:
 		assert_eq(story.party.item_count(item), battle.drops[item])
 		assert_eq(story.party.use_item(item, yui), 0)
@@ -1705,10 +1777,16 @@ func test_beach_boss_guard_rewards_and_outing_reset() -> void:
 	assert_true(await wait_until(func(): return story.mode == story.Mode.BATTLE, 3.0))
 	var fight = story.battle
 	assert_has(["Sand Crab", "Hermit Crab"], fight.active_title)
+	var guard := "sand_crab" if fight.active_title == "Sand Crab" else "hermit_crab"
+	var sprite: AnimatedSprite2D = fight.get_node("Enemy")
+	assert_same(sprite.sprite_frames, load("res://assets/battlers/%s.tres" % guard))
+	assert_eq(sprite.scale, Vector2(2, 2))
 	assert_eq(fight.get_node("%Pips").target, StoryBattleRound.CRAB_HP)
 	fight.round_data._hit_enemy(999)
 	fight._after_bump()
 	assert_eq(fight.active_title, "Giant Crab")
+	assert_same(sprite.sprite_frames, preload("res://assets/battlers/giant_crab.tres"))
+	assert_eq(sprite.scale, Vector2(2, 2))
 	assert_eq(fight.round_data.health, beach.boss.health - 1)
 	fight.round_data._hit_enemy(999)
 	fight._play_again()

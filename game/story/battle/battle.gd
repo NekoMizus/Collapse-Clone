@@ -83,7 +83,7 @@ func _layout_board() -> void:
 		Ability.BLEED:
 			limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
 		Ability.FLEE:
-			limit.text = "Each rise, the rabbit hits an ally or flees (1 in 5)."
+			limit.text = "Each rise, the enemy hits an ally or flees (1 in 5)."
 		Ability.SPLIT:
 			limit.text = "Each rise, the bat splits its hit between two allies."
 		Ability.POISON:
@@ -237,6 +237,7 @@ func _show_enemy(title: String, frames: SpriteFrames) -> void:
 	match frames.get_frame_texture(&"idle_down", 0).get_width():
 		16: $Enemy.scale = Vector2.ONE * 5
 		32: $Enemy.scale = Vector2.ONE * 3
+		56: $Enemy.scale = Vector2.ONE * 2
 
 
 func _sync_hud() -> void:
@@ -244,9 +245,9 @@ func _sync_hud() -> void:
 	var battle := round_data as StoryBattleRound
 	if battle.boss_health:
 		if battle.settings.ability == Ability.PINCH:
-			_show_enemy("Sand Crab", preload("res://assets/overworld/monsters/sand_crab.tres"))
+			_show_enemy("Sand Crab", preload("res://assets/battlers/sand_crab.tres"))
 		else:
-			_show_enemy("Hermit Crab", preload("res://assets/overworld/monsters/hermit_crab.tres"))
+			_show_enemy("Hermit Crab", preload("res://assets/battlers/hermit_crab.tres"))
 		$Ticket/EnemyRole.text = "GIANT CRAB  •  %d HP" % battle.boss_health
 	else:
 		_show_enemy(enemy_title, enemy_frames)
@@ -369,7 +370,7 @@ func _sync_controls() -> void:
 	$Toolbar.visible = not overlay.visible
 	if overlay.visible:
 		focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
-		$Overlay.show_results(round_data, ends_opening)
+		$Overlay.show_results(round_data, ends_opening, active_title)
 
 
 func _open_bag() -> void:
