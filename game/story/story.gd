@@ -1145,7 +1145,7 @@ func _enter_town(saved := {}) -> void:
 		door = Town.HOUSES.find_key(guild.room)
 		_show_guild_header()
 	_switch_field(town)
-	var start := Vector2i(Town.GATE, Town.SIZE.y - 3) if from_wood else door + Vector2i.DOWN
+	var start := Town.FROM_WOOD if from_wood else door + Vector2i.DOWN
 	town.facing = saved.get("facing", Vector2i.UP if from_wood else Vector2i.DOWN)
 	town.cat_facing = town.facing
 	town.place_party(saved.get("cell", start), saved.get("cat", start + Vector2i.RIGHT), saved.get("followers", []))

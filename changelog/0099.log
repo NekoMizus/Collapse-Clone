@@ -1,0 +1,20 @@
+Bring the Swanheart layout to Southgate
+
+The Guild now sits on an island with three stone bridges. Cross west
+for the forge and bakery, east for the apothecary, or south for the
+market, sparring grounds, farm and road to Alderfall Wood.
+
+Reconnected the Guild and all seven existing shops and homes. Leaving
+each room puts the party outside its own door. Both lanes of the south
+gate lead to Alderfall. The north gate stays locked. The east and west
+roads have signs and dialogue until the neighboring towns are built.
+Players can also inspect the four extra cottage doors.
+
+Moved the townspeople, sparring teams and hidden potion to match the
+new streets. If an old save puts Yui or Kuro on an obstacle, the party
+regroups outside the Guild. Updated the directions and town previews.
+
+The layered Tiled source builds the saved Godot scene with animated
+Rosebank tiles. Reimporting the map reproduced the scene byte for byte.
+All 285 GUT tests passed in a clean copy, including checks for walkable
+routes, full-party returns, bridge crossings and older saves.

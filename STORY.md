@@ -70,9 +70,10 @@ wishes she were in Stoica's place.
 
 The medieval kingdom is sizeable and walled. Place the Guild near the middle,
 slightly toward the outer walls, so members can reach destinations throughout
-the kingdom and a little way beyond the gates in reasonable time. The Guild stands in [Southgate](art/previews/southgate/southgate.png). The north gate
+the kingdom and a little way beyond the gates in reasonable time. The Guild stands
+on an island in [Southgate](art/previews/southgate/southgate.png). The north gate
 is barred. The south road leads through the limestone wall into Alderfall
-Wood. Grassland to the east leaves room for more towns inside the walls.
+Wood. The east and west roads leave room for more towns inside the walls.
 
 Guild members live where they work. Everyone pitches in around the building.
 The Beast Division is the branch assigned to monsters and animals. It shares
@@ -164,8 +165,9 @@ the right of the Guild Hall entrance. The Guild posts three random jobs
 each day. Reopening the board or loading a save keeps the same choices.
 Pick one or close the board to decide later.
 
-Walk south through the hall doors, follow the cobblestones east to the
-main road and turn south. The gate leads to Alderfall Wood.
+Walk south through the hall doors, go around the fountain and cross the
+south bridge. Follow the cobblestones through the market to the open gate
+for Alderfall Wood.
 
 | Destination | Route and objective | Guild reward |
 | --- | --- | --- |

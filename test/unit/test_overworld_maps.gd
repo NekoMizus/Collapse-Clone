@@ -39,6 +39,32 @@ func test_every_walkable_southgate_cell_connects_to_the_guild() -> void:
 			isolated.append(at)
 	assert_true(isolated.is_empty(), str(isolated))
 	for door: Vector2i in town.HOUSES:
+		assert_false(town.can_enter(door))
 		assert_has(visited, door + Vector2i.DOWN)
+		assert_has(visited, door + Vector2i.ONE, "Kuro's return tile at " + str(door))
 	for lane in [town.GATE, town.GATE + 1]:
 		assert_has(visited, Vector2i(lane, town.SIZE.y - 1))
+		assert_has(visited, Vector2i(lane, 3))
+	for y in [town.SIDE_ROAD, town.SIDE_ROAD + 1]:
+		assert_has(visited, Vector2i(0, y))
+		assert_has(visited, Vector2i(town.SIZE.x - 1, y))
+	assert_has(visited, Vector2i(60, 48), "farm entrance")
+	assert_has(visited, Vector2i(12, 48), "training yard entrance")
+
+
+func test_swanheart_bridges_and_walls_match_the_painted_map() -> void:
+	var town := Town.instantiate()
+	add_child_autofree(town)
+	assert_eq(town.ground.get_used_rect(), Rect2i(Vector2i.ZERO, town.SIZE))
+	assert_eq(Vector2i(town.camera.limit_right, town.camera.limit_bottom), town.SIZE * 16)
+	var bridges: TileMapLayer = town.get_node("Crossings")
+	var water: TileMapLayer = town.get_node("Water")
+	assert_eq(bridges.get_used_cells().size(), 3 * 2 * 4)
+	for at in bridges.get_used_cells():
+		assert_true(town.can_enter(at), str(at))
+		assert_ne(water.get_cell_source_id(at), -1)
+	for at in water.get_used_cells():
+		assert_eq(town.can_enter(at), bridges.get_cell_source_id(at) != -1, str(at))
+	for x in town.SIZE.x:
+		assert_false(town.can_enter(Vector2i(x, 2)))
+		assert_eq(town.can_enter(Vector2i(x, town.SIZE.y - 1)), x in [town.GATE, town.GATE + 1])

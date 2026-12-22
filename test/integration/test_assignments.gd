@@ -60,12 +60,12 @@ func test_southgate_round_trip_without_job() -> void:
 	assert_true(village.loop)
 	assert_same(music.get_stream_playback(), playback)
 	assert_true(music.playing)
-	assert_false(town.can_enter(Vector2i(Town.GATE, 1)))
-	assert_true(town.can_enter(Vector2i(45, 10)))
-	for door in Town.SHOPS:
-		assert_false(town.can_enter(door))
-		assert_true(town.can_enter(door + Vector2i.DOWN))
-	town.place_party(Vector2i(Town.GATE, 23), Vector2i(Town.GATE, 22))
+	assert_eq(town.cell, Town.GUILD + Vector2i.DOWN)
+	for at in Town.LANDMARKS:
+		assert_false(town.can_enter(at))
+		assert_true(town.can_enter(at + Vector2i.DOWN))
+	var exit := Vector2i(Town.GATE, Town.SIZE.y - 1)
+	town.place_party(exit, exit + Vector2i.UP)
 	town.walk(Vector2i.DOWN)
 	var wood = story.forest
 	assert_same(story.field, wood)
@@ -80,6 +80,8 @@ func test_southgate_round_trip_without_job() -> void:
 	wood.place_party(Vector2i(14, 0), Vector2i(14, 1))
 	wood.walk(Vector2i.UP)
 	assert_same(story.field, town)
+	assert_eq(town.cell, Town.FROM_WOOD)
+	assert_eq(town.facing, Vector2i.UP)
 	assert_same(music.stream, village)
 	playback = music.get_stream_playback()
 	town.place_party(Town.GUILD + Vector2i.DOWN, Town.GUILD + Vector2i.ONE)
@@ -88,6 +90,87 @@ func test_southgate_round_trip_without_job() -> void:
 	assert_same(music.stream, village)
 	assert_same(music.get_stream_playback(), playback)
 	assert_true(story.guild.exploring)
+
+
+func test_both_gate_lanes_and_side_roads_with_a_full_party() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	story._enter_town()
+	var town: Town = story.town
+	for lane in 2:
+		var north := Vector2i(Town.GATE + lane, 3)
+		town.place_party(north, north + Vector2i.DOWN)
+		assert_false(town.walk(Vector2i.UP))
+		town.interact()
+		story.dialogue.finish_line()
+		assert_string_contains(story.dialogue.line_label.text, "north gate’s locked")
+		story._advance()
+		for direction in [Vector2i.LEFT, Vector2i.RIGHT]:
+			var edge := Vector2i(0 if direction == Vector2i.LEFT else Town.SIZE.x - 1, Town.SIDE_ROAD + lane)
+			town.place_party(edge, edge - direction)
+			assert_false(town.walk(direction))
+			assert_same(story.field, town)
+			assert_eq(town.cell, edge)
+			assert_eq(story.mode, story.Mode.MESSAGE)
+			story.dialogue.finish_line()
+			assert_string_contains(story.dialogue.line_label.text, "West road" if edge.x == 0 else "East road")
+			story._advance()
+		var south := Vector2i(Town.GATE + lane, Town.SIZE.y - 1)
+		town.place_party(south, south + Vector2i.UP)
+		town.walk(Vector2i.DOWN)
+		assert_same(story.field, story.forest)
+		assert_eq(story.forest.cell, Vector2i(14, 2))
+		story.forest.place_party(Vector2i(14, 0), Vector2i(14, 1))
+		story.forest.walk(Vector2i.UP)
+		assert_same(story.field, town)
+		assert_eq(town.cell, Town.FROM_WOOD)
+		assert_eq(town.followers.size(), 2)
+		var occupied := {}
+		for at in [town.cell, town.cat_cell] + town.follower_cells():
+			assert_true(town.can_enter(at))
+			assert_false(occupied.has(at))
+			occupied[at] = true
+
+
+func test_walk_from_alderfall_over_the_south_bridge_to_the_guild() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	story._enter_town()
+	story._enter_wood()
+	story.forest.place_party(Vector2i(14, 0), Vector2i(14, 1))
+	story.forest.walk(Vector2i.UP)
+	var town: Town = story.town
+	# Pass the stalls and cross the lake, then go around the east of the fountain.
+	for stop: Vector2i in [Vector2i(36, 27), Vector2i(38, 27), Vector2i(38, 23),
+			Vector2i(36, 23), Town.GUILD + Vector2i.DOWN]:
+		var delta := stop - town.cell
+		for step in absi(delta.x) + absi(delta.y):
+			assert_true(town.walk(delta.sign()))
+			town._physics_process(town.STEP_TIME)
+		assert_eq(town.cell, stop)
+	town.walk(Vector2i.UP)
+	assert_same(story.field, story.guild)
+	assert_eq(story.guild.room, story.guild.HALL)
+
+
+func test_every_southgate_interior_has_a_return_door() -> void:
+	story.party.unlock(StoryParty.Character.PATRICIA)
+	story._enter_town()
+	var town: Town = story.town
+	assert_eq(Town.HOUSES.size(), story.guild.TOWN_ROOMS.size())
+	for room: String in story.guild.TOWN_ROOMS:
+		assert_has(Town.HOUSES.values(), room)
+		var door: Vector2i = Town.HOUSES.find_key(room)
+		var step := door + Vector2i.DOWN
+		town.place_party(step, step + Vector2i.RIGHT)
+		town.walk(Vector2i.UP)
+		assert_same(story.field, story.guild)
+		assert_eq(story.guild.room, room)
+		story.guild.walk(Vector2i.DOWN)
+		assert_same(story.field, town)
+		assert_eq(town.cell, step, room)
+		assert_eq(town.cat_cell, step + Vector2i.RIGHT, room)
+		assert_eq(town.followers.size(), 2)
+		for at in town.follower_cells():
+			assert_true(town.can_enter(at), room)
 
 
 func test_mission_details_match_the_four_fields() -> void:
@@ -360,18 +443,19 @@ func test_full_party_traces_turns_and_keeps_formation_across_maps_and_saves() ->
 	var patricia = town.followers[1]
 	assert_same(stoica.sprite_frames, preload("res://assets/overworld/party/stoica.tres"))
 	assert_same(patricia.sprite_frames, preload("res://assets/overworld/party/patricia.tres"))
-	town.place_party(Vector2i(16, 10), Vector2i(15, 10))
-	assert_eq(town.follower_cells(), [Vector2i(14, 10), Vector2i(13, 10)])
+	var start := Vector2i(38, 29)
+	town.place_party(start, start + Vector2i.LEFT)
+	assert_eq(town.follower_cells(), [start + 2 * Vector2i.LEFT, start + 3 * Vector2i.LEFT])
 	town.walk(Vector2i.DOWN)
 	town._physics_process(town.STEP_TIME * 0.5)
-	assert_eq(stoica.position, town._feet(Vector2i(14, 10)) + Vector2(8, 0))
+	assert_eq(stoica.position, town._feet(start + 2 * Vector2i.LEFT) + Vector2(8, 0))
 	assert_eq(patricia.animation, &"walk_right")
 	town._physics_process(town.STEP_TIME * 0.5)
 	town.walk(Vector2i.DOWN)
 	town._physics_process(town.STEP_TIME)
 	assert_eq(stoica.animation, &"idle_right")
 	assert_eq(patricia.animation, &"idle_right")
-	assert_eq(town.follower_cells(), [Vector2i(16, 10), Vector2i(15, 10)])
+	assert_eq(town.follower_cells(), [start, start + Vector2i.LEFT])
 	story._save_checkpoint()
 	load_story()
 	assert_eq(story.town.follower_cells(), town.follower_cells())
@@ -394,7 +478,7 @@ func test_party_can_double_back_without_covering_yui_on_an_open_road() -> void:
 	story.party.unlock(StoryParty.Character.PATRICIA)
 	story._enter_town()
 	var town = story.town
-	town.place_party(Vector2i(16, 10), Vector2i(15, 10))
+	town.place_party(Vector2i(38, 29), Vector2i(37, 29))
 	town.walk(Vector2i.LEFT)
 	town._physics_process(town.STEP_TIME)
 	var seen := {}
@@ -450,7 +534,7 @@ func test_held_walk_waits_until_bram_finishes_leaving_the_tile() -> void:
 func test_held_walk_carries_fractional_steps_at_low_speed_levels() -> void:
 	story._enter_town()
 	var town = story.town
-	town.place_party(Vector2i(36, 10), Vector2i(35, 10))
+	town.place_party(Vector2i(13, 20), Vector2i(12, 20))
 	for character in [StoryParty.Character.YUI, StoryParty.Character.STOICA]:
 		story.party.skills_for(character).earn(&"speed", 10)
 	var start: Vector2 = town.player.position
@@ -734,10 +818,12 @@ func test_walk_from_bens_door_to_iris_and_read_their_album() -> void:
 	var town: Town = story.town
 	var start := Town.BEN_HOUSE + Vector2i.DOWN
 	town.place_party(start, start + Vector2i.LEFT)
+	assert_true(town.walk(Vector2i.DOWN))
+	town._physics_process(town.STEP_TIME)
 	for x in range(start.x, Town.IRIS_HOUSE.x):
 		assert_true(town.walk(Vector2i.RIGHT))
 		town._physics_process(town.STEP_TIME)
-		assert_eq(town.streets.get_cell_source_id(town.cell), 0)
+		assert_eq(town.get_node("Lanes").get_cell_source_id(town.cell), 0)
 	assert_true(town.walk(Vector2i.UP))
 	town._physics_process(town.STEP_TIME)
 	assert_eq(town.cell, Town.IRIS_HOUSE + Vector2i.DOWN)
@@ -757,8 +843,8 @@ func test_walk_from_bens_door_to_iris_and_read_their_album() -> void:
 
 func test_older_southgate_saves_clear_the_moved_game_and_new_house() -> void:
 	story.party.unlock(StoryParty.Character.PATRICIA)
-	for obstacle in [Town.PITCH + Vector2i(1, 2), Town.IRIS_HOUSE, Town.IRIS_HOUSE + Vector2i(4, 0)]:
-		# Load with Yui, Kuro or a companion on the old lawn.
+	for obstacle in [Town.PITCH + Vector2i(1, 4), Town.IRIS_HOUSE, Vector2i(24, 10), Town.BARREL]:
+		# Load with Yui, Kuro or a companion on a flag, cottage, lake or barrel.
 		for distance in 3:
 			var at: Vector2i = obstacle + distance * Vector2i.DOWN
 			story._enter_town({"cell": at, "cat": at + Vector2i.UP, "followers": [at + 2 * Vector2i.UP]})
@@ -925,14 +1011,15 @@ func test_sparring_teams_jog_in_place_and_leave_the_street_open() -> void:
 			if actor.is_playing():
 				runners[actor] = actor.position
 	assert_eq(runners.size(), 10)
-	for x in range(32, Town.SIZE.x):
-		assert_true(town.can_enter(Vector2i(x, 10)))
-	assert_eq(Town.PITCH.y, 4)
-	for x in range(Town.PITCH.x, Town.SIZE.x):
-		assert_true(town.can_enter(Vector2i(x, 3)))
-		assert_true(town.can_enter(Vector2i(x, 12)))
+	for x in range(12, 26):
+		assert_true(town.can_enter(Vector2i(x, 50)))
+		assert_true(town.can_enter(Vector2i(x, 51)))
+	for y in range(47, 51):
+		assert_true(town.can_enter(Vector2i(12, y)))
 	for at: Vector2i in Town.DRILL:
-		assert_true(at.y >= 4 and at.y < 12)
+		assert_true(Rect2i(Town.PITCH, Vector2i(17, 10)).has_point(at))
+		var name_on_field: String = Town.DRILL[at].get("name", Town.DRILL[at].pose)
+		assert_eq(town.get_node(name_on_field).position, town._feet(at))
 		if Town.DRILL[at].pose.ends_with("flag"):
 			town.place_party(at + Vector2i.DOWN, at + 2 * Vector2i.DOWN)
 			town.facing = Vector2i.UP

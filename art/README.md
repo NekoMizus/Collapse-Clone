@@ -261,11 +261,12 @@ The [Aseprite master](source/overworld/forest_tiles.aseprite) has a named slice 
 ## Editing overworld maps in Tiled
 
 Open a source map in Tiled 1.12.2. The embedded tilesets reference the game's PNGs.
-Godot applies the final colors with shaders. The game loads the saved scenes directly.
+Southgate uses the Rosebank colors directly. Godot applies the other outdoor
+palettes with shaders. The game loads the saved scenes directly.
 
 | Source | Godot scene | Layers that block movement |
 | --- | --- | --- |
-| [town.tmj](source/maps/town.tmj) | [Southgate](../game/story/overworld/southgate/town.tscn) | Buildings and the bases of Trees |
+| [town.tmj](source/maps/town.tmj) | [Southgate](../game/story/overworld/southgate/town.tscn) | Collision, plus actors in the town script |
 | [beach.tmj](source/maps/beach.tmj) | [Shellbell Beach](../game/story/overworld/beach/beach.tscn) | Water, Dunes and Palms |
 | [mountain.tmj](source/maps/mountain.tmj) | [White Wolf Mountain and its side cave](../game/story/overworld/whitewolf/mountain.tscn) | Rocks and CaveWalls |
 | [den.tmj](source/maps/den.tmj) | [Bear Cave](../game/story/overworld/whitewolf/den.tscn) | Walls and Crystals |
@@ -286,30 +287,33 @@ and layer names. Use horizontal or vertical flips. Choose the full scenery
 pieces for multi-cell trees and the summit den.
 
 Enable **Spawns** in Tiled to see placement points. Keep node names in sync
-with Godot. Materials, animations, cameras and the training pitch live in
-the scenes. Doors, gates, interactive props and NPC dialogue have matching
+with Godot. Materials, actor animations and cameras live in the scenes.
+Doors, gates, interactive props and NPC dialogue have matching
 cells in the field scripts. Update those coordinates too if moving them.
 Alderfall and the indoor rooms are edited directly in Godot.
 
 ## Southgate
 
-[See the town at 2×](previews/southgate/southgate.png). Edit the 16 × 16 pixel grids in
-[export_town.py](tools/export_town.py) and run `python3 art/tools/export_town.py`
-with ImageMagick installed to rebuild [the atlas](../assets/overworld/southgate/town.png)
-and [Godot TileSet](../assets/overworld/southgate/town.tres). Each tile has three
-ink colors and transparency. The rows contain street and wall pieces, roofs,
-signs and props, then paired roof corners. Flip the corners for right eaves.
+[See the town at 2×](previews/southgate/southgate.png). The 74 × 58
+[Swanheart layout](source/maps/town.tmj) uses Pocket Parade’s
+[Rosebank atlas](../assets/overworld/southgate/rosebank.png) and matching
+[Godot TileSet](../assets/overworld/southgate/rosebank.tres). Each 16 × 16
+tile has up to three visible colors. The four extra rows at the bottom of
+the atlas stagger the water and ripple cycles. Keep the animation frames
+and durations in sync between the embedded tileset and the Godot resource.
+The older `export_town.py` builds the retired town sheet.
 
-[The layout](source/maps/town.tmj) uses Alderfall meadow, flower and tree tiles.
-The Guild overlooks a cobbled plaza. Bram follows the Streets layer near
-the crossroads.
+Paint static obstacles on the hidden **Collision** layer. Keep all three
+bridge decks and the two lanes under the south gate clear. The town script
+reserves cells for the family, the practice teams and Bram. Bram follows
+the **Streets** layer beside the Guild fountain.
 
-On the lower street, [Nora](previews/southgate/nora_house.png) keeps ferns
+Near the farm, [Nora](previews/southgate/nora_house.png) keeps ferns
 by her open windows. Outside, [Poppy and Milo play keep-away with their
 dad, Theo](previews/southgate/noras_family.gif). [Ben](previews/southgate/ben_house.png)
-keeps his shutters closed against the morning noise. Follow the cobbles east
-to [Iris’s cottage](previews/southgate/iris_cottage.png). Her purple roof has
-a round dormer and wisteria under the eaves. [Inside](previews/southgate/iris_house.png),
+keeps his shutters closed against the morning noise. Follow the northwest lane east
+to [Iris’s cottage](previews/southgate/iris_cottage.png). Wisteria hangs
+under the eaves. [Inside](previews/southgate/iris_house.png),
 the same vines hang above her books and bed. Inspect the album on the table
 for a memory of the two neighbors as children.
 
@@ -320,7 +324,7 @@ the ball, the dormer, the wisteria, the album and the heart rug from the
 the ball is centered at (8, 8). In [town.gd](../game/story/overworld/southgate/town.gd),
 `PASS_SECONDS` sets the time for one throw. Two throws complete the loop.
 
-Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/southgate/sparring.tres). The [training grounds](previews/southgate/sparring_grounds.png) sit one tile below the north wall towers. The [town scene](../game/story/overworld/southgate/town.tscn) contains the chalk lines, flags and runners. Their dialogue cells are relative to `PITCH` in `town.gd`.
+Run `python3 art/tools/export_sparring.py` with ImageMagick installed to rebuild the [sparring animation](../assets/overworld/southgate/sparring.tres). The [training grounds](previews/southgate/sparring_grounds.png) sit southwest of the lake. The flags and runners use the **Spawns** points. Their dialogue cells are relative to `PITCH` in `town.gd`.
 
 ## White Wolf Mountain
 

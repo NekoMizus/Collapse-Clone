@@ -30,7 +30,7 @@ const VISITORS := {
 	Vector2i(12, 3): ["TRADER", preload("res://assets/overworld/southgate/trader.png"),
 		"Put goods on the bench be|side me. I’ll leave your coins while you sleep."],
 	Vector2i(13, 5): ["BAKER", preload("res://assets/overworld/southgate/baker.png"),
-		"Bring Gel|a|tin to my bak|er|y by the wiz|ard’s tow|er. Look for the loaf!"],
+		"Bring Gel|a|tin to my bak|er|y south of the forge. Look for the loaf!"],
 }
 const HOLT_HOUSE := "Holt’s House"
 const BAKERY := "Bakery"

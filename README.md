@@ -54,13 +54,13 @@ To change when hidden items return, open [hidden_items.tres](game/story/items/hi
 
 ### Crafting in Southgate
 
-On the lower street, enter either shop and face the shopkeeper or counter. Press **X** to see your coins, each recipe’s fee and where to find the materials. Red numbers show what you’re short of. To earn coins overnight, leave spare items on the Guild bench before bed.
+Enter either shop in [Southgate](art/previews/southgate/southgate.png) and face the shopkeeper or counter. Press **X** to see your coins, each recipe’s fee and where to find the materials. Red numbers show what you’re short of. To earn coins overnight, leave spare items on the Guild bench before bed.
 
 **Make one** and **Forge one** each spend the listed coins and materials, put one item in your bag and save immediately. Equipped gear and goods on the bench stay put. To tune fees independently of resale prices, edit `RECIPES` in [story_party.gd](game/story/party/story_party.gd).
 
 ### Flint’s Forge
 
-The [blacksmith](art/previews/southgate/blacksmith.png) works under the blue roof with the anvil sign. The [forge menu](art/previews/ui/forge_menu.png) shows the slot and bonus for each piece. Tap a character’s card to equip it.
+Cross the west bridge from the Guild and look for the [blacksmith](art/previews/southgate/blacksmith.png) by the glowing forge. The [forge menu](art/previews/ui/forge_menu.png) shows the slot and bonus for each piece. Tap a character’s card to equip it.
 
 | Gear | Materials | Coins | Slot and bonus |
 | --- | --- | ---: | --- |
@@ -71,7 +71,7 @@ The [blacksmith](art/previews/southgate/blacksmith.png) works under the blue roo
 
 ### Ivy’s Apothecary
 
-Look for the green roof and flask sign above [Ivy’s shop](art/previews/southgate/apothecary.png). Her [recipe menu](art/previews/ui/medicine_menu.png) lists the effect of each dose.
+Cross the east bridge and look for the green flask sign above [Ivy’s shop](art/previews/southgate/apothecary.png). Her [recipe menu](art/previews/ui/medicine_menu.png) lists the effect of each dose.
 
 | Medicine | Ingredients for one dose | Coins | Effect on one ally |
 | --- | --- | ---: | --- |
