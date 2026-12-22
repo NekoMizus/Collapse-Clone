@@ -1,0 +1,13 @@
+New overworld party sprites
+
+Yui and Riku use design 05. Stoica, Patricia and Kuro use design 01.
+The new sheets keep the same 16 × 16 cells and 160 ms walk timing, so
+the maps and scenes that use the party animations pick up the new art
+without changes to movement. Kuro’s paws now stay on the same ground
+line when he turns sideways.
+
+Replaced the editable Aseprite sources and the walk preview to match
+the game. The art guide lists the palettes and frames to export.
+
+Extended the sprite test to cover Kuro and check ground contact for all
+60 poses. All 285 GUT tests passed in a clean project copy.

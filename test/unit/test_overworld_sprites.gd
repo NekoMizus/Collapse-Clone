@@ -1,7 +1,7 @@
 extends GutTest
 
 const ACCENTS := {
-	"patricia": "f83808", "riku": "686868", "stoica": "5048f8", "yui": "f39bae"
+	"cat": "e88f98", "patricia": "f83808", "riku": "686868", "stoica": "5048f8", "yui": "f39bae"
 }
 
 
@@ -30,14 +30,19 @@ func test_native_sheets_and_godot_animations_match() -> void:
 				var column: int = [0, 1, 0, 2][step]
 				assert_eq(tile.atlas.resource_path, path + ".png")
 				assert_eq(tile.region, Rect2(column * 16, row * 16, 16, 16))
+			var palette := {"00000000": true, "000001ff": true, ACCENTS[actor] + "ff": true}
+			# Kuro's eyes and bell are hidden when he faces away.
+			if actor != "cat" or direction != "up":
+				palette["f89850ff"] = true
 			for column in 3:
+				var pose := image.get_region(Rect2i(column * 16, row * 16, 16, 16))
+				var label := "%s %s pose %d" % [actor, direction, column]
+				assert_eq(pose.get_used_rect().end.y, 16, label + " ground contact")
 				var used := {}
 				for y in 16:
 					for x in 16:
-						var color := image.get_pixel(column * 16 + x, row * 16 + y)
-						used[color.to_html()] = true
-				assert_eq(used, {"00000000": true, "000001ff": true, "f89850ff": true,
-						ACCENTS[actor] + "ff": true}, "%s %s pose %d" % [actor, direction, column])
+						used[pose.get_pixel(x, y).to_html()] = true
+				assert_eq(used, palette, label)
 
 
 func test_slime_cycles_have_three_grounded_poses_per_direction() -> void:

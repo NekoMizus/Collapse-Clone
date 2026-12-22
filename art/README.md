@@ -68,20 +68,21 @@ The [Guild notices](previews/ui/mission_board.png) show the boss’s existing ov
 
 ## Overworld party
 
-[Preview the four walk cycles](previews/overworld/overworld_preview.gif). Each character has a 48 × 64 indexed PNG with 16 × 16 cells. The rows face down, up, left and right. Each row contains the standing pose and two steps. The walking loop plays columns 1, 2, 1, 3 at 160 ms per frame. The feet share a bottom-center anchor at (8, 16).
+[Preview all five party sprites](previews/overworld/overworld_preview.gif). Each character has a 48 × 64 indexed PNG with 16 × 16 cells. The rows face down, up, left and right. Each row contains the standing pose and two steps. The walking loop plays columns 1, 2, 1, 3 at 160 ms per frame. The feet share a bottom-center anchor at (8, 16).
 
-| Character | Pose reference on the supplied Characters sheet¹ | Identifying details | Accent | Editable source |
+| Character | Identifying details | Accent | Sheet | Editable source |
 | --- | --- | --- | --- | --- |
-| Patricia | Row 18, wide-brimmed walker | Jeweled tiara, long hair and neck bow | Red `#F83808` | [Aseprite](source/overworld/patricia_overworld.aseprite) |
-| Riku | Row 70, blue-clad short-haired walker | Cat-eared hood, sword and raised tail | Gray `#686868` | [Aseprite](source/overworld/riku_overworld.aseprite) |
-| Stoica | Row 8, brown bobbed figure | Floppy ears, wand and bell sleeves | Blue `#5048F8` | [Aseprite](source/overworld/stoica_overworld.aseprite) |
-| Yui | Row 23, twin-bun walker | Pigtails, hair clips and wheeled skates | Pink `#F39BAE` | [Aseprite](source/overworld/yui_overworld.aseprite) |
+| Yui | Long pigtails, cheek patch and skates | Pink `#F39BAE` | [PNG](../assets/overworld/party/yui.png) | [Aseprite](source/overworld/yui_overworld.aseprite) |
+| Stoica | Floppy ears, wand and bell sleeves | Blue `#5048F8` | [PNG](../assets/overworld/party/stoica.png) | [Aseprite](source/overworld/stoica_overworld.aseprite) |
+| Patricia | Jeweled tiara, long hair and neck bow | Red `#F83808` | [PNG](../assets/overworld/party/patricia.png) | [Aseprite](source/overworld/patricia_overworld.aseprite) |
+| Riku | Cat-eared hood, scarf and sword | Gray `#686868` | [PNG](../assets/overworld/party/riku.png) | [Aseprite](source/overworld/riku_overworld.aseprite) |
+| Kuro (Riku’s cat form) | Black fur, rose collar and bell | Rose `#E88F98` | [PNG](../assets/overworld/party/cat.png) | [Aseprite](source/overworld/cat_overworld.aseprite) |
 
-¹ Count character rows from one, starting with the first red-capped figure. Built-in ImageGen supplied standing studies from the four project portraits. The game poses were drawn on the native grid in Aseprite. Patricia’s tiara and hair share a layer, and Riku’s hood can be edited separately from the sword and tail. The PNGs use the reference figures’ ink `#000001`, skin `#F89850`, one accent and a transparent index. Yui’s pink comes from her [character block](../assets/blocks/yui.png).
+The 2-bit PNGs use transparent index 0, ink `#000001`, skin `#F89850` and one accent. Kuro uses the skin color for his eyes and bell.
+
+Each Aseprite file has four walk tags. The first and third frames of each tag share the standing pose through linked cels. To rebuild the PNG, export frames 1, 2, 4 / 5, 6, 8 / 9, 10, 12 / 13, 14, 16 in three columns without trimming or padding. Keep the four palette entries in order when packing the PNG at 2 bits per pixel.
 
 For Godot, assign the character’s [SpriteFrames resource](../assets/overworld/party/) to an AnimatedSprite2D. Play `idle_down` or `walk_down`, substituting `up`, `left` or `right` for the other facings. With Centered enabled, an Offset of (0, -8) places the node origin at the feet.
-
-Kuro, Yui’s black cat, uses the same bottom-center pivot, four facings and walk timing. Its amber eyes and rose collar distinguish the head and neck at map scale. [Editable cat frames](source/overworld/cat_overworld.aseprite) · [Godot animations](../assets/overworld/party/cat.tres)
 
 ## Ember Slime rescue
 
