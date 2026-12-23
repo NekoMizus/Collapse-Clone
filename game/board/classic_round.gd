@@ -7,6 +7,7 @@ const ROWS := ClassicSettings.DEFAULT_GRID_Y
 const TARGET := ClassicSettings.DEFAULT_ROWS
 const ROW_SECONDS := 60.0 / ClassicSettings.DEFAULT_RISE_SPEED
 const OPENING_ROWS := 3
+const OpposedRows := preload("res://game/board/opposed_rows.gd")
 const MIN_GROUP := 3
 const BLOCK_POINTS := 100
 const SWEEP_BONUS := 1000
@@ -36,6 +37,7 @@ var row_seconds: float:
 # and the top bit marks a blank. The whole byte travels with the block.
 var cells := PackedByteArray()
 var incoming := PackedByteArray()
+var risers: OpposedRows
 var score := 0
 var bumps := 0
 var elapsed := 0.0
@@ -62,8 +64,10 @@ var _bomb_rng: RandomNumberGenerator
 var _block_set: BlockSet
 
 
-func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set := BlockSet.SQUARES) -> void:
+func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set := BlockSet.SQUARES, two_sided := false) -> void:
 	settings = encounter.duplicate(true) if encounter else ClassicSettings.new()
+	if two_sided:
+		risers = OpposedRows.new(settings.grid_x)
 	_block_set = block_set
 	if random_seed >= 0:
 		_rng.seed = random_seed
@@ -72,21 +76,21 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 	black_bomb_radius = clampi(bomb_settings.radius, 1, 31)
 	if bomb_settings.force_opening_bomb and not incoming.is_empty():
 		cells[-2 * settings.grid_x + (settings.grid_x >> 1)] = BLACK_BOMB
+	if risers:
+		risers.measure(cells)
 	_refresh_hint()
 
 
 func _deal_opening() -> void:
 	cells.resize(settings.grid_x * settings.grid_y)
-	for y in range(settings.grid_y - OPENING_ROWS, settings.grid_y):
-		var row := _color_row()
-		if y == settings.grid_y - 1:
-			# Give every opening a legal move.
-			var x := _rng.randi_range(0, settings.grid_x - MIN_GROUP)
-			row[x + 1] = row[x]
-			row[x + 2] = row[x]
-		for x in settings.grid_x:
-			cells[y * settings.grid_x + x] = row[x]
+	var depth := mini(OPENING_ROWS, (settings.grid_y - 1) >> 1) if risers else OPENING_ROWS
+	for y in range(settings.grid_y - depth, settings.grid_y):
+		_deal_opening_row(y, y == settings.grid_y - 1)
 	incoming = _color_row()
+	if risers:
+		for y in depth:
+			_deal_opening_row(y, y == 0)
+		risers.incoming = _color_row()
 	if _block_set != BlockSet.SQUARES:
 		_shape_rng = RandomNumberGenerator.new()
 		_shape_rng.seed = _rng.state
@@ -95,6 +99,18 @@ func _deal_opening() -> void:
 		_bomb_rng.seed = _rng.state ^ 0xB04B
 		_deal_shapes(cells)
 		_deal_shapes(incoming)
+		if risers:
+			_deal_shapes(risers.incoming)
+
+
+func _deal_opening_row(y: int, ensure_match: bool) -> void:
+	var row := _color_row()
+	if ensure_match:
+		var x := _rng.randi_range(0, settings.grid_x - MIN_GROUP)
+		row[x + 1] = row[x]
+		row[x + 2] = row[x]
+	for x in settings.grid_x:
+		cells[y * settings.grid_x + x] = row[x]
 
 
 func _draw_color() -> int:
@@ -348,6 +364,23 @@ func _settle() -> void:
 	moved_from.clear()
 	var settled := PackedByteArray()
 	settled.resize(cells.size())
+	_pack_columns(settled, false)
+	if risers:
+		_pack_columns(settled, true)
+		if state == State.LOST:
+			# Horizontal compaction would overlap the stacks. Keep both
+			# sets of blocks visible instead of overwriting a destination.
+			moved_from.clear()
+			return
+		risers.measure(settled)
+		if risers.smallest_gap == 0:
+			state = State.LOST
+	cells = settled
+
+
+func _pack_columns(settled: PackedByteArray, from_top: bool) -> void:
+	var first_row := 0 if from_top else settings.grid_y - 1
+	var step := 1 if from_top else -1
 	# Pack each half toward the center. Within a column, keep the vertical order.
 	@warning_ignore("integer_division")
 	var middle := settings.grid_x / 2
@@ -357,22 +390,26 @@ func _settle() -> void:
 		var edge: int = -1 if direction < 0 else settings.grid_x
 		var column := middle if direction > 0 else left_destination
 		for x in range(center, edge, direction):
-			var bottom := settings.grid_y - 1
-			for y in range(settings.grid_y - 1, -1, -1):
+			var boundary := risers.top_heights[x] if risers else 0
+			var end_row := boundary if from_top else boundary - 1
+			var target_row := first_row
+			for y in range(first_row, end_row, step):
 				var source := y * settings.grid_x + x
 				if cells[source] == 0:
 					continue
-				var dest := bottom * settings.grid_x + column
+				var dest := target_row * settings.grid_x + column
+				if from_top and settled[dest]:
+					state = State.LOST
+					return
 				settled[dest] = cells[source]
 				if dest != source:
 					moved_from[dest] = source
-				bottom -= 1
-			if bottom < settings.grid_y - 1:
+				target_row += step
+			if target_row != first_row:
 				column += direction
 		# On odd boards either half can fill the single center column.
 		if direction > 0 and column == middle and settings.grid_x % 2 == 1:
 			left_destination = middle
-	cells = settled
 
 
 func advance(seconds: float) -> void:
@@ -397,12 +434,17 @@ func bump() -> void:
 	if state != State.PLAYING:
 		return
 	elapsed = 0.0
-	if top_row_occupied():
+	# A pair closes two spaces. Contact and overlap both lose, even on the final push.
+	var blocked := risers.smallest_gap <= 2 if risers else top_row_occupied()
+	if blocked:
 		state = State.LOST
 		_refresh_hint()
 		return
-	cells = cells.slice(settings.grid_x)
-	cells.append_array(incoming)
+	if risers:
+		cells = risers.push(cells, incoming)
+	else:
+		cells = cells.slice(settings.grid_x)
+		cells.append_array(incoming)
 	bumps += 1
 	drop_index = -1
 	moved_from.clear()
@@ -410,6 +452,8 @@ func bump() -> void:
 		state = State.WON
 	else:
 		incoming = _new_row()
+		if risers:
+			risers.incoming = _new_row()
 	_refresh_hint()
 
 

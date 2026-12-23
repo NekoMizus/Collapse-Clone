@@ -1,0 +1,20 @@
+Relapse joins Arcade
+
+Relapse uses Classic’s timer, matches, bombs, hints and scoring. Each
+push brings in a row from the top and another from the bottom. Both
+trays fill together. Tap either one, click Push both or press Space to
+advance the pair early.
+
+After a clear, blocks return to their own edge. The top and bottom
+stacks can pass the middle in different columns. You lose the round
+when they meet in the same column, even during a sideways slide. The
+board tracks each gap separately so gravity stays correct after a clear.
+Red outlines mark the gaps the next push would close.
+
+Added a guided first level, 11 regular levels with separate unlocks,
+and a preview in the Arcade instructions. All five styles fit on the
+menu together.
+
+All 304 GUT tests passed in a clean project copy. Also ran a seeded
+simulation through levels 2 to 12, checking block counts and gaps after
+each move. All 11 reached their row-pair goals.

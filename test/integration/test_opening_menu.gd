@@ -79,7 +79,7 @@ func key(code: Key) -> void:
 
 func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), 4)
+	assert_eq(menu.choices.get_child_count(), 5)
 	await click(menu.choices.get_child(style_index))
 
 
@@ -1083,3 +1083,62 @@ func play_picture(moves: Array) -> void:
 		var point: Vector2 = board.global_position + board._position_for(index) + Vector2(16, 16)
 		await click_at(point)
 		board._process(1.0)
+
+
+func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
+	await open_grid(4)
+	await click(menu.choices.get_child(0).get_child(0))
+	var arcade = menu.game
+	var top: PackedByteArray = arcade.round_data.risers.incoming.duplicate()
+	assert_true(arcade.top_button.disabled)
+	await click(arcade.top_button)
+	await key(KEY_SPACE)
+	arcade._process(100.0)
+	assert_eq(arcade.round_data.bumps, 0)
+	await finish_tutorial_clears()
+	assert_false(arcade.top_button.disabled)
+	await click(arcade.get_node("%Restart"))
+	assert_eq(arcade.round_data.risers.incoming, top)
+	await finish_tutorial_clears()
+	await click(arcade.top_button)
+	assert_eq(arcade.round_data.state, ClassicRound.State.WON)
+	assert_eq(arcade.round_data.cells.slice(0, 12), top)
+	assert_eq(profile.levels_cleared(&"relapse"), 1)
+	await click(arcade.get_node("%PlayAgain"))
+	await click(menu.choices.get_child(0).get_child(1))
+	arcade = menu.game
+	var game: ClassicRound = arcade.round_data
+	assert_eq(game.settings.rows, 22)
+	assert_eq(game.settings.rise_speed, 8.5)
+	assert_false(arcade.get_node("%LimitLine").visible)
+	arcade._process(game.row_seconds * 0.5)
+	assert_gt(arcade.top_reveal.size.x, 0.0)
+	assert_eq(arcade.top_reveal.size.x, arcade.reveal.size.x)
+	await click(arcade.get_node("%Help"))
+	assert_true(arcade.top_button.disabled)
+	assert_string_contains(arcade.guide.get_node("%Goal").text, "22 row pairs")
+	await click(arcade.close_book)
+	for button in [arcade.top_button, arcade.get_node("%TrayButton"), arcade.get_node("%Raise")]:
+		var before := game.bumps
+		var lower := game.incoming.duplicate()
+		top = game.risers.incoming.duplicate()
+		await click(button)
+		assert_eq(game.bumps, before + 1)
+		assert_eq(game.cells.slice(0, 12), top)
+		assert_eq(game.cells.slice(-12), lower)
+		assert_true(arcade.board.rising)
+	await key(KEY_SPACE)
+	assert_eq(game.bumps, 4)
+	assert_eq(game.risers.smallest_gap, 2)
+	assert_eq(game.state, ClassicRound.State.PLAYING)
+	await key(KEY_SPACE)
+	assert_eq(game.state, ClassicRound.State.LOST)
+	assert_eq(arcade.get_node("%ModalTitle").text, "Collision!")
+	await click(arcade.get_node("%PlayAgain"))
+	game = arcade.round_data
+	assert_eq(game.bumps, 0)
+	game.bumps = game.settings.rows - 1
+	arcade._process(game.row_seconds)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"relapse"), 2)
+	assert_eq(profile.levels_cleared(&"classic"), 0)

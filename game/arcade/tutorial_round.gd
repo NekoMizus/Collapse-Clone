@@ -12,17 +12,24 @@ var blast_preview := PackedInt32Array()
 func _init(style: ArcadeStyle, rules: ClassicSettings) -> void:
 	rise_on_clear = style.rise_on_clear
 	drop_on_clear = style.drop_on_clear
-	super(0, rules, BlockSet.SUITS_WITH_BLANKS)
+	super(0, rules, BlockSet.SUITS_WITH_BLANKS, style.two_sided)
 	_mark_target()
 
 
 func _deal_opening() -> void:
+	if risers:
+		for pattern in OPENING:
+			cells.append_array(_row(pattern.reverse()))
+		risers.incoming = _row(ROWS_TO_RAISE[1])
 	cells.resize((settings.grid_y - OPENING.size()) * settings.grid_x)
 	for pattern in OPENING:
 		cells.append_array(_row(pattern))
 	if not rise_on_clear and not drop_on_clear:
 		cells[-settings.grid_x + 1] = BLUE_BOMB
-		cells[-settings.grid_x + 8] = BLACK_BOMB
+		if risers:
+			cells[settings.grid_x + 8] = BLACK_BOMB
+		else:
+			cells[-settings.grid_x + 8] = BLACK_BOMB
 	incoming = _new_row()
 
 

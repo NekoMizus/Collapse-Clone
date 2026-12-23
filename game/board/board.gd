@@ -164,7 +164,8 @@ func _draw() -> void:
 		var pos := _position_for(index)
 		if slide_time > 0:
 			if rising:
-				pos.y += roundi(TILE * remaining)
+				var direction := -1 if round_data.risers and round_data.risers.from_top(index) else 1
+				pos.y += direction * roundi(TILE * remaining)
 			elif index == round_data.drop_index:
 				pos.y = roundf(lerpf(-float(TILE), pos.y, (elapsed / DROP_TIME) ** 2))
 			elif round_data.moved_from.has(index):

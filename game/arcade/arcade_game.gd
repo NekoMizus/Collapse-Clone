@@ -36,7 +36,7 @@ func _create_round() -> ClassicRound:
 	if level == 1:
 		tutorial = Tutorial.new(style, encounter)
 		return tutorial
-	var game := ClassicRound.new(-1, encounter, ClassicRound.BlockSet.SUITS_WITH_BLANKS)
+	var game := ClassicRound.new(-1, encounter, ClassicRound.BlockSet.SUITS_WITH_BLANKS, style.two_sided)
 	game.rise_on_clear = style.rise_on_clear
 	game.drop_on_clear = style.drop_on_clear
 	return game

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/arcade/arcade_game.tscn" id="arcade"]
+[ext_resource type="Script" path="res://game/arcade/relapse_game.gd" id="relapse"]
+
+[node name="RelapseGame" instance=ExtResource("arcade")]
+script = ExtResource("relapse")

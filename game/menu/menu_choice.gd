@@ -48,6 +48,10 @@ func configure(heading: String, detail: String, icon_type: Motif, color_index: i
 func set_monster(frames: SpriteFrames) -> void:
 	monster = frames.get_frame_texture(&"idle_down", 0)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	use_compact_layout()
+
+
+func use_compact_layout() -> void:
 	custom_minimum_size.y = 64
 	$Heading.add_theme_font_size_override("font_size", 21)
 	$Heading.offset_top = 3

@@ -113,22 +113,22 @@ func _layout_board() -> void:
 	$NextLabel.position = Vector2(origin.x - 5, tray_y - 23)
 	%Raise.position.y = tray_y + 3
 	%Hint.position.y = tray_y + 3
-	_resize_preview(rules.grid_x)
+	_resize_preview(rules.grid_x, reveal, next_faces)
 	%Pips.target = rules.rows
 	guide.get_node("%Goal").text = "Raise %d %s to win." % [rules.rows, "row" if rules.rows == 1 else "rows"]
 
 
-func _resize_preview(columns: int) -> void:
-	while next_faces.size() > columns:
-		var excess: TextureRect = next_faces.pop_back()
+func _resize_preview(columns: int, tray: Control, faces: Array[TextureRect]) -> void:
+	while faces.size() > columns:
+		var excess: TextureRect = faces.pop_back()
 		excess.free()
-	while next_faces.size() < columns:
+	while faces.size() < columns:
 		var face := TextureRect.new()
-		face.position.x = next_faces.size() * TILE
+		face.position.x = faces.size() * TILE
 		face.size = Vector2(TILE, TILE)
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		reveal.add_child(face)
-		next_faces.append(face)
+		tray.add_child(face)
+		faces.append(face)
 
 
 func _process(delta: float) -> void:
@@ -188,7 +188,7 @@ func _sync_hud() -> void:
 	%Score.text = _points(round_data.score)
 	%Bumps.text = "%d / %d" % [round_data.bumps, round_data.settings.rows]
 	%Pips.completed = round_data.bumps
-	%LimitLine.visible = round_data.top_row_occupied()
+	%LimitLine.visible = not round_data.risers and round_data.top_row_occupied()
 
 
 func _points(value: int) -> String:

@@ -110,8 +110,12 @@ func _show_page(next: Page, focus_index := 0) -> void:
 					pace = "Timed rows + drops"
 				elif series.is_puzzle:
 					pace = "Limited clicks"
+				elif series.two_sided:
+					pace = "Top + bottom rows"
 				var detail := "%s  ·  %d levels  ·  %d cleared" % [pace, series.level_count, profile.levels_cleared(series.id)]
-				targets.append(_choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series)))
+				var card := _choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series))
+				card.use_compact_layout()
+				targets.append(card)
 		Page.LEVELS:
 			var cleared := mini(profile.levels_cleared(style.id), style.level_count)
 			_heading(style.title, "Choose a level   ·   %d of %d cleared" % [cleared, style.level_count])
