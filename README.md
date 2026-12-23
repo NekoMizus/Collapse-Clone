@@ -14,6 +14,7 @@ In Godot’s FileSystem dock, start in **game** for scenes, scripts and settings
 | Saves, music volume and cursor | [game/autoload/](game/autoload/) |
 | Shared board rules, bombs and standalone Classic | [game/board/](game/board/) · [classic.tscn](game/board/classic.tscn) |
 | Arcade levels and tutorial | [game/arcade/](game/arcade/) · [style settings](game/arcade/styles/) |
+| Battle mode | [Practice scenes and setup](game/practice/) · [Enemy catalog](game/story/battle/enemy_catalog.gd) |
 | Story progression | [game/story/story.gd](game/story/story.gd) · [story notes](STORY.md) |
 | Daily missions | [Board and cards](game/story/missions/) · [Job details and daily selection](game/story/missions/missions.gd) |
 | Maps, movement and NPCs | [game/story/overworld/](game/story/overworld/) · [sprites and tiles](assets/overworld/) |
@@ -116,6 +117,14 @@ After beating Femme Futile, sleep in Yui’s bed and enter the Guild Hall to [me
 
 When companions go upstairs, invite them back in their rooms. In the [upstairs hall](art/previews/southgate/upstairs_hall.png), Patricia’s crown door is on the left, Yui’s bow door is in the middle and Stoica’s moon door is on the right.
 
+## Battle mode
+
+Choose **Battle mode** on the title screen to practice against any enemy or boss. Pick a region, then [select an opponent](art/previews/ui/battle_mode.png) or use **Random Enemy**. Crowns mark bosses. Press **Battle!** to start. Your Story saves and Arcade unlocks stay unchanged.
+
+In [Change Setup](art/previews/ui/battle_setup.png), tap Patricia or Stoica to add them to Yui’s party. Choose a preset to set everyone’s skills, then adjust individual levels with **−** and **+**. Tap the options below to cycle through difficulty, opening, Kuro rescue, special meters and bag contents. Stoica always joins against Femme Futile.
+
+Leave **Seed** blank for a random board or enter up to nine digits. **Rematch** restores the starting party, bag, difficulty and seed. The door icon ends practice even in the Guild Hall. Adaptive difficulty carries over between fights until you leave Battle mode.
+
 ## Bombs
 
 In Arcade styles with rising rows and in Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap the bomb itself to destroy every block of its color on the board. Tapping a regular block in the same horde clears the horde and consumes the bomb without detonating it. Hover to see which blocks will go. The incoming row stays out of the blast.
@@ -202,6 +211,8 @@ godot --headless -s addons/gut/gut_cmdln.gd -gexit
 ```
 
 ## Configuring overworld monsters
+
+Set **Species** to the exact opponent name in the [enemy catalog](game/story/battle/enemy_catalog.gd). Story and Battle mode share the entry’s combat sprite, base HP and encounter rules. The map sprite and movement settings belong to the overworld scene.
 
 Select a monster in the Godot Inspector. **Pursues** lets it chase a visible party independently of its **Movement** setting. Turn pursuit off for a monster that follows its routine even when Yui approaches. Contact still triggers a battle.
 

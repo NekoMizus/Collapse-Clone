@@ -123,7 +123,7 @@ func test_settings_changes_only_the_chosen_story_and_preserves_legacy_progress()
 	var other := {"line": 2, "difficulty": Difficulty.ADAPTIVE, "adaptive_rating": 4}
 	assert_true(profile.save_story(1, older))
 	assert_true(profile.save_story(3, other))
-	await click(menu.choices.get_child(2))
+	await click(menu.choices.get_child(3))
 	var slots := menu.choices.get_node("Difficulty") as HBoxContainer
 	assert_string_contains(slots.get_child(0).text, "Easy")
 	assert_true(slots.get_child(1).disabled)
@@ -141,7 +141,7 @@ func test_settings_changes_only_the_chosen_story_and_preserves_legacy_progress()
 	assert_eq(profile.story_slot(1), older.merged({"difficulty": Difficulty.HARD}))
 	assert_eq(profile.story_slot(2), {})
 	assert_eq(profile.story_slot(3), other)
-	await click(menu.choices.get_child(2))
+	await click(menu.choices.get_child(3))
 	await click(menu.choices.get_node("Difficulty").get_child(2))
 	assert_true(menu.choices.get_child(Difficulty.ADAPTIVE).has_focus())
 	await click(menu.choices.get_child(Difficulty.SCALED))
@@ -256,7 +256,7 @@ func test_beam_counts_across_menu_pages_and_restarts_after_gameplay() -> void:
 
 
 func test_classic_unlocks_on_victory_and_reopens_at_the_next_harder_level() -> void:
-	assert_eq(menu.choices.get_child_count(), 3)
+	assert_eq(menu.choices.get_child_count(), 4)
 	await open_grid()
 	var grid: GridContainer = menu.choices.get_child(0)
 	assert_eq(grid.get_child_count(), 12)
@@ -706,7 +706,7 @@ func test_settings_deletes_the_profile_and_resets_live_and_saved_volume() -> voi
 	for slot in range(1, profile.SLOT_COUNT + 1):
 		assert_true(profile.save_story(slot, {"line": slot}))
 	profile.record_clear(&"classic", 1)
-	await click(menu.choices.get_child(2))
+	await click(menu.choices.get_child(3))
 	var master: HSlider = menu.choices.get_child(0).get_node("Slider")
 	master.value = 0
 	var delete_all: Button = menu.choices.get_node("Delete")
@@ -767,7 +767,7 @@ func test_volume_sliders_apply_immediately_and_reload_independently() -> void:
 	assert_true(theme_player.stream.has_loop())
 	assert_eq(theme_player.bus, &"Music")
 	var title_playback := theme_player.get_stream_playback()
-	await click(menu.choices.get_child(2))
+	await click(menu.choices.get_child(3))
 	assert_eq(theme_player.get_stream_playback(), title_playback)
 	var master: HSlider = menu.choices.get_child(0).get_node("Slider")
 	var music: HSlider = menu.choices.get_child(1).get_node("Slider")
@@ -786,7 +786,7 @@ func test_volume_sliders_apply_immediately_and_reload_independently() -> void:
 	assert_eq(menu.page, menu.Page.HOME)
 	assert_eq(theme_player.get_stream_playback(), title_playback)
 	await relaunch()
-	await click(menu.choices.get_child(2))
+	await click(menu.choices.get_child(3))
 	assert_eq(menu.choices.get_child(0).get_node("Slider").value, 99.0)
 	assert_eq(menu.choices.get_child(1).get_node("Slider").value, 35.0)
 	assert_eq(menu.choices.get_child(2).get_node("Slider").value, 0.0)
@@ -1142,3 +1142,101 @@ func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
 	await relaunch()
 	assert_eq(profile.levels_cleared(&"relapse"), 2)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+
+func test_battle_mode_setup_victory_defeat_and_exit_leave_all_saves_untouched() -> void:
+	for slot in range(1, profile.SLOT_COUNT + 1):
+		assert_true(profile.save_story(slot, {"line": slot, "party": StoryParty.new().snapshot()}))
+	profile.record_clear(&"classic", 1)
+	var before := profile.data.duplicate(true)
+	var saved := FileAccess.get_file_as_bytes(save_path)
+	await click(menu.choices.get_child(2))
+	var practice = menu.game
+	var picker: Control = practice.picker
+	assert_true(menu.get_node("MenuMusic").playing)
+	await click(practice.regions["Mountain"])
+	await click(practice.cards["Alpha Wolf"])
+	await click(picker.get_node("Configure"))
+	var panel: Control = practice.panel
+	await click(panel.member_buttons[StoryParty.Character.STOICA])
+	await click(panel.get_node("Presets").get_child(1))
+	await click(panel.opening)
+	await click(panel.difficulty)
+	await click(panel.specials)
+	await click(panel.rescue)
+	await click(panel.seed_input)
+	for character in "13x7":
+		var typed := InputEventKey.new()
+		typed.unicode = character.unicode_at(0)
+		typed.keycode = typed.unicode as Key
+		typed.pressed = true
+		viewport.push_input(typed, true)
+	await click(panel.get_node("Battle"))
+	var fight = practice.battle
+	assert_true(menu.get_node("MenuMusic").stream_paused)
+	assert_eq(fight.random_seed, 137)
+	assert_eq(fight.enemy_title, "Alpha Wolf")
+	assert_true(fight.party.special_ready(StoryParty.Character.STOICA))
+	assert_eq(fight.party.member_hp(StoryParty.Character.YUI), 50)
+	assert_eq(fight.round_data.damage_dealt, 1)
+	assert_eq(fight.round_data.max_health, 216)
+	assert_false(fight.allow_kuro_rescue)
+	# Finish by clicking a real match, including the Panic drop and result overlay.
+	fight.round_data.health = 1
+	var index: int = fight.round_data._best_group[0]
+	var width: int = fight.round_data.settings.grid_x
+	var cell := Vector2(index % width, floori(float(index) / width))
+	await click_at(fight.board.get_global_transform() * ((cell + Vector2(0.5, 0.5)) * fight.TILE))
+	assert_eq(fight.round_data.state, ClassicRound.State.WON)
+	await click(fight.get_node("%PlayAgain"))
+	fight = practice.battle
+	assert_eq(fight.round_data.health, 215)
+	fight.round_data.state = ClassicRound.State.LOST
+	fight._sync_controls()
+	await get_tree().process_frame
+	await click(fight.get_node("Overlay/Note/Summary/ChangeSetup"))
+	assert_true(panel.visible)
+	assert_false(menu.get_node("MenuMusic").stream_paused)
+	await click(panel.get_node("Battle"))
+	await click(practice.battle.get_node("%Escape"))
+	assert_true(picker.visible)
+	assert_true(practice.cards["Alpha Wolf"].has_focus())
+	assert_eq(practice.candidates.size(), 3)
+	await click(picker.get_node("Battle"))
+	practice.battle.round_data.state = ClassicRound.State.FLED
+	practice.battle._sync_controls()
+	await get_tree().process_frame
+	await click(practice.battle.get_node("Overlay/Note/Summary/ChooseEnemy"))
+	assert_true(picker.visible)
+	await key(KEY_ESCAPE)
+	assert_null(menu.game)
+	assert_true(menu.choices.get_child(2).has_focus())
+	assert_eq(profile.data, before)
+	assert_eq(FileAccess.get_file_as_bytes(save_path), saved)
+
+
+func test_battle_mode_has_keyboard_and_controller_focus_routes() -> void:
+	var body: Rect2 = menu.get_node("Page/Body").get_global_rect()
+	for choice in menu.choices.get_children():
+		assert_true(body.encloses(choice.get_global_rect()))
+	await key(KEY_DOWN)
+	for button in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
+		for down in [true, false]:
+			var event := InputEventJoypadButton.new()
+			event.button_index = button
+			event.pressed = down
+			viewport.push_input(event, true)
+		await get_tree().process_frame
+	assert_not_null(menu.game)
+	if not menu.game:
+		return
+	var practice = menu.game
+	assert_true(practice.cards["Fern Slime"].has_focus())
+	for i in 7:
+		await key(KEY_DOWN)
+	assert_eq(practice.setup.opponent, "Alpha Wolf")
+	assert_gt(practice.get_node("Page/Picker/Scroll").scroll_vertical, 0)
+	await key(KEY_RIGHT)
+	assert_true(practice.get_node("Page/Picker/Battle").has_focus())
+	await key(KEY_ENTER)
+	assert_not_null(practice.battle)

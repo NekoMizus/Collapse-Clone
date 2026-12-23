@@ -68,11 +68,9 @@ func _show_page(next: Page, focus_index := 0) -> void:
 	$Page/Back.visible = not home
 	$Page/Subtitle.visible = not home
 	$Page/Title.add_theme_font_size_override("font_size", 68 if home else 54)
-	$Page/Body.offset_top = 309 if home else 260
 	var compact := page in [Page.SETTINGS, Page.DIFFICULTY, Page.STYLES]
-	if compact:
-		$Page/Body.offset_top = 232
-	choices.add_theme_constant_override("separation", 8 if compact else 14)
+	$Page/Body.offset_top = 296 if home else (232 if compact else 260)
+	choices.add_theme_constant_override("separation", 8 if compact or home else 14)
 	$Page/Body.scroll_vertical = 0
 	var targets: Array[Control] = []
 	match page:
@@ -82,8 +80,14 @@ func _show_page(next: Page, focus_index := 0) -> void:
 					Choice.Motif.STORY, 0, _show_page.bind(Page.SLOTS)))
 			targets.append(_choice(choices, "Arcade mode", "Clear blocks and unlock new levels.",
 					Choice.Motif.ARCADE, 1, _show_page.bind(Page.STYLES)))
+			var practice := _choice(choices, "Battle mode", "Practice against any enemy or boss.",
+					Choice.Motif.DIFFICULTY, 0, _start_practice)
+			practice.set_monster(preload("res://assets/overworld/monsters/slime_red.tres"))
+			targets.append(practice)
 			targets.append(_choice(choices, "Settings", "Adjust volume, Story difficulty and save data.",
 					Choice.Motif.SETTINGS, 2, _show_page.bind(Page.SETTINGS)))
+			for card in targets:
+				card.use_compact_layout()
 		Page.SLOTS:
 			_heading("Story mode", "Choose a save slot")
 			for i in profile.SLOT_COUNT:
@@ -386,11 +390,19 @@ func _start_level(level: int) -> void:
 	_enter_game(arcade)
 
 
-func _enter_game(scene: Control) -> void:
+func _start_practice() -> void:
+	var practice = load("res://game/practice/practice_mode.tscn").instantiate()
+	practice.return_requested.connect(_return_from_game.bind(Page.HOME, 2))
+	practice.fighting_changed.connect($MenuMusic.set_stream_paused)
+	_enter_game(practice, true)
+
+
+func _enter_game(scene: Control, keep_music := false) -> void:
 	$BeamTimer.stop()
 	$MagicBeam.stop()
 	$HoverSparkle.stop()
-	$MenuMusic.stop()
+	if not keep_music:
+		$MenuMusic.stop()
 	$Page.hide()
 	$Paper.hide()
 	game = scene
@@ -406,7 +418,8 @@ func _return_from_game(destination: Page, focus_index: int) -> void:
 	$Page.show()
 	_show_page(destination, focus_index)
 	_play_navigation_chime(BACK_CHIME)
-	$MenuMusic.play()
+	if not $MenuMusic.playing:
+		$MenuMusic.play()
 	$BeamTimer.start()
 
 
@@ -414,7 +427,7 @@ func _back() -> void:
 	match page:
 		Page.SLOTS: _show_page(Page.HOME, 0)
 		Page.STYLES: _show_page(Page.HOME, 1)
-		Page.SETTINGS: _show_page(Page.HOME, 2)
+		Page.SETTINGS: _show_page(Page.HOME, 3)
 		Page.DIFFICULTY:
 			if profile.story_slot(_difficulty_slot).is_empty():
 				_show_page(Page.SLOTS, _difficulty_slot - 1)

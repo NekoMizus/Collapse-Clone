@@ -1,26 +1,16 @@
 [gd_scene format=4]
 
-[ext_resource type="SpriteFrames" path="res://assets/battlers/giant_crab.tres" id="battle_giant_crab"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/hermit_crab.tres" id="battle_hermit_crab"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/sandcastle_mimic.tres" id="battle_sandcastle_mimic"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/sand_crab.tres" id="battle_sand_crab"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/seagull.tres" id="battle_seagull"]
 [ext_resource type="Script" path="res://game/story/overworld/beach/beach.gd" id="beach"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/giant_crab.tres" id="giant_crab"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/giant_crab_encounter.tres" id="giant_crab_rules"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/hermit_crab.tres" id="hermit_crab"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/hermit_crab_encounter.tres" id="hermit_crab_rules"]
 [ext_resource type="Material" path="res://game/story/overworld/beach/beach_ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://assets/overworld/beach/palm.png" id="palm"]
 [ext_resource type="Texture2D" path="res://assets/overworld/beach/parasol.png" id="parasol"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/sandcastle_mimic.tres" id="sandcastle_mimic"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/sandcastle_mimic_encounter.tres" id="sandcastle_mimic_rules"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/sand_crab.tres" id="sand_crab"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/sand_crab_encounter.tres" id="sand_crab_rules"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/seagull.tres" id="seagull"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/seagull_encounter.tres" id="seagull_rules"]
 [ext_resource type="Texture2D" path="res://assets/overworld/beach/shore.png" id="shore"]
 [ext_resource type="Texture2D" path="res://assets/overworld/beach/towel.png" id="towel"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/yui.tres" id="yui"]
@@ -149,9 +139,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Sand Crab"
-battler = ExtResource("battle_sand_crab")
-encounter = ExtResource("sand_crab_rules")
+species = "Sand Crab"
 roam_radius = 2
 
 [node name="HermitCrab" type="AnimatedSprite2D" parent="Shore" unique_id=635512911]
@@ -161,9 +149,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Hermit Crab"
-battler = ExtResource("battle_hermit_crab")
-encounter = ExtResource("hermit_crab_rules")
+species = "Hermit Crab"
 roam_radius = 2
 
 [node name="Seagull" type="AnimatedSprite2D" parent="Shore" unique_id=493618844]
@@ -173,10 +159,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Seagull"
-battler = ExtResource("battle_seagull")
-health = 40
-encounter = ExtResource("seagull_rules")
+species = "Seagull"
 movement = 3
 patrol_offsets = Array[Vector2i]([Vector2i(9, 1), Vector2i(0, 0)])
 
@@ -187,10 +170,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Sandcastle Mimic"
-battler = ExtResource("battle_sandcastle_mimic")
-health = 54
-encounter = ExtResource("sandcastle_mimic_rules")
+species = "Sandcastle Mimic"
 pursues = false
 movement = 1
 
@@ -202,10 +182,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Giant Crab"
-battler = ExtResource("battle_giant_crab")
-health = 42
-encounter = ExtResource("giant_crab_rules")
+species = "Giant Crab"
 roam_radius = 2
 
 [node name="SandCrab2" type="AnimatedSprite2D" parent="Shore" unique_id=540963028]
@@ -215,9 +192,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Sand Crab"
-battler = ExtResource("battle_sand_crab")
-encounter = ExtResource("sand_crab_rules")
+species = "Sand Crab"
 roam_radius = 2
 
 [node name="HermitCrab2" type="AnimatedSprite2D" parent="Shore" unique_id=1860965684]
@@ -227,9 +202,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Hermit Crab"
-battler = ExtResource("battle_hermit_crab")
-encounter = ExtResource("hermit_crab_rules")
+species = "Hermit Crab"
 roam_radius = 2
 
 [node name="Seagull2" type="AnimatedSprite2D" parent="Shore" unique_id=1063042534]
@@ -239,9 +212,6 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Seagull"
-battler = ExtResource("battle_seagull")
-health = 40
-encounter = ExtResource("seagull_rules")
+species = "Seagull"
 movement = 3
 patrol_offsets = Array[Vector2i]([Vector2i(5, 4), Vector2i(0, 0)])

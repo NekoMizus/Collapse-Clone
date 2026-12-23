@@ -14,6 +14,7 @@ const FemmeRound := preload("res://game/story/battle/femme_round.gd")
 const BattleBoard := preload("res://game/story/battle/battle_board.gd")
 
 var clock: FemmeRound
+var random_seed := -1
 var allow_kuro_rescue := false
 var transformation: Tween
 var party := StoryParty.new()
@@ -27,6 +28,16 @@ var active_title: String
 var resume_after_bag := false
 var defeat_fade: Tween
 var ends_opening := false
+
+
+func configure_opponent(enemy: OverworldMonster) -> void:
+	encounter = enemy.encounter
+	enemy_title = enemy.title
+	enemy_health = enemy.health
+	enemy_frames = enemy.battler
+	if encounter.ability == Ability.TIME:
+		$BattleMusic.stream = load("res://assets/audio/music/urban_boss_battle.ogg")
+		$BattleMusic.volume_db = -27
 
 
 func _ready() -> void:
@@ -48,10 +59,10 @@ func _ready() -> void:
 func _create_round() -> ClassicRound:
 	var battle: StoryBattleRound
 	if encounter.ability == Ability.TIME:
-		clock = FemmeRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue, difficulty)
+		clock = FemmeRound.new(enemy_health, encounter, random_seed, party, opening, allow_kuro_rescue, difficulty)
 		battle = clock
 	else:
-		battle = StoryBattleRound.new(enemy_health, encounter, -1, party, opening, allow_kuro_rescue, difficulty)
+		battle = StoryBattleRound.new(enemy_health, encounter, random_seed, party, opening, allow_kuro_rescue, difficulty)
 	opening = StoryBattleRound.Opening.NEUTRAL
 	battle.party_member_hit.connect(_on_party_member_hit)
 	battle.poison_removed_block.connect(_on_poison_removed_block)
@@ -74,36 +85,11 @@ func _layout_board() -> void:
 	var matches := guide.get_node("Cover/Matches")
 	var limit := guide.get_node("Cover/Rows/LimitHint")
 	limit.add_theme_font_size_override("font_size", 14)
-	match encounter.ability:
-		Ability.TIME:
-			matches.get_node("SweepHint").text = "5 rises each • Classic → Strategy → Panic"
-			guide.get_node("%Goal").text = "Defeat Femme Futile."
-			limit.text = "Strategy adds two damaging rows. Other switches freeze attacks for 3s while rows rise."
-			return
-		Ability.BLEED:
-			limit.text = "Bleeding costs 1 HP per second for 5s. A Bandage stops it."
-		Ability.FLEE:
-			limit.text = "Each rise, the enemy hits an ally or flees (1 in 5)."
-		Ability.SPLIT:
-			limit.text = "Each rise, the bat splits its hit between two allies."
-		Ability.POISON:
-			limit.text = "Poison (1 in 5) eats a block every 2s. Heal to cure it."
-		Ability.REGENERATE:
-			limit.text = "The frog heals 2 HP after every hit it survives."
-		Ability.DOUBLE_STRIKE:
-			limit.text = "The bear hits twice as hard on 1 in 5 attacks."
-		Ability.PINCH:
-			limit.text = "Each rise destroys the hit ally’s largest group, even a pair."
-		Ability.SHELL_GUARD:
-			limit.text = "After a hit, the hermit doubles defence for your next attack."
-		Ability.STEAL:
-			limit.text = "Each rise, the gull has a 1 in 5 chance to steal a consumable."
-		Ability.SANDCASTLE:
-			limit.text = "A sandcastle hides all blocks for 3 rises. Matches still work."
-		Ability.SUMMON_CRAB:
-			limit.text = "Each hit summons a crab. Defeat it to reach the boss again."
-		_:
-			limit.text = "Each rise hits one ally. Slime locks their blocks for 3 rises."
+	limit.text = StoryBattleRound.Catalog.HINTS[encounter.ability]
+	if encounter.ability == Ability.TIME:
+		matches.get_node("SweepHint").text = "5 rises each • Classic → Strategy → Panic"
+		guide.get_node("%Goal").text = "Defeat Femme Futile."
+		return
 	matches.get_node("SweepHint").text = "Suited faces and purple suits earn XP."
 	guide.get_node("%Goal").text = "Reduce enemy HP to 0.\nCrits deal double damage."
 
@@ -370,7 +356,11 @@ func _sync_controls() -> void:
 	$Toolbar.visible = not overlay.visible
 	if overlay.visible:
 		focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
-		$Overlay.show_results(round_data, ends_opening, active_title)
+		_show_results()
+
+
+func _show_results() -> void:
+	$Overlay.show_results(round_data, ends_opening, active_title)
 
 
 func _open_bag() -> void:

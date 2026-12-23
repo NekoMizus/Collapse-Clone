@@ -485,8 +485,7 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 		femme_event.configure_battle(battle, party)
 	battle.difficulty = StoryDifficulty.new(difficulty, battle.party, adaptive_rating)
 	battle.allow_kuro_rescue = rescue_seen
-	battle.encounter = enemy.encounter
-	battle.enemy_title = enemy.title
+	battle.configure_opponent(enemy)
 	if field == mountain:
 		battle.encounter_title = "Mountain encounter"
 	elif field == den:
@@ -494,14 +493,12 @@ func _start_battle(enemy: OverworldMonster, opening := StoryBattleRound.Opening.
 	elif field == beach:
 		battle.encounter_title = "Beach encounter"
 	battle.ends_opening = not forest.revisit and enemy.name == EMBER
-	battle.enemy_health = enemy.health
 	var has_intro := false
 	if _is_mission_boss():
 		guild_lines = MissionBoss.intro(job, enemy, party)
 		has_intro = not guild_lines.is_empty()
 	if not has_intro:
 		battle.opening = opening
-	battle.enemy_frames = enemy.battler
 	battle.finished.connect(_finish_battle, CONNECT_ONE_SHOT)
 	$Window.hide()
 	dialogue.hide()

@@ -20,9 +20,10 @@ const SLIME_DURATION := 3
 const STEAL_ODDS := 5
 const SAND_DURATION := 3
 const SAND_PERIOD := 6
-const CRAB_HP := 18
-const SAND_CRAB := preload("res://game/story/battle/encounters/sand_crab_encounter.tres")
-const HERMIT_CRAB := preload("res://game/story/battle/encounters/hermit_crab_encounter.tres")
+const Catalog := preload("res://game/story/battle/enemy_catalog.gd")
+const CRAB_HP := Catalog.CRAB_HP
+const SAND_CRAB := Catalog.FOES["Sand Crab"].rules
+const HERMIT_CRAB := Catalog.FOES["Hermit Crab"].rules
 
 class Bleed:
 	var ticks := 5
@@ -34,6 +35,7 @@ var last_hit_bleed := false
 var party: StoryParty
 var difficulty: StoryDifficulty
 var hp_lost := 0
+var damage_dealt := 0
 var clears := 0
 var blocks_cleared := 0
 var opening: Opening
@@ -143,6 +145,7 @@ func dismiss_riku() -> void:
 
 func _hit_enemy(damage: int) -> void:
 	last_hit_dealt = mini(health, damage)
+	damage_dealt += last_hit_dealt
 	health -= last_hit_dealt
 	last_healed = 0
 	if last_hit_dealt == 0:

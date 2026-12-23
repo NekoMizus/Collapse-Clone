@@ -6,14 +6,9 @@
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/yui.tres" id="yui"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/slime_green.tres" id="green"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/slime_green.tres" id="battle_green"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/slime_blue.tres" id="blue"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/slime_blue.tres" id="battle_blue"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/slime_red.tres" id="red"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/slime_red.tres" id="battle_red"]
 
-[ext_resource type="Resource" path="res://game/story/battle/encounters/dew_encounter.tres" id="dew_rules"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/ember_encounter.tres" id="ember_rules"]
 
 [ext_resource type="TileSet" path="res://assets/overworld/alderfall/forest.tres" id="tiles"]
 [ext_resource type="Material" path="res://game/story/overworld/alderfall/forest_ink.tres" id="ink"]
@@ -65,9 +60,7 @@ sprite_frames = ExtResource("green")
 animation = &"idle_down"
 autoplay = "idle_down"
 script = ExtResource("enemy")
-title = "Fern Slime"
-battler = ExtResource("battle_green")
-health = 48
+species = "Fern Slime"
 
 [node name="BlueSlime" type="AnimatedSprite2D" parent="Alderfall"]
 position = Vector2(136, 352)
@@ -76,10 +69,7 @@ sprite_frames = ExtResource("blue")
 animation = &"idle_down"
 autoplay = "idle_down"
 script = ExtResource("enemy")
-title = "Dew Slime"
-battler = ExtResource("battle_blue")
-health = 60
-encounter = ExtResource("dew_rules")
+species = "Dew Slime"
 
 [node name="RedSlime" type="AnimatedSprite2D" parent="Alderfall"]
 position = Vector2(248, 176)
@@ -88,7 +78,4 @@ sprite_frames = ExtResource("red")
 animation = &"idle_down"
 autoplay = "idle_down"
 script = ExtResource("enemy")
-title = "Ember Slime"
-battler = ExtResource("battle_red")
-health = 72
-encounter = ExtResource("ember_rules")
+species = "Ember Slime"

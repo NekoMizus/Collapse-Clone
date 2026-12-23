@@ -25,8 +25,7 @@ func _ready() -> void:
 	older.position = CLOCK
 	older.hide()
 	add_child(older)
-	nurse.title = "Femme Futile"
-	nurse.battler = preload("res://assets/battlers/succubus_nurse.tres")
+	nurse.species = OverworldMonster.Catalog.FEMME
 	nurse.sprite_frames = preload("res://assets/overworld/monsters/succubus_nurse.tres")
 	nurse.offset.y = -8
 	nurse.position = Vector2(136, 168)
@@ -131,9 +130,6 @@ func configure_battle(battle: Control, party: StoryParty) -> void:
 	FemmeRound.prepare(nurse, team)
 	battle.party = team
 	battle.encounter_title = "Stolen time"
-	var music := battle.get_node("BattleMusic") as AudioStreamPlayer
-	music.stream = load("res://assets/audio/music/urban_boss_battle.ogg")
-	music.volume_db = -27
 
 
 func outcome(victory: bool, team: StoryParty, party: StoryParty) -> Array[Dictionary]:

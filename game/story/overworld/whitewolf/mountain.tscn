@@ -1,25 +1,20 @@
 [gd_scene format=4]
 
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/alpha.tres" id="alpha"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/alpha_encounter.tres" id="alpha_rules"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/wolf.tres" id="battler"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/wolf_howl_distant.ogg" id="distant"]
 [ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
 [ext_resource type="PackedScene" path="res://game/story/overworld/fox.tscn" id="fox"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/wolf_howl.ogg" id="howl"]
 [ext_resource type="Material" path="res://game/story/overworld/whitewolf/mountain_ink.tres" id="ink"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/alpha.tres" id="leader"]
 [ext_resource type="Script" path="res://game/story/overworld/whitewolf/mountain.gd" id="mountain"]
 [ext_resource type="PackedScene" path="res://game/story/overworld/rabbit.tscn" id="rabbit"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/wolf_howl_rising.ogg" id="rising"]
-[ext_resource type="SpriteFrames" path="res://assets/battlers/fox_snow.tres" id="snow_battler"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/fox_snow.tres" id="snow_fox"]
 [ext_resource type="Texture2D" path="res://assets/overworld/whitewolf/terrain.png" id="terrain"]
 [ext_resource type="TileSet" path="res://assets/overworld/whitewolf/tiles.tres" id="tiles"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/mountain_wind.ogg" id="wind"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/wolf.tres" id="wolf"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/wolf_encounter.tres" id="wolf_rules"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/yui.tres" id="yui"]
 
 [sub_resource type="AudioStreamRandomizer" id="calls"]
@@ -109,9 +104,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="AlphaWolf" type="AnimatedSprite2D" parent="Pass" unique_id=1297404064]
 texture_filter = 1
@@ -122,10 +115,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Alpha Wolf"
-battler = ExtResource("leader")
-health = 72
-encounter = ExtResource("alpha_rules")
+species = "Alpha Wolf"
 movement = 2
 
 [node name="CaveEntrance" type="Sprite2D" parent="Pass" unique_id=1103192256]
@@ -159,9 +149,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="Wolf2" type="AnimatedSprite2D" parent="Pass" unique_id=882934540]
 position = Vector2(264, 336)
@@ -170,9 +158,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="Wolf3" type="AnimatedSprite2D" parent="Pass" unique_id=111287322]
 position = Vector2(88, 320)
@@ -181,9 +167,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="Wolf4" type="AnimatedSprite2D" parent="Pass" unique_id=48531118]
 position = Vector2(168, 224)
@@ -192,9 +176,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="Wolf5" type="AnimatedSprite2D" parent="Pass" unique_id=1570212272]
 position = Vector2(344, 208)
@@ -203,9 +185,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="Wolf6" type="AnimatedSprite2D" parent="Pass" unique_id=246529089]
 position = Vector2(280, 112)
@@ -214,9 +194,7 @@ animation = &"idle_left"
 autoplay = "idle_left"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "White Wolf"
-battler = ExtResource("battler")
-encounter = ExtResource("wolf_rules")
+species = "White Wolf"
 
 [node name="Rabbit0" parent="Pass" unique_id=1896060808 instance=ExtResource("rabbit")]
 position = Vector2(104, 432)
@@ -230,8 +208,7 @@ position = Vector2(264, 240)
 [node name="SnowFox" parent="Pass" unique_id=25101724 instance=ExtResource("fox")]
 position = Vector2(216, 448)
 sprite_frames = ExtResource("snow_fox")
-title = "Snow Fox"
-battler = ExtResource("snow_battler")
+species = "Snow Fox"
 
 [node name="Wind" type="AudioStreamPlayer" parent="." unique_id=1524796445]
 stream = ExtResource("wind")

@@ -2,6 +2,7 @@ class_name StoryParty
 extends RefCounted
 
 signal roster_changed
+signal item_consumed
 signal status_changed(character: int)
 
 # Character IDs are also the color IDs carried by Classic board cells.
@@ -267,13 +268,17 @@ func _remove_item(item: StringName, quantity := 1) -> void:
 		_items.erase(item)
 
 
+static func is_consumable(item: StringName) -> bool:
+	var definition := ITEM_DATABASE[item]
+	if definition.key_item or definition.gear_slot != GearSlot.NONE:
+		return false
+	return definition.heal_hp > 0 or definition.restore_special > 0 or item == &"bandage" or item in BOMBS
+
+
 func steal_consumable(rng: RandomNumberGenerator) -> StringName:
 	var choices: Array[StringName] = []
 	for item in _items:
-		var definition := ITEM_DATABASE[item]
-		if definition.key_item or definition.gear_slot != GearSlot.NONE:
-			continue
-		if definition.heal_hp > 0 or definition.restore_special > 0 or item == &"bandage" or item in BOMBS:
+		if is_consumable(item):
 			choices.append(item)
 	if choices.is_empty():
 		return &""
@@ -425,6 +430,7 @@ func spend_bandage() -> bool:
 	if not item_count(&"bandage"):
 		return false
 	_remove_item(&"bandage")
+	item_consumed.emit()
 	return true
 
 
@@ -432,6 +438,7 @@ func spend_bomb(item: StringName) -> bool:
 	if item not in BOMBS or item_count(item) == 0:
 		return false
 	_remove_item(item)
+	item_consumed.emit()
 	return true
 
 
@@ -464,6 +471,7 @@ func use_item(item: StringName, character: int) -> int:
 	if gain == Vector2i.ZERO:
 		return 0
 	_remove_item(item)
+	item_consumed.emit()
 	if gain.x > 0:
 		_heal_to(character, member_hp(character) + gain.x)
 	if gain.y > 0:

@@ -35,6 +35,21 @@ movie_writer/movie_file="/home/neko/Videos/Godot/video.avi"
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[input]
+
+ui_accept={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":4194309),
+Object(InputEventKey,"device":-1,"keycode":4194310),
+Object(InputEventKey,"device":-1,"keycode":32),
+Object(InputEventJoypadButton,"device":-1,"button_index":0)]
+}
+ui_cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":4194305),
+Object(InputEventJoypadButton,"device":-1,"button_index":1)]
+}
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

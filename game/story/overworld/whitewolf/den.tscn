@@ -1,18 +1,14 @@
 [gd_scene format=4]
 
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/bat.tres" id="bat"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/bat_encounter.tres" id="bat_rules"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/bear.tres" id="bear"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/bear_encounter.tres" id="bear_rules"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/cat.tres" id="cat"]
 [ext_resource type="Script" path="res://game/story/overworld/whitewolf/den.gd" id="den"]
 [ext_resource type="Texture2D" path="res://assets/overworld/whitewolf/den.png" id="detail"]
 [ext_resource type="Script" path="res://game/story/overworld/overworld_monster.gd" id="enemy"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/frog.tres" id="frog"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/frog_encounter.tres" id="frog_rules"]
 [ext_resource type="Material" path="res://game/story/overworld/whitewolf/mountain_ink.tres" id="ink"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/monsters/snake.tres" id="snake"]
-[ext_resource type="Resource" path="res://game/story/battle/encounters/snake_encounter.tres" id="snake_rules"]
 [ext_resource type="TileSet" path="res://assets/overworld/whitewolf/tiles.tres" id="tiles"]
 [ext_resource type="SpriteFrames" path="res://assets/overworld/party/yui.tres" id="yui"]
 
@@ -86,10 +82,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Cave Bat"
-battler = ExtResource("bat")
-health = 36
-encounter = ExtResource("bat_rules")
+species = "Cave Bat"
 roam_radius = 2
 
 [node name="Bat2" type="AnimatedSprite2D" parent="Den" unique_id=1494024739]
@@ -99,10 +92,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Cave Bat"
-battler = ExtResource("bat")
-health = 36
-encounter = ExtResource("bat_rules")
+species = "Cave Bat"
 roam_radius = 2
 
 [node name="Snake" type="AnimatedSprite2D" parent="Den" unique_id=2118840206]
@@ -112,9 +102,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Cave Snake"
-battler = ExtResource("snake")
-encounter = ExtResource("snake_rules")
+species = "Cave Snake"
 roam_radius = 2
 
 [node name="Snake2" type="AnimatedSprite2D" parent="Den" unique_id=1334259380]
@@ -124,9 +112,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Cave Snake"
-battler = ExtResource("snake")
-encounter = ExtResource("snake_rules")
+species = "Cave Snake"
 roam_radius = 2
 
 [node name="Frog" type="AnimatedSprite2D" parent="Den" unique_id=1322653236]
@@ -136,10 +122,7 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Cave Frog"
-battler = ExtResource("frog")
-health = 36
-encounter = ExtResource("frog_rules")
+species = "Cave Frog"
 roam_radius = 2
 
 [node name="Bear" type="AnimatedSprite2D" parent="Den" unique_id=118873057]
@@ -151,8 +134,5 @@ animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
 script = ExtResource("enemy")
-title = "Bear"
-battler = ExtResource("bear")
-health = 96
-encounter = ExtResource("bear_rules")
+species = "Bear"
 movement = 2

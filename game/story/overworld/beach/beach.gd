@@ -20,8 +20,6 @@ func _ready() -> void:
 	_block_tiles($Shore/Dunes)
 	_block_tiles($Shore/Palms)
 	blocked[ground.local_to_map($Shore/Parasol.position - Vector2(0, 8))] = true
-	for crab in [$Shore/SandCrab, $Shore/HermitCrab, $Shore/SandCrab2, $Shore/HermitCrab2]:
-		crab.health = StoryBattleRound.CRAB_HP
 	setup_encounters()
 	arrive()
 

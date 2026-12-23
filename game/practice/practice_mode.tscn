@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/practice/practice_mode.gd" id="mode"]
+[ext_resource type="Script" path="res://game/practice/setup_panel.gd" id="setup"]
+[ext_resource type="Script" path="res://game/menu/menu_ornaments.gd" id="art"]
+[ext_resource type="Texture2D" path="res://assets/ui/parade_paper.png" id="paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSerif-Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/ui/parade_star.png" id="star"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/menu_select.wav" id="select"]
+
+[node name="Practice" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("mode")
+
+[node name="Select" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+stream = ExtResource("select")
+volume_db = -14.0
+
+[node name="Paper" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("paper")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Page" type="Control" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -448.0
+offset_top = -360.0
+offset_right = 448.0
+offset_bottom = 360.0
+script = ExtResource("art")
+
+[node name="Title" type="Label" parent="Page"]
+offset_top = 5.0
+offset_right = 896.0
+offset_bottom = 61.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.338, 0.235, 0.317, 1)
+theme_override_colors/font_shadow_color = Color(0.885, 0.696, 0.732, 1)
+theme_override_constants/shadow_offset_y = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Battle mode"
+
+[node name="Back" type="Button" parent="Page"]
+offset_left = 65.0
+offset_top = 23.0
+offset_right = 180.0
+offset_bottom = 61.0
+text = "‹  Back"
+
+[node name="Picker" type="Control" parent="Page"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Regions" type="HBoxContainer" parent="Page/Picker"]
+offset_left = 69.0
+offset_top = 121.0
+offset_right = 827.0
+offset_bottom = 160.0
+theme_override_constants/separation = 9
+
+[node name="Scroll" type="ScrollContainer" parent="Page/Picker"]
+offset_left = 63.0
+offset_top = 175.0
+offset_right = 389.0
+offset_bottom = 584.0
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Margin" type="MarginContainer" parent="Page/Picker/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 5
+
+[node name="Enemies" type="VBoxContainer" parent="Page/Picker/Scroll/Margin"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Preview" type="Panel" parent="Page/Picker"]
+offset_left = 410.0
+offset_top = 179.0
+offset_right = 827.0
+offset_bottom = 579.0
+
+[node name="Name" type="Label" parent="Page/Picker/Preview"]
+offset_top = 12.0
+anchor_right = 1.0
+offset_bottom = 51.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Region" type="Label" parent="Page/Picker/Preview"]
+offset_top = 51.0
+anchor_right = 1.0
+offset_bottom = 75.0
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="LeftStar" type="TextureRect" parent="Page/Picker/Preview"]
+offset_left = 90.0
+offset_top = 131.0
+offset_right = 116.0
+offset_bottom = 157.0
+texture = ExtResource("star")
+expand_mode = 1
+
+[node name="RightStar" type="TextureRect" parent="Page/Picker/Preview"]
+offset_left = 302.0
+offset_top = 131.0
+offset_right = 328.0
+offset_bottom = 157.0
+texture = ExtResource("star")
+expand_mode = 1
+
+[node name="Portrait" type="AnimatedSprite2D" parent="Page/Picker/Preview"]
+position = Vector2(209, 144)
+
+[node name="Stats" type="Label" parent="Page/Picker/Preview"]
+offset_top = 213.0
+anchor_right = 1.0
+offset_bottom = 250.0
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ability" type="Label" parent="Page/Picker/Preview"]
+offset_left = 28.0
+offset_top = 251.0
+anchor_right = 1.0
+offset_right = -28.0
+offset_bottom = 324.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Party" type="Label" parent="Page/Picker/Preview"]
+offset_top = 335.0
+anchor_right = 1.0
+offset_bottom = 387.0
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Random" type="Button" parent="Page/Picker"]
+offset_left = 69.0
+offset_top = 600.0
+offset_right = 373.0
+offset_bottom = 650.0
+text = "Random Enemy"
+
+[node name="Configure" type="Button" parent="Page/Picker"]
+offset_left = 410.0
+offset_top = 600.0
+offset_right = 603.0
+offset_bottom = 650.0
+text = "Change Setup"
+
+[node name="Battle" type="Button" parent="Page/Picker"]
+offset_left = 619.0
+offset_top = 600.0
+offset_right = 827.0
+offset_bottom = 650.0
+text = "Battle!"
+
+[node name="Setup" type="Control" parent="Page"]
+script = ExtResource("setup")
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Presets" type="HBoxContainer" parent="Page/Setup"]
+offset_left = 69.0
+offset_top = 121.0
+offset_right = 827.0
+offset_bottom = 164.0
+theme_override_constants/separation = 12
+
+[node name="Team" type="GridContainer" parent="Page/Setup"]
+offset_left = 69.0
+offset_top = 178.0
+offset_right = 827.0
+offset_bottom = 355.0
+columns = 5
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 8
+
+[node name="Options" type="GridContainer" parent="Page/Setup"]
+offset_left = 69.0
+offset_top = 382.0
+offset_right = 827.0
+offset_bottom = 553.0
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="Done" type="Button" parent="Page/Setup"]
+offset_left = 226.0
+offset_top = 600.0
+offset_right = 440.0
+offset_bottom = 650.0
+text = "Choose Enemy"
+
+[node name="Battle" type="Button" parent="Page/Setup"]
+offset_left = 456.0
+offset_top = 600.0
+offset_right = 670.0
+offset_bottom = 650.0
+text = "Battle!"
+
+[node name="Hint" type="Label" parent="Page"]
+offset_top = 661.0
+offset_right = 896.0
+offset_bottom = 695.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 15
+text = "Practice only  •  Your saves stay unchanged."

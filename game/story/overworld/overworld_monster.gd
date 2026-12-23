@@ -6,11 +6,26 @@ enum Movement { ROAM, STAND_STILL, TURN_IN_PLACE, PATROL }
 const MAX_DETECTION_TILES := 6
 const DIRECTIONS := {Vector2i.UP: "up", Vector2i.RIGHT: "right", Vector2i.DOWN: "down", Vector2i.LEFT: "left"}
 
-@export var title: String
+const Catalog := preload("res://game/story/battle/enemy_catalog.gd")
+
+var title: String
+var battler: SpriteFrames
+var health := 48
+var encounter: ClassicSettings = preload("res://game/story/battle/encounters/slime_encounter.tres")
+
+## Exact opponent name in the enemy catalog. Story and practice share these defaults.
+@export var species: String:
+	set(value):
+		species = value
+		if value.is_empty():
+			return
+		var foe: Dictionary = Catalog.FOES[value]
+		title = value
+		battler = foe.frames
+		if value != Catalog.FEMME:
+			health = foe.hp
+			encounter = foe.rules
 @export var assignment_target := true
-@export var battler: SpriteFrames
-@export_range(1, 999) var health := 48
-@export var encounter: ClassicSettings = preload("res://game/story/battle/encounters/slime_encounter.tres")
 ## An AnimationPlayer scene with a cover animation ending at full opacity and a reveal animation.
 @export var transition: PackedScene = preload("res://game/story/battle/slime_transition.tscn")
 

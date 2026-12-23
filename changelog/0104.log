@@ -1,0 +1,27 @@
+Battle mode
+
+Choose Battle mode on the title screen to practice against all 18
+opponents without a Story save. Filter by region, pick a crowned boss
+or draw a random enemy from the current list. The preview shows the
+opponent's animation, fighting style, ability and adjusted stats.
+
+Change Setup lets you bring Patricia or Stoica, set skill levels for
+each character, choose a difficulty and opening, and adjust Kuro's
+rescue, special meters and supplies. A stocked bag starts with three
+of each consumable. Stoica always joins against Femme Futile.
+
+Rematch rebuilds the starting party and reuses the seed so you can
+try a different move on the same board. Results show the seed, time
+in play, damage in both directions and items used. The door always
+lets you leave practice, even during the Guild fight. Your selections
+and Adaptive rating last until you return to the title screen.
+
+Story and practice now use one enemy catalog and the same battle
+scene. Map monsters select a species to get their combat sprite, HP
+and rules. Practice uses a temporary party and skips Story rewards,
+quest updates and saves. Added controller confirm and back bindings,
+updated the title screen layout and added previews to the README.
+
+All 312 GUT tests passed in a clean project copy. The new tests cover
+every opponent, boss mechanics, seeded rematches, menu navigation,
+results, and byte-for-byte save preservation.
