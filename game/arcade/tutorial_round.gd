@@ -10,6 +10,8 @@ var step := Step.MATCH
 var blast_preview := PackedInt32Array()
 var practicing: bool:
 	get:
+		if shuffle:
+			return step == Step.RAISE
 		return flip_gravity and bumps >= ROWS_TO_RAISE.size()
 
 
@@ -50,7 +52,7 @@ func _row(pattern: String) -> PackedByteArray:
 
 
 func _new_row() -> PackedByteArray:
-	if practicing:
+	if flip_gravity and practicing:
 		return _row(PRACTICE_ROWS[bumps % PRACTICE_ROWS.size()])
 	var row := _row(ROWS_TO_RAISE[bumps])
 	if rise_on_clear:

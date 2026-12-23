@@ -110,13 +110,18 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+func _rise_duration() -> float:
+	return SLIDE_TIME + FLIP_TIME if round_data.just_flipped else SLIDE_TIME
+
+
 func start_slide(is_bump: bool) -> void:
 	rising = is_bump
-	slide_time = SLIDE_TIME if is_bump or not round_data.moved_from.is_empty() else 0.0
-	if is_bump and round_data.just_flipped:
-		slide_time += FLIP_TIME
-	if round_data.drop_index >= 0 and not is_bump:
+	if rising:
+		slide_time = _rise_duration()
+	elif round_data.drop_index >= 0:
 		slide_time = DROP_TIME
+	else:
+		slide_time = 0.0 if round_data.moved_from.is_empty() else SLIDE_TIME
 	refresh_hover()
 	queue_redraw()
 
@@ -171,13 +176,13 @@ func _draw() -> void:
 	if not round_data:
 		return
 	var hint_bounds := Rect2()
-	var dropping := round_data.drop_index >= 0 and not rising
-	var duration := DROP_TIME if dropping else SLIDE_TIME
+	var duration := DROP_TIME if round_data.drop_index >= 0 else SLIDE_TIME
+	if rising:
+		duration = _rise_duration()
 	var flip := flip_remaining
 	var pushed_down := round_data.pushing_down
 	if flip > 0:
 		# Finish the push from the old edge before the columns change ends.
-		duration += FLIP_TIME
 		pushed_down = not pushed_down
 	var elapsed := duration - slide_time
 	var remaining := maxf(0.0, 1.0 - elapsed / SLIDE_TIME) ** 2

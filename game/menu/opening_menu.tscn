@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://game/arcade/styles/relapse.tres" id="relapse"]
 [ext_resource type="Resource" path="res://game/arcade/styles/slider.tres" id="slider"]
 [ext_resource type="Resource" path="res://game/arcade/styles/gravity.tres" id="gravity"]
+[ext_resource type="Resource" path="res://game/arcade/styles/shuffle.tres" id="shuffle"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/music/lively_city.ogg" id="music"]
 [ext_resource type="AudioStream" path="res://assets/audio/board/yui.wav" id="effect"]
@@ -24,7 +25,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("menu")
-styles = Array[ExtResource("series")]([ExtResource("classic"), ExtResource("strategy"), ExtResource("panic"), ExtResource("puzzle"), ExtResource("relapse"), ExtResource("slider"), ExtResource("gravity")])
+styles = Array[ExtResource("series")]([ExtResource("classic"), ExtResource("strategy"), ExtResource("panic"), ExtResource("puzzle"), ExtResource("relapse"), ExtResource("slider"), ExtResource("gravity"), ExtResource("shuffle")])
 
 [node name="Paper" type="TextureRect" parent="."]
 anchor_right = 1.0

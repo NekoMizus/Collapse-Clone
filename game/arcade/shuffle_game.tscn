@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/arcade/arcade_game.tscn" id="arcade"]
+[ext_resource type="Script" path="res://game/arcade/shuffle_game.gd" id="shuffle"]
+[ext_resource type="Script" path="res://game/arcade/shuffle_board.gd" id="board"]
+
+[node name="ShuffleGame" instance=ExtResource("arcade")]
+script = ExtResource("shuffle")
+
+[node name="Board" parent="BoardFrame/BoardClip" index="0"]
+script = ExtResource("board")

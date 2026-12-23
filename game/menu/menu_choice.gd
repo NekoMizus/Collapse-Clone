@@ -11,6 +11,7 @@ var motif := Motif.STORY
 var accent := 0
 var slot_number := 1
 var stamp: StyleBoxFlat
+var stamp_x := 48
 var monster: Texture2D
 
 
@@ -51,18 +52,31 @@ func set_monster(frames: SpriteFrames) -> void:
 	use_compact_layout()
 
 
-func use_compact_layout(short_card := false) -> void:
-	custom_minimum_size.y = 46 if short_card else 64
-	$Heading.add_theme_font_size_override("font_size", 17 if short_card else 21)
-	$Heading.offset_top = 1 if short_card else 3
-	$Heading.offset_bottom = 23 if short_card else 34
-	$Detail.add_theme_font_size_override("font_size", 14 if short_card else 15)
-	$Detail.offset_top = 22 if short_card else 32
-	$Detail.offset_bottom = 43 if short_card else 56
+func use_compact_layout() -> void:
+	custom_minimum_size.y = 64
+	$Heading.add_theme_font_size_override("font_size", 21)
+	$Heading.offset_top = 3
+	$Heading.offset_bottom = 34
+	$Detail.add_theme_font_size_override("font_size", 15)
+	$Detail.offset_top = 32
+	$Detail.offset_bottom = 56
+
+
+func use_style_layout() -> void:
+	custom_minimum_size.y = 40
+	stamp_x = 31
+	$Heading.add_theme_font_size_override("font_size", 17)
+	$Detail.add_theme_font_size_override("font_size", 14)
+	for label: Label in [$Heading, $Detail]:
+		label.offset_top = 0
+		label.offset_bottom = 40
+	$Heading.offset_left = 60
+	$Detail.offset_left = 158
+	$Detail.offset_right = -36
 
 
 func _draw() -> void:
-	var center := Vector2(48, size.y * 0.5)
+	var center := Vector2(stamp_x, size.y * 0.5)
 	if not stamp:
 		return
 	var radius := minf(25.0, center.y - 6.0)

@@ -1,0 +1,19 @@
+Shuffle joins Arcade
+
+Each successful clear raises one row, then shuffles every block on the
+board, including the new row. A short flip animation reveals where the
+blocks landed. The stack keeps its outline, and each block keeps its
+color, suit, face and bomb effects.
+
+Only clears can raise a row. The tray is a preview, so tapping it,
+pressing Space or waiting leaves the board alone. If a shuffle would
+leave no move, three blocks of one color trade places with other blocks
+to form a match. Hints and group outlines follow the final layout.
+
+Shuffle has its own 12 levels and saves progress separately. The tutorial
+ends with a match you find yourself. The Arcade menu now fits all eight
+styles on one screen. The README includes a gameplay clip.
+
+All 348 GUT tests passed. Across 275 seeded games on levels 2 through 12,
+the 7,814 successful pushes kept the same blocks and occupied cells as
+Strategy would have produced before the shuffle.

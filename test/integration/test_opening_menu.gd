@@ -1025,7 +1025,7 @@ func finish_tutorial_clears() -> void:
 		await get_tree().process_frame
 	assert_eq(arcade.tutorial.step, 3)
 	assert_true(arcade.board.preview_tiles.is_empty())
-	assert_false(arcade.get_node("%Raise").disabled)
+	assert_eq(arcade.get_node("%Raise").disabled, arcade.style.id == &"shuffle")
 
 
 func test_tutorials_are_repeatable_guided_and_unlock_regular_levels() -> void:
@@ -1180,6 +1180,79 @@ func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
 	await relaunch()
 	assert_eq(profile.levels_cleared(&"relapse"), 2)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+
+func test_shuffle_tutorial_ends_with_a_real_clear_and_saves_its_own_progress() -> void:
+	await click(menu.choices.get_child(1))
+	var card: Button = menu.choices.get_child(7)
+	assert_string_contains(card.accessibility_name, "Shuffle")
+	assert_string_contains(card.accessibility_name, "each clear")
+	assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
+	await click(card)
+	var grid: GridContainer = menu.choices.get_child(0)
+	assert_eq(grid.get_child_count(), 12)
+	assert_true(grid.get_child(1).disabled)
+	await click(grid.get_child(0))
+	var arcade = menu.game
+	assert_false(arcade.get_node("%Raise").visible)
+	assert_false(arcade.get_node("%TrayButton").visible)
+	await finish_tutorial_clears()
+	var after: PackedByteArray = arcade.round_data.cells.duplicate()
+	await click(arcade.get_node("%Restart"))
+	await finish_tutorial_clears()
+	var data: ClassicRound = arcade.round_data
+	assert_eq(data.cells, after)
+	assert_false(arcade.get_node("FocusShade").visible)
+	await key(KEY_SPACE)
+	await click(arcade.get_node("IncomingFrame"))
+	assert_eq(data.bumps, 3)
+	assert_true(data.hinted_cells.is_empty())
+	await play_picture([data._best_group[0]])
+	assert_eq(data.bumps, 4)
+	assert_eq(data.state, ClassicRound.State.WON)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"shuffle"), 1)
+	assert_eq(profile.levels_cleared(&"strategy"), 0)
+
+
+func test_shuffle_waits_for_clears_and_freezes_the_turn_during_help_and_pause() -> void:
+	profile.record_clear(&"shuffle", 1)
+	await open_grid(7)
+	await click(menu.choices.get_child(0).get_child(1))
+	var arcade = menu.game
+	var board = arcade.board
+	var data: ClassicRound = arcade.round_data
+	board.set_process(false)
+	assert_eq(data.settings.rows, 22)
+	assert_eq(arcade.reveal.size.x, board.size.x)
+	assert_false(arcade.is_processing())
+	await key(KEY_SPACE)
+	await click(arcade.get_node("IncomingFrame"))
+	assert_eq(data.bumps, 0)
+	var tray := data.incoming.duplicate()
+	var point: Vector2 = board.global_position + board._position_for(data._best_group[0]) + Vector2(16, 16)
+	await click_at(point)
+	assert_eq(data.bumps, 1)
+	assert_eq(data.shuffle.before.slice(-12), tray)
+	assert_gt(board.slide_time, board.SLIDE_TIME)
+	board._process(board.SLIDE_TIME + 0.1)
+	var remaining: float = board.slide_time
+	await click_at(point)
+	await key(KEY_P)
+	board._process(1.0)
+	assert_eq(board.slide_time, remaining)
+	await key(KEY_P)
+	await click(arcade.get_node("%Help"))
+	assert_string_contains(arcade.guide.get_node("%RaiseHint").text, "shuffle")
+	board._process(1.0)
+	assert_eq(board.slide_time, remaining)
+	await click(arcade.close_book)
+	board._process(1.0)
+	assert_eq(board.slide_time, 0.0)
+	assert_eq(data.bumps, 1)
+	await click(arcade.get_node("%Restart"))
+	assert_eq(arcade.round_data.bumps, 0)
+	assert_true(arcade.round_data.shuffle.before.is_empty())
 
 
 func test_gravity_tutorial_lets_you_play_through_the_first_flip() -> void:

@@ -8,6 +8,7 @@ const TARGET := ClassicSettings.DEFAULT_ROWS
 const ROW_SECONDS := 60.0 / ClassicSettings.DEFAULT_RISE_SPEED
 const OPENING_ROWS := 3
 const TURNS_PER_FLIP := 10
+const BlockShuffle := preload("res://game/board/block_shuffle.gd")
 const OpposedRows := preload("res://game/board/opposed_rows.gd")
 const SlidingRows := preload("res://game/board/sliding_rows.gd")
 const MIN_GROUP := 3
@@ -39,6 +40,7 @@ var row_seconds: float:
 # and the top bit marks a blank. The whole byte travels with the block.
 var cells := PackedByteArray()
 var incoming := PackedByteArray()
+var shuffle: BlockShuffle
 var risers: OpposedRows
 var slider: SlidingRows
 var score := 0
@@ -343,8 +345,16 @@ func _clear_blocks(group: PackedInt32Array, source_kind := 0) -> int:
 	return points
 
 
+func enable_shuffle() -> void:
+	rise_on_clear = true
+	# Use a separate stream from the suits and bombs, even for seeded replays.
+	shuffle = BlockShuffle.new(_rng.state ^ 0x5A17)
+
+
 func _finish_clear() -> void:
-	if rise_on_clear:
+	if shuffle:
+		_push_row()
+	elif rise_on_clear:
 		bump()
 	else:
 		_refresh_hint()
@@ -458,6 +468,11 @@ func limit_row_occupied() -> bool:
 
 
 func bump() -> void:
+	if not shuffle:
+		_push_row()
+
+
+func _push_row() -> void:
 	if state != State.PLAYING:
 		return
 	elapsed = 0.0
@@ -483,6 +498,8 @@ func bump() -> void:
 	# settles against the new tray before we look for matches and hints.
 	if just_flipped:
 		_settle()
+	if shuffle:
+		shuffle.mix(cells)
 	if bumps == settings.rows:
 		state = State.WON
 	else:
@@ -490,6 +507,12 @@ func bump() -> void:
 		if risers:
 			risers.incoming = _new_row()
 	_refresh_hint()
+	if shuffle and state == State.PLAYING and _best_group.is_empty():
+		shuffle.make_match(cells, settings.grid_x)
+		if shuffle.no_moves:
+			# Only possible on a custom narrow grid with too few of each color.
+			state = State.LOST
+		_refresh_hint()
 
 
 func toggle_pause() -> void:
