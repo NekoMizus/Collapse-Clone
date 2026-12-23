@@ -51,20 +51,21 @@ func set_monster(frames: SpriteFrames) -> void:
 	use_compact_layout()
 
 
-func use_compact_layout() -> void:
-	custom_minimum_size.y = 64
-	$Heading.add_theme_font_size_override("font_size", 21)
-	$Heading.offset_top = 3
-	$Heading.offset_bottom = 34
-	$Detail.offset_top = 32
-	$Detail.offset_bottom = 56
+func use_compact_layout(short_card := false) -> void:
+	custom_minimum_size.y = 54 if short_card else 64
+	$Heading.add_theme_font_size_override("font_size", 19 if short_card else 21)
+	$Heading.offset_top = 1 if short_card else 3
+	$Heading.offset_bottom = 29 if short_card else 34
+	$Detail.offset_top = 26 if short_card else 32
+	$Detail.offset_bottom = 50 if short_card else 56
 
 
 func _draw() -> void:
 	var center := Vector2(48, size.y * 0.5)
 	if not stamp:
 		return
-	draw_style_box(stamp, Rect2(center - Vector2(25, 25), Vector2(50, 50)))
+	var radius := minf(25.0, center.y - 6.0)
+	draw_style_box(stamp, Rect2(center - Vector2.ONE * radius, Vector2.ONE * 2 * radius))
 	match motif:
 		Motif.STORY:
 			draw_texture_rect(BOOK, Rect2(center - Vector2(17, 17), Vector2(34, 34)), false)

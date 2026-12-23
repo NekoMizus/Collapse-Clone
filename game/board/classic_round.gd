@@ -8,6 +8,7 @@ const TARGET := ClassicSettings.DEFAULT_ROWS
 const ROW_SECONDS := 60.0 / ClassicSettings.DEFAULT_RISE_SPEED
 const OPENING_ROWS := 3
 const OpposedRows := preload("res://game/board/opposed_rows.gd")
+const SlidingRows := preload("res://game/board/sliding_rows.gd")
 const MIN_GROUP := 3
 const BLOCK_POINTS := 100
 const SWEEP_BONUS := 1000
@@ -38,6 +39,7 @@ var row_seconds: float:
 var cells := PackedByteArray()
 var incoming := PackedByteArray()
 var risers: OpposedRows
+var slider: SlidingRows
 var score := 0
 var bumps := 0
 var elapsed := 0.0
@@ -415,9 +417,24 @@ func _pack_columns(settled: PackedByteArray, from_top: bool) -> void:
 func advance(seconds: float) -> void:
 	if rise_on_clear or state != State.PLAYING:
 		return
+	if slider:
+		# Process rises up to each slide first, including a rise on the same tick.
+		while seconds >= slider.time_left - 1e-9:
+			_advance_rises(slider.time_left)
+			if state != State.PLAYING:
+				return
+			seconds = maxf(0.0, seconds - slider.time_left)
+			cells = slider.shift(cells, settings.grid_x, bumps)
+			moved_from.clear()
+			_refresh_hint()
+		slider.time_left -= seconds
+	_advance_rises(seconds)
+
+
+func _advance_rises(seconds: float) -> void:
 	elapsed += seconds
-	while elapsed >= row_seconds and state == State.PLAYING:
-		var remainder := elapsed - row_seconds
+	while elapsed >= row_seconds - 1e-9 and state == State.PLAYING:
+		var remainder := maxf(0.0, elapsed - row_seconds)
 		bump()
 		if state == State.PLAYING:
 			elapsed = remainder

@@ -79,7 +79,7 @@ func key(code: Key) -> void:
 
 func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), 5)
+	assert_eq(menu.choices.get_child_count(), 6)
 	await click(menu.choices.get_child(style_index))
 
 
@@ -1142,6 +1142,93 @@ func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
 	await relaunch()
 	assert_eq(profile.levels_cleared(&"relapse"), 2)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+
+func test_slider_tutorial_waits_for_the_tray_and_unlocks_its_own_levels() -> void:
+	await click(menu.choices.get_child(1))
+	var card: Button = menu.choices.get_child(5)
+	assert_string_contains(card.accessibility_name, "Slider")
+	assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
+	await click(card)
+	var grid: GridContainer = menu.choices.get_child(0)
+	assert_true(grid.get_child(1).disabled)
+	await click(grid.get_child(0))
+	var arcade = menu.game
+	arcade.set_process(false)
+	var data: ClassicRound = arcade.round_data
+	var opening := data.cells.duplicate()
+	arcade._process(30)
+	await key(KEY_SPACE)
+	assert_eq(data.cells, opening)
+	assert_eq(data.slider.shifts, 0)
+	await finish_tutorial_clears()
+	arcade._process(2)
+	assert_eq(data.slider.shifts, 1)
+	assert_eq(data.bumps, 0)
+	await click(arcade.get_node("%Restart"))
+	assert_eq(arcade.round_data.cells, opening)
+	assert_eq(arcade.round_data.slider.shifts, 0)
+	await finish_tutorial_clears()
+	await key(KEY_SPACE)
+	assert_eq(profile.levels_cleared(&"slider"), 1)
+	await click(arcade.get_node("%PlayAgain"))
+	await click(menu.choices.get_child(0).get_child(1))
+	arcade = menu.game
+	data = arcade.round_data
+	assert_eq(data.settings.rows, 22)
+	assert_eq(data.settings.rise_speed, 8.5)
+	data.bumps = data.settings.rows - 1
+	arcade._process(data.row_seconds)
+	assert_eq(data.state, ClassicRound.State.WON)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"slider"), 2)
+	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+
+func test_slider_freezes_mid_slide_and_refreshes_stationary_hover_hints_and_clicks() -> void:
+	profile.record_clear(&"slider", 1)
+	await open_grid(5)
+	await click(menu.choices.get_child(0).get_child(1))
+	var arcade = menu.game
+	var board = arcade.board
+	arcade.set_process(false)
+	board.set_process(false)
+	var data: ClassicRound = arcade.round_data
+	assert_true(arcade.get_node("Lesson/SlideTrack").is_visible_in_tree())
+	data.cells.fill(0)
+	for x in 12:
+		data.cells[180 + x] = 2 + x % 2
+	for index in [170, 184, 185]:
+		data.cells[index] = 1
+	data.score = 500
+	var point: Vector2 = board.global_position + Vector2(3.5, 14.5) * 32
+	move_mouse(point)
+	assert_true(board.hovered.is_empty())
+	arcade._process(data.slider.time_left)
+	board._process(0.1)
+	var remaining: float = board.slide_time
+	assert_gt(remaining, 0.0)
+	await key(KEY_P)
+	arcade._process(10)
+	board._process(10)
+	assert_eq(board.slide_time, remaining)
+	assert_eq(data.slider.shifts, 1)
+	await key(KEY_P)
+	board._process(1)
+	assert_eq(board.hovered.size(), 3)
+	assert_eq(arcade.get_node("%Hint").text, "150")
+	await click(arcade.get_node("%Hint"))
+	assert_eq(data.hinted_cells.size(), 3)
+	await click_at(point)
+	assert_eq(data.score, 650)
+	assert_true(data.hinted_cells.is_empty())
+	await click(arcade.get_node("%Help"))
+	assert_string_contains(arcade.guide.get_node("Cover/Rows/LimitHint").text, "wrap")
+	arcade._process(10)
+	assert_eq(data.slider.shifts, 1)
+	await click(arcade.close_book)
+	await key(KEY_SPACE)
+	assert_eq(data.bumps, 1)
 
 
 func test_battle_mode_setup_victory_defeat_and_exit_leave_all_saves_untouched() -> void:

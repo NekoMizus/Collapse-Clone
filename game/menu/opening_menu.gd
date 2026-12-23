@@ -108,6 +108,7 @@ func _show_page(next: Page, focus_index := 0) -> void:
 				targets.append(card)
 		Page.STYLES:
 			_heading("Arcade mode", "Choose a game style")
+			choices.add_theme_constant_override("separation", 6)
 			for series in styles:
 				var pace := "Row per clear" if series.rise_on_clear else "Timed rows"
 				if series.drop_on_clear:
@@ -116,9 +117,11 @@ func _show_page(next: Page, focus_index := 0) -> void:
 					pace = "Limited clicks"
 				elif series.two_sided:
 					pace = "Top + bottom rows"
+				elif series.id == &"slider":
+					pace = "Sliding rows"
 				var detail := "%s  ·  %d levels  ·  %d cleared" % [pace, series.level_count, profile.levels_cleared(series.id)]
 				var card := _choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series))
-				card.use_compact_layout()
+				card.use_compact_layout(true)
 				targets.append(card)
 		Page.LEVELS:
 			var cleared := mini(profile.levels_cleared(style.id), style.level_count)

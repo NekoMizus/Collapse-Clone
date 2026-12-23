@@ -1,0 +1,20 @@
+Slider joins Arcade
+
+Every two seconds, neighboring rows slide one space in opposite
+directions. Blocks leaving one side reappear on the other. A block
+can pass over a single gap halfway through a slide, so the board
+checks for falls at the halfway point and again at the end. A falling
+block follows its new row for the rest of the slide.
+
+Slider keeps Classic’s rising rows, scoring, hints, bombs and row
+goals. Raising a row early leaves the slide timer running. Arrows
+show which way each row moves and a bar fills before the next slide.
+Pause and the help book freeze both timers and any slide in progress.
+
+Added a guided first level, 11 regular levels, separate unlocks and a
+gameplay preview in the README. Shorter cards keep all six styles
+visible on the Arcade menu.
+
+All 321 GUT tests passed. A seeded run through levels 2 to 12 reached
+every goal and checked for missing or unsupported blocks across 785
+slides and 1,398 drops.

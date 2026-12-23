@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/arcade/arcade_game.tscn" id="arcade"]
+[ext_resource type="Script" path="res://game/arcade/slider_game.gd" id="slider"]
+[ext_resource type="Script" path="res://game/arcade/slider_board.gd" id="board"]
+
+[node name="SliderGame" instance=ExtResource("arcade")]
+script = ExtResource("slider")
+
+[node name="Board" parent="BoardFrame/BoardClip" index="0"]
+script = ExtResource("board")
+
+[node name="SlideTrack" type="ColorRect" parent="Lesson"]
+offset_left = 24.0
+offset_top = 68.0
+offset_right = 322.0
+offset_bottom = 78.0
+mouse_filter = 2
+color = Color(0.9373, 0.8667, 0.8824, 1)
+
+[node name="Fill" type="ColorRect" parent="Lesson/SlideTrack"]
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.7686, 0.4902, 0.5725, 1)
