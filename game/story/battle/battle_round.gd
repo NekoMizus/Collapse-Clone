@@ -554,7 +554,7 @@ func bump() -> void:
 	if state != State.PLAYING:
 		return
 	elapsed = 0.0
-	if top_row_occupied():
+	if limit_row_occupied():
 		state = State.LOST
 	else:
 		cells = cells.slice(settings.grid_x)

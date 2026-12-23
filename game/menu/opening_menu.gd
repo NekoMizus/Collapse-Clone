@@ -119,6 +119,8 @@ func _show_page(next: Page, focus_index := 0) -> void:
 					pace = "Top + bottom rows"
 				elif series.id == &"slider":
 					pace = "Sliding rows"
+				elif series.flip_gravity:
+					pace = "Flip every %d turns" % ClassicRound.TURNS_PER_FLIP
 				var detail := "%s  ·  %d levels  ·  %d cleared" % [pace, series.level_count, profile.levels_cleared(series.id)]
 				var card := _choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series))
 				card.use_compact_layout(true)

@@ -52,12 +52,13 @@ func set_monster(frames: SpriteFrames) -> void:
 
 
 func use_compact_layout(short_card := false) -> void:
-	custom_minimum_size.y = 54 if short_card else 64
-	$Heading.add_theme_font_size_override("font_size", 19 if short_card else 21)
+	custom_minimum_size.y = 46 if short_card else 64
+	$Heading.add_theme_font_size_override("font_size", 17 if short_card else 21)
 	$Heading.offset_top = 1 if short_card else 3
-	$Heading.offset_bottom = 29 if short_card else 34
-	$Detail.offset_top = 26 if short_card else 32
-	$Detail.offset_bottom = 50 if short_card else 56
+	$Heading.offset_bottom = 23 if short_card else 34
+	$Detail.add_theme_font_size_override("font_size", 14 if short_card else 15)
+	$Detail.offset_top = 22 if short_card else 32
+	$Detail.offset_bottom = 43 if short_card else 56
 
 
 func _draw() -> void:

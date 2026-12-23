@@ -11,6 +11,7 @@ const HOVER: Array[Texture2D] = [
 	preload("res://assets/blocks/patricia_hover.png"), preload("res://assets/blocks/riku_hover.png"),
 	preload("res://assets/blocks/stoica_hover.png"), preload("res://assets/blocks/yui_hover.png")]
 const SLIDE_TIME := 0.16
+const FLIP_TIME := 0.4
 const DROP_TIME := 0.32
 # Same character order as the block textures.
 const HORDE_FILL := [Color("#ffd2df"), Color("#e3d5fa"), Color("#cef2fb"), Color("#cef4df")]
@@ -37,6 +38,11 @@ var pointer_position := Vector2(-1, -1)
 var pointer_cell := Vector2i(-1, -1)
 var slide_time := 0.0
 var rising := false
+var flip_remaining: float:
+	get:
+		if slide_time > 0 and rising and round_data.just_flipped:
+			return smoothstep(0.0, FLIP_TIME, slide_time)
+		return 0.0
 
 
 func _ready() -> void:
@@ -107,6 +113,8 @@ func _gui_input(event: InputEvent) -> void:
 func start_slide(is_bump: bool) -> void:
 	rising = is_bump
 	slide_time = SLIDE_TIME if is_bump or not round_data.moved_from.is_empty() else 0.0
+	if is_bump and round_data.just_flipped:
+		slide_time += FLIP_TIME
 	if round_data.drop_index >= 0 and not is_bump:
 		slide_time = DROP_TIME
 	refresh_hover()
@@ -165,6 +173,12 @@ func _draw() -> void:
 	var hint_bounds := Rect2()
 	var dropping := round_data.drop_index >= 0 and not rising
 	var duration := DROP_TIME if dropping else SLIDE_TIME
+	var flip := flip_remaining
+	var pushed_down := round_data.pushing_down
+	if flip > 0:
+		# Finish the push from the old edge before the columns change ends.
+		duration += FLIP_TIME
+		pushed_down = not pushed_down
 	var elapsed := duration - slide_time
 	var remaining := maxf(0.0, 1.0 - elapsed / SLIDE_TIME) ** 2
 	for index in round_data.cells.size():
@@ -174,7 +188,9 @@ func _draw() -> void:
 		var pos := _position_for(index)
 		if slide_time > 0:
 			if rising:
-				var direction := -1 if round_data.risers and round_data.risers.from_top(index) else 1
+				if flip > 0 and round_data.moved_from.has(index):
+					pos = pos.lerp(_position_for(round_data.moved_from[index]), flip).round()
+				var direction := -1 if pushed_down or (round_data.risers and round_data.risers.from_top(index)) else 1
 				pos.y += direction * roundi(TILE * remaining)
 			elif index == round_data.drop_index:
 				pos.y = roundf(lerpf(-float(TILE), pos.y, (elapsed / DROP_TIME) ** 2))

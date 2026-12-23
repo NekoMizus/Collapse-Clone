@@ -139,7 +139,7 @@ To test different sizes, double-click [black_bomb_settings.tres](game/board/blac
 
 ## Arcade mode
 
-Choose **Classic**, **Strategy**, **Panic**, **Puzzle**, **Relapse** or **Slider**. Each style has 12 levels with separate unlocks. Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
+Choose **Classic**, **Strategy**, **Panic**, **Puzzle**, **Relapse**, **Slider** or **Gravity**. Each style has 12 levels with separate unlocks. Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
 
 Clear three or more blocks of one color joined along their edges. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
 
@@ -151,7 +151,7 @@ Hints highlight the highest-scoring group and cost 10× the usual points. Try br
 
 ### Rising rows
 
-In Classic, Strategy, Panic, Relapse and Slider, level 1 is a replayable, four-step tutorial. Follow the yellow outlines to make a match and try both bombs, then push the incoming row or rows. The opening layout, incoming rows and Panic drops repeat on every restart. Timed rises wait until the last step. In Slider the rows move sideways from the start.
+Each rising-row style starts with a replayable tutorial. Follow the yellow outlines to make a match and try both bombs, then push the incoming row or rows. The opening layout, incoming rows and Panic drops repeat on every restart. Timed rises wait until the last step. In Slider the rows move sideways from the start. In Gravity, keep playing through the first flip and push a row from the top.
 
 Regular play starts at level 2 with a goal of 22 pushes. Each new level adds two pushes to the goal.
 
@@ -160,8 +160,9 @@ Regular play starts at level 2 with a goal of 22 pushes. Each new level adds two
 - **Panic** keeps Classic’s timed rows. Each successful clear, including a bomb blast, drops one random block into a column with room. It can be a color bomb or a black bomb. Clearing the whole board still earns the sweep bonus before the new block lands.
 - **[Relapse](art/previews/board/relapse.png)** uses Classic’s timer. Each push brings in one row from the top and one from the bottom. Tap either tray, click **Push both** or press **Space** to push early. After a clear, blocks settle toward their own edge. Both stacks can pass the middle. You lose when they meet in any column, including when a column slides sideways. Red outlines mark gaps the next push will close. Clear blocks above or below them to make room.
 - **[Slider](art/previews/board/slider.gif)** keeps Classic’s rising rows. Neighboring rows glide continuously in opposite directions. Blocks wrap around the sides and fall into gaps as they line up. Tap a moving group to clear it. When a block straddles the border, either half works.
+- **[Gravity](art/previews/board/gravity.gif)** plays like Strategy. Each clear or manual push counts as one turn. After turn 10, the tray moves to the top and the blocks slide up to meet it. New rows push down until the tray returns to the bottom after turn 20. This cycle repeats. Each column keeps its block order, so uneven columns can form new matches. You lose if a push sends a block past the edge opposite the tray.
 
-These five styles deal squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Any mix of shapes, blanks and faces can match by color.
+These six styles deal squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Any mix of shapes, blanks and faces can match by color.
 
 The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/arcade/styles/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
 

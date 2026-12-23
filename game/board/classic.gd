@@ -188,7 +188,7 @@ func _sync_hud() -> void:
 	%Score.text = _points(round_data.score)
 	%Bumps.text = "%d / %d" % [round_data.bumps, round_data.settings.rows]
 	%Pips.completed = round_data.bumps
-	%LimitLine.visible = not round_data.risers and round_data.top_row_occupied()
+	%LimitLine.visible = not round_data.risers and round_data.limit_row_occupied()
 
 
 func _points(value: int) -> String:

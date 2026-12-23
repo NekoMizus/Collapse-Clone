@@ -5,12 +5,17 @@ const BLUE_BOMB := ClassicSettings.Favor.STOICA | BOMB_FLAG
 # Digits give the twelve colors across each row, from left to right.
 const OPENING := ["123444231213", "231212312321", "312323123112"]
 const ROWS_TO_RAISE := ["123231213212", "321212321231", "231312123123", "312312312312"]
+const PRACTICE_ROWS := ["111222333444", "333444111222", "222111444333", "444333222111"]
 var step := Step.MATCH
 var blast_preview := PackedInt32Array()
+var practicing: bool:
+	get:
+		return flip_gravity and bumps >= ROWS_TO_RAISE.size()
 
 
 func _init(style: ArcadeStyle, rules: ClassicSettings) -> void:
 	rise_on_clear = style.rise_on_clear
+	flip_gravity = style.flip_gravity
 	drop_on_clear = style.drop_on_clear
 	if style.id == &"slider":
 		slider = SlidingRows.new()
@@ -45,6 +50,8 @@ func _row(pattern: String) -> PackedByteArray:
 
 
 func _new_row() -> PackedByteArray:
+	if practicing:
+		return _row(PRACTICE_ROWS[bumps % PRACTICE_ROWS.size()])
 	var row := _row(ROWS_TO_RAISE[bumps])
 	if rise_on_clear:
 		if bumps == 0:
@@ -85,12 +92,14 @@ func _mark_target() -> void:
 
 
 func group_at(cell: Vector2i) -> PackedInt32Array:
-	if not hinted_cells.has(cell.y * settings.grid_x + cell.x):
+	if not practicing and not hinted_cells.has(cell.y * settings.grid_x + cell.x):
 		return PackedInt32Array()
 	return super.group_at(cell)
 
 
 func clear_at(cell: Vector2i) -> int:
+	if practicing:
+		return super(cell)
 	var group := group_at(cell)
 	if group.is_empty():
 		return 0

@@ -1,0 +1,22 @@
+Gravity joins Arcade
+
+Gravity uses Strategy’s turn rules. Each clear or manual push adds one
+row. Misses, hints and time spent planning leave the turn count alone.
+
+After the tenth push, the tray slides to the top and pulls the blocks
+up. New rows push down until turn 20 brings everything back to the
+bottom. Each column keeps its blocks in order, so different heights
+can create new matches when gravity changes. Hints and match outlines
+update after the blocks settle.
+
+A countdown shows when the next flip is due. The push arrow changes
+direction and the red warning line moves to the edge opposite the
+tray. Pause and the help book freeze the tray and blocks together.
+
+Level 1 lets you try a push from above before unlocking the first of
+11 regular levels. Gravity saves its own progress. All seven styles
+fit on the Arcade menu. The README includes a clip of both flips.
+
+All 334 GUT tests passed in a clean project copy. Across 220 seeded
+games on levels 2 to 12, checks confirmed the block counts, contents
+and column support through 6,150 successful pushes and 509 flips.

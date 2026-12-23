@@ -38,6 +38,7 @@ func _create_round() -> ClassicRound:
 		return tutorial
 	var game := ClassicRound.new(-1, encounter, ClassicRound.BlockSet.SUITS_WITH_BLANKS, style.two_sided)
 	game.rise_on_clear = style.rise_on_clear
+	game.flip_gravity = style.flip_gravity
 	game.drop_on_clear = style.drop_on_clear
 	return game
 

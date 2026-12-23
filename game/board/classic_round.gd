@@ -7,6 +7,7 @@ const ROWS := ClassicSettings.DEFAULT_GRID_Y
 const TARGET := ClassicSettings.DEFAULT_ROWS
 const ROW_SECONDS := 60.0 / ClassicSettings.DEFAULT_RISE_SPEED
 const OPENING_ROWS := 3
+const TURNS_PER_FLIP := 10
 const OpposedRows := preload("res://game/board/opposed_rows.gd")
 const SlidingRows := preload("res://game/board/sliding_rows.gd")
 const MIN_GROUP := 3
@@ -44,6 +45,13 @@ var score := 0
 var bumps := 0
 var elapsed := 0.0
 var rise_on_clear := false
+var flip_gravity := false
+var pushing_down: bool:
+	get:
+		return flip_gravity and bumps % (2 * TURNS_PER_FLIP) >= TURNS_PER_FLIP
+var just_flipped: bool:
+	get:
+		return flip_gravity and bumps > 0 and bumps % TURNS_PER_FLIP == 0
 var drop_on_clear := false
 var drop_index := -1
 var state := State.PLAYING
@@ -58,7 +66,7 @@ var hinted_cells: Dictionary[int, bool] = {}
 # Character color for connected pairs and larger hordes, zero for lone or locked blocks.
 var horde_colors := PackedByteArray()
 var _best_group := PackedInt32Array()
-# Destination -> previous cell for the most recent successful clear.
+# Destination -> previous cell for the most recent clear or gravity flip.
 var moved_from: Dictionary[int, int] = {}
 var _rng := RandomNumberGenerator.new()
 var _shape_rng: RandomNumberGenerator
@@ -368,7 +376,7 @@ func _settle() -> void:
 		slider.falls.clear()
 	var settled := PackedByteArray()
 	settled.resize(cells.size())
-	_pack_columns(settled, false)
+	_pack_columns(settled, pushing_down)
 	if risers:
 		_pack_columns(settled, true)
 		if state == State.LOST:
@@ -394,8 +402,9 @@ func _pack_columns(settled: PackedByteArray, from_top: bool) -> void:
 		var edge: int = -1 if direction < 0 else settings.grid_x
 		var column := middle if direction > 0 else left_destination
 		for x in range(center, edge, direction):
-			var boundary := risers.top_heights[x] if risers else 0
-			var end_row := boundary if from_top else boundary - 1
+			var end_row := settings.grid_y if from_top else -1
+			if risers:
+				end_row = risers.top_heights[x] if from_top else risers.top_heights[x] - 1
 			var target_row := first_row
 			for y in range(first_row, end_row, step):
 				var source := y * settings.grid_x + x
@@ -440,9 +449,10 @@ func _advance_slider(seconds: float) -> bool:
 	return true
 
 
-func top_row_occupied() -> bool:
+func limit_row_occupied() -> bool:
+	var start := -settings.grid_x if pushing_down else 0
 	for x in settings.grid_x:
-		if cells[x] != 0:
+		if cells[start + x] != 0:
 			return true
 	return false
 
@@ -454,19 +464,25 @@ func bump() -> void:
 	if slider:
 		slider.falls.clear()
 	# A pair closes two spaces. Contact and overlap both lose, even on the final push.
-	var blocked := risers.smallest_gap <= 2 if risers else top_row_occupied()
+	var blocked := risers.smallest_gap <= 2 if risers else limit_row_occupied()
 	if blocked:
 		state = State.LOST
 		_refresh_hint()
 		return
 	if risers:
 		cells = risers.push(cells, incoming)
+	elif pushing_down:
+		cells = incoming + cells.slice(0, -settings.grid_x)
 	else:
 		cells = cells.slice(settings.grid_x)
 		cells.append_array(incoming)
 	bumps += 1
 	drop_index = -1
 	moved_from.clear()
+	# The visible row enters from its original edge. Then the whole stack
+	# settles against the new tray before we look for matches and hints.
+	if just_flipped:
+		_settle()
 	if bumps == settings.rows:
 		state = State.WON
 	else:

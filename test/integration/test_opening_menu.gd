@@ -79,7 +79,7 @@ func key(code: Key) -> void:
 
 func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), 6)
+	assert_eq(menu.choices.get_child_count(), menu.styles.size())
 	await click(menu.choices.get_child(style_index))
 
 
@@ -1142,6 +1142,128 @@ func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
 	await relaunch()
 	assert_eq(profile.levels_cleared(&"relapse"), 2)
 	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+
+func test_gravity_tutorial_lets_you_play_through_the_first_flip() -> void:
+	await click(menu.choices.get_child(1))
+	var card: Button = menu.choices.get_child(6)
+	assert_string_contains(card.accessibility_name, "Gravity")
+	assert_string_contains(card.accessibility_name, "10 turns")
+	assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
+	await click(card)
+	var grid: GridContainer = menu.choices.get_child(0)
+	assert_eq(grid.get_child_count(), 12)
+	assert_true(grid.get_child(1).disabled)
+	await click(grid.get_child(0))
+	var arcade = menu.game
+	var data: ClassicRound = arcade.round_data
+	var tray: Panel = arcade.get_node("IncomingFrame")
+	var frame: Panel = arcade.get_node("BoardFrame")
+	assert_gt(tray.position.y, frame.get_rect().end.y)
+	assert_eq(data.settings.rows, 11)
+	assert_eq(arcade.reveal.size.x, arcade.board.size.x)
+	await key(KEY_SPACE)
+	assert_eq(data.bumps, 0)
+	await finish_tutorial_clears()
+	await click(arcade.get_node("%TrayButton"))
+	assert_false(arcade.get_node("FocusShade").visible)
+	assert_eq(data.bumps, 4)
+	await key(KEY_SPACE)
+	arcade.board._process(1)
+	await play_picture([180])
+	assert_eq(data.bumps, 6)
+	assert_gt(data.last_clear_size, 2)
+	for i in 3:
+		await key(KEY_SPACE)
+	assert_string_contains(arcade.get_node("Lesson/Title").text, "next turn")
+	await click(arcade.get_node("%Raise"))
+	arcade.board._process(1)
+	await get_tree().process_frame
+	assert_eq(data.bumps, 10)
+	assert_true(data.pushing_down)
+	assert_lt(tray.get_rect().end.y, frame.position.y)
+	assert_string_contains(arcade.get_node("%Raise").accessibility_name, "top")
+	var row := data.incoming.duplicate()
+	await click(arcade.get_node("%TrayButton"))
+	assert_eq(data.bumps, 11)
+	assert_eq(data.cells.slice(0, 12), row)
+	assert_eq(data.state, ClassicRound.State.WON)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"gravity"), 1)
+	assert_eq(profile.levels_cleared(&"strategy"), 0)
+
+
+func test_gravity_pause_guide_and_restart_during_a_flip() -> void:
+	profile.record_clear(&"gravity", 1)
+	await open_grid(6)
+	await click(menu.choices.get_child(0).get_child(1))
+	var arcade = menu.game
+	var data: ClassicRound = arcade.round_data
+	var board = arcade.board
+	var tray: Panel = arcade.get_node("IncomingFrame")
+	var start := tray.position
+	board.set_process(false)
+	arcade._process(999.0)
+	assert_eq(data.bumps, 0)
+	assert_eq(data.settings.rows, 22)
+	for i in 10:
+		await key(KEY_SPACE)
+	assert_true(data.pushing_down)
+	assert_eq(board.flip_remaining, 1.0)
+	board._process(board.SLIDE_TIME + board.FLIP_TIME / 2)
+	assert_almost_eq(board.flip_remaining, 0.5, 0.001)
+	await key(KEY_P)
+	board._process(2)
+	await key(KEY_SPACE)
+	assert_eq(data.bumps, 10)
+	assert_almost_eq(board.flip_remaining, 0.5, 0.001)
+	await key(KEY_P)
+	await click(arcade.get_node("%Help"))
+	assert_string_contains(arcade.guide.get_node("Cover/Rows/LimitHint").text, "10 turns")
+	board._process(2)
+	assert_almost_eq(board.flip_remaining, 0.5, 0.001)
+	await click(arcade.close_book)
+	await click(arcade.get_node("%Restart"))
+	assert_eq(arcade.round_data.bumps, 0)
+	assert_false(arcade.round_data.pushing_down)
+	assert_eq(board.flip_remaining, 0.0)
+	assert_eq(tray.position, start)
+	assert_string_contains(arcade.get_node("Lesson/Title").text, "10 turns")
+
+
+func test_gravity_warns_at_the_bottom_then_returns_to_bottom_pushes_after_retry() -> void:
+	profile.record_clear(&"gravity", 1)
+	await open_grid(6)
+	await click(menu.choices.get_child(0).get_child(1))
+	var arcade = menu.game
+	var data: ClassicRound = arcade.round_data
+	var line: ColorRect = arcade.get_node("%LimitLine")
+	for i in 13:
+		await key(KEY_SPACE)
+	assert_eq(data.bumps, 13)
+	assert_true(line.visible)
+	assert_eq(line.get_rect().end.y, arcade.board.size.y)
+	assert_string_contains(arcade.get_node("Lesson/Tip").text, "red line")
+	await key(KEY_SPACE)
+	assert_eq(data.state, ClassicRound.State.LOST)
+	assert_string_contains(arcade.get_node("%ModalBody").text, "bottom")
+	await click(arcade.get_node("%PlayAgain"))
+	assert_false(line.visible)
+	assert_eq(line.position.y, 0.0)
+	data = arcade.round_data
+	data.bumps = 19
+	data.cells.fill(1)
+	await click(arcade.board)
+	assert_eq(data.bumps, 20)
+	assert_false(data.pushing_down)
+	assert_string_contains(arcade.get_node("%Raise").accessibility_name, "bottom")
+	assert_string_contains(arcade.get_node("Lesson/Title").text, "2 turns left")
+	await key(KEY_SPACE)
+	await key(KEY_SPACE)
+	assert_eq(data.state, ClassicRound.State.WON)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"gravity"), 2)
+	assert_eq(profile.levels_cleared(&"strategy"), 0)
 
 
 func test_slider_tutorial_moves_from_the_start_and_unlocks_its_own_levels() -> void:
