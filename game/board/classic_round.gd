@@ -70,7 +70,7 @@ func _init(random_seed: int = -1, encounter: ClassicSettings = null, block_set :
 	_deal_opening()
 	var bomb_settings := BLACK_BOMB_SETTINGS
 	black_bomb_radius = clampi(bomb_settings.radius, 1, 31)
-	if bomb_settings.force_opening_bomb:
+	if bomb_settings.force_opening_bomb and not incoming.is_empty():
 		cells[-2 * settings.grid_x + (settings.grid_x >> 1)] = BLACK_BOMB
 	_refresh_hint()
 

@@ -54,6 +54,10 @@ func click(control: Control) -> void:
 	var point := control.get_global_rect().get_center()
 	if control.get_viewport() is Window:
 		point += Vector2(control.get_window().position)
+	await click_at(point)
+
+
+func click_at(point: Vector2) -> void:
 	move_mouse(point)
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -75,7 +79,7 @@ func key(code: Key) -> void:
 
 func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), 3)
+	assert_eq(menu.choices.get_child_count(), 4)
 	await click(menu.choices.get_child(style_index))
 
 
@@ -1037,3 +1041,45 @@ func test_tutorials_are_repeatable_guided_and_unlock_regular_levels() -> void:
 		assert_false(menu.game.get_node("Lesson").visible)
 		assert_eq(menu.game.round_data.settings.rows, 22)
 		await relaunch()
+
+
+func test_puzzle_retries_the_picture_and_unlocks_only_on_a_full_clear() -> void:
+	await open_grid(3)
+	var grid: GridContainer = menu.choices.get_child(0)
+	assert_string_contains(grid.get_child(0).accessibility_name, "Flower")
+	assert_true(grid.get_child(1).disabled)
+	await click(grid.get_child(0))
+	var arcade = menu.game
+	var opening: PackedByteArray = arcade.round_data.cells.duplicate()
+	assert_false(arcade.get_node("IncomingFrame").visible)
+	assert_false(arcade.get_node("%Raise").visible)
+	assert_false(arcade.get_node("%LimitLine").visible)
+	assert_true(arcade.get_node("%Hint").visible)
+	await key(KEY_SPACE)
+	assert_eq(arcade.round_data.cells, opening)
+	await click(arcade.get_node("%Help"))
+	assert_string_contains(arcade.guide.get_node("%Goal").text, "5 clicks")
+	await click(arcade.close_book)
+	await play_picture([0, 62, 53, 89, 113])
+	assert_eq(arcade.get_node("%Bumps").text, "0 / 5")
+	assert_eq(arcade.get_node("%ModalTitle").text, "Out of clicks!")
+	assert_eq(profile.levels_cleared(&"puzzle"), 0)
+	await click(arcade.get_node("%PlayAgain"))
+	assert_eq(arcade.round_data.cells, opening)
+	assert_eq(arcade.get_node("%Bumps").text, "5 / 5")
+	await play_picture([0, 113, 136, 110])
+	assert_eq(arcade.round_data.state, ClassicRound.State.WON)
+	assert_true(arcade.overlay.visible)
+	await click(arcade.get_node("%PlayAgain"))
+	assert_false(menu.choices.get_child(0).get_child(1).disabled)
+	await relaunch()
+	assert_eq(profile.levels_cleared(&"puzzle"), 1)
+	assert_eq(profile.levels_cleared(&"classic"), 0)
+
+
+func play_picture(moves: Array) -> void:
+	var board = menu.game.board
+	for index in moves:
+		var point: Vector2 = board.global_position + board._position_for(index) + Vector2(16, 16)
+		await click_at(point)
+		board._process(1.0)

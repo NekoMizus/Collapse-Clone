@@ -1,6 +1,7 @@
 extends Control
 
 const Choice := preload("res://game/menu/menu_choice.gd")
+const Puzzles := preload("res://game/arcade/puzzle_levels.gd")
 const ChoiceScene := preload("res://game/menu/menu_choice.tscn")
 const DeleteButton := preload("res://game/menu/delete_button.tscn")
 const SERIF := preload("res://assets/fonts/DejaVuSerif-Bold.ttf")
@@ -68,7 +69,7 @@ func _show_page(next: Page, focus_index := 0) -> void:
 	$Page/Subtitle.visible = not home
 	$Page/Title.add_theme_font_size_override("font_size", 68 if home else 54)
 	$Page/Body.offset_top = 309 if home else 260
-	var compact := page in [Page.SETTINGS, Page.DIFFICULTY]
+	var compact := page in [Page.SETTINGS, Page.DIFFICULTY, Page.STYLES]
 	if compact:
 		$Page/Body.offset_top = 232
 	choices.add_theme_constant_override("separation", 8 if compact else 14)
@@ -79,7 +80,7 @@ func _show_page(next: Page, focus_index := 0) -> void:
 			$Page/Title.text = "Pocket Parade"
 			targets.append(_choice(choices, "Story mode", "Explore Alderfall Wood with Yui and Kuro.",
 					Choice.Motif.STORY, 0, _show_page.bind(Page.SLOTS)))
-			targets.append(_choice(choices, "Arcade mode", "Clear rising rows and unlock new levels.",
+			targets.append(_choice(choices, "Arcade mode", "Clear blocks and unlock new levels.",
 					Choice.Motif.ARCADE, 1, _show_page.bind(Page.STYLES)))
 			targets.append(_choice(choices, "Settings", "Adjust volume, Story difficulty and save data.",
 					Choice.Motif.SETTINGS, 2, _show_page.bind(Page.SETTINGS)))
@@ -107,6 +108,8 @@ func _show_page(next: Page, focus_index := 0) -> void:
 				var pace := "Row per clear" if series.rise_on_clear else "Timed rows"
 				if series.drop_on_clear:
 					pace = "Timed rows + drops"
+				elif series.is_puzzle:
+					pace = "Limited clicks"
 				var detail := "%s  ·  %d levels  ·  %d cleared" % [pace, series.level_count, profile.levels_cleared(series.id)]
 				targets.append(_choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series)))
 		Page.LEVELS:
@@ -245,7 +248,8 @@ func _level_tile(grid: GridContainer, level: int, cleared: int) -> Button:
 	tile.disabled = locked
 	if locked:
 		tile.focus_mode = Control.FOCUS_NONE
-	tile.accessibility_name = "Level 1 tutorial. %s" % status if level == 1 else "Level %d. %s" % [level, status]
+	var tutorial := level == 1 and not style.is_puzzle
+	tile.accessibility_name = "Level 1 tutorial. %s" % status if tutorial else "Level %d. %s" % [level, status]
 	tile.mouse_default_cursor_shape = Control.CURSOR_ARROW if locked else Control.CURSOR_POINTING_HAND
 	tile.add_theme_stylebox_override("disabled", Choice.paper(Color("#eee8e6"), Color("#d7cbcd")))
 	tile.add_theme_stylebox_override("normal", Choice.paper(Choice.FILLS[1], Choice.BORDERS[1]))
@@ -263,13 +267,27 @@ func _level_tile(grid: GridContainer, level: int, cleared: int) -> Button:
 	number.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	number.offset_top = 8
 	var caption := Label.new()
-	caption.text = ("Tutorial ✓" if cleared else "Tutorial") if level == 1 else status
+	caption.text = ("Tutorial ✓" if cleared else "Tutorial") if tutorial else status
 	caption.add_theme_font_size_override("font_size", 14)
 	caption.add_theme_color_override("font_color", Color("#776775") if locked else Color("#466354"))
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tile.add_child(caption)
 	caption.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	caption.offset_top = 51
+	if style.is_puzzle:
+		var picture: Dictionary = Puzzles.LEVELS[level - 1]
+		tile.tooltip_text = "%s  ·  %d clicks" % [picture.title, picture.clicks]
+		tile.accessibility_name += ". " + tile.tooltip_text
+		var preview := TextureRect.new()
+		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		preview.texture = Puzzles.thumbnail(level)
+		preview.position = Vector2(11, 20)
+		preview.size = Vector2(36, 48)
+		preview.modulate.a = 0.55 if locked else 1.0
+		tile.add_child(preview)
+		number.offset_left = 44
+		caption.offset_left = 44
 	return tile
 
 

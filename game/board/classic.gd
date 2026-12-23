@@ -101,6 +101,8 @@ func _layout_board() -> void:
 	%LimitLine.size.x = board.size.x
 	$Ribbon.position = Vector2(BOARD_AREA.get_center().x - $Ribbon.size.x / 2, origin.y - 24)
 
+	if round_data.incoming.is_empty():
+		return
 	var tray_y := origin.y + display_size.y + 37
 	$IncomingFrame.position = Vector2(origin.x - 6, tray_y)
 	$IncomingFrame.size = Vector2(display_size.x + 12, tile_pixels + 12)
@@ -276,7 +278,7 @@ func _set_guide_open(open: bool) -> void:
 		guide.get_node("%RaiseHint").text = "Each clear raises one row. Click the tray or press Space to raise a row without clearing."
 	elif open and round_data.drop_on_clear:
 		guide.get_node("%RaiseHint").text = "Rows rise every %s s. Each clear drops one block from above. It may be a bomb!" % String.num(round_data.row_seconds, 2)
-	elif open:
+	elif open and not round_data.incoming.is_empty():
 		guide.get_node("%RaiseHint").text = "A row rises every %s seconds. Click the next-row tray or press Space to raise it early." % String.num(round_data.row_seconds, 2)
 	if resume_after_guide:
 		_toggle_pause()

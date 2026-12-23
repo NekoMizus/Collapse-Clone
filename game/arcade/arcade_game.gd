@@ -15,15 +15,19 @@ var level := 1
 func _ready() -> void:
 	encounter = style.rules_for(level)
 	$Mode.text = "%s   /   LEVEL %02d" % [style.title.to_upper(), level]
+	%Escape.tooltip_text = "Return to level select"
+	%Escape.accessibility_name = %Escape.tooltip_text
+	super._ready()
+	_setup_style()
+
+
+func _setup_style() -> void:
 	$Lesson.visible = level == 1
 	if level == 1:
 		$Mode.text += "   /   TUTORIAL"
 		%Hint.hide()
 		board.hint_bounds_drawn.connect(_focus_blocks)
 		$FocusShade.draw.connect(_draw_lesson_context)
-	%Escape.tooltip_text = "Return to level select"
-	%Escape.accessibility_name = %Escape.tooltip_text
-	super._ready()
 	set_process(not style.rise_on_clear)
 	_show_suit_examples(true)
 

@@ -11,9 +11,18 @@ extends Resource
 @export var extra_rows_per_level := 2
 @export var extra_speed_per_level := 1.0
 
+var is_puzzle: bool:
+	get:
+		return id == &"puzzle"
+
 
 func rules_for(level: int) -> ClassicSettings:
 	var rules := base_rules.duplicate() as ClassicSettings
+	if is_puzzle:
+		rules.grid_x = ClassicSettings.DEFAULT_GRID_X
+		rules.grid_y = ClassicSettings.DEFAULT_GRID_Y
+		rules.hint_multiplier *= 10.0
+		return rules
 	if level == 1:
 		# The guided boards use a fixed layout, independent of custom level sizes.
 		rules.grid_x = ClassicSettings.DEFAULT_GRID_X

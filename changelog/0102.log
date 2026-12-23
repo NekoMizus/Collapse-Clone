@@ -1,0 +1,19 @@
+Puzzle joins Arcade
+
+Choose Puzzle to play 12 pictures, starting with a flower. Each level
+starts with a full 12×16 board. No timer, incoming rows or bombs change
+the picture. Restarting gives you the same blocks and click limit.
+
+Clear groups of three or more by color. Only a successful clear spends
+a click. Emptying the board wins, even on your last click. If blocks
+remain and you run out of clicks or matches, the result tells you why.
+Hints highlight the highest-scoring group for ten times the usual price.
+
+Level select shows a thumbnail of each picture. The board keeps the
+original picture in view and counts down the blocks and clicks left.
+Puzzle saves its own unlocks and leaves Story unchanged.
+
+Added a winning sequence for every picture to the GUT suite. Checked
+both loss conditions, retries, hint prices and saved unlocks. All 294
+tests passed in a clean project copy. Updated the Arcade instructions
+and added a screenshot of Flower.

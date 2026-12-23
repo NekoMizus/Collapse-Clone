@@ -118,19 +118,31 @@ When companions go upstairs, invite them back in their rooms. In the [upstairs h
 
 ## Bombs
 
-In Arcade and Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap the bomb itself to destroy every block of its color on the board. Tapping a regular block in the same horde clears the horde and consumes the bomb without detonating it. Hover to see which blocks will go. The incoming row stays out of the blast.
+In Arcade styles with rising rows and in Story, each block has a 1 in 60 chance of being a [color bomb](art/previews/board/bombs_preview.png). Tap the bomb itself to destroy every block of its color on the board. Tapping a regular block in the same horde clears the horde and consumes the bomb without detonating it. Hover to see which blocks will go. The incoming row stays out of the blast.
 
 A blast counts as one clear. In Story, slime locks bombs of the affected color. Bombs deal damage and charge specials like squares, and cleared suits earn their usual XP.
 
 ### Black bombs
 
-Tap a [black bomb](art/previews/board/black_bomb_preview.png) to clear a square around it, including diagonals. Hover to preview the affected blocks. Black bombs have their own 1 in 60 chance per block in Arcade and Story. The blast stops at board edges, respects slime locks and consumes other bombs in its area without setting them off. A Strategy blast raises one row.
+Tap a [black bomb](art/previews/board/black_bomb_preview.png) to clear a square around it, including diagonals. Hover to preview the affected blocks. Black bombs have their own 1 in 60 chance per block wherever color bombs appear. The blast stops at board edges, respects slime locks and consumes other bombs in its area without setting them off. A Strategy blast raises one row.
 
-To test different sizes, double-click [black_bomb_settings.tres](game/board/black_bomb_settings.tres) in Godot’s FileSystem dock. Set **Radius** in the Inspector. The default of 1 covers 3×3 cells, 2 covers 5×5, and 3 covers 7×7. Enable **Force Opening Bomb**, save and run the game. Every new round starts with a black bomb in the middle of the opening stack. Turn off the checkbox and save when finished.
+To test different sizes, double-click [black_bomb_settings.tres](game/board/black_bomb_settings.tres) in Godot’s FileSystem dock. Set **Radius** in the Inspector. The default of 1 covers 3×3 cells, 2 covers 5×5, and 3 covers 7×7. Enable **Force Opening Bomb**, save and run the game. Every new round except Puzzle starts with a black bomb in the middle of the opening stack. Turn off the checkbox and save when finished.
 
 ## Arcade mode
 
-Choose **Classic**, **Strategy** or **Panic**. Each style has 12 levels with separate unlocks. Level 1 is a replayable, four-step tutorial. Follow the yellow outlines to make a match and try both bombs, then raise a row. The layout, incoming rows and Panic drops repeat on every restart. The timer waits until the last step in Classic and Panic.
+Choose **Classic**, **Strategy**, **Panic** or **Puzzle**. Each style has 12 levels with separate unlocks. Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
+
+Clear three or more blocks of one color joined along their edges. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
+
+### Puzzle
+
+Start with [Flower](art/previews/board/puzzle.png) and clear the whole picture within the click limit. Only successful clears spend a click. Blocks fall and empty columns close toward the center. No new blocks arrive, and there are no bombs or timers. You win if your last click empties the board. If blocks remain when you run out of clicks or matches, you lose.
+
+Hints highlight the highest-scoring group and cost 10× the usual points. Try bringing smaller groups together before you clear them. Each [picture and click limit](game/arcade/puzzle_levels.gd) has a [tested winning sequence](test/unit/test_puzzle_round.gd).
+
+### Rising rows
+
+In Classic, Strategy and Panic, level 1 is a replayable, four-step tutorial. Follow the yellow outlines to make a match and try both bombs, then raise a row. The layout, incoming rows and Panic drops repeat on every restart. The timer waits until the last step in Classic and Panic.
 
 Regular play starts at level 2 with a 22-row goal. Each new level adds two rows to the goal.
 
@@ -138,9 +150,7 @@ Regular play starts at level 2 with a 22-row goal. Each new level adds two rows 
 - **Strategy** shows the entire next row and waits for your move. Each group you clear raises one row, regardless of group size. If you run out of matches, click the tray or **Raise row**, or press **Space**.
 - **Panic** keeps Classic’s timed rows. Each successful clear, including a bomb blast, drops one random block into a column with room. It can be a color bomb or a black bomb. Clearing the whole board still earns the sweep bonus before the new block lands.
 
-Clearing a level immediately saves the unlock for the next one. Cleared levels can be replayed. The door icon returns to level selection.
-
-For ordinary blocks, Arcade deals squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Clear three or more blocks of one color joined along their edges, in any mix of shapes, blanks and faces. Every block scores 100 points, with a 1,000-point bonus for a full-board sweep. Arcade clears award no XP.
+These three styles deal squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Any mix of shapes, blanks and faces can match by color.
 
 The opening menu’s **Styles** list takes an [ArcadeStyle resource](game/arcade/styles/classic.tres) for each available style. Each style has its own progress, round scene, and difficulty settings.
 
