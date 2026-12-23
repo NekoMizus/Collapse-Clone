@@ -364,6 +364,8 @@ func _land_block(column: int, block: int) -> void:
 
 func _settle() -> void:
 	moved_from.clear()
+	if slider:
+		slider.falls.clear()
 	var settled := PackedByteArray()
 	settled.resize(cells.size())
 	_pack_columns(settled, false)
@@ -417,27 +419,25 @@ func _pack_columns(settled: PackedByteArray, from_top: bool) -> void:
 func advance(seconds: float) -> void:
 	if rise_on_clear or state != State.PLAYING:
 		return
-	if slider:
-		# Process rises up to each slide first, including a rise on the same tick.
-		while seconds >= slider.time_left - 1e-9:
-			_advance_rises(slider.time_left)
-			if state != State.PLAYING:
-				return
-			seconds = maxf(0.0, seconds - slider.time_left)
-			cells = slider.shift(cells, settings.grid_x, bumps)
-			moved_from.clear()
-			_refresh_hint()
-		slider.time_left -= seconds
-	_advance_rises(seconds)
+	while seconds > 0.0 and state == State.PLAYING:
+		# Stop at each rise so the incoming row only moves after it joins the board.
+		var step := minf(seconds, maxf(0.0, row_seconds - elapsed))
+		if slider:
+			_advance_slider(step)
+		seconds -= step
+		elapsed += step
+		if elapsed >= row_seconds - 1e-9:
+			bump()
 
 
-func _advance_rises(seconds: float) -> void:
-	elapsed += seconds
-	while elapsed >= row_seconds - 1e-9 and state == State.PLAYING:
-		var remainder := maxf(0.0, elapsed - row_seconds)
-		bump()
-		if state == State.PLAYING:
-			elapsed = remainder
+func _advance_slider(seconds: float) -> bool:
+	var before := slider.revision
+	slider.advance(seconds, cells, settings.grid_x)
+	if slider.revision == before:
+		return false
+	moved_from.clear()
+	_refresh_hint()
+	return true
 
 
 func top_row_occupied() -> bool:
@@ -451,6 +451,8 @@ func bump() -> void:
 	if state != State.PLAYING:
 		return
 	elapsed = 0.0
+	if slider:
+		slider.falls.clear()
 	# A pair closes two spaces. Contact and overlap both lose, even on the final push.
 	var blocked := risers.smallest_gap <= 2 if risers else top_row_occupied()
 	if blocked:

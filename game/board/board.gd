@@ -33,13 +33,14 @@ var round_data: ClassicRound
 var hovered := PackedInt32Array()
 # Tutorial previews track the same animated positions as the sprites.
 var preview_tiles: Dictionary[int, Rect2] = {}
+var pointer_position := Vector2(-1, -1)
 var pointer_cell := Vector2i(-1, -1)
 var slide_time := 0.0
 var rising := false
 
 
 func _ready() -> void:
-	mouse_exited.connect(func(): _point_at(Vector2i(-1, -1)))
+	mouse_exited.connect(func(): _point_at(Vector2(-1, -1)))
 
 
 static func _build_tiles() -> Array[Array]:
@@ -61,8 +62,14 @@ static func _build_tiles() -> Array[Array]:
 	return tiles
 
 
-func _point_at(cell: Vector2i) -> void:
-	if pointer_cell == cell:
+func _cell_at(point: Vector2) -> Vector2i:
+	return Vector2i((point / TILE).floor())
+
+
+func _point_at(point: Vector2, force_refresh := false) -> void:
+	pointer_position = point
+	var cell := _cell_at(point)
+	if pointer_cell == cell and not force_refresh:
 		return
 	pointer_cell = cell
 	refresh_hover()
@@ -85,7 +92,7 @@ func refresh_hover() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
-		_point_at(Vector2i((event.position / TILE).floor()))
+		_point_at(event.position)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if slide_time <= 0 and round_data and round_data.state == ClassicRound.State.PLAYING:
 			var points := round_data.clear_at(pointer_cell)
@@ -109,8 +116,7 @@ func start_slide(is_bump: bool) -> void:
 func reset_view(data: ClassicRound) -> void:
 	round_data = data
 	slide_time = 0.0
-	pointer_cell = Vector2i((get_local_mouse_position() / TILE).floor())
-	refresh_hover()
+	_point_at(get_local_mouse_position(), true)
 	queue_redraw()
 
 
@@ -126,6 +132,10 @@ func _process(delta: float) -> void:
 @warning_ignore("integer_division")
 func _position_for(index: int) -> Vector2:
 	return Vector2(index % round_data.settings.grid_x, index / round_data.settings.grid_x) * TILE
+
+
+func clear_origin(cell: Vector2i) -> Vector2:
+	return Vector2(cell * TILE) + Vector2(TILE / 2.0, 0)
 
 
 static func _tile(sheet: Texture2D, column: int, row: int, pixels := TILE) -> AtlasTexture:
@@ -170,30 +180,36 @@ func _draw() -> void:
 				pos.y = roundf(lerpf(-float(TILE), pos.y, (elapsed / DROP_TIME) ** 2))
 			elif round_data.moved_from.has(index):
 				pos = pos.lerp(_position_for(round_data.moved_from[index]), remaining).round()
-		var sprite := block_texture(block, hovered.has(index))
-		var horde := round_data.horde_colors[index] if slide_time <= 0 else 0
-		if horde != 0:
-			draw_rect(Rect2(pos, Vector2.ONE * TILE), HORDE_FILL[horde - 1])
-		if ClassicRound.is_bomb(block):
-			draw_texture_rect(sprite, Rect2(pos, Vector2.ONE * TILE), false)
-		elif horde != 0 and ClassicRound.shape_of(block) == ClassicRound.Shape.SQUARE:
-			# Leave off the square tile's bevel where squares share a background.
-			var face := Rect2(Vector2.ZERO, Vector2.ONE * TILE).grow(-2)
-			draw_texture_rect_region(sprite, Rect2(pos + face.position, face.size), face)
-		else:
-			draw_texture(sprite, pos)
+		_draw_tile(index, block, pos)
 		if preview_tiles.has(index):
 			preview_tiles[index] = Rect2(pos, Vector2.ONE * TILE)
 		if round_data.hinted_cells.has(index):
 			var tile := Rect2(pos, Vector2(TILE, TILE))
 			hint_bounds = hint_bounds.merge(tile) if hint_bounds.has_area() else tile
-			draw_rect(tile.grow(-2), HINT_BORDER, false, 3.0)
-			draw_rect(tile.grow(-3), HINT_INNER, false, 2.0)
 
 	if slide_time <= 0:
 		_draw_hordes()
 	if hint_bounds.has_area():
 		hint_bounds_drawn.emit(hint_bounds)
+
+
+func _draw_tile(index: int, block: int, pos: Vector2) -> void:
+	var sprite := block_texture(block, hovered.has(index))
+	var horde := round_data.horde_colors[index] if slide_time <= 0 else 0
+	var tile := Rect2(pos, Vector2.ONE * TILE)
+	if horde != 0:
+		draw_rect(tile, HORDE_FILL[horde - 1])
+	if ClassicRound.is_bomb(block):
+		draw_texture_rect(sprite, tile, false)
+	elif horde != 0 and ClassicRound.shape_of(block) == ClassicRound.Shape.SQUARE:
+		# Leave off the square tile's bevel where squares share a background.
+		var face := Rect2(Vector2.ZERO, Vector2.ONE * TILE).grow(-2)
+		draw_texture_rect_region(sprite, Rect2(pos + face.position, face.size), face)
+	else:
+		draw_texture(sprite, pos)
+	if round_data.hinted_cells.has(index):
+		draw_rect(tile.grow(-2), HINT_BORDER, false, 3.0)
+		draw_rect(tile.grow(-3), HINT_INNER, false, 2.0)
 
 
 @warning_ignore("integer_division")

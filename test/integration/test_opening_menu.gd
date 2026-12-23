@@ -1144,7 +1144,7 @@ func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
 	assert_eq(profile.levels_cleared(&"classic"), 0)
 
 
-func test_slider_tutorial_waits_for_the_tray_and_unlocks_its_own_levels() -> void:
+func test_slider_tutorial_moves_from_the_start_and_unlocks_its_own_levels() -> void:
 	await click(menu.choices.get_child(1))
 	var card: Button = menu.choices.get_child(5)
 	assert_string_contains(card.accessibility_name, "Slider")
@@ -1155,19 +1155,24 @@ func test_slider_tutorial_waits_for_the_tray_and_unlocks_its_own_levels() -> voi
 	await click(grid.get_child(0))
 	var arcade = menu.game
 	arcade.set_process(false)
+	await click(arcade.get_node("%Restart"))
 	var data: ClassicRound = arcade.round_data
 	var opening := data.cells.duplicate()
-	arcade._process(30)
+	arcade._process(0.25)
+	assert_eq(arcade.board._position_for(159).x, 92.0)
+	arcade._process(29.75)
 	await key(KEY_SPACE)
-	assert_eq(data.cells, opening)
-	assert_eq(data.slider.shifts, 0)
+	assert_ne(data.cells, opening)
+	assert_eq(data.slider.distance, 15.0)
+	assert_eq(data.elapsed, 0.0)
+	assert_eq(data.bumps, 0)
 	await finish_tutorial_clears()
 	arcade._process(2)
-	assert_eq(data.slider.shifts, 1)
+	assert_eq(data.slider.distance, 16.0)
 	assert_eq(data.bumps, 0)
 	await click(arcade.get_node("%Restart"))
 	assert_eq(arcade.round_data.cells, opening)
-	assert_eq(arcade.round_data.slider.shifts, 0)
+	assert_eq(arcade.round_data.slider.distance, 0.0)
 	await finish_tutorial_clears()
 	await key(KEY_SPACE)
 	assert_eq(profile.levels_cleared(&"slider"), 1)
@@ -1194,7 +1199,7 @@ func test_slider_freezes_mid_slide_and_refreshes_stationary_hover_hints_and_clic
 	arcade.set_process(false)
 	board.set_process(false)
 	var data: ClassicRound = arcade.round_data
-	assert_true(arcade.get_node("Lesson/SlideTrack").is_visible_in_tree())
+	data.slider = ClassicRound.SlidingRows.new()
 	data.cells.fill(0)
 	for x in 12:
 		data.cells[180 + x] = 2 + x % 2
@@ -1204,18 +1209,20 @@ func test_slider_freezes_mid_slide_and_refreshes_stationary_hover_hints_and_clic
 	var point: Vector2 = board.global_position + Vector2(3.5, 14.5) * 32
 	move_mouse(point)
 	assert_true(board.hovered.is_empty())
-	arcade._process(data.slider.time_left)
-	board._process(0.1)
-	var remaining: float = board.slide_time
-	assert_gt(remaining, 0.0)
+	arcade._process(0.25)
+	var pos: Vector2 = board._position_for(170)
+	assert_eq(pos.x, 68.0)
+	assert_eq(board._position_for(184).x, 124.0)
+	assert_eq(board.slide_time, 0.0)
 	await key(KEY_P)
 	arcade._process(10)
 	board._process(10)
-	assert_eq(board.slide_time, remaining)
-	assert_eq(data.slider.shifts, 1)
+	assert_eq(board._position_for(170), pos)
+	assert_eq(data.slider.distance, 0.125)
 	await key(KEY_P)
-	board._process(1)
+	arcade._process(1.6)
 	assert_eq(board.hovered.size(), 3)
+	assert_eq(board.slide_time, 0.0)
 	assert_eq(arcade.get_node("%Hint").text, "150")
 	await click(arcade.get_node("%Hint"))
 	assert_eq(data.hinted_cells.size(), 3)
@@ -1225,10 +1232,68 @@ func test_slider_freezes_mid_slide_and_refreshes_stationary_hover_hints_and_clic
 	await click(arcade.get_node("%Help"))
 	assert_string_contains(arcade.guide.get_node("Cover/Rows/LimitHint").text, "wrap")
 	arcade._process(10)
-	assert_eq(data.slider.shifts, 1)
+	assert_almost_eq(data.slider.distance, 0.925, 0.00001)
 	await click(arcade.close_book)
 	await key(KEY_SPACE)
 	assert_eq(data.bumps, 1)
+
+
+func test_slider_wrapped_fragments_and_stationary_pointer_target_the_visible_tile() -> void:
+	profile.record_clear(&"slider", 1)
+	await open_grid(5)
+	await click(menu.choices.get_child(0).get_child(1))
+	var arcade = menu.game
+	var board = arcade.board
+	arcade.set_process(false)
+	var data: ClassicRound = arcade.round_data
+	data.slider = ClassicRound.SlidingRows.new()
+	data.cells.fill(0)
+	for x in 12:
+		data.cells[180 + x] = 2 + x % 2
+	for index in [177, 178, 179]:
+		data.cells[index] = 1
+	data.cells[180] = ClassicRound.BOMB_FLAG | 4
+	data._refresh_hint()
+	var left: Vector2 = board.global_position + Vector2(3, 464)
+	var right: Vector2 = board.global_position + Vector2(381, 464)
+	move_mouse(left)
+	assert_true(board.hovered.is_empty())
+	arcade._process(0.375)
+	assert_eq(board.pointer_cell, Vector2i(11, 14))
+	assert_eq(board.hovered.size(), 3)
+	move_mouse(right)
+	assert_eq(board.pointer_cell, Vector2i(11, 14))
+	move_mouse(right + Vector2(0, 32))
+	assert_eq(board.pointer_cell, Vector2i(0, 15))
+	assert_eq(board.hovered, PackedInt32Array([180]))
+	await click_at(left)
+	assert_eq(data.last_clear_size, 3)
+	assert_eq(data.score, 300)
+	assert_lt(arcade.pop.position.x, board.global_position.x)
+	assert_eq(data.cells[180], ClassicRound.BOMB_FLAG | 4)
+
+
+func test_slider_can_tap_a_falling_bomb_on_the_wrapped_side() -> void:
+	profile.record_clear(&"slider", 1)
+	await open_grid(5)
+	await click(menu.choices.get_child(0).get_child(1))
+	var arcade = menu.game
+	arcade.set_process(false)
+	var data: ClassicRound = arcade.round_data
+	data.slider = ClassicRound.SlidingRows.new()
+	data.cells.fill(0)
+	data.cells[179] = ClassicRound.BOMB_FLAG | 4
+	data.cells[191] = 1
+	data.cells[181] = 2
+	arcade._process(1.04)
+	assert_eq(data.slider.falls, {180: 1})
+	var point: Vector2 = arcade.board.global_position + Vector2(380, 464)
+	move_mouse(point)
+	assert_eq(arcade.board.hovered, PackedInt32Array([180]))
+	await click_at(point)
+	assert_eq(data.score, 100)
+	assert_true(data.slider.falls.is_empty())
+	assert_eq(data.cells.count(0), 190)
 
 
 func test_battle_mode_setup_victory_defeat_and_exit_leave_all_saves_untouched() -> void:

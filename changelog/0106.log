@@ -1,0 +1,18 @@
+Slider rows move continuously
+
+Removed the pauses between slides and the Next Slide countdown.
+Neighboring rows now glide in opposite directions at half a block
+per second, keeping the previous average speed. Classic’s timer
+still raises rows, and raising one early keeps the board moving.
+
+Blocks match with the closest neighbor above or below. They fall
+when a gap lines up directly underneath. Both visible parts of a
+block crossing the border respond to taps. Highlights follow the
+moving blocks even when the pointer stays still.
+
+The tutorial starts moving immediately. A second green group keeps
+a full match available as the first wraps around the board. Updated
+the instructions and gameplay clip to show the continuous movement.
+
+All 324 GUT tests passed. Seeded runs reached every goal in levels
+2 through 12, checking 1,575 alignments and 785 clears.

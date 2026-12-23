@@ -225,7 +225,7 @@ func _on_clear(points: int, cell: Vector2i) -> void:
 	pop.text = _clear_caption(points)
 	pop.reset_size()
 	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
-	var center := board_to_game * (Vector2(cell * TILE) + Vector2(TILE / 2.0, 0))
+	var center := board_to_game * board.clear_origin(cell)
 	pop.position.x = clampf(center.x - pop.size.x / 2, 30, 456 - pop.size.x)
 	pop.position.y = maxf(87, center.y - maxf(28, pop.size.y))
 	pop.modulate.a = 1.0

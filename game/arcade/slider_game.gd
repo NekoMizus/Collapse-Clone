@@ -5,7 +5,8 @@ const SlidingRows := ClassicRound.SlidingRows
 
 func _create_round() -> ClassicRound:
 	var game := super()
-	game.slider = SlidingRows.new()
+	if not tutorial:
+		game.slider = SlidingRows.new()
 	return game
 
 
@@ -13,13 +14,12 @@ func _setup_style() -> void:
 	super()
 	$BoardFrame.draw.connect(_draw_directions)
 	$BoardFrame.queue_redraw()
-	$Lesson/SlideTrack.visible = not tutorial
 	if not tutorial:
 		$Lesson.show()
-		$Lesson/Step.text = "NEXT SLIDE"
-		$Lesson/Title.hide()
-		$Lesson/Action.text = "Rows slide one space every two seconds. Follow the arrows to see which way each row moves."
-		$Lesson/Tip.text = "Blocks wrap around the edges and fall into gaps they pass. Watch for new matches after each slide."
+		$Lesson/Step.text = "SLIDER"
+		$Lesson/Title.text = "Moving matches"
+		$Lesson/Action.text = "Rows glide in opposite directions. Tap a group of 3 or more as the colors line up."
+		$Lesson/Tip.text = "Blocks wrap around the edges and fall into gaps they pass. Follow the arrows to plan your next move."
 	guide.get_node("Cover/Rows/Heading").text = "Slider"
 	guide.get_node("Cover/Rows/LimitHint").text = "Rows wrap at the edges. Blocks fall into gaps as they pass."
 
@@ -34,17 +34,20 @@ func _process(delta: float) -> void:
 	if round_data.state != ClassicRound.State.PLAYING:
 		return
 	var slider := round_data.slider
-	var before := slider.shifts
+	var before := slider.revision
+	var pixel := roundi(slider.distance * TILE)
+	var falling := not slider.falls.is_empty()
 	super(delta)
 	if round_data.is_finished():
 		return
-	# A long frame can include both events. Animate whichever happened last.
-	if slider.shifts != before and slider.bumps_at_shift == round_data.bumps:
-		%Board.start_shift()
+	var changed := slider.revision != before
+	if changed or falling or pixel != roundi(slider.distance * TILE):
+		%Board.sync_motion(changed)
+	if changed:
 		_sync_hud()
 		_sync_hint_button()
-	if not tutorial:
-		$Lesson/SlideTrack/Fill.anchor_right = 1.0 - slider.time_left / SlidingRows.SHIFT_SECONDS
+		if tutorial and tutorial.step != Step.RAISE:
+			_sync_lesson()
 
 
 func _draw_directions() -> void:
@@ -65,15 +68,31 @@ func _sync_lesson() -> void:
 	super()
 	match tutorial.step:
 		Step.MATCH:
-			$Lesson/Tip.text = "Match 3 or more of one color along edges. The rows will wait while you practice."
+			$Lesson/Tip.text = "Match 3 or more of one color along edges. The gold frame follows a moving group."
 		Step.COLOR:
 			$Lesson/Tip.text = "Rows slide in opposite directions. Blocks drop into gaps as they pass."
 		Step.RAISE:
 			$Lesson/Action.text = "Watch the rows slide and wrap around the edges. Wait for the next row to rise or tap the tray."
-			$Lesson/Tip.text = "Rows slide every two seconds. In regular levels, both timers start right away."
+			$Lesson/Tip.text = "In regular levels, the stack starts rising right away. Reach the row goal to win."
+
+
+func _focus_blocks(bounds: Rect2) -> void:
+	# Point at the larger visible part of a bomb crossing the seam.
+	if bounds.get_center().x < 0:
+		bounds.position.x += board.size.x
+	elif bounds.get_center().x >= board.size.x:
+		bounds.position.x -= board.size.x
+	super(bounds.intersection(Rect2(Vector2.ZERO, board.size)))
 
 
 func _draw_lesson_context() -> void:
 	super()
 	if tutorial.step == Step.RAISE:
 		$FocusShade.draw_rect($BoardFrame.get_rect().grow(20), Color.BLACK)
+	# The shared tutorial colors the primary copy of each blast target.
+	# Restore any part of the preview visible at the other edge too.
+	var board_to_game := get_global_transform().affine_inverse() * board.get_global_transform()
+	for tile: Rect2 in board.preview_tiles.values():
+		if tile.position.x < 0 or tile.end.x > board.size.x:
+			tile.position.x += board.size.x if tile.position.x < 0 else -board.size.x
+			$FocusShade.draw_rect(board_to_game * tile.intersection(Rect2(Vector2.ZERO, board.size)), Color.BLACK)

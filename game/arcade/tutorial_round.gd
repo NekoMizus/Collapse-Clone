@@ -12,6 +12,8 @@ var blast_preview := PackedInt32Array()
 func _init(style: ArcadeStyle, rules: ClassicSettings) -> void:
 	rise_on_clear = style.rise_on_clear
 	drop_on_clear = style.drop_on_clear
+	if style.id == &"slider":
+		slider = SlidingRows.new()
 	super(0, rules, BlockSet.SUITS_WITH_BLANKS, style.two_sided)
 	_mark_target()
 
@@ -23,7 +25,8 @@ func _deal_opening() -> void:
 		risers.incoming = _row(ROWS_TO_RAISE[1])
 	cells.resize((settings.grid_y - OPENING.size()) * settings.grid_x)
 	for pattern in OPENING:
-		cells.append_array(_row(pattern))
+		# Two green groups six cells apart keep one whole target on screen.
+		cells.append_array(_row("123444123444" if slider and pattern == OPENING[0] else pattern))
 	if not rise_on_clear and not drop_on_clear:
 		cells[-settings.grid_x + 1] = BLUE_BOMB
 		if risers:
@@ -63,7 +66,13 @@ func _mark_target() -> void:
 	blast_preview.clear()
 	match step:
 		Step.MATCH:
-			for index in super.group_at(Vector2i(3, settings.grid_y - 3)):
+			var target := Vector2i(3, settings.grid_y - 3)
+			if slider:
+				for x in range(1, 7):
+					target.x = x
+					if kind_at(target) == ClassicSettings.Favor.YUI and kind_at(target + Vector2i.LEFT) != ClassicSettings.Favor.YUI:
+						break
+			for index in super.group_at(target):
 				hinted_cells[index] = true
 		Step.COLOR, Step.AREA:
 			var bomb := cells.find(BLUE_BOMB) if step == Step.COLOR else cells.rfind(BLACK_BOMB)
@@ -100,6 +109,8 @@ func bump() -> void:
 func advance(seconds: float) -> void:
 	if step == Step.RAISE:
 		super.advance(seconds)
+	elif slider and state == State.PLAYING and _advance_slider(seconds):
+		_mark_target()
 
 
 func can_buy_hint() -> bool:

@@ -151,7 +151,7 @@ Hints highlight the highest-scoring group and cost 10× the usual points. Try br
 
 ### Rising rows
 
-In Classic, Strategy, Panic, Relapse and Slider, level 1 is a replayable, four-step tutorial. Follow the yellow outlines to make a match and try both bombs, then push the incoming row or rows. The layout, incoming rows and Panic drops repeat on every restart. In timed styles the clock waits until the last step.
+In Classic, Strategy, Panic, Relapse and Slider, level 1 is a replayable, four-step tutorial. Follow the yellow outlines to make a match and try both bombs, then push the incoming row or rows. The opening layout, incoming rows and Panic drops repeat on every restart. Timed rises wait until the last step. In Slider the rows move sideways from the start.
 
 Regular play starts at level 2 with a goal of 22 pushes. Each new level adds two pushes to the goal.
 
@@ -159,7 +159,7 @@ Regular play starts at level 2 with a goal of 22 pushes. Each new level adds two
 - **Strategy** shows the entire next row and waits for your move. Each group you clear raises one row, regardless of group size. If you run out of matches, click the tray or **Raise row**, or press **Space**.
 - **Panic** keeps Classic’s timed rows. Each successful clear, including a bomb blast, drops one random block into a column with room. It can be a color bomb or a black bomb. Clearing the whole board still earns the sweep bonus before the new block lands.
 - **[Relapse](art/previews/board/relapse.png)** uses Classic’s timer. Each push brings in one row from the top and one from the bottom. Tap either tray, click **Push both** or press **Space** to push early. After a clear, blocks settle toward their own edge. Both stacks can pass the middle. You lose when they meet in any column, including when a column slides sideways. Red outlines mark gaps the next push will close. Clear blocks above or below them to make room.
-- **[Slider](art/previews/board/slider.gif)** keeps Classic’s rising rows. Every two seconds, neighboring rows slide one space in opposite directions. Blocks wrap around the sides and fall into gaps they pass, even halfway through a slide. Follow the arrows beside the board and watch the **Next slide** bar. Raising a row early keeps the slide timer running.
+- **[Slider](art/previews/board/slider.gif)** keeps Classic’s rising rows. Neighboring rows glide continuously in opposite directions. Blocks wrap around the sides and fall into gaps as they line up. Tap a moving group to clear it. When a block straddles the border, either half works.
 
 These five styles deal squares, spades, diamonds, clubs and hearts with equal odds. Each ordinary block has a one-in-five chance to appear blank. Any mix of shapes, blanks and faces can match by color.
 

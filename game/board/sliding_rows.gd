@@ -1,48 +1,71 @@
 extends RefCounted
 
-const SHIFT_SECONDS := 2.0
+const CELLS_PER_SECOND := 0.5
+const FALL_SECONDS := 0.14
 
-var time_left := SHIFT_SECONDS
-var shifts := 0
-var bumps_at_shift := -1
-# Keep the halfway alignment and fall distances so the view can replay both drops.
-var halfway := PackedByteArray()
-var first_falls: Dictionary[int, int] = {}
-var second_falls: Dictionary[int, int] = {}
+# Distance in tiles. The logical columns follow the nearest vertical neighbors.
+var distance := 0.0
+var revision := 0
+var falls: Dictionary[int, int] = {}
+var fall_remaining := 0.0
 
 
 static func direction_for(row: int) -> int:
 	return 1 if row % 2 == 0 else -1
 
 
-func shift(cells: PackedByteArray, width: int, bumps: int) -> PackedByteArray:
-	time_left = SHIFT_SECONDS
-	shifts += 1
-	bumps_at_shift = bumps
-	# Opposing rows pass two alignments per tile. At halfway the whole grid
-	# sits half a tile left, so only right-moving rows change column indices.
-	halfway = _align(cells, width, 1, first_falls)
-	return _align(halfway, width, -1, second_falls)
+func offset(row: int) -> float:
+	var fraction := fmod(distance, 1.0)
+	if direction_for(row) > 0:
+		return fraction if fraction < 0.25 else fraction - 1.0
+	return -fraction if fraction < 0.75 else 1.0 - fraction
 
 
-func _align(cells: PackedByteArray, width: int, direction: int, falls: Dictionary[int, int]) -> PackedByteArray:
-	var result := PackedByteArray()
-	result.resize(cells.size())
-	falls.clear()
-	@warning_ignore("integer_division")
-	var height := cells.size() / width
-	# Read each rotated column from the floor up. Leave empty columns in
-	# place so gaps travel with the rows until a block falls into them.
+func advance(seconds: float, cells: PackedByteArray, width: int) -> void:
+	var previous := floori(distance * 4)
+	distance += seconds * CELLS_PER_SECOND
+	var current := floori(distance * 4 + 1e-9)
+	distance = maxf(distance, current * 0.25)
+	# Adjacent rows move at twice the relative speed. Their closest neighbors
+	# change at the quarter marks and their centers line up at each half tile.
+	for quarter in range(previous + 1, current + 1):
+		falls.clear()
+		if quarter % 2 == 1:
+			_rotate(cells, width, 1 if quarter % 4 == 1 else -1)
+			revision += 1
+		else:
+			_drop(cells, width)
+			if not falls.is_empty():
+				revision += 1
+	if not falls.is_empty():
+		var age := (distance - current * 0.25) / CELLS_PER_SECOND
+		fall_remaining = maxf(0.0, 1.0 - (age / FALL_SECONDS) ** 2)
+		if fall_remaining <= 0.0:
+			falls.clear()
+
+
+func _rotate(cells: PackedByteArray, width: int, direction: int) -> void:
+	# Transfer one lane parity to its new indices. The opposite change in
+	# offset() keeps every block in exactly the same place on screen.
+	var first := 0 if direction > 0 else width
+	for start in range(first, cells.size(), width * 2):
+		var edge := start + width - 1 if direction > 0 else start
+		var saved := cells[edge]
+		for i in range(1, width):
+			cells[edge] = cells[edge - direction]
+			edge -= direction
+		cells[edge] = saved
+
+
+func _drop(cells: PackedByteArray, width: int) -> void:
 	for x in width:
-		var target := height - 1
-		for y in range(height - 1, -1, -1):
-			var source_x := posmod(x - direction, width) if direction_for(y) == direction else x
-			var block := cells[y * width + source_x]
-			if block == 0:
+		var target := cells.size() - width + x
+		for source in range(target, -1, -width):
+			if not cells[source]:
 				continue
-			var dest := target * width + x
-			result[dest] = block
-			if target != y:
-				falls[dest] = target - y
-			target -= 1
-	return result
+			if source != target:
+				cells[target] = cells[source]
+				cells[source] = 0
+				@warning_ignore("integer_division")
+				falls[target] = (target - source) / width
+			target -= width
