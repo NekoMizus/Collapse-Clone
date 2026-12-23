@@ -11,7 +11,7 @@ var motif := Motif.STORY
 var accent := 0
 var slot_number := 1
 var stamp: StyleBoxFlat
-var stamp_x := 48
+var style_card := false
 var monster: Texture2D
 
 
@@ -63,24 +63,26 @@ func use_compact_layout() -> void:
 
 
 func use_style_layout() -> void:
-	custom_minimum_size.y = 40
-	stamp_x = 31
-	$Heading.add_theme_font_size_override("font_size", 17)
-	$Detail.add_theme_font_size_override("font_size", 14)
+	style_card = true
+	custom_minimum_size = Vector2(224, 108)
+	$Heading.add_theme_font_size_override("font_size", 21)
+	$Heading.offset_top = 9
+	$Heading.offset_bottom = 39
+	$Detail.offset_top = 42
+	$Detail.offset_bottom = 98
+	$Detail.add_theme_constant_override("line_spacing", 6)
 	for label: Label in [$Heading, $Detail]:
-		label.offset_top = 0
-		label.offset_bottom = 40
-	$Heading.offset_left = 60
-	$Detail.offset_left = 158
-	$Detail.offset_right = -36
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.offset_left = 8
+		label.offset_right = -8
 
 
 func _draw() -> void:
-	var center := Vector2(stamp_x, size.y * 0.5)
 	if not stamp:
 		return
-	var radius := minf(25.0, center.y - 6.0)
-	draw_style_box(stamp, Rect2(center - Vector2.ONE * radius, Vector2.ONE * 2 * radius))
+	var center := Vector2(30, 25) if style_card else Vector2(48, size.y * 0.5)
+	if not style_card:
+		draw_style_box(stamp, Rect2(center - Vector2(25, 25), Vector2(50, 50)))
 	match motif:
 		Motif.STORY:
 			draw_texture_rect(BOOK, Rect2(center - Vector2(17, 17), Vector2(34, 34)), false)
@@ -100,7 +102,7 @@ func _draw() -> void:
 					HORIZONTAL_ALIGNMENT_CENTER, 40, 21, INK)
 		Motif.DIFFICULTY:
 			draw_texture_rect(monster, Rect2(center - Vector2(16, 16), Vector2(32, 32)), false)
-	var tip := Vector2(size.x - 27, size.y * 0.5)
+	var tip := Vector2(size.x - 27, center.y)
 	draw_polyline(PackedVector2Array([tip - Vector2(5, 6), tip + Vector2(1, 0), tip - Vector2(5, -6)]), INK, 2.5, true)
 
 

@@ -9,6 +9,7 @@ const VolumeRow := preload("res://game/menu/volume_row.tscn")
 const SELECT_CHIME := preload("res://assets/audio/menu/menu_select.wav")
 const BACK_CHIME := preload("res://assets/audio/menu/menu_back.wav")
 const VOLUME_LABELS := {&"Master": "Master", &"Music": "Music", &"SFX": "Sound effects"}
+const STYLE_COLUMNS := 3
 const DIFFICULTIES := {
 	StoryDifficulty.Mode.EASY: {
 		"detail": "Original enemy stats and row speed.",
@@ -70,6 +71,9 @@ func _show_page(next: Page, focus_index := 0) -> void:
 	$Page/Subtitle.visible = not home
 	$Page/Title.add_theme_font_size_override("font_size", 68 if home else 54)
 	var compact := page in [Page.SETTINGS, Page.DIFFICULTY, Page.STYLES]
+	var inset := 80 if page == Page.STYLES else 190
+	$Page/Body.offset_left = inset
+	$Page/Body.offset_right = $Page.size.x - inset
 	$Page/Body.offset_top = 296 if home else (232 if compact else 260)
 	choices.add_theme_constant_override("separation", 8 if compact or home else 14)
 	$Page/Body.scroll_vertical = 0
@@ -109,7 +113,11 @@ func _show_page(next: Page, focus_index := 0) -> void:
 				targets.append(card)
 		Page.STYLES:
 			_heading("Arcade mode", "Choose a game style")
-			choices.add_theme_constant_override("separation", 5)
+			var cards := HFlowContainer.new()
+			cards.alignment = FlowContainer.ALIGNMENT_CENTER
+			cards.add_theme_constant_override("h_separation", 14)
+			cards.add_theme_constant_override("v_separation", 14)
+			choices.add_child(cards)
 			for series in styles:
 				var pace := "Row per clear" if series.rise_on_clear else "Timed rows"
 				if series.drop_on_clear:
@@ -124,9 +132,16 @@ func _show_page(next: Page, focus_index := 0) -> void:
 					pace = "Flip every %d turns" % ClassicRound.TURNS_PER_FLIP
 				elif series.id == &"shuffle":
 					pace = "Mix after each clear"
-				var detail := "%s  ·  %d levels  ·  %d cleared" % [pace, series.level_count, profile.levels_cleared(series.id)]
-				var card := _choice(choices, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series))
+				var detail := "%s\n%d of %d levels cleared" % [pace, profile.levels_cleared(series.id), series.level_count]
+				var card := _choice(cards, series.title, detail, Choice.Motif.ARCADE, 1, _select_style.bind(series))
 				card.use_style_layout()
+				# Centered rows can put a diagonal card closer than the next card across.
+				card.focus_neighbor_left = ^"."
+				card.focus_neighbor_right = ^"."
+				if targets.size() % STYLE_COLUMNS != 0:
+					var previous := targets.back() as Control
+					previous.focus_neighbor_right = previous.get_path_to(card)
+					card.focus_neighbor_left = card.get_path_to(previous)
 				targets.append(card)
 		Page.LEVELS:
 			var cleared := mini(profile.levels_cleared(style.id), style.level_count)

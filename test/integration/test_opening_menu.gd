@@ -79,8 +79,37 @@ func key(code: Key) -> void:
 
 func open_grid(style_index := 0) -> void:
 	await click(menu.choices.get_child(1))
-	assert_eq(menu.choices.get_child_count(), menu.styles.size())
-	await click(menu.choices.get_child(style_index))
+	await click(menu.choices.get_child(0).get_child(style_index))
+
+
+func test_arcade_styles_fit_three_columns_and_restore_focus() -> void:
+	await click(menu.choices.get_child(1))
+	var cards: HFlowContainer = menu.choices.get_child(0)
+	var body: Rect2 = menu.get_node("Page/Body").get_global_rect()
+	assert_eq(cards.get_child_count(), menu.styles.size())
+	assert_eq(cards.get_child(0).position.y, cards.get_child(2).position.y)
+	assert_gt(cards.get_child(3).position.y, cards.get_child(2).position.y)
+	for card: Button in cards.get_children():
+		assert_true(body.encloses(card.get_global_rect()))
+		var heading: Rect2 = card.get_node("Heading").get_rect()
+		var detail: Rect2 = card.get_node("Detail").get_rect()
+		assert_false(heading.intersects(detail))
+		assert_true(Rect2(Vector2.ZERO, card.size).encloses(detail))
+	await key(KEY_RIGHT)
+	await key(KEY_DOWN)
+	assert_true(cards.get_child(4).has_focus())
+	await key(KEY_ENTER)
+	assert_eq(menu.style, menu.styles[4])
+	await key(KEY_ESCAPE)
+	cards = menu.choices.get_child(0)
+	assert_true(cards.get_child(4).has_focus())
+	await key(KEY_LEFT)
+	await key(KEY_DOWN)
+	assert_true(cards.get_child(6).has_focus())
+	await key(KEY_RIGHT)
+	assert_true(cards.get_child(7).has_focus())
+	await key(KEY_LEFT)
+	assert_true(cards.get_child(6).has_focus())
 
 
 func slot_card(slot: int) -> Button:
@@ -1184,7 +1213,7 @@ func test_relapse_guides_both_ends_and_pushes_one_pair_per_input() -> void:
 
 func test_shuffle_tutorial_ends_with_a_real_clear_and_saves_its_own_progress() -> void:
 	await click(menu.choices.get_child(1))
-	var card: Button = menu.choices.get_child(7)
+	var card: Button = menu.choices.get_child(0).get_child(7)
 	assert_string_contains(card.accessibility_name, "Shuffle")
 	assert_string_contains(card.accessibility_name, "each clear")
 	assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
@@ -1257,7 +1286,7 @@ func test_shuffle_waits_for_clears_and_freezes_the_turn_during_help_and_pause() 
 
 func test_gravity_tutorial_lets_you_play_through_the_first_flip() -> void:
 	await click(menu.choices.get_child(1))
-	var card: Button = menu.choices.get_child(6)
+	var card: Button = menu.choices.get_child(0).get_child(6)
 	assert_string_contains(card.accessibility_name, "Gravity")
 	assert_string_contains(card.accessibility_name, "10 turns")
 	assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
@@ -1379,7 +1408,7 @@ func test_gravity_warns_at_the_bottom_then_returns_to_bottom_pushes_after_retry(
 
 func test_slider_tutorial_moves_from_the_start_and_unlocks_its_own_levels() -> void:
 	await click(menu.choices.get_child(1))
-	var card: Button = menu.choices.get_child(5)
+	var card: Button = menu.choices.get_child(0).get_child(5)
 	assert_string_contains(card.accessibility_name, "Slider")
 	assert_true(menu.get_node("Page/Body").get_global_rect().encloses(card.get_global_rect()))
 	await click(card)

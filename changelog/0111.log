@@ -1,0 +1,13 @@
+More room for Arcade styles
+
+The Arcade menu now shows three cards across, with Gravity and Shuffle
+centered on the last row. Each card gives the style name, game rule and
+level progress their own lines. All eight styles fit without scrolling.
+The other menus keep their original widths.
+
+Left and right stay on the same row, including when the last row has
+only two cards. Going back from the level picker restores focus to the
+style you chose.
+
+A new menu test checks the layout, text spacing, arrow keys and focus
+when returning from the level picker.
