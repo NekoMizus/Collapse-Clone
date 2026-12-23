@@ -51,6 +51,7 @@ func _ready() -> void:
 	$BeamTimer.timeout.connect($MagicBeam.play)
 	profile.save_failed.connect(_show_save_error)
 	confirm_delete.confirmed.connect(_confirm_deletion)
+	$ConfirmExit.confirmed.connect(_exit_game)
 	_show_page(Page.HOME)
 
 
@@ -65,7 +66,7 @@ func _show_page(next: Page, focus_index := 0) -> void:
 	var home := page == Page.HOME
 	$Page.home = home
 	$Page/Keys.visible = home
-	$Page/Back.visible = not home
+	$Page/Back.text = "Exit game" if home else "‹   Back"
 	$Page/Subtitle.visible = not home
 	$Page/Title.add_theme_font_size_override("font_size", 68 if home else 54)
 	var compact := page in [Page.SETTINGS, Page.DIFFICULTY, Page.STYLES]
@@ -232,10 +233,14 @@ func _request_deletion(slot := 0) -> void:
 		confirm_delete.title = "Delete all save data?"
 		confirm_delete.dialog_text = "Permanently delete every Story save and all Arcade progress?\nAll volume settings will return to 100%."
 		confirm_delete.ok_button_text = "Delete all save data"
+	_show_confirmation(confirm_delete)
+
+
+func _show_confirmation(dialog: ConfirmationDialog) -> void:
 	_play_navigation_chime(SELECT_CHIME)
-	confirm_delete.reset_size()
-	confirm_delete.popup_centered()
-	confirm_delete.get_cancel_button().grab_focus()
+	dialog.reset_size()
+	dialog.popup_centered()
+	dialog.get_cancel_button().grab_focus()
 
 
 func _confirm_deletion() -> void:
@@ -430,6 +435,9 @@ func _return_from_game(destination: Page, focus_index: int) -> void:
 
 func _back() -> void:
 	match page:
+		Page.HOME:
+			_show_confirmation($ConfirmExit)
+			return
 		Page.SLOTS: _show_page(Page.HOME, 0)
 		Page.STYLES: _show_page(Page.HOME, 1)
 		Page.SETTINGS: _show_page(Page.HOME, 3)
@@ -441,6 +449,19 @@ func _back() -> void:
 		Page.LEVELS: _show_page(Page.STYLES, styles.find(style))
 		_: return
 	_play_navigation_chime(BACK_CHIME)
+
+
+func _exit_game() -> void:
+	if not profile.flush():
+		return
+	# Let the audio mixer release the menu sounds while the page fades out.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for player in get_children():
+		if player is AudioStreamPlayer:
+			player.stop()
+	var fade := get_tree().create_tween()
+	fade.tween_property($Page, "modulate:a", 0.0, 0.15)
+	fade.tween_callback(get_tree().quit)
 
 
 func _unhandled_input(event: InputEvent) -> void:

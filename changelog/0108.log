@@ -1,0 +1,13 @@
+Exit Pocket Parade from the title menu
+
+Choose Exit game below Settings to close the game with a mouse,
+keyboard or controller. The same button still says Back on submenus.
+The confirmation starts on Cancel to prevent accidental exits.
+
+The game saves any pending changes before the menu fades out and
+the music stops. If saving fails, the game stays open and shows the
+save error so you can try again.
+
+Updated the README and title menu preview. All 336 GUT tests passed.
+A separate controller check confirmed that the game closed and a
+volume change made just before exiting survived a restart.

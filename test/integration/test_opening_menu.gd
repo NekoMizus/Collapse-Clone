@@ -231,6 +231,44 @@ func test_cards_and_back_actions_play_distinct_navigation_chimes() -> void:
 	assert_same(sound.stream, menu.BACK_CHIME)
 
 
+func test_exit_game_can_be_canceled_and_submenus_still_offer_back() -> void:
+	var button: Button = menu.get_node("Page/Back")
+	var dialog: ConfirmationDialog = menu.get_node("ConfirmExit")
+	assert_eq(button.text, "Exit game")
+	assert_false(button.get_global_rect().intersects(menu.get_node("Page/Keys").get_global_rect()))
+	for i in menu.choices.get_child_count():
+		await key(KEY_DOWN)
+	assert_true(button.has_focus())
+	await key(KEY_ENTER)
+	assert_true(dialog.visible)
+	assert_true(dialog.get_cancel_button().has_focus())
+	await key(KEY_ESCAPE)
+	assert_false(dialog.visible)
+	assert_true(button.has_focus())
+	await click(button)
+	assert_true(dialog.visible)
+	await click(dialog.get_cancel_button())
+	assert_false(dialog.visible)
+	await click(menu.choices.get_child(3))
+	assert_eq(button.text, "‹   Back")
+	await click(button)
+	assert_eq(menu.page, menu.Page.HOME)
+	assert_eq(button.text, "Exit game")
+	assert_false(dialog.visible)
+
+
+func test_exit_game_keeps_the_menu_open_if_pending_changes_cannot_be_saved() -> void:
+	await click(menu.get_node("Page/Back"))
+	profile.set_volume(&"Music", 41)
+	assert_eq(DirAccess.make_dir_absolute(save_path + ".tmp"), OK)
+	await click(menu.get_node("ConfirmExit").get_ok_button())
+	assert_true(menu.get_node("SaveError").visible)
+	assert_true(profile.dirty)
+	assert_eq(DirAccess.remove_absolute(save_path + ".tmp"), OK)
+	await relaunch()
+	assert_eq(profile.volume(&"Music"), 41)
+
+
 func test_beam_counts_across_menu_pages_and_restarts_after_gameplay() -> void:
 	var timer: Timer = menu.get_node("BeamTimer")
 	var beam: AudioStreamPlayer = menu.get_node("MagicBeam")

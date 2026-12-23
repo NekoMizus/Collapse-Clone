@@ -2,7 +2,9 @@
 
 Pocket Parade combines a forest RPG with a rising-block puzzle game in Godot 4.8.
 
-Press **F5** to open the title menu. Choose a mode with the arrow keys and **Enter**, or click or tap a card. **Settings** lets you change [Story difficulty](#story-difficulty) per save and adjust master, music and sound effects volume independently. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation. [Preview the opening menu](art/previews/ui/opening_menu.png).
+Press **F5** to open the [title menu](art/previews/ui/opening_menu.png). Choose a mode with the arrow keys and **Enter**, or click or tap a card. To quit, choose **Exit game** below Settings and confirm.
+
+**Settings** lets you change [Story difficulty](#story-difficulty) per save and adjust master, music and sound effects volume independently. **Delete all save data** clears every Story slot and Arcade unlock and restores all volumes to 100% after confirmation.
 
 ## Where to find things
 
