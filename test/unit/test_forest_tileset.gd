@@ -4,6 +4,18 @@ const FOREST := preload("res://assets/overworld/alderfall/forest.tres")
 const ACCENTS := ["38b818", "c09038", "287000", "686868", "f39bae", "785018", "406898"]
 
 
+func test_acorn_brook_water_and_well_use_their_own_animation_frames() -> void:
+	var tiles := preload("res://assets/overworld/alderfall/acorn_brook.tres")
+	var atlas := tiles.get_source(0) as TileSetAtlasSource
+	for at in [Vector2i(0, 13), Vector2i(8, 13), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 5), Vector2i(1, 5)]:
+		var water: bool = at.y == 13
+		assert_eq(atlas.get_tile_animation_frames_count(at), 8)
+		assert_almost_eq(atlas.get_tile_animation_total_duration(at), 1.12 if water else 2.24, 0.001)
+		for frame in 8:
+			var offset := Vector2i.RIGHT * frame * (1 if water else 2)
+			assert_eq(atlas.get_tile_texture_region(at, frame).position, (at + offset) * 16)
+
+
 func test_each_bank_is_a_two_bit_indexed_sheet_in_the_overworld_palette() -> void:
 	assert_eq(FOREST.tile_size, Vector2i(16, 16))
 	assert_eq(FOREST.get_source_count(), ACCENTS.size())

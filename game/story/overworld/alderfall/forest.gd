@@ -8,9 +8,10 @@ signal reached_rockfall
 signal found_gelatin
 
 const Fox := preload("res://game/story/overworld/fox.tscn")
-const RABBITS := [Vector2i(19, 31), Vector2i(12, 22), Vector2i(18, 13)]
-const EXTRA_SLIMES := [Vector2i(10, 10), Vector2i(21, 14), Vector2i(16, 19), Vector2i(14, 26)]
-const FIRST_BOULDER := Rect2i(18, 34, 2, 1)
+const RABBITS := [Vector2i(22, 79), Vector2i(49, 45), Vector2i(32, 12)]
+const EXTRA_GLADES := [^"Fern glade 1", ^"Dew glade 1", ^"Fern glade 2", ^"Dew glade 3"]
+const FIRST_BOULDER := Rect2i(24, 87, 2, 2)
+const MAP_ID := "high_hollow"
 
 var last_gelatin_day := 0
 var gelatin_found: bool:
@@ -26,80 +27,86 @@ func _ready() -> void:
 	ground = $Alderfall/Grass
 	player = $Alderfall/Yui
 	cat = $Alderfall/Kuro
+	_block_tiles($Alderfall/Collision)
+	$Alderfall/Rockfall.visible = not revisit
+	$Alderfall/OpenRoutes.visible = revisit
+	$Alderfall/GreenSlime.position = _feet(_waypoint("Fern glade 3"))
+	$Alderfall/BlueSlime.position = _feet(_waypoint("Dew glade 2"))
+	boss_spawn = _waypoint("Southern clearing")
+	alternate_spawn = boss_spawn + Vector2i(-2, -2)
+	$Alderfall/RedSlime.position = _feet(boss_spawn)
 	if revisit:
 		boss = $Alderfall/RedSlime
-		boss_spawn = Vector2i(15, 35)
-		alternate_spawn = Vector2i(13, 33)
-		_open_routes()
-		for x in [12, 14]:
-			$Alderfall/Boulders.erase_cell(Vector2i(x, 4))
-		for i in EXTRA_SLIMES.size():
+		for sign: Sprite2D in $Alderfall/OpenRoutes.get_children():
+			blocked[ground.local_to_map(sign.position)] = true
+		for i in EXTRA_GLADES.size():
 			var source := $Alderfall/GreenSlime if i % 2 == 0 else $Alderfall/BlueSlime
 			var slime := source.duplicate() as OverworldMonster
 			slime.name = "Patrol%d" % i
-			slime.position = _feet(EXTRA_SLIMES[i])
+			slime.position = _feet(_waypoint(EXTRA_GLADES[i]))
 			map.add_child(slime)
+	else:
+		_block_tiles($Alderfall/Rockfall)
 	spawn_rabbits(RABBITS)
 	if revisit:
 		var fox := Fox.instantiate() as OverworldMonster
-		fox.position = _feet(Vector2i(19, 7))
+		fox.position = _feet(Vector2i(85, 35))
 		map.add_child(fox)
-	for layer: TileMapLayer in [map.get_node("Canopy"), map.get_node("Woods"), map.get_node("Boulders")]:
-		_block_tiles(layer, true)
 	setup_encounters()
 	_initial_slimes = target_count()
 	if revisit:
 		arrive_from_town()
 	else:
-		place_party(Vector2i(14, 34), Vector2i(14, 35))
+		place_party(Vector2i(25, 81), Vector2i(25, 82))
+
+
+func _waypoint(marker: NodePath) -> Vector2i:
+	return ground.local_to_map(map.get_node(marker).position)
 
 
 func arrive_from_town() -> void:
-	facing = Vector2i.DOWN
-	cat_facing = facing
-	place_party(Vector2i(14, 2), Vector2i(14, 1))
+	_arrive(_waypoint("Arrival"), Vector2i.DOWN)
+
+
+func arrive_from_mountain() -> void:
+	_arrive(_waypoint("East") + 3 * Vector2i.LEFT, Vector2i.LEFT)
+
+
+func arrive_from_beach() -> void:
+	_arrive(_waypoint("South") + 3 * Vector2i.UP, Vector2i.UP)
+
+
+func _arrive(at: Vector2i, direction: Vector2i) -> void:
+	facing = direction
+	cat_facing = direction
+	place_party(at, at - direction)
 
 
 func _on_blocked(at: Vector2i) -> void:
-	if revisit and at.y < 0:
+	# Only the five openings in Collision let the party step off the map.
+	var bounds := ground.get_used_rect()
+	if bounds.has_point(at):
+		return
+	if at.x < 0:
+		inspected.emit("The trail goes west. Let’s stay in Al|der|fall for now.")
+	elif revisit and at.y < 0:
 		returned_to_town.emit()
-	elif revisit and at.x == 30 and at.y in [9, 10, 11]:
+	elif revisit and at.x == bounds.end.x:
 		reached_mountain.emit()
-	elif revisit and at.y == 40 and at.x in [13, 14, 15]:
+	elif revisit and at.y == bounds.end.y:
 		reached_beach.emit()
 
 
-func _open_routes() -> void:
-	$Alderfall/OpenRoutes.show()
-	for sign: Sprite2D in $Alderfall/OpenRoutes.get_children():
-		blocked[ground.local_to_map(sign.position)] = true
-	# Clear the old trail ends and the trees covering the two routes.
-	$Alderfall/Trails.erase_cell(Vector2i(14, 37))
-	$Alderfall/Trails.erase_cell(Vector2i(21, 9))
-	for x in [13, 15]:
-		$Alderfall/Thickets.erase_cell(Vector2i(x, 39))
-	for x in [13, 14, 15]:
-		$Alderfall/Canopy.erase_cell(Vector2i(x, 39))
-	$Alderfall/Woods.erase_cell(Vector2i(21, 10))
-	$Alderfall/Woods.erase_cell(Vector2i(24, 9))
-	for x in range(21, 30):
-		for y in [9, 10, 11]:
-			var at := Vector2i(x, y)
-			$Alderfall/Thickets.erase_cell(at)
-			$Alderfall/Canopy.erase_cell(at)
-			$Alderfall/Meadow.erase_cell(at)
-
-
 func _inspect(next: Vector2i) -> void:
-	if revisit and (next.y < 0 or next.x == 30 or next.y == 40):
+	if not ground.get_used_rect().has_point(next):
 		_on_blocked(next)
-	elif revisit and next == Vector2i(16, 39):
+	elif revisit and next == _waypoint("OpenRoutes/BeachSign"):
 		inspected.emit("Shell|bell Beach • South")
-	elif revisit and next == Vector2i(23, 9):
+	elif revisit and next == _waypoint("OpenRoutes/MountainSign"):
 		inspected.emit("White Wolf Moun|tain • East")
-	elif not revisit and next.y == 4 and next.x >= 12 and next.x <= 15:
+	elif not revisit and $Alderfall/Rockfall.get_cell_source_id(next) >= 0:
 		reached_rockfall.emit()
-	elif (FIRST_BOULDER.has_point(next) or FIRST_BOULDER.has_point(cell)) and not gelatin_found:
+	elif FIRST_BOULDER.has_point(next) and not gelatin_found:
 		if party.add_item(&"gelatin"):
 			last_gelatin_day = party.day
 			found_gelatin.emit()
@@ -107,6 +114,7 @@ func _inspect(next: Vector2i) -> void:
 
 func snapshot() -> Dictionary:
 	var saved := super()
+	saved.map_id = MAP_ID
 	saved.last_gelatin_day = last_gelatin_day
 	if not revisit:
 		saved.total_slimes = _initial_slimes
@@ -116,4 +124,8 @@ func snapshot() -> Dictionary:
 
 func restore(saved: Dictionary) -> void:
 	last_gelatin_day = party.pickup_day(saved, "last_gelatin_day", "gelatin_found")
-	super(saved)
+	# The former 30 × 40 forest used different cells even on walkable ground.
+	if saved.get("map_id") != MAP_ID:
+		super({"defeated": saved.get("defeated", PackedStringArray())})
+	else:
+		super(saved)

@@ -234,7 +234,13 @@ Built-in ImageGen supplied the two design studies. The game sprites were redrawn
 
 </details>
 
-## Forest tileset
+## Alderfall Wood
+
+[The High Hollow](source/maps/alderfall.tmj) uses the [Acorn Brook sheet](../assets/overworld/alderfall/acorn_brook.png). The [Godot tileset](../assets/overworld/alderfall/acorn_brook.tres) animates the brook and the well. Open [the playable forest](../game/story/overworld/alderfall/forest.tscn) with **F6** to check the opening path.
+
+In Tiled, enable **Waypoints** to see the entrances, six glades and southern clearing. The **High ground** layers show the two terraces leading to the hut. Paint **Collision** on blocked cells and leave both lanes of each bridge and stair open. The [forest script](../game/story/overworld/alderfall/forest.gd) uses the named points for arrivals and slime positions. The opening rockfalls and return-visit signs live in the playable scene.
+
+## Forest tileset sample
 
 [View the clearing with the party at overworld scale](previews/overworld/forest_preview.png). Open [the sample scene](../game/story/overworld/alderfall/forest_clearing.tscn) and press **F6** to inspect it in Godot. Assign [forest.tres](../assets/overworld/alderfall/forest.tres) to a TileMapLayer to paint another map.
 
@@ -268,18 +274,19 @@ The [Aseprite master](source/overworld/forest_tiles.aseprite) has a named slice 
 ## Editing overworld maps in Tiled
 
 Open a source map in Tiled 1.12.2. The embedded tilesets reference the game's PNGs.
-Southgate uses the Rosebank colors directly. Godot applies the other outdoor
-palettes with shaders. The game loads the saved scenes directly.
+Alderfall and Southgate use their sheet colors directly. Godot applies the other
+outdoor palettes with shaders. The game loads the saved scenes directly.
 
 | Source | Godot scene | Layers that block movement |
 | --- | --- | --- |
+| [alderfall.tmj](source/maps/alderfall.tmj) | [Alderfall Wood](../game/story/overworld/alderfall/alderfall.tscn) | Collision, plus opening rockfalls or trail signs |
 | [town.tmj](source/maps/town.tmj) | [Southgate](../game/story/overworld/southgate/town.tscn) | Collision, plus actors in the town script |
 | [beach.tmj](source/maps/beach.tmj) | [Shellbell Beach](../game/story/overworld/beach/beach.tscn) | Water, Dunes and Palms |
 | [mountain.tmj](source/maps/mountain.tmj) | [White Wolf Mountain and its side cave](../game/story/overworld/whitewolf/mountain.tscn) | Rocks and CaveWalls |
 | [den.tmj](source/maps/den.tmj) | [Bear Cave](../game/story/overworld/whitewolf/den.tscn) | Walls and Crystals |
 
 After saving in Tiled, close the corresponding scene in Godot and run the following
-from the repository root. Replace `town` with `beach`, `mountain` or `den` as needed.
+from the repository root. Replace `town` with `alderfall`, `beach`, `mountain` or `den` as needed.
 On a fresh checkout, run `godot --headless --import` once first.
 
 ```sh
@@ -293,11 +300,11 @@ Keep the finite 16 × 16 grid, uncompressed CSV tile data, embedded tilesets
 and layer names. Use horizontal or vertical flips. Choose the full scenery
 pieces for multi-cell trees and the summit den.
 
-Enable **Spawns** in Tiled to see placement points. Keep node names in sync
+Enable **Spawns** or Alderfall’s **Waypoints** in Tiled to see placement points. Keep node names in sync
 with Godot. Materials, actor animations and cameras live in the scenes.
 Doors, gates, interactive props and NPC dialogue have matching
 cells in the field scripts. Update those coordinates too if moving them.
-Alderfall and the indoor rooms are edited directly in Godot.
+Edit indoor rooms directly in Godot.
 
 ## Southgate
 

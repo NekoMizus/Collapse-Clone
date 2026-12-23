@@ -70,14 +70,14 @@ func test_southgate_round_trip_without_job() -> void:
 	var wood = story.forest
 	assert_same(story.field, wood)
 	assert_same(music.stream, preload("res://assets/audio/music/spirit_forest.ogg"))
-	assert_true(wood.can_enter(Vector2i(14, 4)))
+	assert_true(wood.can_enter(Vector2i(31, 1)))
 	assert_eq(wood.target_count(), 6)
 	for slime in wood.enemies.duplicate():
 		assert_ne(slime.name, &"RedSlime")
 		assert_true(wood.can_enter(slime.home))
 		wood.remove_enemy(slime)
 		assert_false(wood.reveal_boss())
-	wood.place_party(Vector2i(14, 0), Vector2i(14, 1))
+	wood.place_party(Vector2i(31, 0), Vector2i(31, 1))
 	wood.walk(Vector2i.UP)
 	assert_same(story.field, town)
 	assert_eq(town.cell, Town.FROM_WOOD)
@@ -118,8 +118,8 @@ func test_both_gate_lanes_and_side_roads_with_a_full_party() -> void:
 		town.place_party(south, south + Vector2i.UP)
 		town.walk(Vector2i.DOWN)
 		assert_same(story.field, story.forest)
-		assert_eq(story.forest.cell, Vector2i(14, 2))
-		story.forest.place_party(Vector2i(14, 0), Vector2i(14, 1))
+		assert_eq(story.forest.cell, Vector2i(31, 3))
+		story.forest.place_party(Vector2i(31, 0), Vector2i(31, 1))
 		story.forest.walk(Vector2i.UP)
 		assert_same(story.field, town)
 		assert_eq(town.cell, Town.FROM_WOOD)
@@ -131,11 +131,69 @@ func test_both_gate_lanes_and_side_roads_with_a_full_party() -> void:
 			occupied[at] = true
 
 
+func test_high_hollow_connects_the_mission_glades_and_only_climbs_at_stairs() -> void:
+	story._enter_town()
+	story._enter_wood()
+	var wood = story.forest
+	var glades := [Vector2i(31, 16), Vector2i(75, 36), Vector2i(28, 77),
+			Vector2i(62, 21), Vector2i(16, 48), Vector2i(80, 85)]
+	for enemy: OverworldMonster in wood.enemies.duplicate():
+		if enemy.assignment_target:
+			assert_has(glades, enemy.home)
+			glades.erase(enemy.home)
+		# Test the terrain without moving actors occupying the destinations.
+		wood.remove_enemy(enemy)
+	assert_true(glades.is_empty())
+	assert_eq(wood.boss_spawn, Vector2i(42, 101))
+	var paths: AStarGrid2D = wood.paths
+	for marker in wood.map.find_children("*", "Marker2D", false):
+		var at: Vector2i = wood.ground.local_to_map(marker.position)
+		assert_false(paths.get_id_path(wood.cell, at).is_empty(), marker.name)
+	var hut := Vector2i(46, 43)
+	for stair in [Vector2i(57, 68), Vector2i(43, 50)]:
+		paths.set_point_solid(stair)
+		assert_false(paths.get_id_path(wood.cell, hut).is_empty())
+		paths.set_point_solid(stair + Vector2i.RIGHT)
+		assert_true(paths.get_id_path(wood.cell, hut).is_empty())
+		paths.set_point_solid(stair, false)
+		paths.set_point_solid(stair + Vector2i.RIGHT, false)
+
+
+func test_alderfall_has_five_openings_and_both_west_trails_stop_at_the_edge() -> void:
+	story._enter_town()
+	story._enter_wood()
+	var wood = story.forest
+	var openings := []
+	for x in 100:
+		for y in [0, 119]:
+			if wood.can_enter(Vector2i(x, y)):
+				openings.append(Vector2i(x, y))
+	for y in 120:
+		for x in [0, 99]:
+			if wood.can_enter(Vector2i(x, y)):
+				openings.append(Vector2i(x, y))
+	assert_eq(openings.size(), 15)
+	for offset in range(-1, 2):
+		assert_has(openings, Vector2i(31 + offset, 0))
+		assert_has(openings, Vector2i(31 + offset, 119))
+		assert_has(openings, Vector2i(99, 35 + offset))
+		for y in [21, 96]:
+			assert_has(openings, Vector2i(0, y + offset))
+	for y in [21, 96]:
+		wood.place_party(Vector2i(0, y), Vector2i(1, y))
+		wood.walk(Vector2i.LEFT)
+		assert_same(story.field, wood)
+		assert_eq(story.mode, story.Mode.MESSAGE)
+		assert_string_contains(story.dialogue.line_label.text, "west")
+		story.dialogue.finish_line()
+		story._advance()
+
+
 func test_walk_from_alderfall_over_the_south_bridge_to_the_guild() -> void:
 	story.party.unlock(StoryParty.Character.PATRICIA)
 	story._enter_town()
 	story._enter_wood()
-	story.forest.place_party(Vector2i(14, 0), Vector2i(14, 1))
+	story.forest.place_party(Vector2i(31, 0), Vector2i(31, 1))
 	story.forest.walk(Vector2i.UP)
 	var town: Town = story.town
 	# Pass the stalls and cross the lake, then go around the east of the fountain.
@@ -485,7 +543,7 @@ func test_full_party_traces_turns_and_keeps_formation_across_maps_and_saves() ->
 	assert_eq(wood.followers.size(), 2)
 	wood.walk(Vector2i.DOWN)
 	wood._physics_process(wood.STEP_TIME)
-	assert_eq(wood.follower_cells(), [Vector2i(14, 1), Vector2i(14, 0)])
+	assert_eq(wood.follower_cells(), [Vector2i(31, 2), Vector2i(31, 1)])
 	story._save_checkpoint()
 	load_story()
 	assert_eq(story.forest.follower_cells(), wood.follower_cells())
@@ -1159,9 +1217,9 @@ func cross_pass() -> void:
 	story._enter_town()
 	story._enter_wood()
 	var wood = story.forest
-	for x in range(15, 30):
-		assert_true(wood.can_enter(Vector2i(x, 10)))
-	wood.place_party(Vector2i(29, 10), Vector2i(28, 10))
+	for x in range(88, 100):
+		assert_true(wood.can_enter(Vector2i(x, 35)))
+	wood.place_party(Vector2i(99, 35), Vector2i(98, 35))
 	wood.walk(Vector2i.RIGHT)
 	assert_same(story.field, story.mountain)
 
@@ -1268,7 +1326,7 @@ func test_mountain_pass_audio_reachability_and_daily_bandage() -> void:
 	assert_false(m.get_node("Wind").playing)
 	assert_true(m.get_node("HowlTimer").is_stopped())
 	assert_true(story.forest_music.playing)
-	assert_eq(story.forest.cell, Vector2i(26, 10))
+	assert_eq(story.forest.cell, Vector2i(96, 35))
 
 
 func test_new_foxes_on_old_saves_yield_to_party_and_existing_monsters() -> void:
@@ -1696,13 +1754,13 @@ func test_apothecary_barrel_and_mana_potion() -> void:
 
 
 func test_beach_round_trip_saves_progress_without_touching_the_slime_job() -> void:
-	assert_false(story.forest.can_enter(Vector2i(14, 39)))
+	assert_false(story.forest.can_enter(Vector2i(31, 119)))
 	take_job()
 	story._enter_town()
 	story._enter_wood()
 	var wood = story.forest
-	assert_true(wood.can_enter(Vector2i(14, 39)))
-	wood.place_party(Vector2i(14, 39), Vector2i(14, 38))
+	assert_true(wood.can_enter(Vector2i(31, 119)))
+	wood.place_party(Vector2i(31, 119), Vector2i(31, 118))
 	wood.walk(Vector2i.DOWN)
 	var beach = story.beach
 	assert_same(story.field, beach)
@@ -1749,7 +1807,7 @@ func test_beach_round_trip_saves_progress_without_touching_the_slime_job() -> vo
 	beach.place_party(beach.ENTRY, beach.ENTRY + Vector2i.DOWN)
 	beach.walk(Vector2i.UP)
 	assert_same(story.field, story.forest)
-	assert_eq(story.forest.cell, Vector2i(14, 37))
+	assert_eq(story.forest.cell, Vector2i(31, 116))
 	load_story()
 	story._enter_beach()
 	assert_eq(story.beach.target_count(), 6)

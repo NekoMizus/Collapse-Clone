@@ -35,7 +35,7 @@ render_target_update_mode = 2
 [node name="Stage" type="Node2D" parent="Screen/View"]
 
 [node name="Alderfall" parent="Screen/View/Stage" instance=ExtResource("map")]
-position = Vector2(-184, -138)
+position = Vector2(-618, -1550)
 z_index = -1
 
 [node name="Slime" type="AnimatedSprite2D" parent="Screen/View/Stage"]

@@ -3,6 +3,7 @@ extends SceneTree
 ## Only the named layers and placements are imported. Godot owns materials, scripts and actors.
 
 const MAPS := {
+	"alderfall": ["alderfall", "."],
 	"town": ["southgate", "."],
 	"mountain": ["whitewolf", "Pass"],
 	"den": ["whitewolf", "Den"],
@@ -22,6 +23,7 @@ func _initialize() -> void:
 		return
 	var key := args[0]
 	var path := "res://game/story/overworld/%s/%s.tscn" % [MAPS[key][0], key]
+	var uid := ResourceLoader.get_resource_uid(path)
 	var scene := load(path) as PackedScene
 	if not scene:
 		quit(1)
@@ -35,6 +37,9 @@ func _initialize() -> void:
 	var ok := data is Dictionary and _apply(map, data)
 	if ok:
 		ok = scene.pack(field) == OK and ResourceSaver.save(scene, path) == OK
+	# Command-line saves can drop the scene UID assigned by the editor.
+	if ok and uid != ResourceUID.INVALID_ID:
+		ok = ResourceSaver.set_uid(path, uid) == OK
 	field.free()
 	print("Saved " if ok else "Could not import ", path)
 	quit(0 if ok else 1)
@@ -131,7 +136,7 @@ func _place(map: Node, obj: Dictionary, regions: Dictionary) -> bool:
 		return false
 	actor.position = Vector2(obj.x, obj.y)
 	if obj.get("point", false):
-		return actor is AnimatedSprite2D or actor is Sprite2D
+		return actor is AnimatedSprite2D or actor is Sprite2D or actor is Marker2D
 	var sprite := actor as Sprite2D
 	var gid := int(obj.get("gid", 0))
 	if not sprite or not regions.has(gid & TILE_ID) or gid & 0x30000000:

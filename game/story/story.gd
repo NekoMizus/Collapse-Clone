@@ -1218,9 +1218,7 @@ func _enter_beach(resuming := false) -> void:
 
 func _return_from_beach() -> void:
 	beach_outing = beach.snapshot()
-	forest.facing = Vector2i.UP
-	forest.cat_facing = forest.facing
-	forest.place_party(Vector2i(14, 37), Vector2i(14, 38))
+	forest.arrive_from_beach()
 	_show_wood()
 	_save_checkpoint()
 
@@ -1232,9 +1230,7 @@ func _on_mountain_inspected(text: String) -> void:
 
 func _return_from_mountain() -> void:
 	mountain_outing = mountain.snapshot()
-	forest.facing = Vector2i.LEFT
-	forest.cat_facing = forest.facing
-	forest.place_party(Vector2i(26, 10), Vector2i(27, 10))
+	forest.arrive_from_mountain()
 	_show_wood()
 	_save_checkpoint()
 

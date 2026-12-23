@@ -301,7 +301,7 @@ func test_overworld_meter_counts_only_successful_exploration_steps() -> void:
 		key(KEY_RIGHT if step % 2 == 0 else KEY_LEFT)
 		finish_step()
 	assert_eq(story.party.special_charge(yui), 0)
-	forest.place_party(Vector2i(14, 5), Vector2i(14, 6))
+	forest.place_party(Vector2i(31, 2), Vector2i(31, 3))
 	key(KEY_UP)
 	assert_eq(story.mode, story.Mode.WALK)
 	key(KEY_X)
@@ -331,18 +331,18 @@ func assert_walk_timing(code: Key, seconds: float) -> void:
 
 func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
 	open_trail()
-	for code: Key in [KEY_RIGHT, KEY_RIGHT, KEY_RIGHT, KEY_DOWN]:
-		key(code)
+	for step in 6:
+		key(KEY_DOWN)
 		finish_step()
-	assert_eq(forest.cell, Vector2i(17, 34))
+	assert_eq(forest.cell, Vector2i(25, 86))
 	assert_eq(story.party.item_count(&"gelatin"), 0)
-	key(KEY_RIGHT)
-	assert_eq(forest.cell, Vector2i(17, 34))
+	key(KEY_DOWN)
+	assert_eq(forest.cell, Vector2i(25, 86))
 	assert_eq(story.party.item_count(&"gelatin"), 0)
 	forest.facing = Vector2i.UP
 	key(KEY_X)
 	assert_false(forest.gelatin_found)
-	forest.facing = Vector2i.RIGHT
+	forest.facing = Vector2i.DOWN
 	key(KEY_X)
 	assert_eq(story.party.item_count(&"gelatin"), 1)
 	assert_eq(story.mode, story.Mode.MESSAGE)
@@ -362,7 +362,7 @@ func test_first_boulder_gives_gelatin_once_even_after_reloading() -> void:
 
 
 func test_every_slime_is_reachable_and_the_boulders_seal_the_north_pass() -> void:
-	assert_eq(forest.ground.get_used_rect(), Rect2i(0, 0, 30, 40))
+	assert_eq(forest.ground.get_used_rect(), Rect2i(0, 0, 100, 120))
 	assert_eq(forest.target_count(), 3)
 	var reachable := {Vector2i(forest.cell): true}
 	var todo: Array[Vector2i] = [forest.cell]
@@ -375,17 +375,19 @@ func test_every_slime_is_reachable_and_the_boulders_seal_the_north_pass() -> voi
 				todo.append(next)
 	for enemy: OverworldMonster in forest.enemies:
 		assert_has(reachable, enemy.cell)
-	for x in range(12, 16):
-		assert_false(forest.can_enter(Vector2i(x, 4)))
-		assert_false(reachable.has(Vector2i(x, 3)))
-	assert_has(reachable, Vector2i(14, 5))
+	for lane in range(-1, 2):
+		assert_false(forest.can_enter(Vector2i(31 + lane, 1)))
+		assert_false(reachable.has(Vector2i(31 + lane, 0)))
+		assert_false(reachable.has(Vector2i(31 + lane, 119)))
+		assert_false(reachable.has(Vector2i(99, 35 + lane)))
+	assert_has(reachable, Vector2i(31, 2))
 	open_trail()
-	forest.place_party(Vector2i(14, 5), Vector2i(14, 6))
+	forest.place_party(Vector2i(31, 2), Vector2i(31, 3))
 	key(KEY_UP)
 	assert_eq(story.mode, story.Mode.WALK)
 	key(KEY_X)
 	assert_eq(story.mode, story.Mode.MESSAGE)
-	assert_eq(forest.cell, Vector2i(14, 5))
+	assert_eq(forest.cell, Vector2i(31, 2))
 	key(KEY_ENTER)
 	key(KEY_ENTER)
 	assert_true(forest.exploring)
@@ -623,11 +625,11 @@ func test_screen_margin_limits_chases_even_at_high_attack() -> void:
 	ember._rest = 0.0
 	forest._physics_process(0.01)
 	assert_gt(ember._rest, 0.0)
-	forest.place_party(Vector2i(14, 35), Vector2i(14, 36))
+	forest.place_party(Vector2i(31, 115), Vector2i(31, 116))
 	var area: Rect2 = forest._chase_area()
-	assert_eq(area.end.y, 640.0 - 3 * 16)
-	assert_eq(area.end.y, forest._feet(Vector2i(14, 36)).y)
-	assert_false(area.has_point(forest._feet(Vector2i(14, 37))))
+	assert_eq(area.end.y, 1920.0 - 3 * 16)
+	assert_eq(area.end.y, forest._feet(Vector2i(31, 116)).y)
+	assert_false(area.has_point(forest._feet(Vector2i(31, 117))))
 
 
 func test_speed_stat_changes_how_far_a_slime_chases_in_the_same_time() -> void:
@@ -654,8 +656,8 @@ func test_dew_chases_and_hits_a_stationary_party_from_behind() -> void:
 	story.party.take_damage(stoica, 10)
 	forest.facing = Vector2i.LEFT
 	forest.paths.set_point_solid(dew.cell, false)
-	dew.spawn(Vector2i(8, 23), forest.paths)
-	forest.place_party(Vector2i(6, 23), Vector2i(7, 23))
+	dew.spawn(dew.home, forest.paths)
+	forest.place_party(dew.home + 2 * Vector2i.LEFT, dew.home + Vector2i.LEFT)
 	for tick in 180:
 		forest._physics_process(1.0 / 60.0)
 		if not forest.can_enter(dew.destination) or not forest.exploring:
@@ -2057,6 +2059,21 @@ func test_wood_rabbits_leave_the_slime_quest_alone_and_drop_materials_only_on_vi
 		assert_eq(story.party.item_count(&"raw_rabbit_meat"), 1)
 		assert_eq(story.party.item_count(&"rabbit_hide"), 1)
 		await get_tree().process_frame
+
+
+func test_old_forest_save_keeps_progress_without_reusing_old_map_positions() -> void:
+	var start: Vector2i = forest.cell
+	var fern: OverworldMonster = forest.map.get_node("GreenSlime")
+	forest.restore({
+		"cell": Vector2i(14, 34), "cat": Vector2i(14, 35),
+		"enemies": {"GreenSlime": Vector2i(12, 31)},
+		"defeated": PackedStringArray(["BlueSlime"]), "last_gelatin_day": 1,
+	})
+	assert_eq(forest.cell, start)
+	assert_eq(fern.cell, fern.home)
+	assert_eq(forest.target_count(), 2)
+	assert_has(forest.defeated, "BlueSlime")
+	assert_eq(forest.last_gelatin_day, 1)
 
 
 func test_older_saves_keep_rabbits_clear_of_existing_encounters() -> void:

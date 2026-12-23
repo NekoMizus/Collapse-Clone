@@ -1,0 +1,21 @@
+Explore The High Hollow in Alderfall Wood
+
+The opening and the slime assignment now use the edited 100 × 120 forest.
+The Acorn Brook tileset animates the water and the well beside the hut.
+The map uses the cleaned-up trails from Tiled, including the paths over
+the bridges and up both flights of stairs.
+
+Six glades hold the Fern and Dew encounters. Ember appears in the southern
+clearing after the assignment targets are gone. The rescue scene uses that
+clearing too. The north, east and south trails connect to Southgate, White
+Wolf Mountain and Shellbell Beach. Both west trails stop at the map edge.
+
+Older saves keep defeated encounters and the Gelatin pickup history.
+The party and roaming monsters start at safe locations in the new forest
+because their previous coordinates belonged to a smaller map.
+
+Edit art/source/maps/alderfall.tmj and run
+godot --headless --script art/tools/import_maps.gd -- alderfall
+to update the game scene. The importer now moves named waypoints and
+preserves the scene ID. Updated the opening preview and added tests for
+tile animations, stairs, exits and older saves.
